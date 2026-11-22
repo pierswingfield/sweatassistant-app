@@ -349,7 +349,7 @@ function applyBookingsViewChrome(view, waitlists = cache.waitlists) {
   if (wlSection) wlSection.hidden = view === 'combined';
 }
 
-function paintBookingLists(bookings, upgrades, waitlists) {
+export function paintBookingLists(bookings, upgrades, waitlists) {
   const view = effectiveBookingsView(waitlists);
   applyBookingsViewChrome(view, waitlists);
   if (view === 'combined') {
@@ -1388,15 +1388,13 @@ function buildWaitlistCard(w) {
             <span class="ab-card-time">${timeOnly}</span>
           </div>
           <div class="ab-card-line2">
-            ${cancelledByStudio
-              ? `<span class="ab-card-titlegroup"><span class="ab-card-class">${escapeHtml(COPY.bookings.cancelledClass)}</span></span>`
-              : `<span class="ab-card-titlegroup">${disciplineTag(groupName)}
+            <span class="ab-card-titlegroup">${disciplineTag(groupName)}
             <span class="ab-card-class">${escapeHtml(className)}</span></span>
             ${instructorInlineHtml(instructorName)}
-            ${locationLine ? `<span class="ab-meta-dot">·</span><span class="ab-card-location">${escapeHtml(locationLine)}</span>` : ''}`}
+            ${locationLine ? `<span class="ab-meta-dot">·</span><span class="ab-card-location">${escapeHtml(locationLine)}</span>` : ''}
           </div>
         </div>
-        ${!cancelledByStudio && (instructorAvatar(instructorName, event.gymId, instructorPhotoUrl) || instructorName)
+        ${(instructorAvatar(instructorName, event.gymId, instructorPhotoUrl) || instructorName)
           ? `<div class="ab-card-figure ${instructorNameLengthClass(instructorName)}">${instructorAvatar(instructorName, event.gymId, instructorPhotoUrl) || ''}${instructorName ? `<span class="ab-card-instructor ${instructorNameLengthClass(instructorName)}">${escapeHtml(instructorName)}</span>` : ''}</div>` : ''}
       </div>
       <div class="ab-card-footer">

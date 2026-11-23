@@ -1,0 +1,1 @@
+Exercise names, identifiers and equipment are extracted from free-exercise-db at commit `f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5`: https://github.com/yuhonas/free-exercise-db. The upstream licence is reproduced in `free-exercise-db-LICENSE.md`. Images and instructions are excluded. Exercise aliases and coverage against real classes still require review before production use.

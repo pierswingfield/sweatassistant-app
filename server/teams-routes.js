@@ -45,7 +45,7 @@ function handle(fn, okStatus = 200) {
     try {
       res.status(okStatus).json(fn(req));
     } catch (err) {
-      if (err instanceof teams.TeamError) return res.status(err.status).json({ code: err.code, message: err.message });
+      if (err instanceof teams.TeamError) return res.status(err.status).json({ code: err.code, message: err.message, ...(err.nextAvailableAt ? { nextAvailableAt: err.nextAvailableAt } : {}) });
       console.error('[Teams] unexpected error:', err && err.message);
       res.status(500).json({ message: 'Something went wrong.' });
     }
@@ -109,7 +109,32 @@ router.post('/teams', authenticateToken, handle((req) => teams.createTeam(req.us
 // T-5: the timetable's Team chips, for every Team the viewer is in, in one call. Registered
 // before '/teams/:id' so 'timetable' is never read as a Team id.
 router.get('/teams/timetable', authenticateToken, handle((req) => teams.timetableChips(req.userId)));
+function dispatchPoke(pokeId) {
+  try {
+    for (const target of teams.claimPokePushes(pokeId)) {
+      require('./push').sendNotification(target.userId, config.appName, 'Your Team sent you a poke',
+        { type: 'teamPoke', url: `/teams/${target.teamId}`, tag: `team-poke-${target.teamId}` }).catch(() => {});
+    }
+  } catch (err) { console.error('[Teams] Poke dispatch failed:', err.message); }
+}
+// Recover committed but unclaimed deliveries after a restart. Claims precede push I/O,
+// so a transport error or process crash cannot send a committed poke twice.
+setImmediate(() => { for (const id of teams.pendingPokeIds()) dispatchPoke(id); });
+router.get('/teams/pokes/active', authenticateToken, privateResponse, handle(req => ({ pokes: teams.activePokes(req.userId) })));
+router.get('/teams/:id/pokes', authenticateToken, privateResponse, handle(req => ({ pokes: teams.activePokes(req.userId, req.params.id), ...teams.pokeStatus(req.userId, req.params.id) })));
+router.put('/teams/:id/poke-alerts', authenticateToken, privateResponse, handle(req => teams.setPokeAlerts(req.userId, req.params.id, body(req).enabled)));
+router.post('/teams/:id/pokes', authenticateToken, privateResponse, (req, res) => {
+  try {
+    const result = teams.sendPoke(req.userId, req.params.id, body(req));
+    res.json(result);
+    if (!result.repeated) setImmediate(() => dispatchPoke(result.poke.id));
+  } catch (err) {
+    if (err instanceof teams.TeamError) return res.status(err.status).json({ code: err.code, message: err.message, ...(err.nextAvailableAt ? { nextAvailableAt: err.nextAvailableAt } : {}) });
+    res.status(500).json({ message: 'Something went wrong.' });
+  }
+});
 router.get('/teams/:id', authenticateToken, handle((req) => teams.getTeam(req.userId, req.params.id)));
+router.get('/teams/:id/members/:memberRef/insights', authenticateToken, privateResponse, handle((req) => teams.memberInsights(req.userId, req.params.id, req.params.memberRef)));
 router.get('/teams/:id/today', authenticateToken, handle((req) => teams.getTeamToday(req.userId, req.params.id, { zone: tzOf(req) })));
 router.patch('/teams/:id', authenticateToken, handle((req) => teams.updateTeam(req.userId, req.params.id, body(req))));
 router.delete('/teams/:id', authenticateToken, handle((req) => teams.deleteTeam(req.userId, req.params.id)));

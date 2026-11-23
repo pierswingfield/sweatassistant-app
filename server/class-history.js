@@ -330,6 +330,68 @@ function refreshPersonalHistory(userId, links) {
   personalRefreshes.set(userId, task);
 }
 
+/** Resolve a stored, linked class for a private workout without exposing provider rows. */
+function classForWorkout(userId, gymId, bookingId) {
+  const r = db.db.prepare(`SELECT h.* FROM class_history h JOIN user_gyms ug ON ug.user_id=h.user_id AND ug.gym_id=h.gym_id
+    WHERE h.user_id=? AND h.gym_id=? AND h.booking_id=? AND h.start_ts < ?`).get(userId,gymId,bookingId,Date.now());
+  if (!r) return null;
+  return { gymId:r.gym_id, bookingId:r.booking_id, classKey:r.event_id ? `e:${r.event_id}` : `b:${r.booking_id}`, name:r.class_name || 'Class', startAt:r.start_at, startTs:r.start_ts };
+}
+
+/** Account-wide event history. Guest identity is not retained by the normalized store:
+ * when duplicate seats disagree, do not attribute any attendance to the account holder.
+ * A cursor names the complete descending sort key, so ties and gym-local IDs are stable.
+ */
+function listAccountHistory(userId, { limit = 50, cursor, gymId, status, now = Date.now(), refresh = true } = {}) {
+  const { HISTORY_STATUSES } = require('./providers/normalize');
+  if (status && !HISTORY_STATUSES.includes(status)) throw Object.assign(new Error('Invalid status'), { status: 400 });
+  const pageSize = Math.max(1, Math.min(100, Number.parseInt(limit, 10) || 50));
+  let after = null;
+  if (cursor) {
+    try {
+      after = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
+      if (!Array.isArray(after) || after.length !== 3 || !Number.isSafeInteger(after[0]) || typeof after[1] !== 'string' || typeof after[2] !== 'string') throw new Error();
+    } catch { throw Object.assign(new Error('Invalid cursor'), { status: 400 }); }
+  }
+  const links = db.getUserGymsPublic(userId);
+  if (refresh) refreshPersonalHistory(userId, links);
+  // Explicit precedence for ambiguous multiseat outcomes: unconfirmed, cancelled,
+  // late-cancel, no-show, class-cancelled, attended. A multi-seat group cannot assert attendance.
+  const rows = db.db.prepare(`
+    WITH ranked AS (
+      SELECT h.*, CASE WHEN NULLIF(h.event_id, '') IS NULL THEN 'b:' || h.booking_id ELSE 'e:' || h.event_id END AS event_key,
+        COUNT(*) OVER (PARTITION BY h.gym_id, CASE WHEN NULLIF(h.event_id, '') IS NULL THEN 'b:' || h.booking_id ELSE 'e:' || h.event_id END) AS seat_count,
+        ROW_NUMBER() OVER (PARTITION BY h.gym_id, CASE WHEN NULLIF(h.event_id, '') IS NULL THEN 'b:' || h.booking_id ELSE 'e:' || h.event_id END
+          ORDER BY CASE h.status WHEN 'unconfirmed' THEN 0 WHEN 'cancelled' THEN 1 WHEN 'late-cancel' THEN 2 WHEN 'no-show' THEN 3 WHEN 'class-cancelled' THEN 4 ELSE 5 END, h.booking_id) AS rank
+      FROM class_history h JOIN user_gyms ug ON ug.user_id=h.user_id AND ug.gym_id=h.gym_id
+      WHERE h.user_id=? AND h.start_ts < ?
+    ), projected AS (SELECT *, CASE WHEN seat_count > 1 AND status = 'attended' THEN 'unconfirmed' ELSE status END AS safe_status FROM ranked WHERE rank=1)
+      SELECT * FROM projected WHERE (? IS NULL OR gym_id=?) AND (? IS NULL OR safe_status=?)
+      AND (? IS NULL OR start_ts < ? OR (start_ts = ? AND gym_id < ?) OR (start_ts = ? AND gym_id = ? AND event_key < ?))
+      ORDER BY start_ts DESC, gym_id DESC, event_key DESC LIMIT ?
+  `).all(userId, now, gymId || null, gymId || null, status || null, status || null,
+    after?.[0] ?? null, after?.[0] ?? null, after?.[0] ?? null, after?.[1] ?? null,
+    after?.[0] ?? null, after?.[1] ?? null, after?.[2] ?? null, pageSize + 1);
+  const more = rows.length > pageSize;
+  const page = rows.slice(0, pageSize);
+  const last = page[page.length - 1];
+  const coverage = historyCoverage(userId, links, now).map(c => ({ ...c,
+    reconnect: require('./gym-connection').unavailable(userId, c.gymId) }));
+  return { history: page.map(r => ({ gymId: r.gym_id, ...rowToEntry({ ...r, status: r.safe_status }) })), coverage,
+    nextCursor: more ? Buffer.from(JSON.stringify([last.start_ts, last.gym_id, last.event_key])).toString('base64url') : null };
+}
+
+function historyCoverage(userId, links, now) {
+  return links.map((link) => {
+    const gymId = link.gym_id, sync = getSyncState(userId, gymId);
+    const disabled = gymOutbound.isOutboundBlocked(gymId, userId);
+    const state = disabled ? 'disabled' : sync?.lastError ? 'failed' : !sync?.lastSyncedAt ? 'pending'
+      : now - Date.parse(sync.lastSyncedAt) > DEFAULT_MAX_AGE_MS ? 'stale' : 'ready';
+    const first = db.db.prepare('SELECT MIN(start_ts) AS ts FROM class_history WHERE user_id = ? AND gym_id = ?').get(userId, gymId).ts;
+    return { gymId, state, lastSyncedAt: sync?.lastSyncedAt || null, earliestStoredAt: first == null ? null : new Date(first).toISOString(), limited: !!sync?.limited };
+  });
+}
+
 /** Account-level aggregate over ALL stored linked history, without list/date caps. */
 function personalStats(userId, { zone, now = Date.now(), refresh = true } = {}) {
   const links = db.getUserGymsPublic(userId);
@@ -341,18 +403,11 @@ function personalStats(userId, { zone, now = Date.now(), refresh = true } = {}) 
     ORDER BY h.start_ts, h.booking_id
   `).iterate(userId, now);
   const entries = (function* () { for (const r of rows) yield { gymId: r.gym_id, ...rowToEntry(r) }; })();
-  const coverage = links.map((link) => {
-    const gymId = link.gym_id, sync = getSyncState(userId, gymId);
-    const disabled = gymOutbound.isOutboundBlocked(gymId, userId);
-    const state = disabled ? 'disabled' : sync?.lastError ? 'failed' : !sync?.lastSyncedAt ? 'pending'
-      : now - Date.parse(sync.lastSyncedAt) > DEFAULT_MAX_AGE_MS ? 'stale' : 'ready';
-    const first = db.db.prepare('SELECT MIN(start_ts) AS ts FROM class_history WHERE user_id = ? AND gym_id = ?').get(userId, gymId).ts;
-    return { gymId, state, lastSyncedAt: sync?.lastSyncedAt || null, earliestStoredAt: first == null ? null : new Date(first).toISOString(), limited: !!sync?.limited };
-  });
+  const coverage = historyCoverage(userId, links, now);
   return aggregatePersonalHistory(entries, { zone, now, coverage });
 }
 
 module.exports = {
-  analysisZoneOf, aggregatePersonalHistory, personalStats, COUNTED_STATUSES, upsertEntries, listHistory, topInstructors, summary, getSyncState,
+  analysisZoneOf, aggregatePersonalHistory, personalStats, listAccountHistory, classForWorkout, COUNTED_STATUSES, upsertEntries, listHistory, topInstructors, summary, getSyncState,
   syncUserGym, ensureHistory, syncStale,
 };

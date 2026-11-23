@@ -569,6 +569,44 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_team_members_user ON team_members(user_id);
 
+  -- Account-wide Team poke ledger. Recipients are captured atomically at send time.
+  CREATE TABLE IF NOT EXISTS team_pokes (
+    id TEXT PRIMARY KEY, team_id TEXT NOT NULL, sender_id INTEGER NOT NULL,
+    request_key TEXT NOT NULL, day_key TEXT NOT NULL, sticker TEXT NOT NULL,
+    sender_name TEXT NOT NULL, sent_at TEXT NOT NULL, expires_at TEXT NOT NULL,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE(sender_id, request_key), UNIQUE(sender_id, day_key)
+  );
+  CREATE TABLE IF NOT EXISTS team_poke_recipients (
+    poke_id TEXT NOT NULL, user_id INTEGER NOT NULL, push_claimed INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (poke_id) REFERENCES team_pokes(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (poke_id, user_id)
+  );
+  CREATE TABLE IF NOT EXISTS team_poke_preferences (
+    team_id TEXT NOT NULL, user_id INTEGER NOT NULL, enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1)),
+    FOREIGN KEY (team_id, user_id) REFERENCES team_members(team_id, user_id) ON DELETE CASCADE,
+    PRIMARY KEY (team_id, user_id)
+  );
+
+  -- Private workout logs retain the minimal class label after a gym unlink.
+  CREATE TABLE IF NOT EXISTS workout_logs (
+    id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, gym_id TEXT NOT NULL, class_key TEXT NOT NULL, booking_id TEXT,
+    class_name TEXT NOT NULL, start_at TEXT NOT NULL, start_ts INTEGER NOT NULL, detailed INTEGER NOT NULL CHECK(detailed IN (0,1)),
+    updated_at TEXT NOT NULL, FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE(user_id, gym_id, class_key)
+  );
+  CREATE TABLE IF NOT EXISTS workout_custom_exercises (
+    id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, name TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+  CREATE TABLE IF NOT EXISTS workout_exercises (
+    workout_id TEXT NOT NULL, position INTEGER NOT NULL, exercise_id TEXT NOT NULL, exercise_name TEXT NOT NULL,
+    weight REAL, unit TEXT NOT NULL, effort INTEGER CHECK(effort IS NULL OR effort BETWEEN 0 AND 5), sets INTEGER, reps INTEGER,
+    PRIMARY KEY (workout_id,position), UNIQUE(workout_id,exercise_id),
+    FOREIGN KEY (workout_id) REFERENCES workout_logs(id) ON DELETE CASCADE
+  );
+
   -- share_json is the requester's consent, applied on approval. A blocked request keeps
   -- status 'declined' (blocked looks like declined to the requester, §5.6).
   CREATE TABLE IF NOT EXISTS team_join_requests (
@@ -732,6 +770,11 @@ function dedupePushSubscriptions() {
   } catch (_) { return 0; }
 }
 dedupePushSubscriptions();
+
+// Retain the original booking identity when a provider later fills in its event ID.
+if (!db.prepare('PRAGMA table_info(workout_logs)').all().some((col) => col.name === 'booking_id')) {
+  db.exec('ALTER TABLE workout_logs ADD COLUMN booking_id TEXT');
+}
 
 // Existing account links predate the per-account gym visibility switch.
 // Preserve their existing behavior when upgrading an established database.

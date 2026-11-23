@@ -565,4 +565,7 @@ function findDevMockGym(email) {
   return listDevMockGyms().find((g) => g.devMock.email.toLowerCase() === wanted) || null;
 }
 
-module.exports = { GYMS, validatePresentation, sanitizePresentation, setPresentation, resetPresentation, getBaselinePresentation, getGymConfig, listGyms, listEnabledGyms, listDevMockGyms, findDevMockGym };
+// Account-wide poke day policy, independent of any linked gym.
+const POKE_DAY_TIMEZONE = 'Europe/London';
+
+module.exports = { POKE_DAY_TIMEZONE, GYMS, validatePresentation, sanitizePresentation, setPresentation, resetPresentation, getBaselinePresentation, getGymConfig, listGyms, listEnabledGyms, listDevMockGyms, findDevMockGym };

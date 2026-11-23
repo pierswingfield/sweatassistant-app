@@ -67,7 +67,10 @@ export async function initTeams({ preserve = false } = {}) {
     return;
   }
   if (route.view === 'team') {
-    await renderTeamPage(el, route.teamId, { stale });
+    const returnMember = history.state?.teamReturnMember;
+    const returnMemberRef = returnMember?.teamId === route.teamId ? returnMember.memberRef : null;
+    if (returnMemberRef) nav.replaceUrl(null, { teamReturnMember: null });
+    await renderTeamPage(el, route.teamId, { stale, returnMemberRef });
     return;
   }
   await renderList(el, { stale });
@@ -181,7 +184,7 @@ function stopDashboardTimers() {
   if (dashListener) { window.removeEventListener('app-timetable-rendered', dashListener); dashListener = null; }
 }
 
-async function renderTeamPage(el, teamId, { stale }) {
+async function renderTeamPage(el, teamId, { stale, returnMemberRef }) {
   stopDashboardTimers();
   el.setAttribute('aria-busy', 'true');
   if (!el.querySelector(`.tm-team-page[data-team-id="${CSS.escape(teamId)}"]`)) el.innerHTML = loadingHtml();
@@ -232,6 +235,8 @@ async function renderTeamPage(el, teamId, { stale }) {
             ${hero.state ? `<p class="tm-hero-state">${avatarStackHtml(hero.avatars, { max: 3 })}<span>${escapeHtml(hero.state)}</span></p>` : ''}
             ${hero.sub ? `<p class="tm-muted tm-sm tm-hero-sub">${escapeHtml(hero.sub)}</p>` : ''}
           </div>
+          <div data-poke-action></div>
+          <div data-w-pokes hidden></div>
         </section>
         ${data.paused ? `<div class="tm-hidden-banner">${ICONS.hidden}<span class="tm-grow"><b>${escapeHtml(T.hiddenFromTeam)}</b><br><span class="tm-muted tm-xs">${escapeHtml(until)}</span></span><button type="button" class="tm-btn tm-btn-sm" data-unhide>${escapeHtml(T.unhide)}</button></div>` : ''}
         <section class="tm-card tm-today-w" data-w-today hidden></section>
@@ -270,8 +275,16 @@ async function renderTeamPage(el, teamId, { stale }) {
   const todayEl = el.querySelector('[data-w-today]');
   const togetherEl = el.querySelector('[data-w-together]');
   guard(todayEl, () => dash.renderTodaysWorkouts(todayEl, data, now));
+  const pokeEl = el.querySelector('[data-w-pokes]');
+  import('./team-pokes.js').then(m => {
+    if (!stale() && pokeEl.isConnected) m.mountTeamPokes(pokeEl, {
+      teamId: team.id, paused: data.paused, actionHost: el.querySelector('[data-poke-action]'),
+    });
+  });
   guard(el.querySelector('[data-w-week]'), () => dash.renderThisWeek(el.querySelector('[data-w-week]'), data, now));
   guard(el.querySelector('[data-members]'), () => dash.renderMembers(el.querySelector('[data-members]'), data, now));
+  const returningMember = returnMemberRef && data.members.find(member => member.memberRef === returnMemberRef);
+  if (returningMember) dash.openMemberProfile(returningMember, data, now);
   // D13 Team goal: Captains set or edit it from the stats card (also from Manage).
   const onEditGoal = isCaptain ? async () => {
     const { openGoalPage } = await import('./teams-manage.js');

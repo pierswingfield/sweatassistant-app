@@ -449,6 +449,11 @@ export function openMemberProfile(m, data, now = Date.now()) {
     ${upcoming.length ? `<h2 class="tm-group-title">${escapeHtml(T.profileUpcoming)}</h2><ul class="tm-list tm-plain">${upcoming.map(row).join('')}</ul>` : ''}
     ${recent.length ? `<h2 class="tm-group-title">${escapeHtml(T.profileRecent)}</h2><ul class="tm-list tm-plain">${recent.map(recentRow).join('')}</ul>` : ''}
     ${!upcoming.length && !recent.length ? `<p class="tm-muted tm-mt">${escapeHtml(T.profileNothing)}</p>` : ''}`;
+  if (!m.isMe && data.team?.id) {
+    import('./team-member-insights.js').then(module => {
+      if (!page.isClosed()) module.mountMemberInsights(page, data.team.id, m.memberRef);
+    });
+  }
   return page;
 }
 

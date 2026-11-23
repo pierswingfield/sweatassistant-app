@@ -1,6 +1,6 @@
 # Server feature contracts (local integration handoff)
 
-These routes require the Dibs account token. They are not client-wired or deployed. All responses are private/no-store. The existing gym-scoped `/api/history` remains unchanged.
+These routes require the Dibs account token and respond with private/no-store. The client uses them for account class history, Team member insights, Team pokes and workout logging. The gym-scoped `/api/history` continues to serve the existing gym-specific consumers.
 
 - `GET /api/history/all?limit=50&cursor=...&gymId=...&status=...` returns `{history, coverage, nextCursor}`. Cursors are opaque; use the returned value with the same filters. Filters apply after event deduplication and before paging. Rows are gym-qualified and include normalized class fields. Existing saved rows survive reconnect errors. A multiseat event with ambiguous attendance never asserts attendance; status precedence is unconfirmed, cancelled, late-cancel, no-show, class-cancelled, attended.
 - `GET /api/teams/:id/members/:memberRef/insights` returns `{insights}` with up to three `{key,...}` objects. Keys are `shared-instructor` (with `gymId` and `instructorId`), `shared-focus` (with a supported discipline `value`), and `shared-time` (`weekend`, `morning`, `lunch`, `evening`). Both members must share recent history and have eligible active links to each compared gym. No booking-lead inference or unreviewed class-name focus mapping is made.

@@ -13787,3 +13787,88 @@ html { -webkit-tap-highlight-color: transparent; }
 #app-helper-container .app-settings-menu-item .ui-menu-flag { margin-left: auto !important; font-size: 11px; }
 #app-helper-container .ui-email-badge { margin-left: 6px; vertical-align: middle; }
 #app-helper-container .ui-account-email { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+
+/* Account class history, workout logs, and Team stickers */
+.dibs-feature-page .tm-ovl-body { display: block; }
+.dibs-feature-page .tm-ovl-body > * + * { margin-top: 12px; }
+.dibs-fields, .dibs-action-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.dibs-fields[hidden], .dibs-pokes[hidden], .bk-view-toggle[hidden] { display: none !important; }
+.dibs-fields label { display: grid; flex: 1 1 78px; gap: 4px; font-size: 13px; min-width: 0; }
+.dibs-fields select, .dibs-fields input {
+  box-sizing: border-box; width: 100%; min-height: 40px; border: 1px solid var(--border);
+  border-radius: var(--radius-control); background: var(--surface); color: var(--text);
+  padding: 6px 8px; font: inherit; font-size: 16px;
+}
+.dibs-history-list { padding: 0; list-style: none; }
+.dibs-history-row > .tm-grow { overflow-wrap: anywhere; }
+.dibs-history-row > button { flex-shrink: 0; }
+.dibs-exercise { min-width: 0; margin: 12px 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-control); }
+.dibs-exercise > * + *, [data-suggestion]:not(:empty) { margin-top: 8px; }
+.dibs-exercise legend { font-weight: 600; padding: 0 4px; }
+.dibs-exercise-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dibs-chart { display: block; width: 100%; max-height: 240px; color: var(--accent); }
+.dibs-table { overflow-x: auto; }
+.dibs-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dibs-table :is(th, td, caption) { padding: 6px; text-align: left; }
+.dibs-table tr { border-bottom: 1px solid var(--border); }
+.dibs-effort { display: inline-flex; gap: 4px; }
+.dibs-effort::before { content: ''; width: 7px; height: 7px; margin-top: 5px; flex: 0 0 7px; border-radius: 50%; background: var(--effort); }
+.effort-0 { --effort: #399663; }
+.effort-1 { --effort: #68a65b; }
+.effort-2 { --effort: #a89332; }
+.effort-3 { --effort: #b97632; }
+.effort-4 { --effort: #b95738; }
+.effort-5 { --effort: #cb3847; }
+#app-helper-container .dibs-icon-button { display: inline-grid; place-items: center; width: 40px; min-height: 40px; padding: 0; flex: 0 0 40px; }
+.dibs-booking-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 5px; }
+#app-helper-container .bk-view-toolbar { gap: 5px; }
+#app-helper-container .bk-view-switch {
+  overflow: hidden; min-width: 0; width: max-content; margin-right: auto;
+  transform-origin: left center;
+}
+#app-helper-container .bk-view-switch:not(.is-available) { display: none; }
+#app-helper-container .bk-view-switch[inert] { width: 0; opacity: 0; padding-inline: 0; border-inline-width: 0; }
+#app-helper-container .bk-view-switch:not([inert]) { animation: bookings-view-open 160ms ease-out; }
+@keyframes bookings-view-open {
+  from { clip-path: inset(0 100% 0 0); opacity: .4; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+#app-helper-container .bk-view-switch .app-segmented-btn { padding-inline: 6px; }
+@media (max-width: 360px) {
+  #app-helper-container .bk-view-toolbar .app-share-btn { width: 36px; padding: 0; }
+  #app-helper-container .bk-view-toolbar .app-share-btn > span { display: none; }
+}
+#app-helper-container .tm-hero:has([data-poke-action]:not(:empty)) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; row-gap: 8px;
+}
+[data-w-pokes] { grid-column: 1 / -1; min-width: 0; }
+[data-home-pokes] { flex: 0 0 100%; min-width: 0; }
+[data-poke-action]:empty, [data-w-pokes]:not(:has(.dibs-sticker-tray:not(:empty), .dibs-sticker-picker:not([inert]), .dibs-poke-status:not(:empty))) { display: none; }
+#app-helper-container .home-page-header:has([data-home-pokes]:not([hidden])) { flex-wrap: wrap; row-gap: 8px; }
+.dibs-poke-bar, .dibs-sticker-tray { display: flex; align-items: center; gap: 5px; }
+.dibs-sticker-tray { flex: 1; min-width: 0; flex-wrap: wrap; }
+.dibs-sticker { position: relative; display: grid; justify-items: center; min-width: 0; gap: 1px; border: 1px solid var(--border); padding: 3px; border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; font-size: 11px; text-align: center; }
+button.dibs-sticker { cursor: pointer; }
+.dibs-sticker svg { width: 42px; height: 42px; }
+.dibs-sticker-sender { position: absolute; right: -2px; top: -3px; font-size: 9px; }
+.dibs-sticker-picker { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 180ms ease, opacity 180ms ease; }
+.dibs-sticker-picker[inert] { grid-template-rows: 0fr; opacity: 0; }
+.dibs-sticker-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 0; overflow: hidden; gap: 5px; }
+.dibs-sticker-picker:not([inert]) .dibs-sticker-grid { padding-block: 7px; }
+.dibs-sticker:hover svg, .dibs-sticker:focus-visible svg { animation: dibs-sticker-bounce 300ms ease; }
+@keyframes dibs-sticker-bounce { 45% { transform: translateY(-4px) rotate(-8deg); } }
+.dibs-poke-status:not(:empty) { margin-block: 6px; font-size: 13px; }
+.dibs-poke-preference:not(:empty) { margin-bottom: 8px; }
+[data-sticker-art="good-luck"] { --sticker-tint: #ecb948; }
+[data-sticker-art="great-sweat"] { --sticker-tint: #68c2e0; }
+[data-sticker-art="ready-for-more"] { --sticker-tint: #aa90c6; }
+[data-sticker-art="big-pump"] { --sticker-tint: #e7955c; }
+[data-sticker-art="rest-up"] { --sticker-tint: #7ba995; }
+[data-sticker-art="you-showed-up"] { --sticker-tint: #d87071; }
+.dibs-sticker { background: color-mix(in srgb, var(--sticker-tint) 13%, var(--surface)); }
+.dibs-fields select[class^="effort-"] { border-inline-start: 4px solid var(--effort); }
+@media (prefers-reduced-motion: reduce) {
+  #app-helper-container .bk-view-switch:not([inert]) { animation: none; }
+  .dibs-sticker-picker { transition: none; }
+  .dibs-sticker:hover svg, .dibs-sticker:focus-visible svg { animation: none; }
+}

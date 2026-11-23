@@ -5,6 +5,7 @@ import { personalStatsZone, personalStatsKey, renderPersonalStats } from './pers
 import { api } from '../api.js';
 import { appConfig } from '../config.js';
 import { COPY, formatCountLabel, formatCopyText } from '../copy.js';
+import { widgetLink } from './member-features.js';
 import { registerWidget, registry, mountWidget, isNoGymError, orderIds } from './widget-registry.js';
 import { renderCardSkeletons } from './loading-skeleton.js';
 import { homeTeamsOrderFor, HOME_TEAMS_ORDER, HOME_ORDER_LAST } from './home-order.js';
@@ -254,6 +255,9 @@ if (typeof window !== 'undefined') {
 }
 registerWidget({
   id: 'stats', order: 70, title: COPY.home.stats, hideOnError: true,
+  updateHeaderAction(slot) {
+    if (!slot.hasChildNodes()) slot.append(widgetLink('Workout log', () => import('./workout-log-page.js').then(m => m.openWorkoutLog())));
+  },
   cacheKeys() { return [personalStatsKey()]; },
   dataSignature(data) { const { generatedAt, ...stable } = data; return stable; },
   async load(ctx) { const data = await api.getPersonalStats(personalStatsZone()); scheduleStatsPoll(data, ctx); return data; },
@@ -265,6 +269,7 @@ registerWidget({
 // had replaced this widget with the charts above).
 registerWidget({
   id: 'attendance', order: 71, title: COPY.home.statsHistory,
+  headerAction: () => widgetLink('View all', () => import('./class-history-page.js').then(m => m.openClassHistory())),
   cacheKeys(ctx) { return uniqueGymIds(statsGyms(ctx)).map((id) => gymCacheKey('/api/attendance-totals', id)); },
   headerMeta: getHomeActivityMeta,
   async load(ctx) { return loadHomeStats(statsGyms(ctx)); },
@@ -485,6 +490,26 @@ function renderBookingDay(day) {
   return target;
 }
 
+const homePokeRefreshers = new WeakMap();
+const homeTeamNames = new Map();
+
+function paintHomePokes(header) {
+  let pokes = header.querySelector('[data-home-pokes]');
+  if (pokes) { homePokeRefreshers.get(pokes)?.(); return; }
+  pokes = document.createElement('div');
+  pokes.hidden = true;
+  pokes.setAttribute('data-home-pokes', '');
+  header.append(pokes);
+  import('./team-pokes.js').then(m => {
+    if (pokes.isConnected) homePokeRefreshers.set(pokes, m.mountTeamPokes(pokes, { teamNames: homeTeamNames }));
+  });
+}
+
+window.addEventListener('app-logout-triggered', () => {
+  homeTeamNames.clear();
+  document.querySelector('[data-home-pokes]')?.remove();
+});
+
 function paintHomeGreeting(settings) {
   const header = document.querySelector('#app-panel-home > .app-tab-header');
   if (!header) return;
@@ -497,6 +522,7 @@ function paintHomeGreeting(settings) {
     existing.querySelector('.home-greeting-avatar').alt = appConfig.appName || '';
     existing.querySelector('.home-greeting-name').textContent = greetingLine;
     header.classList.add('home-page-header');
+    paintHomePokes(header);
     return;
   }
   const greeting = document.createElement('div');
@@ -519,6 +545,7 @@ function paintHomeGreeting(settings) {
   header.replaceChildren(greeting);
   if (refresh) header.appendChild(refresh);
   header.classList.add('home-page-header');
+  paintHomePokes(header);
 }
 
 /** Count waitlisted classes that have not started yet. Unknown (null) is not zero. */
@@ -637,6 +664,8 @@ registerWidget({
     const deps = await teamsWidgetDeps();
     const res = await deps.teamsApi.list();
     const rows = deps.model.homeTeamsModel(res && res.teams, { when: deps.ui.whenOf, copy: deps.ui.T, gymName: getGymShortName, memberCountLabel: deps.ui.memberCountLabel });
+    homeTeamNames.clear();
+    (res?.teams || []).forEach(team => homeTeamNames.set(team.id, team.name));
     return { rows, deps };
   },
   dataSignature: (d) => (d ? d.rows : null),

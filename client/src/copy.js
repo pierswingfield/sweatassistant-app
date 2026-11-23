@@ -6,6 +6,12 @@ import { escapeHtml } from './escape-html.js';
 // Keep product wording here when it appears in more than one place or is part
 // of a flow that is rendered from both the SPA shell and JavaScript.
 export const COPY = Object.freeze({
+  memberFeatures: {
+    editLog: 'Edit log',
+    loadOlderClasses: 'Load older classes',
+    noWorkouts: 'No workouts logged yet.',
+    retry: 'Retry',
+  },
   about: Object.freeze({
     taglineHtml: '{appName} — your boutique fitness concierge.',
     disclaimerHtml: '{appName} gives you a one-stop-shop for finding and booking classes in your favuorute studios, all in one place:</br><ul><li>{appName} remembers your favourite spots and bikes, and books them for you automatically.<li><b>Auto-Book</b> secures your spot in class as soon as booking opens.<li><b>Auto-Upgrade</b> checks for a better spot 24/7, and upgrades you automatically.<li><b>Calendar Sync</b> keeps your Google and Apple Calendars up to date with classes as they are booked, changed or cancelled.<li><b>Flexible notifications</b> help you plan, and avoid cancellation penalties.</br><li>Works with a growing list of boutique fitness studios.',

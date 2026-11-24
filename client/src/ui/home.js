@@ -1,3 +1,4 @@
+import { homeViewLink } from './home-card.js';
 import { homeConnectionsWidget } from './home-connections.js';
 import { personalStatsZone, personalStatsKey, renderPersonalStats } from './personal-stats.js';
 // Home tab: a page of independent widgets (F-10-1).
@@ -413,15 +414,6 @@ function viewAllBookingsLabel(count) {
   if (!Number.isFinite(Number(count)) || Number(count) === 0) return COPY.home.viewAll;
   const noun = Number(count) === 1 ? 'booking' : 'bookings';
   return `View all ${count} ${noun}`;
-}
-
-function homeViewLink(label, action) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'home-view-all';
-  button.textContent = label;
-  button.addEventListener('click', action);
-  return button;
 }
 
 function viewAllBookings(ctx, count) {

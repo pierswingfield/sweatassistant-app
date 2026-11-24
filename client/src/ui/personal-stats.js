@@ -27,15 +27,23 @@ export function renderPersonalStats(el, data) {
   const charts = { busiestDays: data.patterns.weekdays, gymMix: data.patterns.gymMix, busiestTimes: data.patterns.hours || [] };
   const options = { period: C.statsLast90, emptyText: C.statsNoRecent };
   const slides = [volumeChart(data.volume.points), busiestDaysHtml(charts, options), gymMixHtml(charts, options), busiestTimesHtml(charts, options)];
-  const rail = document.createElement('div'); rail.className = 'tm-stats-carousel personal-stats-carousel'; rail.tabIndex = 0; rail.setAttribute('aria-label', C.stats);
+  appendStatsCarousel(el, slides, C.stats);
+}
+
+export function appendStatsCarousel(el, slides, label) {
+  if (!slides.length) return;
+  const rail = document.createElement('div'); rail.className = 'tm-stats-carousel personal-stats-carousel'; rail.setAttribute('aria-label', label);
+  if (slides.length > 1) rail.tabIndex = 0;
   rail.innerHTML = slides.map((html, i) => `<div class="tm-stats-slide" aria-label="${i + 1} / ${slides.length}">${html}</div>`).join('');
+  el.append(rail);
+  if (slides.length === 1) return;
   const dots = document.createElement('div'); dots.className = 'tm-dots tm-stats-dots personal-stats-dots';
-  dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="${esc(`${C.stats}, ${i + 1} / ${slides.length}`)}"${i === 0 ? ' aria-current="true"' : ''}><i class="${i === 0 ? 'is-on' : ''}"></i></button>`).join('');
+  dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="${esc(`${label}, ${i + 1} / ${slides.length}`)}"${i === 0 ? ' aria-current="true"' : ''}><i class="${i === 0 ? 'is-on' : ''}"></i></button>`).join('');
   const buttons = [...dots.querySelectorAll('button')];
   const sync = () => { const slide = rail.querySelector('.tm-stats-slide'); const step = slide ? slide.getBoundingClientRect().width + 10 : 1; const index = Math.min(buttons.length - 1, Math.max(0, Math.round(rail.scrollLeft / Math.max(1, step)))); buttons.forEach((b, i) => { b.querySelector('i').classList.toggle('is-on', i === index); if (i === index) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); };
   buttons.forEach((b, i) => b.addEventListener('click', () => { const slide = rail.children[i]; rail.scrollTo({ left: i * (slide.getBoundingClientRect().width + 10), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }));
   rail.addEventListener('scroll', sync, { passive: true });
   rail.addEventListener('keydown', e => { if (e.target === rail && ['ArrowRight', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); const current = buttons.findIndex(b => b.hasAttribute('aria-current')); buttons[Math.max(0, Math.min(buttons.length - 1, current + (e.key === 'ArrowRight' ? 1 : -1)))].click(); } });
-  el.append(rail, dots); sync();
+  el.append(dots); sync();
   if (typeof ResizeObserver !== 'undefined') { const observer = new ResizeObserver(() => { if (!rail.isConnected) observer.disconnect(); else sync(); }); observer.observe(rail); }
 }

@@ -1,3 +1,5 @@
+import { exerciseWeightChart, weightText } from './exercise-weight-chart.js';
+import { mountWorkoutStats } from './workout-stats.js';
 import { COPY } from '../copy.js';
 import { getGymShortName } from '../gym-context.js';
 import { escapeHtml } from './cards.js';
@@ -9,7 +11,6 @@ import { openExercisePicker } from './exercise-picker.js';
 
 const esc = escapeHtml;
 const efforts = ['Easy', 'Light', 'Moderate', 'Challenging', 'Very challenging', 'Hard'];
-const weightText = (weight, unit) => weight == null ? '—' : `${weight} ${unit}`;
 const effortText = (value) => `${value} · ${efforts[value]}`;
 const numberValue = (input) => input.value === '' ? null : Number(input.value);
 export function openWorkoutLog() {
@@ -17,12 +18,11 @@ export function openWorkoutLog() {
   page.body.classList.add('dibs-workout-landing');
   const recent = document.createElement('section');
   recent.className = 'tm-card';
-  const history = document.createElement('section');
-  history.className = 'tm-card';
-  history.hidden = true;
+  const stats = document.createElement('section');
+  stats.className = 'home-widget dibs-workout-stats';
   recent.innerHTML = `${teamCardHeading('Recent workouts')}<div data-recent></div>`;
-  history.innerHTML = `${teamCardHeading('Exercise history')}<div class="dibs-action-list"></div>`;
-  page.body.append(recent, history);
+  page.body.append(stats, recent);
+  mountWorkoutStats(stats, openExerciseHistory)();
   const content = recent.querySelector('[data-recent]');
   const load = async () => {
     statusMessage(content, 'Loading workouts…');
@@ -30,23 +30,16 @@ export function openWorkoutLog() {
       const { workouts } = await memberRequest('workouts');
       if (page.isClosed()) return;
       if (!workouts.length) {
-        history.hidden = true;
         statusMessage(content, COPY.memberFeatures.noWorkouts);
         return;
       }
-      const exercises = new Map();
       const list = document.createElement('ul');
       list.className = 'dibs-class-list';
       for (const workout of workouts) {
-        workout.exercises.forEach(entry => exercises.set(entry.id, entry));
         const row = document.createElement('li');
         row.append(renderLoggedClassCard(workout, { label: 'Edit log', run: () => openWorkoutEditor(workout, load) }));
         list.append(row);
       }
-      const links = [...exercises.values()].sort((a, b) => a.name.localeCompare(b.name))
-        .map(entry => widgetLink(entry.name, () => openExerciseHistory(entry)));
-      history.querySelector('.dibs-action-list').replaceChildren(...links);
-      history.hidden = !links.length;
       content.replaceChildren(list);
       hydrateHistoryInstructors(list);
     } catch (error) {
@@ -77,17 +70,93 @@ function exerciseFields(entry) {
     <input type="hidden" name="effort" value="${esc(entry.effort ?? '')}">
     <div class="dibs-effort-control">
       <div class="dibs-effort-caption"><span>Effort</span><output data-effort-description></output></div>
-      <div class="dibs-effort-scale" role="group" aria-label="Effort">
+      <div class="dibs-effort-scale">
+        <span class="dibs-effort-fill" aria-hidden="true"></span>
         <span class="dibs-effort-thumb" aria-hidden="true"></span>
-        ${efforts.slice(1).map((_, index) => {
-          const value = index + 1;
-          return `<button class="effort-${value}" data-effort="${value}" type="button" aria-label="${effortText(value)}" title="${effortText(value)}" aria-pressed="${entry.effort === value}">${value}</button>`;
-        }).join('')}
+        <div class="dibs-effort-ticks" aria-hidden="true">${efforts.slice(1).map((_, i) => `<span>${i + 1}</span>`).join('')}</div>
+        <input type="range" min="1" max="5" step="1" value="${entry.effort || 1}" aria-label="Effort for ${esc(entry.name)}">
       </div>
+      <button type="button" data-clear-effort>Clear effort</button>
     </div>
     ${entry.hint ? `<p class="tm-muted tm-sm">Previous: ${[hint.weight == null ? '' : weightText(hint.weight, hint.unit), hint.effort == null ? '' : effortText(hint.effort), hint.sets == null ? '' : `${hint.sets} sets`, hint.reps == null ? '' : `${hint.reps} reps`].filter(Boolean).map(esc).join(' · ') || 'No recorded values'}</p>` : ''}
     <div class="dibs-action-list" data-actions></div>
   </section>`;
+}
+
+function mountEffort(fields, effort) {
+  const scale = fields.querySelector('.dibs-effort-scale');
+  const slider = scale.querySelector('[type=range]');
+  const descriptor = fields.querySelector('[data-effort-description]');
+  const clear = fields.querySelector('[data-clear-effort]');
+  const paint = () => {
+    const value = effort.value;
+    scale.dataset.effortValue = value;
+    scale.style.setProperty('--effort-position', Math.max(0, Number(value) - 1));
+    descriptor.textContent = value === '0' ? 'Saved effort 0 · Easy' : value ? effortText(Number(value)) : '';
+    slider.setAttribute('aria-valuetext', descriptor.textContent || 'Unrated');
+    clear.hidden = !value;
+  };
+  const select = () => { effort.value = slider.value; paint(); };
+  slider.addEventListener('input', select);
+  // Use the visible fifths for pointer input while the native range owns keyboard and assistive input.
+  let touchStart;
+  const selectAt = event => {
+    const { left, width } = slider.getBoundingClientRect();
+    const position = (event.clientX - left) / width;
+    slider.value = Math.max(1, Math.min(5, 1 + Math.floor(position * 5)));
+    select();
+  };
+  slider.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    slider.focus({ preventScroll: true });
+    slider.setPointerCapture(event.pointerId);
+    touchStart = event.pointerType === 'touch' ? [event.clientX, event.clientY] : null;
+    if (!touchStart) selectAt(event);
+  });
+  slider.addEventListener('pointermove', event => {
+    if (!slider.hasPointerCapture(event.pointerId)) return;
+    if (touchStart) {
+      const dx = Math.abs(event.clientX - touchStart[0]);
+      const dy = Math.abs(event.clientY - touchStart[1]);
+      if (dx < 4 || dx <= dy) return;
+      touchStart = null;
+    }
+    selectAt(event);
+  });
+  slider.addEventListener('pointerup', event => {
+    if (slider.hasPointerCapture(event.pointerId)) selectAt(event);
+  });
+  slider.addEventListener('keyup', event => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' '].includes(event.key)) select();
+  });
+  slider.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
+  });
+  clear.onclick = () => { effort.value = ''; slider.value = '1'; paint(); slider.focus(); };
+  paint();
+}
+
+function mountPreviousWorkout(host, { source, exercises }, timeZone, apply) {
+  const chip = entry => `<li>${esc(entry.name)}</li>`;
+  const extra = exercises.slice(3);
+  const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone }).format(new Date(source.startAt));
+  host.innerHTML = `<section class="tm-card dibs-previous-workout">
+    <div class="tm-card-head"><h3 class="tm-card-title">Previous workouts</h3>
+      <button type="button" class="tm-btn tm-btn-pill" data-apply-previous aria-label="Add all exercises from the previous workout">Add</button></div>
+    <p><strong>${esc(source.className)}</strong> <time datetime="${esc(source.startAt)}">${esc(when)}</time></p>
+    <ul class="dibs-previous-chips">${exercises.slice(0, 3).map(chip).join('')}</ul>
+    ${extra.length ? `<div class="dibs-previous-expanded" inert><ul class="dibs-previous-chips">${extra.map(chip).join('')}</ul></div>
+      <button class="tm-btn tm-btn-ghost" type="button" data-expand-previous aria-expanded="false">Show ${extra.length} more</button>` : ''}
+  </section>`;
+  host.querySelector('[data-apply-previous]').onclick = apply;
+  const expand = host.querySelector('[data-expand-previous]');
+  if (expand) expand.onclick = () => {
+    const detail = host.querySelector('.dibs-previous-expanded');
+    detail.inert = !detail.inert;
+    expand.setAttribute('aria-expanded', String(!detail.inert));
+    expand.textContent = detail.inert ? `Show ${extra.length} more` : 'Show fewer';
+  };
 }
 
 export function openWorkoutEditor(source, onSaved) {
@@ -106,7 +175,7 @@ export function openWorkoutEditor(source, onSaved) {
         <form class="dibs-workout-form">
         <div class="tm-card"><div class="tm-sw-row"><span class="tm-grow">Log sets and reps</span>
         ${switchHtml('detailed', !!workout?.detailed, 'Log sets and reps')}</div></div>
-        <div class="dibs-action-list" data-suggestion></div><div class="dibs-logged-exercises" data-exercises></div><div data-error></div>
+        <div data-suggestion hidden></div><div class="dibs-logged-exercises" data-exercises></div><div data-error></div>
         <button type="button" class="tm-btn tm-btn-block" data-add>Add exercise</button>
         <button type="submit" hidden tabindex="-1">Save workout</button></form>`;
       hydrateHistoryInstructors(page.body);
@@ -118,7 +187,10 @@ export function openWorkoutEditor(source, onSaved) {
       const pickerState = {};
       let saving = false;
       const [save] = setFooter(page, [{ label: 'Save workout', kind: 'primary', onClick: submit }]);
-      const refreshSave = () => { save.disabled = saving || (!workout && !added.size); };
+      const refreshSave = () => {
+        save.disabled = saving || (!workout && !added.size);
+        suggestionArea.hidden = added.size > 0 || !suggestion?.exercises.length;
+      };
       const toggleDetailed = () => exercises.querySelectorAll('[data-detail]').forEach(detail => {
         detail.hidden = !detailed.checked;
         detail.querySelectorAll('input').forEach(input => { input.disabled = !detailed.checked; });
@@ -130,21 +202,7 @@ export function openWorkoutEditor(source, onSaved) {
         const fields = template.content.firstElementChild;
         fields.querySelector('[name=unit]').value = entry.unit || 'kg';
         const effort = fields.querySelector('[name=effort]');
-        const effortButtons = [...fields.querySelectorAll('[data-effort]')];
-        const scale = fields.querySelector('.dibs-effort-scale');
-        const descriptor = fields.querySelector('[data-effort-description]');
-        const paintEffort = () => {
-          const value = effort.value;
-          scale.dataset.effortValue = value;
-          if (Number(value) > 0) scale.style.setProperty('--effort-position', Number(value) - 1);
-          for (const button of effortButtons) button.setAttribute('aria-pressed', String(button.dataset.effort === value));
-          descriptor.textContent = value === '0' ? 'Saved effort 0 · Easy' : value ? effortText(Number(value)) : '';
-        };
-        for (const button of effortButtons) button.onclick = () => {
-          effort.value = effort.value === button.dataset.effort ? '' : button.dataset.effort;
-          paintEffort();
-        };
-        paintEffort();
+        mountEffort(fields, effort);
         fields.querySelector('[data-remove]').onclick = () => {
           added.delete(entry.id);
           fields.remove();
@@ -162,10 +220,12 @@ export function openWorkoutEditor(source, onSaved) {
       };
       (workout?.exercises || []).forEach(add);
       refreshSave();
-      if (suggestion?.exercises.length) suggestionArea.append(
-        widgetLink('Use my previous exercises', () => { suggestion.exercises.forEach(add); suggestionArea.replaceChildren(); form.querySelector('[data-add]').focus(); }),
-        widgetLink('Start from scratch', () => { suggestionArea.replaceChildren(); form.querySelector('[data-add]').focus(); })
-      );
+      if (suggestion?.exercises.length) {
+        mountPreviousWorkout(suggestionArea, suggestion, named.timeZone, () => {
+          suggestion.exercises.forEach(add);
+          form.querySelector('[data-add]').focus();
+        });
+      }
       detailed.onchange = toggleDetailed;
       form.querySelector('[data-add]').onclick = () => openExercisePicker(add, pickerState);
       form.onsubmit = event => { event.preventDefault(); save.click(); };
@@ -207,17 +267,6 @@ export function openWorkoutEditor(source, onSaved) {
   load();
 }
 
-function chartFor(entries, unit) {
-  const values = entries.filter(e => e.unit === unit && e.weight != null).slice().reverse();
-  if (!values.length) return '';
-  const max = Math.max(1, ...values.map(e => e.weight));
-  const points = values.map((e, index) => [values.length === 1 ? 160 : 12 + index * 296 / (values.length - 1), 104 - 88 * (e.weight / max)]);
-  return `<svg class="dibs-chart" viewBox="0 0 320 116" role="img" aria-label="Recorded exercise weights in ${unit}">
-    <path d="M12 104h296" stroke="var(--border)" fill="none"/>
-    <polyline points="${points.map(point => point.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/>
-    ${points.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3" fill="currentColor"/>`).join('')}</svg>`;
-}
-
 function openExerciseHistory(entry) {
   const page = featurePage(entry.name);
   async function load() {
@@ -233,7 +282,7 @@ function openExerciseHistory(entry) {
         <div class="tm-stat-tile"><span class="tm-stat-label">Heaviest</span><b>${heaviest.map(([unit, weight]) => esc(weightText(weight, unit))).join(' · ') || '—'}</b></div>
         <div class="tm-stat-tile"><span class="tm-stat-label">Classes</span><b>${classCount}</b></div></div>
         ${trend ? `<p class="tm-stat-delta is-up">+${esc(weightText(Number(trend.increase.toFixed(2)), trend.unit))} versus ${esc(historyDate({ startAt: trend.baselineAt }))}</p>` : ''}
-        ${heaviest.map(([unit]) => `<h2 class="tm-group-title">Weight (${esc(unit)})</h2>${chartFor(entries, unit)}`).join('')}
+        ${exerciseWeightChart(entries, latestWeight?.unit)}
         ${entries.length ? `<div class="dibs-table"><table><caption>Exercise history</caption><thead><tr><th scope="col">Class</th><th scope="col">Weight</th><th scope="col">Effort</th>${hasDetail ? '<th scope="col">Sets × reps</th>' : ''}</tr></thead>
           <tbody>${entries.map(e => `<tr><td>${esc(historyDate(e))}<br>${esc(getGymShortName(e.gymId))}</td><td>${esc(weightText(e.weight,e.unit))}</td>
           <td>${e.effort == null ? '—' : `<span class="dibs-effort effort-${e.effort}">${esc(effortText(e.effort))}</span>`}</td>

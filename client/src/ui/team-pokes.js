@@ -1,10 +1,16 @@
 import { COPY } from '../copy.js';
 import { escapeHtml } from './cards.js';
 import { stickers } from './dibs-sticker-art.js';
-import { featurePage, memberRequest, statusMessage, widgetLink } from './member-features.js';
+import { featurePage, memberRequest, widgetLink } from './member-features.js';
 import { attendeeAvatarHtml, switchHtml } from './teams-ui.js';
 
-const pokeIcon = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3c.6 5 2.7 7.1 7.7 7.7-5 .7-7.1 2.8-7.7 7.8-.7-5-2.8-7.1-7.8-7.8C8.2 10.1 10.3 8 11 3Z"/><path d="M19 14.5v5m-2.5-2.5h5M19 3v4m-2-2h4"/></svg>';
+import { showToast } from '../main.js';
+
+const pokeIcon = '<span class="dibs-poke-droplet" aria-hidden="true"></span>';
+function reportPokeError(announcement, message) {
+  announcement.textContent = message;
+  showToast(message, 'error');
+}
 const sentIcon = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
 const retryKeys = new Map();
 const pathFor = (teamId) => teamId ? `teams/${encodeURIComponent(teamId)}/pokes` : 'teams/pokes/active';
@@ -66,14 +72,12 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
   host.innerHTML = `<div class="dibs-poke-bar"><div class="dibs-sticker-tray" aria-label="Team stickers"></div>
     ${teamId && !paused ? `<button class="tm-btn dibs-icon-button" type="button" aria-label="Send a poke" title="Send a poke" aria-expanded="false" data-poke disabled>${pokeIcon}</button>` : ''}</div>
     <div class="dibs-sticker-picker" inert><div class="dibs-sticker-grid" role="group" aria-label="Poke stickers"></div></div>
-    <div class="dibs-poke-status" role="status"></div>
     <span class="u-visually-hidden" aria-live="polite" data-poke-announcement></span>`;
   const tray = host.querySelector('.dibs-sticker-tray');
   const picker = host.querySelector('.dibs-sticker-picker');
   const toggle = host.querySelector('[data-poke]');
   if (toggle && actionHost) actionHost.append(toggle);
   const grid = host.querySelector('.dibs-sticker-grid');
-  const status = host.querySelector('.dibs-poke-status');
   const announcement = host.querySelector('[data-poke-announcement]');
   const path = pathFor(teamId);
   const keyScope = JSON.stringify([localStorage.getItem('appUserId'), teamId]);
@@ -82,7 +86,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
   let timer;
   let sending = false;
   let revision = 0;
-  const announce = message => { status.textContent = message; };
+  const announce = message => reportPokeError(announcement, message);
   const closePicker = () => {
     if (picker.contains(document.activeElement)) toggle?.focus();
     picker.inert = true;
@@ -108,7 +112,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
   const load = async () => {
     const request = ++revision;
     try {
-      const data = await memberRequest(path);
+      const data = await memberRequest(path, { quiet: true });
       if (request !== revision || !host.isConnected) return;
       rows = data.pokes;
       usedUntil = data.used ? Date.parse(data.nextAvailableAt) : 0;
@@ -142,7 +146,6 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
       retryKeys.set(keyScope, operation);
       sending = true;
       grid.setAttribute('aria-busy', 'true');
-      announce('');
       announcement.textContent = COPY.memberFeatures.sendingPoke;
       try {
         ++revision;
@@ -197,26 +200,32 @@ export function mountPokeAlerts(host, teamId) {
   const base = `teams/${encodeURIComponent(teamId)}`;
   const load = async () => {
     try {
-      const data = await memberRequest(`${base}/pokes`);
+      const data = await memberRequest(`${base}/pokes`, { quiet: true });
       if (!host.isConnected) return;
       host.innerHTML = `<div class="tm-sw-row"><div class="tm-grow"><div class="tm-t">Poke push alerts</div>
         <div class="tm-d">Notify me when someone pokes this Team.</div></div>
-        ${switchHtml('poke-alerts', data.alertsEnabled, 'Poke push alerts')}</div><div data-poke-status role="status"></div>`;
+        ${switchHtml('poke-alerts', data.alertsEnabled, 'Poke push alerts')}</div><span class="u-visually-hidden" aria-live="polite" data-poke-status></span>`;
       const input = host.querySelector('input');
       const status = host.querySelector('[data-poke-status]');
       input.onchange = async () => {
         input.disabled = true;
         status.textContent = '';
         try {
-          const result = await memberRequest(`${base}/poke-alerts`, { method: 'PUT', body: { enabled: input.checked } });
+          const result = await memberRequest(`${base}/poke-alerts`, { method: 'PUT', body: { enabled: input.checked }, quiet: true });
           input.checked = result.enabled;
         } catch (error) {
           input.checked = !input.checked;
-          status.textContent = error.message;
+          reportPokeError(status, error.message);
         } finally { input.disabled = false; }
       };
     } catch (error) {
-      if (host.isConnected) statusMessage(host, error.message, load);
+      if (host.isConnected) {
+        const announcement = document.createElement('span');
+        announcement.className = 'u-visually-hidden';
+        announcement.setAttribute('role', 'status');
+        host.replaceChildren(announcement, widgetLink('Retry poke settings', load));
+        reportPokeError(announcement, error.message);
+      }
     }
   };
   load();

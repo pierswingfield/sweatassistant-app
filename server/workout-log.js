@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const { db } = require('./db');
 const history = require('./class-history');
-const catalog = require('./data/exercises.json');
+const catalog = require('./exercise-catalog/exercises.json');
 const catalogById = new Map(catalog.map(e => [e.id, e]));
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const norm = s => String(s || '').trim().toLocaleLowerCase('en').replace(/\s+/g, ' ');

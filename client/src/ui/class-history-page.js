@@ -2,6 +2,7 @@ import { COPY } from '../copy.js';
 import { DateTime } from 'luxon';
 import { getGymShortName } from '../gym-context.js';
 import { disciplineTag, escapeHtml, gymSquareChip } from './cards.js';
+import { renderHomeFavouriteCard } from './home.js';
 import { instructorAvatar } from './tooltips.js';
 import { loadMetadata } from './timetable.js';
 import { featurePage, memberRequest, statusMessage } from './member-features.js';
@@ -44,16 +45,37 @@ export function historyClassCard(row, { header = false, status = false } = {}) {
 }
 
 export function hydrateHistoryInstructors(host) {
-  const pendingAvatars = host.querySelectorAll('.dibs-instructor-avatar:not(:has(img))');
+  const pendingAvatars = host.querySelectorAll('.dibs-instructor-avatar:not(:has(img)), .dibs-class-list .home-favourite-initial[data-gym-id]');
   if (!pendingAvatars.length) return;
   loadMetadata(false, { quiet: true }).then(() => {
     for (const avatar of pendingAvatars) {
       if (!avatar.isConnected || avatar.querySelector('img')) continue;
       const name = avatar.nextElementSibling?.textContent;
-      const photo = instructorAvatar(name, avatar.dataset.gymId, null, { size: 36, lazy: true });
-      if (photo) avatar.insertAdjacentHTML('beforeend', photo);
+      const native = avatar.classList.contains('home-favourite-initial');
+      const photo = instructorAvatar(name, avatar.dataset.gymId, null, native
+        ? { size: 128, lazy: true, cls: 'home-favourite-avatar' }
+        : { size: 36, lazy: true });
+      if (photo) avatar.insertAdjacentHTML(native ? 'afterend' : 'beforeend', photo);
+      if (photo && native) avatar.remove();
     }
   });
+}
+
+export function renderLoggedClassCard(row, { label, run, showStatus = false }) {
+  const event = {
+    gymId: row.gymId, name: row.className || row.name, discipline: row.discipline,
+    startAt: row.startAt, timeZone: row.timeZone,
+    instructors: row.instructorName ? [{ name: row.instructorName, thumbUrl: row.instructorPhoto }] : [],
+  };
+  const detail = [showStatus ? statuses[row.status] : null, row.locationName].filter(Boolean).join(' · ');
+  const dateLabel = historyDate(row);
+  const title = `${label}: ${event.name || 'Class'}, ${dateLabel}`;
+  const card = renderHomeFavouriteCard(event, () => ({ label, variant: 'success', title, run }), null, {
+    dateLabel, status: { kind: 'unknown', label: detail },
+  });
+  const initial = card.querySelector('.home-favourite-initial');
+  if (initial && row.instructorName) initial.dataset.gymId = row.gymId;
+  return card;
 }
 
 export function openClassHistory({ pickClass = false, onSaved } = {}) {
@@ -65,7 +87,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
   page.body.innerHTML = `<div class="dibs-fields dibs-history-filters">
     <label>Gym<select data-gym>${option('', 'All gyms')}</select></label>
     <label>Status<select data-status>${option('', pickClass ? 'All eligible classes' : 'All statuses')}${statusOptions}</select></label>
-    </div><div data-coverage></div><ul class="tm-list dibs-history-list"></ul><div data-loading></div>`;
+    </div><div data-coverage></div><ul class="${pickClass ? 'dibs-class-list' : 'tm-list dibs-history-list'}"></ul><div data-loading></div>`;
   const gym = page.body.querySelector('[data-gym]');
   const status = page.body.querySelector('[data-status]');
   if (pickClass) status.value = 'attended';
@@ -114,13 +136,20 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
       }));
       data.history.filter(row => !pickClass || eligible(row)).forEach(row => {
         const li = document.createElement('li');
+        if (pickClass) {
+          li.append(renderLoggedClassCard(row, {
+            label: 'Choose', showStatus: true, run: button => edit(row, button),
+          }));
+          list.append(li);
+          return;
+        }
         li.className = 'tm-li dibs-history-row';
         li.innerHTML = historyClassCard(row, { status: true });
         if (eligible(row)) {
           const button = document.createElement('button');
           button.className = 'tm-btn tm-btn-pill';
           button.type = 'button';
-          button.textContent = pickClass ? 'Choose' : logged.has(historyKey(row)) ? 'Edit log' : 'Log';
+          button.textContent = logged.has(historyKey(row)) ? 'Edit log' : 'Log';
           button.onclick = () => edit(row, button);
           li.append(button);
         }

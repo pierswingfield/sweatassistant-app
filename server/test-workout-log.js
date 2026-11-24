@@ -12,8 +12,12 @@ for (const variant of ['curtsy lunge', 'curtsey lunge', 'curtsy lunges', 'curtse
   const [entry] = logs.searchExercises(a, variant);
   assert.deepEqual([entry.id, entry.name, entry.primaryMuscle], ['Curtsy_Lunge', 'Curtsy Lunge', 'quadriceps']);
 }
+for (const variant of ['Curtsy Lunge', '  CURTSEY   LUNGES ']) {
+  assert.equal(logs.addCustomExercise(a, variant).id, 'Curtsy_Lunge');
+}
+assert.equal(logs.searchExercises(a).length, catalog.length, 'catalog names and aliases do not create custom duplicates');
 assert.ok(logs.searchExercises(a, 'Crossover Reverse Lunge').every(entry => entry.id !== 'Curtsy_Lunge'));
-const custom=logs.addCustomExercise(a,'My private move');assert.equal(logs.addCustomExercise(a,'my private move').id,custom.id);
+const custom=logs.addCustomExercise(a,'My private move');assert.equal(logs.addCustomExercise(a,'  my   private move ').id,custom.id);
 assert.equal(logs.searchExercises(b,'My private move').length,0);
 const save=(bookingId,weight,extra={})=>logs.saveWorkout(a,{gymId:'psycle-london',bookingId,detailed:false,exercises:[{id:exercise.id,weight,effort:0},...((extra.custom)?[{id:custom.id,weight:null}]:[])]});
 const one=save('one',10,{custom:true});assert.equal(one.exercises[0].effort,0);assert.deepEqual([one.discipline,one.instructorName,one.locationName,one.timeZone],['Strength','Fixture Coach','Fixture Studio','UTC']);assert.equal(one.exercises[1].effort,null);

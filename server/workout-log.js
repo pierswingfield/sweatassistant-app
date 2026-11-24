@@ -5,19 +5,26 @@ const history = require('./class-history');
 const catalog = require('./exercise-catalog/exercises.json');
 const catalogById = new Map(catalog.map(e => [e.id, e]));
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
+const exerciseNames = exercise => [exercise.name, ...(exercise.aliases || [])];
 const norm = s => String(s || '').trim().toLocaleLowerCase('en').replace(/\s+/g, ' ');
 function searchExercises(userId, query = '') {
   const q = norm(query).slice(0,100);
   const custom = db.prepare('SELECT id,name FROM workout_custom_exercises WHERE user_id=?').all(userId).map(e=>({...e,equipment:null,custom:true}));
-  return [...custom, ...catalog].filter(e => [e.name, ...(e.aliases || [])].some(name => norm(name).includes(q)));
+  return [...custom, ...catalog].filter(e => exerciseNames(e).some(name => norm(name).includes(q)));
 }
 function addCustomExercise(userId, name) {
   if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 || /[\x00-\x1f]/.test(name)) fail('Invalid exercise name.');
-  const clean = name.trim();
-  const prior = db.prepare('SELECT id,name FROM workout_custom_exercises WHERE user_id=?').all(userId).find(e=>norm(e.name)===norm(clean));
-  if (prior) return {...prior,custom:true};
-  const id=`custom:${crypto.randomUUID()}`; db.prepare('INSERT INTO workout_custom_exercises (id,user_id,name) VALUES (?,?,?)').run(id,userId,clean);
-  return {id,name:clean,custom:true};
+  const clean = name.trim().replace(/\s+/g, ' ');
+  return db.transaction(() => {
+    const canonical = catalog.find(e => norm(e.name) === norm(clean))
+      || catalog.find(e => (e.aliases || []).some(alias => norm(alias) === norm(clean)));
+    const prior = db.prepare('SELECT id,name FROM workout_custom_exercises WHERE user_id=?').all(userId).find(e => norm(e.name) === norm(clean));
+    if (prior) return { ...prior, custom: true };
+    if (canonical) return canonical;
+    const id = `custom:${crypto.randomUUID()}`;
+    db.prepare('INSERT INTO workout_custom_exercises (id,user_id,name) VALUES (?,?,?)').run(id,userId,clean);
+    return { id, name: clean, custom: true };
+  }).immediate();
 }
 function readWorkout(userId,id) {
   const row=db.prepare('SELECT * FROM workout_logs WHERE id=? AND user_id=?').get(id,userId);

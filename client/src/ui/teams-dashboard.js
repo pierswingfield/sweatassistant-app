@@ -17,7 +17,7 @@ import { formatInZone, deviceZone } from '../lib.js';
 import { getAllLinkedGyms, getGymShortName } from '../gym-context.js';
 import { renderHomeFavouriteCard, isDisabledLinkedGym } from './home.js';
 import {
-  T, fmt, avatarHtml, avatarStackHtml, gymStackHtml, ICONS, captainBadgeHtml, openTeamsPage,
+  T, fmt, avatarHtml, attendeeAvatarHtml, teamCardHeading, avatarStackHtml, gymStackHtml, ICONS, captainBadgeHtml, openTeamsPage,
 } from './teams-ui.js';
 import {
   sortMembers, paginate, readSortChoice, writeSortChoice, SORT_MODES, MEMBERS_PER_PAGE, relativeTime,
@@ -70,7 +70,7 @@ function attendeesHtml(c, byRef, { kinds = ['booked', 'waitlist', 'queued'] } = 
     if (!m) return '';
     const name = m.isMe ? T.you : m.name;
     const spot = String(a.spot || '');
-    return `<span class="tm-attendee">${avatarHtml(m, { size: 'xs', label: false })}<b>${escapeHtml(name)}</b>${spot ? `<span class="tm-spot-pill" title="${escapeHtml(spot)}" aria-label="${escapeHtml(spot)}">${escapeHtml(spot)}</span>` : ''}${a.kind !== 'booked' ? `<span class="tm-attendee-kind">${escapeHtml(a.kind === 'waitlist' ? T.waitlistTag : T.queuedTag)}</span>` : ''}</span>`;
+    return `<span class="tm-attendee">${attendeeAvatarHtml(m)}<b>${escapeHtml(name)}</b>${spot ? `<span class="tm-spot-pill" title="${escapeHtml(spot)}" aria-label="${escapeHtml(spot)}">${escapeHtml(spot)}</span>` : ''}${a.kind !== 'booked' ? `<span class="tm-attendee-kind">${escapeHtml(a.kind === 'waitlist' ? T.waitlistTag : T.queuedTag)}</span>` : ''}</span>`;
   }).filter(Boolean).join('');
 }
 
@@ -219,7 +219,7 @@ export function renderTodaysWorkouts(section, data, now) {
         <div class="tm-workout-details"${done && !open ? ' inert' : ''}><div class="tm-workout-details-inner"><div class="tm-attendees tm-tw-who" tabindex="0" aria-label="Attendees">${attendeesHtml(c, byRef, { kinds: ['booked'] })}</div>${done ? '<button type="button" class="tm-view-class" data-view-class>View class</button>' : ''}</div></div>
       </div></li>`;
   };
-  section.innerHTML = `<div class="tm-card-head"><h3 class="tm-card-title">${escapeHtml(T.todaysWorkouts)}</h3><span class="tm-grow"></span><span class="tm-card-meta">${escapeHtml(dateLabel)}</span></div><ul class="tm-tw-list">${rows.map(row).join('')}</ul>`;
+  section.innerHTML = `${teamCardHeading(T.todaysWorkouts, dateLabel)}<ul class="tm-tw-list">${rows.map(row).join('')}</ul>`;
   wireWorkouts(section, rows.map((r) => r.cls), now, byRef);
   return true;
 }

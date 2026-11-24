@@ -1,152 +1,98 @@
 import { COPY } from '../copy.js';
 import { getGymShortName } from '../gym-context.js';
 import { escapeHtml } from './cards.js';
-import { openClassHistory, historyClassCard, historyDate, hydrateHistoryInstructors } from './class-history-page.js';
+import { openClassHistory, historyClassCard, renderLoggedClassCard, historyDate, hydrateHistoryInstructors } from './class-history-page.js';
 import { featurePage, memberRequest, statusMessage, widgetLink } from './member-features.js';
-import { switchHtml } from './teams-ui.js';
+import { setFooter, switchHtml, teamCardHeading } from './teams-ui.js';
+import { failResult, okResult, cancelResult } from './async-button.js';
+import { openExercisePicker } from './exercise-picker.js';
 
 const esc = escapeHtml;
 const efforts = ['Easy', 'Light', 'Moderate', 'Challenging', 'Very challenging', 'Hard'];
 const weightText = (weight, unit) => weight == null ? '—' : `${weight} ${unit}`;
 const effortText = (value) => `${value} · ${efforts[value]}`;
 const numberValue = (input) => input.value === '' ? null : Number(input.value);
-const historyButton = (entry) => widgetLink(entry.name, () => openExerciseHistory(entry));
-
 export function openWorkoutLog() {
   const page = featurePage('Workout log');
-  const classes = widgetLink('Choose a class', () => openClassHistory({ pickClass: true, onSaved: load }));
-  const recent = document.createElement('div');
-  page.body.append(classes, recent);
+  page.body.classList.add('dibs-workout-landing');
+  const recent = document.createElement('section');
+  recent.className = 'tm-card';
+  const history = document.createElement('section');
+  history.className = 'tm-card';
+  history.hidden = true;
+  recent.innerHTML = `${teamCardHeading('Recent workouts')}<div data-recent></div>`;
+  history.innerHTML = `${teamCardHeading('Exercise history')}<div class="dibs-action-list"></div>`;
+  page.body.append(recent, history);
+  const content = recent.querySelector('[data-recent]');
   const load = async () => {
-    statusMessage(recent, 'Loading workouts…');
+    statusMessage(content, 'Loading workouts…');
     try {
       const { workouts } = await memberRequest('workouts');
       if (page.isClosed()) return;
-      const exercises = new Map();
-      const list = document.createElement('ul');
-      list.className = 'tm-list dibs-history-list';
-      workouts.forEach(workout => {
-        workout.exercises.forEach(entry => exercises.set(entry.id, entry));
-        const row = document.createElement('li');
-        row.className = 'tm-li dibs-history-row';
-        row.innerHTML = historyClassCard(workout);
-        row.append(widgetLink('Edit log', () => openWorkoutEditor(workout, load)));
-        list.append(row);
-      });
-      recent.innerHTML = '<h2 class="tm-group-title">Recent workouts</h2>';
       if (!workouts.length) {
-        const empty = document.createElement('p');
-        empty.className = 'tm-muted tm-sm';
-        empty.textContent = COPY.memberFeatures.noWorkouts;
-        recent.append(empty);
+        history.hidden = true;
+        statusMessage(content, COPY.memberFeatures.noWorkouts);
         return;
       }
-      const links = document.createElement('div');
-      links.className = 'dibs-action-list';
-      links.append(...[...exercises.values()].sort((a,b) => a.name.localeCompare(b.name)).map(historyButton));
-      recent.append(list, Object.assign(document.createElement('h2'), { className: 'tm-group-title', textContent: 'Exercise history' }), links);
+      const exercises = new Map();
+      const list = document.createElement('ul');
+      list.className = 'dibs-class-list';
+      for (const workout of workouts) {
+        workout.exercises.forEach(entry => exercises.set(entry.id, entry));
+        const row = document.createElement('li');
+        row.append(renderLoggedClassCard(workout, { label: 'Edit log', run: () => openWorkoutEditor(workout, load) }));
+        list.append(row);
+      }
+      const links = [...exercises.values()].sort((a, b) => a.name.localeCompare(b.name))
+        .map(entry => widgetLink(entry.name, () => openExerciseHistory(entry)));
+      history.querySelector('.dibs-action-list').replaceChildren(...links);
+      history.hidden = !links.length;
+      content.replaceChildren(list);
       hydrateHistoryInstructors(list);
     } catch (error) {
-      if (!page.isClosed()) statusMessage(recent, error.message, load);
+      if (!page.isClosed()) statusMessage(content, error.message, load);
     }
   };
+  setFooter(page, [{ label: 'Choose a class', kind: 'primary', onClick: () => {
+    openClassHistory({ pickClass: true, onSaved: load });
+    return cancelResult();
+  } }]);
   load();
-}
-
-function openExercisePicker(onAdd) {
-  let timer;
-  let pending;
-  const page = featurePage('Add exercise', () => { clearTimeout(timer); pending?.abort(); });
-  page.body.innerHTML = `<div class="dibs-fields"><label>Search exercises<input type="search" maxlength="100"></label></div>
-    <div data-results></div><div data-custom></div>`;
-  const input = page.body.querySelector('input');
-  const results = page.body.querySelector('[data-results]');
-  const custom = page.body.querySelector('[data-custom]');
-  async function search() {
-    pending?.abort();
-    const controller = new AbortController();
-    pending = controller;
-    const q = input.value.trim();
-    statusMessage(results, 'Searching exercises…');
-    custom.replaceChildren();
-    try {
-      const { exercises } = await memberRequest('exercises', { query: { q }, signal: controller.signal });
-      if (controller.signal.aborted) return;
-      const byMuscle = new Map();
-      const ordered = [...exercises].sort((a, b) => a.name.localeCompare(b.name));
-      for (const entry of ordered) {
-        const muscle = entry.custom ? 'Your exercises' : entry.primaryMuscle || 'Other exercises';
-        if (!byMuscle.has(muscle)) byMuscle.set(muscle, []);
-        byMuscle.get(muscle).push(entry);
-      }
-      results.replaceChildren(...[...byMuscle].sort(([a], [b]) => a.localeCompare(b)).map(([muscle, entries]) => {
-        const category = document.createElement('section');
-        const title = document.createElement('h2');
-        title.className = 'tm-group-title';
-        title.textContent = muscle.charAt(0).toUpperCase() + muscle.slice(1);
-        category.className = 'dibs-exercise-category';
-        category.append(title, ...entries.map(entry => widgetLink(entry.name, () => { onAdd(entry); page.close(); })));
-        return category;
-      }));
-      if (!exercises.length) statusMessage(results, 'No matching exercises.');
-      if (q && !exercises.some(e => [e.name, ...(e.aliases || [])].some(name => name.toLowerCase() === q.toLowerCase().replace(/\s+/g, ' ')))) {
-        const add = widgetLink(`Create “${q}”`, async () => {
-          add.disabled = true;
-          try {
-            const entry = await memberRequest('exercises/custom', { method: 'POST', body: { name: q } });
-            if (!page.isClosed()) { onAdd(entry); page.close(); }
-          } catch (error) {
-            if (!page.isClosed()) statusMessage(custom, error.message, search);
-          }
-        });
-        custom.append(add);
-      }
-    } catch (error) {
-      if (!controller.signal.aborted) statusMessage(results, error.message, search);
-    }
-  }
-  input.oninput = () => {
-    clearTimeout(timer);
-    pending?.abort();
-    custom.replaceChildren();
-    statusMessage(results, 'Searching exercises…');
-    timer = setTimeout(search, 250);
-  };
-  search();
 }
 
 function exerciseFields(entry) {
   const hint = entry.hint || {};
   const hintAttr = (value) => value == null ? '' : `placeholder="${esc(value)}"`;
-  return `<fieldset class="dibs-exercise">
-    <legend>${esc(entry.name)}</legend>
+  return `<section class="tm-card dibs-exercise" aria-label="${esc(entry.name)}">
+    ${teamCardHeading(entry.name)}
+    <button class="tm-btn tm-btn-ghost dibs-icon-button" type="button" data-remove aria-label="Remove ${esc(entry.name)}">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
     <div class="dibs-fields dibs-exercise-controls">
       <label>Weight<input type="number" min="0" max="10000" step="any" name="weight" value="${esc(entry.weight ?? '')}" ${hintAttr(hint.weight)}></label>
       <label>Unit<select name="unit"><option value="kg">kg</option><option value="lb">lb</option></select></label>
       <label data-detail>Sets<input type="number" min="1" max="1000" name="sets" value="${esc(entry.sets ?? '')}" ${hintAttr(hint.sets)}></label>
       <label data-detail>Reps<input type="number" min="1" max="1000" name="reps" value="${esc(entry.reps ?? '')}" ${hintAttr(hint.reps)}></label>
-      <button class="tm-btn dibs-icon-button" type="button" data-remove aria-label="Remove ${esc(entry.name)}">
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      </button>
     </div>
     <input type="hidden" name="effort" value="${esc(entry.effort ?? '')}">
     <div class="dibs-effort-control">
-      <span>Effort</span>
+      <div class="dibs-effort-caption"><span>Effort</span><output data-effort-description></output></div>
       <div class="dibs-effort-scale" role="group" aria-label="Effort">
+        <span class="dibs-effort-thumb" aria-hidden="true"></span>
         ${efforts.slice(1).map((_, index) => {
           const value = index + 1;
           return `<button class="effort-${value}" data-effort="${value}" type="button" aria-label="${effortText(value)}" title="${effortText(value)}" aria-pressed="${entry.effort === value}">${value}</button>`;
         }).join('')}
       </div>
-      ${entry.effort === 0 ? '<small class="tm-muted" data-legacy-effort>Saved effort: 0</small>' : ''}
     </div>
     ${entry.hint ? `<p class="tm-muted tm-sm">Previous: ${[hint.weight == null ? '' : weightText(hint.weight, hint.unit), hint.effort == null ? '' : effortText(hint.effort), hint.sets == null ? '' : `${hint.sets} sets`, hint.reps == null ? '' : `${hint.reps} reps`].filter(Boolean).map(esc).join(' · ') || 'No recorded values'}</p>` : ''}
     <div class="dibs-action-list" data-actions></div>
-  </fieldset>`;
+  </section>`;
 }
 
 export function openWorkoutEditor(source, onSaved) {
   const page = featurePage(source.id ? 'Edit workout' : 'Log workout');
+  page.body.classList.add('dibs-workout-editor');
   async function load() {
     statusMessage(page.body, 'Loading workout…');
     try {
@@ -157,18 +103,22 @@ export function openWorkoutEditor(source, onSaved) {
       page.setTitle(workout ? 'Edit workout' : 'Log workout');
       const named = { ...workout, ...source };
       page.body.innerHTML = `<div class="dibs-workout-class">${historyClassCard(named, { header: true })}</div>
-        <form><div class="tm-sw-row"><span class="tm-grow">Log sets and reps</span>
-        ${switchHtml('detailed', !!workout?.detailed, 'Log sets and reps')}</div>
-        <div data-suggestion></div><div data-exercises></div><div data-error></div>
-        <div class="dibs-action-list"><button type="button" class="tm-btn" data-add>Add exercise</button>
-        <button type="submit" class="tm-btn tm-btn-primary">Save workout</button></div></form>`;
+        <form class="dibs-workout-form">
+        <div class="tm-card"><div class="tm-sw-row"><span class="tm-grow">Log sets and reps</span>
+        ${switchHtml('detailed', !!workout?.detailed, 'Log sets and reps')}</div></div>
+        <div class="dibs-action-list" data-suggestion></div><div class="dibs-logged-exercises" data-exercises></div><div data-error></div>
+        <button type="button" class="tm-btn tm-btn-block" data-add>Add exercise</button>
+        <button type="submit" hidden tabindex="-1">Save workout</button></form>`;
       hydrateHistoryInstructors(page.body);
       const form = page.body.querySelector('form');
       const detailed = form.querySelector('[data-share-key="detailed"]');
       const exercises = form.querySelector('[data-exercises]');
       const suggestionArea = form.querySelector('[data-suggestion]');
       const added = new Map();
-      const save = form.querySelector('[type=submit]');
+      const pickerState = {};
+      let saving = false;
+      const [save] = setFooter(page, [{ label: 'Save workout', kind: 'primary', onClick: submit }]);
+      const refreshSave = () => { save.disabled = saving || (!workout && !added.size); };
       const toggleDetailed = () => exercises.querySelectorAll('[data-detail]').forEach(detail => {
         detail.hidden = !detailed.checked;
         detail.querySelectorAll('input').forEach(input => { input.disabled = !detailed.checked; });
@@ -181,15 +131,24 @@ export function openWorkoutEditor(source, onSaved) {
         fields.querySelector('[name=unit]').value = entry.unit || 'kg';
         const effort = fields.querySelector('[name=effort]');
         const effortButtons = [...fields.querySelectorAll('[data-effort]')];
+        const scale = fields.querySelector('.dibs-effort-scale');
+        const descriptor = fields.querySelector('[data-effort-description]');
+        const paintEffort = () => {
+          const value = effort.value;
+          scale.dataset.effortValue = value;
+          if (Number(value) > 0) scale.style.setProperty('--effort-position', Number(value) - 1);
+          for (const button of effortButtons) button.setAttribute('aria-pressed', String(button.dataset.effort === value));
+          descriptor.textContent = value === '0' ? 'Saved effort 0 · Easy' : value ? effortText(Number(value)) : '';
+        };
         for (const button of effortButtons) button.onclick = () => {
           effort.value = effort.value === button.dataset.effort ? '' : button.dataset.effort;
-          for (const item of effortButtons) item.setAttribute('aria-pressed', String(item.dataset.effort === effort.value));
-          fields.querySelector('[data-legacy-effort]')?.remove();
+          paintEffort();
         };
+        paintEffort();
         fields.querySelector('[data-remove]').onclick = () => {
           added.delete(entry.id);
           fields.remove();
-          save.disabled = !workout && !added.size;
+          refreshSave();
           form.querySelector('[data-add]').focus();
         };
         if (workout?.exercises.some(e => e.id === entry.id)) {
@@ -198,21 +157,24 @@ export function openWorkoutEditor(source, onSaved) {
         }
         added.set(entry.id, fields);
         exercises.append(fields);
-        save.disabled = false;
+        refreshSave();
         toggleDetailed();
       };
       (workout?.exercises || []).forEach(add);
-      save.disabled = !workout && !added.size;
+      refreshSave();
       if (suggestion?.exercises.length) suggestionArea.append(
         widgetLink('Use my previous exercises', () => { suggestion.exercises.forEach(add); suggestionArea.replaceChildren(); form.querySelector('[data-add]').focus(); }),
         widgetLink('Start from scratch', () => { suggestionArea.replaceChildren(); form.querySelector('[data-add]').focus(); })
       );
       detailed.onchange = toggleDetailed;
-      form.querySelector('[data-add]').onclick = () => openExercisePicker(add);
-      form.onsubmit = async event => {
-        event.preventDefault();
-        if (save.disabled) return;
-        save.disabled = true;
+      form.querySelector('[data-add]').onclick = () => openExercisePicker(add, pickerState);
+      form.onsubmit = event => { event.preventDefault(); save.click(); };
+      async function submit() {
+        if (saving || (!workout && !added.size) || !form.reportValidity()) return cancelResult();
+        saving = true;
+        form.inert = true;
+        refreshSave();
+        form.querySelector('[data-error]').replaceChildren();
         const identity = workout ? { id: workout.id } : { gymId: source.gymId, bookingId: source.bookingId };
         const payload = Array.from(added, ([id, fields]) => ({
           id, unit: fields.querySelector('[name=unit]').value,
@@ -224,11 +186,20 @@ export function openWorkoutEditor(source, onSaved) {
         try {
           const saved = await memberRequest('workouts', { method: 'POST', body: { ...identity, detailed: detailed.checked, exercises: payload } });
           if (!page.isClosed()) { onSaved?.(saved); page.close(); }
+          return okResult();
         } catch (error) {
-          if (!page.isClosed()) statusMessage(form.querySelector('[data-error]'), error.message);
-          save.disabled = !workout && !added.size;
+          if (!page.isClosed()) {
+            const message = form.querySelector('[data-error]');
+            statusMessage(message, error.message);
+            message.scrollIntoView({ block: 'nearest' });
+          }
+          return failResult();
+        } finally {
+          saving = false;
+          form.inert = false;
+          refreshSave();
         }
-      };
+      }
     } catch (error) {
       if (!page.isClosed()) statusMessage(page.body, error.message, load);
     }

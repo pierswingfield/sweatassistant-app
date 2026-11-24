@@ -505,7 +505,7 @@ function paintHomePokes(header) {
   pokes.setAttribute('data-home-pokes', '');
   header.append(pokes);
   import('./team-pokes.js').then(m => {
-    if (pokes.isConnected) homePokeRefreshers.set(pokes, m.mountTeamPokes(pokes, { teamNames: homeTeamNames }));
+    if (pokes.isConnected) homePokeRefreshers.set(pokes, m.mountTeamPokes(pokes, { teamNames: homeTeamNames, onTeam: openTeam }));
   });
 }
 
@@ -798,6 +798,7 @@ export function getHomeFavouriteStatus(event, now = DateTime.now(), viewingZone)
  * `options` (T-3 Teams "Classes together" reuses this card, PLAN-teams.md §5.3):
  *   extra   an element placed left of the CTA (the teammates' avatars)
  *   status  { kind, label } overriding the availability line (e.g. a class not in the loaded timetable)
+ *   dateLabel  archival date and time including its year
  */
 export function renderHomeFavouriteCard(event, primaryActionForEvent, actionGlyph = null, options = {}) {
   const zone = zoneFor(event);
@@ -837,7 +838,7 @@ export function renderHomeFavouriteCard(event, primaryActionForEvent, actionGlyp
   gym.innerHTML = gymSquareChip(event.gymId);
   const when = document.createElement('div');
   when.className = 'home-favourite-when';
-  when.textContent = `${formatted.date || (dt.isValid ? dt.toFormat('ccc d LLL') : '')} · ${formatted.timeLabel}`.trim();
+  when.textContent = options.dateLabel || `${formatted.date || (dt.isValid ? dt.toFormat('ccc d LLL') : '')} · ${formatted.timeLabel}`.trim();
   meta.append(gym, when);
   const className = document.createElement('div');
   className.className = 'home-favourite-class';

@@ -14,6 +14,17 @@ if (!fs.existsSync(dbDir)) {
 const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 
+const teamPokeSchema = (table) => `
+  -- Per-Team poke ledger. Recipients are captured atomically at send time.
+  CREATE TABLE IF NOT EXISTS ${table} (
+    id TEXT PRIMARY KEY, team_id TEXT NOT NULL, sender_id INTEGER NOT NULL,
+    request_key TEXT NOT NULL, day_key TEXT NOT NULL, sticker TEXT NOT NULL,
+    sender_name TEXT NOT NULL, sent_at TEXT NOT NULL, expires_at TEXT NOT NULL,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE(sender_id, request_key), UNIQUE(sender_id, team_id, day_key)
+  );
+`;
+
 // Initialize schema
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -569,14 +580,7 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_team_members_user ON team_members(user_id);
 
-  -- Account-wide Team poke ledger. Recipients are captured atomically at send time.
-  CREATE TABLE IF NOT EXISTS team_pokes (
-    id TEXT PRIMARY KEY, team_id TEXT NOT NULL, sender_id INTEGER NOT NULL,
-    request_key TEXT NOT NULL, day_key TEXT NOT NULL, sticker TEXT NOT NULL,
-    sender_name TEXT NOT NULL, sent_at TEXT NOT NULL, expires_at TEXT NOT NULL,
-    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
-    UNIQUE(sender_id, request_key), UNIQUE(sender_id, day_key)
-  );
+  ${teamPokeSchema('team_pokes')}
   CREATE TABLE IF NOT EXISTS team_poke_recipients (
     poke_id TEXT NOT NULL, user_id INTEGER NOT NULL, push_claimed INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (poke_id) REFERENCES team_pokes(id) ON DELETE CASCADE,
@@ -770,6 +774,30 @@ function dedupePushSubscriptions() {
   } catch (_) { return 0; }
 }
 dedupePushSubscriptions();
+
+// Rebuild the parent table without cascading deletes to its existing recipients.
+function migrateTeamPokeQuota() {
+  const foreignKeys = db.pragma('foreign_keys', { simple: true });
+  db.pragma('foreign_keys = OFF');
+  try {
+    db.transaction(() => {
+      const hasLegacyQuota = db.prepare("SELECT sql FROM sqlite_master WHERE name='team_pokes'").get().sql.includes('UNIQUE(sender_id, day_key)');
+      if (!hasLegacyQuota) return;
+      db.exec(teamPokeSchema('team_pokes_new'));
+      db.exec(`
+        INSERT INTO team_pokes_new SELECT * FROM team_pokes;
+        DROP TABLE team_pokes;
+        ALTER TABLE team_pokes_new RENAME TO team_pokes;
+      `);
+      if (db.pragma('foreign_key_check(team_poke_recipients)').length) {
+        throw new Error('Team poke quota migration left orphaned recipients');
+      }
+    }).immediate();
+  } finally {
+    db.pragma(`foreign_keys = ${foreignKeys}`);
+  }
+}
+migrateTeamPokeQuota();
 
 // Retain the original booking identity when a provider later fills in its event ID.
 if (!db.prepare('PRAGMA table_info(workout_logs)').all().some((col) => col.name === 'booking_id')) {

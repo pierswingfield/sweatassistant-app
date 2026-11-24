@@ -335,7 +335,7 @@ function classForWorkout(userId, gymId, bookingId) {
   const r = db.db.prepare(`SELECT h.* FROM class_history h JOIN user_gyms ug ON ug.user_id=h.user_id AND ug.gym_id=h.gym_id
     WHERE h.user_id=? AND h.gym_id=? AND h.booking_id=? AND h.start_ts < ?`).get(userId,gymId,bookingId,Date.now());
   if (!r) return null;
-  return { gymId:r.gym_id, bookingId:r.booking_id, classKey:r.event_id ? `e:${r.event_id}` : `b:${r.booking_id}`, name:r.class_name || 'Class', startAt:r.start_at, startTs:r.start_ts };
+  return { ...rowToEntry(r), gymId:r.gym_id, classKey:r.event_id ? `e:${r.event_id}` : `b:${r.booking_id}`, name:r.class_name || 'Class', startTs:r.start_ts };
 }
 
 /** Account-wide event history. Guest identity is not retained by the normalized store:

@@ -15,10 +15,12 @@ assert.equal(teams.activePokes(b).length,1); assert.equal(teams.activePokes(c).l
 assert.deepEqual(teams.claimPokePushes(sent.poke.id),[{userId:b,teamId:one}]); assert.deepEqual(teams.claimPokePushes(sent.poke.id),[]);
 assert.equal(teams.sendPoke(a,one,{requestKey:key,sticker:'good-luck'}).poke.id,sent.poke.id);
 assert.throws(()=>teams.sendPoke(a,two,{requestKey:key,sticker:'great-sweat'}),e=>e.code==='IDEMPOTENCY_CONFLICT');
-assert.throws(()=>teams.sendPoke(a,two,{requestKey:'abcdefghijklmnop2',sticker:'good-luck'}),e=>e.code==='POKE_DAILY_LIMIT');
+assert.equal(teams.pokeStatus(a,two).used,false);
+assert.equal(teams.sendPoke(a,two,{requestKey:'abcdefghijklmnop2',sticker:'good-luck'}).poke.teamId,two);
+assert.throws(()=>teams.sendPoke(a,one,{requestKey:'different-request',sticker:'good-luck'}),e=>e.code==='POKE_DAILY_LIMIT');
 now+=3600000; assert.equal(teams.sendPoke(a,one,{requestKey:key,sticker:'good-luck'}).repeated,true);
-const next=teams.sendPoke(a,two,{requestKey:'abcdefghijklmnop2',sticker:'good-luck'}); assert.equal(next.nextAvailableAt,'2026-03-29T23:00:00.000Z');
+const next=teams.sendPoke(a,two,{requestKey:'abcdefghijklmnop3',sticker:'good-luck'}); assert.equal(next.nextAvailableAt,'2026-03-29T23:00:00.000Z');
 now=Date.parse(sent.poke.expiresAt); assert.equal(teams.activePokes(b,one).length,0);
 teams.updateMe(b,two,{pause:'24h'}); assert.equal(teams.activePokes(b,two).length,0);
 assert.equal(db.db.pragma('integrity_check',{simple:true}),'ok');
-console.log('PASS Team pokes: atomic account/day, retry and mismatch, DST boundary, opt-in, one push claim, pause and 12-hour expiry; SQLite integrity ok');
+console.log('PASS Team pokes: atomic Team/day, retry and mismatch, DST boundary, opt-in, one push claim, pause and 12-hour expiry; SQLite integrity ok');

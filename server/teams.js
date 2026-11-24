@@ -436,7 +436,7 @@ function pokePaused(row, now) {
   const until = Date.parse(row.paused_until);
   return !Number.isFinite(until) || until > now;
 }
-function pokeShape(row) { return { id: row.id, teamId: row.team_id, sticker: row.sticker, senderName: row.sender_name, sentAt: row.sent_at, expiresAt: row.expires_at }; }
+function pokeShape(row) { return { id: row.id, teamId: row.team_id, sticker: row.sticker, senderName: row.sender_name, senderColourIndex: row.colour_index ?? null, sentAt: row.sent_at, expiresAt: row.expires_at }; }
 function sendPoke(userId, teamId, { sticker, requestKey } = {}) {
   if (typeof requestKey !== 'string' || !/^[A-Za-z0-9_-]{16,128}$/.test(requestKey)) throw invalid('Invalid request key.');
   if (!POKE_TYPES.has(sticker)) throw invalid('Invalid sticker.');
@@ -445,13 +445,13 @@ function sendPoke(userId, teamId, { sticker, requestKey } = {}) {
     const prior = db.prepare('SELECT * FROM team_pokes WHERE sender_id=? AND request_key=?').get(userId, requestKey);
     if (prior) {
       if (prior.team_id !== teamId || prior.sticker !== sticker) throw new TeamError('IDEMPOTENCY_CONFLICT', 409, 'Request key already used.');
-      const usedToday = db.prepare('SELECT 1 FROM team_pokes WHERE sender_id=? AND day_key=?').get(userId, dayKey);
-      return { poke: pokeShape(prior), nextAvailableAt: usedToday ? nextAvailableAt : new Date(now).toISOString(), repeated: true };
+      const usedToday = db.prepare('SELECT 1 FROM team_pokes WHERE sender_id=? AND team_id=? AND day_key=?').get(userId, teamId, dayKey);
+      return { poke: pokeShape({ ...prior, colour_index: db.prepare('SELECT colour_index FROM team_members WHERE team_id=? AND user_id=?').get(teamId, userId)?.colour_index }), nextAvailableAt: usedToday ? nextAvailableAt : new Date(now).toISOString(), repeated: true };
     }
     const { team, me } = requireMember(userId, teamId);
     if (pokePaused(me, now)) throw new TeamError('TEAM_PAUSED', 409, 'Unpause this Team before sending a poke.');
-    if (db.prepare('SELECT 1 FROM team_pokes WHERE sender_id=? AND day_key=?').get(userId, dayKey)) {
-      const e = new TeamError('POKE_DAILY_LIMIT', 429, 'You have already sent a poke today.'); e.nextAvailableAt = nextAvailableAt; throw e;
+    if (db.prepare('SELECT 1 FROM team_pokes WHERE sender_id=? AND team_id=? AND day_key=?').get(userId, teamId, dayKey)) {
+      const e = new TeamError('POKE_DAILY_LIMIT', 429, 'You have already poked this Team today.'); e.nextAvailableAt = nextAvailableAt; throw e;
     }
     const members = memberRows(team.id), sentAt = new Date(now).toISOString(), id = randomId(18);
     const recipients = members.filter(m => m.user_id !== userId && !pokePaused(m, now));
@@ -461,13 +461,14 @@ function sendPoke(userId, teamId, { sticker, requestKey } = {}) {
       .run(id,team.id,userId,requestKey,dayKey,sticker,senderName,sentAt,new Date(now + 12 * 3600000).toISOString());
     const add = db.prepare('INSERT INTO team_poke_recipients (poke_id,user_id) VALUES (?,?)');
     for (const m of recipients) add.run(id,m.user_id);
-    return { poke: pokeShape(db.prepare('SELECT * FROM team_pokes WHERE id=?').get(id)), nextAvailableAt, repeated: false };
+    return { poke: pokeShape({ ...db.prepare('SELECT * FROM team_pokes WHERE id=?').get(id), colour_index: me.colour_index }), nextAvailableAt, repeated: false };
   }).immediate();
 }
 function activePokes(userId, teamId = null) {
   if (teamId) requireMember(userId, teamId);
   const now = nowIso();
-  const rows = db.prepare(`SELECT p.* FROM team_pokes p JOIN team_members m ON m.team_id=p.team_id AND m.user_id=?
+  const rows = db.prepare(`SELECT p.*, sender.colour_index FROM team_pokes p JOIN team_members m ON m.team_id=p.team_id AND m.user_id=?
+    LEFT JOIN team_members sender ON sender.team_id=p.team_id AND sender.user_id=p.sender_id
     LEFT JOIN team_poke_recipients r ON r.poke_id=p.id AND r.user_id=?
     WHERE p.expires_at > ? AND (m.paused_until IS NULL OR (julianday(m.paused_until) IS NOT NULL AND julianday(m.paused_until) <= julianday(?))) AND (p.sender_id=? OR r.user_id IS NOT NULL)
       AND (? IS NULL OR p.team_id=?) ORDER BY p.sent_at DESC, p.id DESC`).all(userId,userId,now,now,userId,teamId,teamId);
@@ -476,7 +477,7 @@ function activePokes(userId, teamId = null) {
 function pokeStatus(userId, teamId) {
   const { team } = requireMember(userId, teamId);
   const now = nowFn(), { dayKey, nextAvailableAt } = pokeDay(now);
-  const used = !!db.prepare('SELECT 1 FROM team_pokes WHERE sender_id=? AND day_key=?').get(userId, dayKey);
+  const used = !!db.prepare('SELECT 1 FROM team_pokes WHERE sender_id=? AND team_id=? AND day_key=?').get(userId, teamId, dayKey);
   const pref = db.prepare('SELECT enabled FROM team_poke_preferences WHERE team_id=? AND user_id=?').get(team.id,userId);
   return { alertsEnabled: pref?.enabled === 1, used, nextAvailableAt: used ? nextAvailableAt : new Date(now).toISOString() };
 }

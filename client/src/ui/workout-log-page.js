@@ -1,7 +1,7 @@
 import { COPY } from '../copy.js';
 import { getGymShortName } from '../gym-context.js';
-import { escapeHtml, gymSquareChip } from './cards.js';
-import { openClassHistory, historyDate } from './class-history-page.js';
+import { escapeHtml } from './cards.js';
+import { openClassHistory, historyClassCard, historyDate, hydrateHistoryInstructors } from './class-history-page.js';
 import { featurePage, memberRequest, statusMessage, widgetLink } from './member-features.js';
 import { switchHtml } from './teams-ui.js';
 
@@ -29,8 +29,7 @@ export function openWorkoutLog() {
         workout.exercises.forEach(entry => exercises.set(entry.id, entry));
         const row = document.createElement('li');
         row.className = 'tm-li dibs-history-row';
-        row.innerHTML = `<span>${gymSquareChip(workout.gymId)}</span><div class="tm-grow tm-min0"><span class="tm-li-title">${esc(workout.className)}</span>
-          <span class="tm-li-sub">${esc(getGymShortName(workout.gymId))} · ${esc(historyDate(workout))}</span></div>`;
+        row.innerHTML = historyClassCard(workout);
         row.append(widgetLink('Edit log', () => openWorkoutEditor(workout, load)));
         list.append(row);
       });
@@ -46,6 +45,7 @@ export function openWorkoutLog() {
       links.className = 'dibs-action-list';
       links.append(...[...exercises.values()].sort((a,b) => a.name.localeCompare(b.name)).map(historyButton));
       recent.append(list, Object.assign(document.createElement('h2'), { className: 'tm-group-title', textContent: 'Exercise history' }), links);
+      hydrateHistoryInstructors(list);
     } catch (error) {
       if (!page.isClosed()) statusMessage(recent, error.message, load);
     }
@@ -72,10 +72,24 @@ function openExercisePicker(onAdd) {
     try {
       const { exercises } = await memberRequest('exercises', { query: { q }, signal: controller.signal });
       if (controller.signal.aborted) return;
-      results.classList.add('dibs-action-list');
-      results.replaceChildren(...exercises.map(entry => widgetLink(entry.name, () => { onAdd(entry); page.close(); })));
+      const byMuscle = new Map();
+      const ordered = [...exercises].sort((a, b) => a.name.localeCompare(b.name));
+      for (const entry of ordered) {
+        const muscle = entry.custom ? 'Your exercises' : entry.primaryMuscle || 'Other exercises';
+        if (!byMuscle.has(muscle)) byMuscle.set(muscle, []);
+        byMuscle.get(muscle).push(entry);
+      }
+      results.replaceChildren(...[...byMuscle].sort(([a], [b]) => a.localeCompare(b)).map(([muscle, entries]) => {
+        const category = document.createElement('section');
+        const title = document.createElement('h2');
+        title.className = 'tm-group-title';
+        title.textContent = muscle.charAt(0).toUpperCase() + muscle.slice(1);
+        category.className = 'dibs-exercise-category';
+        category.append(title, ...entries.map(entry => widgetLink(entry.name, () => { onAdd(entry); page.close(); })));
+        return category;
+      }));
       if (!exercises.length) statusMessage(results, 'No matching exercises.');
-      if (q && !exercises.some(e => e.name.toLowerCase() === q.toLowerCase())) {
+      if (q && !exercises.some(e => [e.name, ...(e.aliases || [])].some(name => name.toLowerCase() === q.toLowerCase().replace(/\s+/g, ' ')))) {
         const add = widgetLink(`Create “${q}”`, async () => {
           add.disabled = true;
           try {
@@ -106,17 +120,28 @@ function exerciseFields(entry) {
   const hintAttr = (value) => value == null ? '' : `placeholder="${esc(value)}"`;
   return `<fieldset class="dibs-exercise">
     <legend>${esc(entry.name)}</legend>
-    <div class="dibs-fields">
+    <div class="dibs-fields dibs-exercise-controls">
       <label>Weight<input type="number" min="0" max="10000" step="any" name="weight" value="${esc(entry.weight ?? '')}" ${hintAttr(hint.weight)}></label>
       <label>Unit<select name="unit"><option value="kg">kg</option><option value="lb">lb</option></select></label>
-      <label>Effort<select name="effort"><option value="">Unset</option>${efforts.map((_, i) => `<option value="${i}">${effortText(i)}</option>`).join('')}</select></label>
+      <label data-detail>Sets<input type="number" min="1" max="1000" name="sets" value="${esc(entry.sets ?? '')}" ${hintAttr(hint.sets)}></label>
+      <label data-detail>Reps<input type="number" min="1" max="1000" name="reps" value="${esc(entry.reps ?? '')}" ${hintAttr(hint.reps)}></label>
+      <button class="tm-btn dibs-icon-button" type="button" data-remove aria-label="Remove ${esc(entry.name)}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
     </div>
-    <div class="dibs-fields" data-detail>
-      <label>Sets<input type="number" min="1" max="1000" name="sets" value="${esc(entry.sets ?? '')}" ${hintAttr(hint.sets)}></label>
-      <label>Reps<input type="number" min="1" max="1000" name="reps" value="${esc(entry.reps ?? '')}" ${hintAttr(hint.reps)}></label>
+    <input type="hidden" name="effort" value="${esc(entry.effort ?? '')}">
+    <div class="dibs-effort-control">
+      <span>Effort</span>
+      <div class="dibs-effort-scale" role="group" aria-label="Effort">
+        ${efforts.slice(1).map((_, index) => {
+          const value = index + 1;
+          return `<button class="effort-${value}" data-effort="${value}" type="button" aria-label="${effortText(value)}" title="${effortText(value)}" aria-pressed="${entry.effort === value}">${value}</button>`;
+        }).join('')}
+      </div>
+      ${entry.effort === 0 ? '<small class="tm-muted" data-legacy-effort>Saved effort: 0</small>' : ''}
     </div>
     ${entry.hint ? `<p class="tm-muted tm-sm">Previous: ${[hint.weight == null ? '' : weightText(hint.weight, hint.unit), hint.effort == null ? '' : effortText(hint.effort), hint.sets == null ? '' : `${hint.sets} sets`, hint.reps == null ? '' : `${hint.reps} reps`].filter(Boolean).map(esc).join(' · ') || 'No recorded values'}</p>` : ''}
-    <div class="dibs-action-list" data-actions><button class="tm-btn" type="button" data-remove aria-label="Remove ${esc(entry.name)}">Remove</button></div>
+    <div class="dibs-action-list" data-actions></div>
   </fieldset>`;
 }
 
@@ -130,14 +155,14 @@ export function openWorkoutEditor(source, onSaved) {
         : await memberRequest('workouts/class', { query: { gymId: source.gymId, bookingId: source.bookingId } });
       if (page.isClosed()) return;
       page.setTitle(workout ? 'Edit workout' : 'Log workout');
-      const named = workout || source;
-      page.body.innerHTML = `<h2 class="tm-group-title">${esc(named.className || named.name)}</h2>
-        <p class="tm-muted tm-sm">${esc(getGymShortName(named.gymId))} · ${esc(historyDate(named))}</p>
+      const named = { ...workout, ...source };
+      page.body.innerHTML = `<div class="dibs-workout-class">${historyClassCard(named, { header: true })}</div>
         <form><div class="tm-sw-row"><span class="tm-grow">Log sets and reps</span>
         ${switchHtml('detailed', !!workout?.detailed, 'Log sets and reps')}</div>
         <div data-suggestion></div><div data-exercises></div><div data-error></div>
         <div class="dibs-action-list"><button type="button" class="tm-btn" data-add>Add exercise</button>
         <button type="submit" class="tm-btn tm-btn-primary">Save workout</button></div></form>`;
+      hydrateHistoryInstructors(page.body);
       const form = page.body.querySelector('form');
       const detailed = form.querySelector('[data-share-key="detailed"]');
       const exercises = form.querySelector('[data-exercises]');
@@ -155,10 +180,12 @@ export function openWorkoutEditor(source, onSaved) {
         const fields = template.content.firstElementChild;
         fields.querySelector('[name=unit]').value = entry.unit || 'kg';
         const effort = fields.querySelector('[name=effort]');
-        effort.value = entry.effort ?? '';
-        const paintEffort = () => { effort.className = effort.value === '' ? '' : `effort-${effort.value}`; };
-        effort.onchange = paintEffort;
-        paintEffort();
+        const effortButtons = [...fields.querySelectorAll('[data-effort]')];
+        for (const button of effortButtons) button.onclick = () => {
+          effort.value = effort.value === button.dataset.effort ? '' : button.dataset.effort;
+          for (const item of effortButtons) item.setAttribute('aria-pressed', String(item.dataset.effort === effort.value));
+          fields.querySelector('[data-legacy-effort]')?.remove();
+        };
         fields.querySelector('[data-remove]').onclick = () => {
           added.delete(entry.id);
           fields.remove();

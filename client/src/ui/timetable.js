@@ -882,14 +882,14 @@ function loadStoredFilters() {
 // tab (e.g. My Bookings, which needs metadata.instructors for avatar photos)
 // can ensure it's populated without waiting for the user to visit Timetable
 // first — the whole `metadata` object is otherwise only filled by that tab.
-export async function loadMetadata(force = false) {
+export async function loadMetadata(force = false, { quiet = false } = {}) {
   try {
     if (force || !metadata.locations.length || !metadata.instructors.length
         || !metadata.eventTypes.length || !metadata.studios.length) {
       // Reuse the same per-gym SWR keys as Home. Explicit refreshes invalidate
       // first; normal timetable bootstrap reads fresh metadata without network.
       if (force) await invalidateApiCache('/api/metadata');
-      const m = await api.getMetadata({ ttlMs: 300000, loading: true });
+      const m = await api.getMetadata({ ttlMs: 300000, loading: !quiet });
       metadata.locations = m.locations || [];
       metadata.instructors = m.instructors || [];
       metadata.studios = m.studios || [];
@@ -897,7 +897,7 @@ export async function loadMetadata(force = false) {
     }
   } catch (err) {
     console.error('[Timetable] Metadata load failed:', err);
-    showToast(COPY.timetable.metadataFailed, 'error');
+    if (!quiet) showToast(COPY.timetable.metadataFailed, 'error');
   }
 }
 

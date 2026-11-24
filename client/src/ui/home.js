@@ -256,7 +256,7 @@ if (typeof window !== 'undefined') {
 registerWidget({
   id: 'stats', order: 70, title: COPY.home.stats, hideOnError: true,
   updateHeaderAction(slot) {
-    if (!slot.hasChildNodes()) slot.append(widgetLink('Workout log', () => import('./workout-log-page.js').then(m => m.openWorkoutLog())));
+    if (!slot.hasChildNodes()) slot.append(homeViewLink('Workout log', () => import('./workout-log-page.js').then(m => m.openWorkoutLog())));
   },
   cacheKeys() { return [personalStatsKey()]; },
   dataSignature(data) { const { generatedAt, ...stable } = data; return stable; },
@@ -415,13 +415,17 @@ function viewAllBookingsLabel(count) {
   return `View all ${count} ${noun}`;
 }
 
-function viewAllBookings(ctx, count) {
+function homeViewLink(label, action) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'home-view-all';
-  button.textContent = viewAllBookingsLabel(count);
-  button.addEventListener('click', () => ctx.navigate('my-bookings'));
+  button.textContent = label;
+  button.addEventListener('click', action);
   return button;
+}
+
+function viewAllBookings(ctx, count) {
+  return homeViewLink(viewAllBookingsLabel(count), () => ctx.navigate('my-bookings'));
 }
 
 function updateViewAllBookings(actionSlot, count) {

@@ -1,9 +1,10 @@
+import { COPY } from '../copy.js';
 import { escapeHtml } from './cards.js';
 import { stickers } from './dibs-sticker-art.js';
 import { featurePage, memberRequest, statusMessage, widgetLink } from './member-features.js';
-import { switchHtml } from './teams-ui.js';
+import { avatarHtml, switchHtml } from './teams-ui.js';
 
-const pokeIcon = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 2v5m7-2-3 4M5 5l3 4m1 4 3-3v7l2-2c1-1 2-1 3 0l1 2v3H9l-3-4c-1-2 1-4 3-3Z"/></svg>';
+const pokeIcon = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3c.6 5 2.7 7.1 7.7 7.7-5 .7-7.1 2.8-7.7 7.8-.7-5-2.8-7.1-7.8-7.8C8.2 10.1 10.3 8 11 3Z"/><path d="M19 14.5v5m-2.5-2.5h5M19 3v4m-2-2h4"/></svg>';
 const sentIcon = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
 const retryKeys = new Map();
 const pathFor = (teamId) => teamId ? `teams/${encodeURIComponent(teamId)}/pokes` : 'teams/pokes/active';
@@ -13,14 +14,17 @@ function stickerHtml(key, sender) {
   const { name, art } = stickers[key];
   const content = `<svg aria-hidden="true" viewBox="0 0 64 64">${art}</svg><span>${escapeHtml(name)}</span>`;
   if (!sender) return `<button type="button" class="dibs-sticker" data-sticker-art="${key}" data-sticker="${key}">${content}</button>`;
-  const initials = sender.trim().split(/\s+/).slice(0,2).map(part => part[0]).join('').toUpperCase();
-  return `<span class="dibs-sticker" data-sticker-art="${key}" aria-label="${escapeHtml(`${name} from ${sender}`)}" role="img" title="${escapeHtml(sender)}">
-    ${content}<span aria-hidden="true" class="tm-av tm-av-sm tm-av-c0 dibs-sticker-sender">${escapeHtml(initials)}</span></span>`;
+  const { senderName, senderColourIndex } = sender;
+  return `<span class="dibs-sticker" data-sticker-art="${key}" aria-label="${escapeHtml(`${name} from ${senderName}`)}" role="img" title="${escapeHtml(senderName)}">
+    ${content}<span class="dibs-sticker-sender">${avatarHtml({ name: senderName, colourIndex: senderColourIndex }, { size: 'xs' })}</span></span>`;
 }
 
 function mountInbox(host, rows, teamNames) {
   const activeRows = active(rows);
-  host.innerHTML = activeRows.slice(0, 3).map(row => stickerHtml(row.sticker, row.senderName)).join('');
+  const signature = activeRows.map(row => row.id).join(',');
+  if (host.dataset.activeStickers === signature) return activeRows;
+  host.dataset.activeStickers = signature;
+  host.innerHTML = activeRows.slice(0, 3).map(row => stickerHtml(row.sticker, row)).join('');
   if (activeRows.length > 3) {
     const button = widgetLink(`+${activeRows.length - 3}`, () => {
       let timer;
@@ -28,13 +32,14 @@ function mountInbox(host, rows, teamNames) {
       const paint = () => {
         const visible = active(activeRows);
         page.body.innerHTML = visible.length ? `<ul class="tm-list">${visible.map(row => `<li class="tm-li">
-          ${stickerHtml(row.sticker, row.senderName)}<span class="tm-grow tm-min0"><span class="tm-li-title">${escapeHtml(row.senderName)}</span>
+          ${stickerHtml(row.sticker, row)}<span class="tm-grow tm-min0"><span class="tm-li-title">${escapeHtml(row.senderName)}</span>
           ${teamNames?.has(row.teamId) ? `<span class="tm-li-sub">${escapeHtml(teamNames.get(row.teamId))}</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="tm-muted">No active stickers.</p>';
         if (visible.length) timer = setTimeout(paint, Math.max(20, Math.min(...visible.map(row => Date.parse(row.expiresAt))) - Date.now()));
       };
       paint();
     });
     button.setAttribute('aria-label', `Show all ${activeRows.length} stickers`);
+    button.classList.add('dibs-sticker-overflow');
     host.append(button);
   }
   return activeRows;
@@ -46,13 +51,15 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
   host.innerHTML = `<div class="dibs-poke-bar"><div class="dibs-sticker-tray" aria-label="Team stickers"></div>
     ${teamId && !paused ? `<button class="tm-btn dibs-icon-button" type="button" aria-label="Send a poke" title="Send a poke" aria-expanded="false" data-poke disabled>${pokeIcon}</button>` : ''}</div>
     <div class="dibs-sticker-picker" inert><div class="dibs-sticker-grid" role="group" aria-label="Poke stickers"></div></div>
-    <div class="dibs-poke-status" role="status" aria-live="polite"></div>`;
+    <div class="dibs-poke-status" role="status"></div>
+    <span class="u-visually-hidden" aria-live="polite" data-poke-announcement></span>`;
   const tray = host.querySelector('.dibs-sticker-tray');
   const picker = host.querySelector('.dibs-sticker-picker');
   const toggle = host.querySelector('[data-poke]');
   if (toggle && actionHost) actionHost.append(toggle);
   const grid = host.querySelector('.dibs-sticker-grid');
   const status = host.querySelector('.dibs-poke-status');
+  const announcement = host.querySelector('[data-poke-announcement]');
   const path = pathFor(teamId);
   const keyScope = JSON.stringify([localStorage.getItem('appUserId'), teamId]);
   let rows = [];
@@ -72,8 +79,9 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
     if (toggle) {
       const used = usedUntil > Date.now() && !retryKeys.has(keyScope);
       toggle.disabled = used;
-      toggle.setAttribute('aria-label', used ? 'Daily poke used' : 'Send a poke');
-      toggle.title = used ? 'Daily poke used' : 'Send a poke';
+      toggle.classList.toggle('is-sent', used);
+      toggle.setAttribute('aria-label', used ? 'Poke sent to this Team today' : 'Send a poke');
+      toggle.title = used ? 'Poke sent to this Team today' : 'Send a poke';
       toggle.innerHTML = used ? sentIcon : pokeIcon;
       if (used) closePicker();
     }
@@ -119,7 +127,8 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
       retryKeys.set(keyScope, operation);
       sending = true;
       grid.setAttribute('aria-busy', 'true');
-      announce('Sending poke…');
+      announce('');
+      announcement.textContent = COPY.memberFeatures.sendingPoke;
       try {
         ++revision;
         const result = await memberRequest(path, { method: 'POST', body: operation, quiet: true });
@@ -129,7 +138,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
         usedUntil = Date.parse(result.nextAvailableAt) || 0;
         closePicker();
         paint();
-        announce('Poke sent.');
+        announcement.textContent = COPY.memberFeatures.pokeSent;
         window.dispatchEvent(new Event('dibs-poke-sent'));
       } catch (error) {
         if (error.status >= 400 && error.status < 500) retryKeys.delete(keyScope);
@@ -139,6 +148,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
           closePicker();
           paint();
         }
+        announcement.textContent = '';
         announce(retryKeys.has(keyScope) ? `Couldn’t confirm the poke. Tap ${stickers[sticker].name} to retry.` : error.message);
       } finally {
         sending = false;

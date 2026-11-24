@@ -1,7 +1,9 @@
 import { COPY } from '../copy.js';
 import { DateTime } from 'luxon';
 import { getGymShortName } from '../gym-context.js';
-import { escapeHtml, gymSquareChip } from './cards.js';
+import { disciplineTag, escapeHtml, gymSquareChip } from './cards.js';
+import { instructorAvatar } from './tooltips.js';
+import { loadMetadata } from './timetable.js';
 import { featurePage, memberRequest, statusMessage } from './member-features.js';
 
 const statuses = {
@@ -20,15 +22,53 @@ export function historyDate({ startAt, timeZone }) {
   return (timeZone ? date.setZone(timeZone) : date).toFormat("ccc d LLL yyyy '·' HH:mm");
 }
 
+export function historyClassCard(row, { header = false, status = false } = {}) {
+  const name = escapeHtml(row.className || row.name || 'Class');
+  const instructor = row.instructorName;
+  const photo = instructor && instructorAvatar(instructor, row.gymId, row.instructorPhoto, { size: 36, lazy: !header });
+  const title = header ? `<h2 class="tm-li-title">${name}</h2>` : `<span class="tm-li-title">${name}</span>`;
+  return `<div class="dibs-class-card">
+    <div class="dibs-class-gym">${gymSquareChip(row.gymId)}</div>
+    <div class="dibs-class-detail">
+      ${row.discipline ? disciplineTag(row.discipline) : ''}
+      ${title}
+      <span class="tm-li-sub">${escapeHtml(historyDate(row))}</span>
+      ${row.locationName ? `<span class="tm-li-sub">${escapeHtml(row.locationName)}</span>` : ''}
+      ${status ? `<span class="dibs-class-status">${escapeHtml(statuses[row.status] || '')}</span>` : ''}
+    </div>
+    ${instructor ? `<figure class="ab-card-figure dibs-class-instructor">
+      <span class="dibs-instructor-avatar" data-gym-id="${escapeHtml(row.gymId)}" aria-hidden="true">${escapeHtml(instructor.trim().slice(0, 1).toUpperCase())}${photo || ''}</span>
+      <figcaption>${escapeHtml(instructor)}</figcaption>
+    </figure>` : ''}
+  </div>`;
+}
+
+export function hydrateHistoryInstructors(host) {
+  const pendingAvatars = host.querySelectorAll('.dibs-instructor-avatar:not(:has(img))');
+  if (!pendingAvatars.length) return;
+  loadMetadata(false, { quiet: true }).then(() => {
+    for (const avatar of pendingAvatars) {
+      if (!avatar.isConnected || avatar.querySelector('img')) continue;
+      const name = avatar.nextElementSibling?.textContent;
+      const photo = instructorAvatar(name, avatar.dataset.gymId, null, { size: 36, lazy: true });
+      if (photo) avatar.insertAdjacentHTML('beforeend', photo);
+    }
+  });
+}
+
 export function openClassHistory({ pickClass = false, onSaved } = {}) {
   let pending;
   const page = featurePage(pickClass ? 'Choose a class' : 'Class history', () => pending?.abort());
-  page.body.innerHTML = `<div class="dibs-fields">
+  const statusOptions = Object.entries(statuses)
+    .filter(([id]) => !pickClass || eligible({ status: id }))
+    .map(([id, label]) => option(id, label)).join('');
+  page.body.innerHTML = `<div class="dibs-fields dibs-history-filters">
     <label>Gym<select data-gym>${option('', 'All gyms')}</select></label>
-    ${pickClass ? '' : `<label>Status<select data-status>${option('', 'All statuses')}${Object.entries(statuses).map(([id, label]) => option(id, label)).join('')}</select></label>`}
+    <label>Status<select data-status>${option('', pickClass ? 'All eligible classes' : 'All statuses')}${statusOptions}</select></label>
     </div><div data-coverage></div><ul class="tm-list dibs-history-list"></ul><div data-loading></div>`;
   const gym = page.body.querySelector('[data-gym]');
   const status = page.body.querySelector('[data-status]');
+  if (pickClass) status.value = 'attended';
   const list = page.body.querySelector('ul');
   const loading = page.body.querySelector('[data-loading]');
   const coverage = page.body.querySelector('[data-coverage]');
@@ -56,7 +96,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
     statusMessage(loading, 'Loading classes…');
     try {
       const [data, workouts] = await Promise.all([
-        memberRequest('history/all', { query: { cursor, gymId: gym.value, status: status?.value }, signal: controller.signal }),
+        memberRequest('history/all', { query: { cursor, gymId: gym.value, status: status.value }, signal: controller.signal }),
         append ? null : memberRequest('workouts', { signal: controller.signal }).catch(() => null),
       ]);
       if (controller.signal.aborted || page.isClosed()) return;
@@ -75,11 +115,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
       data.history.filter(row => !pickClass || eligible(row)).forEach(row => {
         const li = document.createElement('li');
         li.className = 'tm-li dibs-history-row';
-        li.innerHTML = `<span>${gymSquareChip(row.gymId)}</span><div class="tm-grow tm-min0">
-          <span class="tm-li-title">${escapeHtml(row.name)}</span>
-          <span class="tm-li-sub">${[getGymShortName(row.gymId), row.locationName, row.instructorName].filter(Boolean).map(escapeHtml).join(' · ')}</span>
-          <span class="tm-li-sub">${escapeHtml(historyDate(row))}</span>
-          <span class="tm-li-sub">${escapeHtml(statuses[row.status])}</span></div>`;
+        li.innerHTML = historyClassCard(row, { status: true });
         if (eligible(row)) {
           const button = document.createElement('button');
           button.className = 'tm-btn tm-btn-pill';
@@ -90,9 +126,23 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
         }
         list.append(li);
       });
+      hydrateHistoryInstructors(list);
       cursor = data.nextCursor;
       loading.replaceChildren();
-      if (!list.children.length) statusMessage(loading, cursor ? 'Keep looking in older classes.' : 'No classes match these filters.');
+      if (!list.children.length) {
+        const attendedOnly = pickClass && status.value === 'attended';
+        statusMessage(loading, attendedOnly
+          ? COPY.memberFeatures.noConfirmedAttendance
+          : cursor ? 'Keep looking in older classes.' : 'No classes match these filters.');
+        if (attendedOnly) {
+          const broaden = document.createElement('button');
+          broaden.type = 'button';
+          broaden.className = 'tm-btn';
+          broaden.textContent = COPY.memberFeatures.showUnconfirmedAttendance;
+          broaden.onclick = () => { status.value = 'unconfirmed'; load(); };
+          loading.append(broaden);
+        }
+      }
       if (cursor) {
         const older = document.createElement('button');
         older.className = 'tm-btn';
@@ -106,7 +156,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
     }
   };
   gym.onchange = () => load();
-  if (status) status.onchange = () => load();
+  status.onchange = () => load();
   load();
   return page;
 }

@@ -9,7 +9,7 @@ const norm = s => String(s || '').trim().toLocaleLowerCase('en').replace(/\s+/g,
 function searchExercises(userId, query = '') {
   const q = norm(query).slice(0,100);
   const custom = db.prepare('SELECT id,name FROM workout_custom_exercises WHERE user_id=?').all(userId).map(e=>({...e,equipment:null,custom:true}));
-  return [...custom,...catalog].filter(e=>norm(e.name).includes(q)).slice(0,100);
+  return [...custom, ...catalog].filter(e => [e.name, ...(e.aliases || [])].some(name => norm(name).includes(q)));
 }
 function addCustomExercise(userId, name) {
   if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 || /[\x00-\x1f]/.test(name)) fail('Invalid exercise name.');
@@ -23,7 +23,9 @@ function readWorkout(userId,id) {
   const row=db.prepare('SELECT * FROM workout_logs WHERE id=? AND user_id=?').get(id,userId);
   if (!row) return null;
   const exercises=db.prepare('SELECT exercise_id AS id,exercise_name AS name,weight,unit,effort,sets,reps FROM workout_exercises WHERE workout_id=? ORDER BY position').all(id);
-  return {id:row.id,gymId:row.gym_id,classKey:row.class_key,className:row.class_name,startAt:row.start_at,detailed:!!row.detailed,updatedAt:row.updated_at,exercises};
+  const details = row.booking_id ? history.classForWorkout(userId, row.gym_id, row.booking_id) : null;
+  const { discipline, instructorName, locationName, timeZone } = details || {};
+  return {id:row.id,gymId:row.gym_id,classKey:row.class_key,className:row.class_name,startAt:row.start_at,discipline,instructorName,locationName,timeZone,detailed:!!row.detailed,updatedAt:row.updated_at,exercises};
 }
 function validateEntries(userId, entries, detailed) {
   if (!Array.isArray(entries) || entries.length>100) fail('Invalid exercises.');

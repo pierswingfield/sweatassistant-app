@@ -1,13 +1,22 @@
 process.env.ENCRYPTION_KEY ||= 'a'.repeat(64); process.env.DB_PATH=':memory:';
 const assert=require('node:assert/strict');const db=require('./db');const testkit=require('./testkit');const history=require('./class-history');const logs=require('./workout-log');
 const a=testkit.createUser(db,'workout-a@test.local','enc:pw'), b=testkit.createUser(db,'workout-b@test.local','enc:pw');
-const row=(id,date)=>({bookingId:id,eventId:id,status:'unconfirmed',startAt:date,name:'Lower Body',timeZone:'UTC'});
+const row=(id,date)=>({bookingId:id,eventId:id,status:'unconfirmed',startAt:date,name:'Lower Body',timeZone:'UTC',discipline:'Strength',instructorName:'Fixture Coach',locationName:'Fixture Studio'});
 history.upsertEntries(a,'psycle-london',[row('one','2020-01-01T10:00:00Z'),row('two','2020-01-10T10:00:00Z'),row('three','2020-01-15T10:00:00Z')]);
 const exercise=logs.searchExercises(a,'squat')[0]; assert.ok(exercise);
+const catalog = logs.searchExercises(a);
+assert.equal(catalog.length, 877);
+assert.equal(new Set(catalog.map(entry => entry.id)).size, catalog.length);
+assert.ok(catalog.every(entry => entry.primaryMuscle));
+for (const variant of ['curtsy lunge', 'curtsey lunge', 'curtsy lunges', 'curtsey lunges']) {
+  const [entry] = logs.searchExercises(a, variant);
+  assert.deepEqual([entry.id, entry.name, entry.primaryMuscle], ['Curtsy_Lunge', 'Curtsy Lunge', 'quadriceps']);
+}
+assert.ok(logs.searchExercises(a, 'Crossover Reverse Lunge').every(entry => entry.id !== 'Curtsy_Lunge'));
 const custom=logs.addCustomExercise(a,'My private move');assert.equal(logs.addCustomExercise(a,'my private move').id,custom.id);
 assert.equal(logs.searchExercises(b,'My private move').length,0);
 const save=(bookingId,weight,extra={})=>logs.saveWorkout(a,{gymId:'psycle-london',bookingId,detailed:false,exercises:[{id:exercise.id,weight,effort:0},...((extra.custom)?[{id:custom.id,weight:null}]:[])]});
-const one=save('one',10,{custom:true});assert.equal(one.exercises[0].effort,0);assert.equal(one.exercises[1].effort,null);
+const one=save('one',10,{custom:true});assert.equal(one.exercises[0].effort,0);assert.deepEqual([one.discipline,one.instructorName,one.locationName,one.timeZone],['Strength','Fixture Coach','Fixture Studio','UTC']);assert.equal(one.exercises[1].effort,null);
 assert.equal(save('one',10).id,one.id);assert.equal(logs.readWorkout(b,one.id),null);
 assert.throws(()=>logs.saveWorkout(b,{gymId:'psycle-london',bookingId:'one',detailed:false,exercises:[]}),e=>e.status===404);
 assert.throws(()=>logs.saveWorkout(b,{gymId:'psycle-london',bookingId:'x',detailed:false,exercises:[{id:custom.id}]}));

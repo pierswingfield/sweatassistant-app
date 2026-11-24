@@ -339,6 +339,7 @@ export function showToast(message, type = 'info') {
   toast.addEventListener('mouseleave', () => handle?.resume());
 
   handle = getToastStack(container).show(toast, { duration: type === 'error' ? 6000 : 4000 });
+  return handle;
 }
 
 // --- DEBUG LOG TERMINAL ---

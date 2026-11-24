@@ -9,7 +9,7 @@ import { showToast } from '../main.js';
 const pokeIcon = '<span class="dibs-poke-droplet" aria-hidden="true"></span>';
 function reportPokeError(announcement, message) {
   announcement.textContent = message;
-  showToast(message, 'error');
+  return showToast(message, 'error');
 }
 const sentIcon = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
 const retryKeys = new Map();
@@ -86,7 +86,15 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
   let timer;
   let sending = false;
   let revision = 0;
-  const announce = message => reportPokeError(announcement, message);
+  let errorToast;
+  const dismissError = () => {
+    errorToast?.dismiss();
+    errorToast = undefined;
+  };
+  const announce = message => {
+    dismissError();
+    errorToast = reportPokeError(announcement, message);
+  };
   const closePicker = () => {
     if (picker.contains(document.activeElement)) toggle?.focus();
     picker.inert = true;
@@ -145,6 +153,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
       const operation = pending || { sticker, requestKey: crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('') };
       retryKeys.set(keyScope, operation);
       sending = true;
+      dismissError();
       grid.setAttribute('aria-busy', 'true');
       announcement.textContent = COPY.memberFeatures.sendingPoke;
       try {
@@ -186,6 +195,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
   window.addEventListener('app-logout-triggered', () => {
     ++revision;
     retryKeys.clear();
+    dismissError();
     clearTimeout(timer);
     listeners.abort();
     toggle?.remove();

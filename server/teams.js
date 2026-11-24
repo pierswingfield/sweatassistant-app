@@ -474,7 +474,6 @@ function sendPoke(userId, teamId, { sticker, requestKey } = {}) {
     }
     const members = memberRows(team.id), sentAt = new Date(now).toISOString(), id = randomId(18);
     const recipients = members.filter(m => m.user_id !== userId && !pokePaused(m, now));
-    if (!recipients.length) throw new TeamError('NO_POKE_RECIPIENTS', 409, 'No Team members can receive a poke right now.');
     const sender = rosterIdentities(members).get(userId);
     db.prepare('INSERT INTO team_pokes (id,team_id,sender_id,request_key,day_key,sticker,sender_name,sent_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?)')
       .run(id,team.id,userId,requestKey,dayKey,sticker,sender.name,sentAt,new Date(now + 12 * 3600000).toISOString());

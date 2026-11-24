@@ -818,6 +818,7 @@ router.post('/exercises/custom', authenticateToken, workoutRoute(req => workoutL
 router.get('/workouts', authenticateToken, readLimiter, workoutRoute(req => ({workouts:workoutLog.listWorkouts(req.userId)})));
 router.get('/workouts/class', authenticateToken, readLimiter, workoutRoute(req => workoutLog.classWorkout(req.userId,req.query.gymId,req.query.bookingId)));
 router.get('/workouts/exercises/:exerciseId', authenticateToken, readLimiter, workoutRoute(req => workoutLog.exerciseHistory(req.userId,req.params.exerciseId)));
+router.get('/workouts/exercise-stats', authenticateToken, readLimiter, workoutRoute(req => workoutLog.exerciseStats(req.userId, {gymId:req.query.gymId,focus:req.query.focus})));
 router.get('/workouts/:id', authenticateToken, readLimiter, workoutRoute(req => { const w=workoutLog.readWorkout(req.userId,req.params.id); if (!w) throw Object.assign(new Error('Workout not found.'),{status:404}); return w; }));
 router.post('/workouts', authenticateToken, workoutRoute(req => workoutLog.saveWorkout(req.userId,req.body)));
 

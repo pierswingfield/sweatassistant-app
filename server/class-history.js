@@ -47,12 +47,12 @@ function upsertEntries(userId, gymId, entries, fetchedAt = new Date().toISOStrin
   if (!gymId) throw new Error('class-history: gymId is required');
   const stmt = db.db.prepare(`
     INSERT INTO class_history
-      (user_id, gym_id, booking_id, event_id, status, start_at, start_ts, time_zone, duration_min,
+      (user_id, gym_id, booking_id, event_id, status, attendee_kind, start_at, start_ts, time_zone, duration_min,
        class_name, discipline, instructor_id, instructor_name, studio_id, studio_name,
        location_id, location_name, slot_label, spot_section, fetched_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(user_id, gym_id, booking_id) DO UPDATE SET
-      event_id = excluded.event_id, status = excluded.status, start_at = excluded.start_at,
+      event_id = excluded.event_id, status = excluded.status, attendee_kind = COALESCE(excluded.attendee_kind, class_history.attendee_kind), start_at = excluded.start_at,
       start_ts = excluded.start_ts, time_zone = excluded.time_zone, duration_min = excluded.duration_min,
       class_name = excluded.class_name, discipline = excluded.discipline,
       instructor_id = excluded.instructor_id, instructor_name = excluded.instructor_name,
@@ -66,7 +66,7 @@ function upsertEntries(userId, gymId, entries, fetchedAt = new Date().toISOStrin
     for (const e of entries) {
       const ts = Date.parse(e.startAt);
       if (!e.bookingId || !e.startAt || !Number.isFinite(ts)) continue;
-      stmt.run(userId, gymId, e.bookingId, e.eventId ?? null, e.status, e.startAt, ts, e.timeZone ?? null,
+      stmt.run(userId, gymId, e.bookingId, e.eventId ?? null, e.status, ['self','guest'].includes(e.attendeeKind) ? e.attendeeKind : null, e.startAt, ts, e.timeZone ?? null,
         e.durationMin ?? null, e.name ?? null, e.discipline ?? null, e.instructorId ?? null,
         e.instructorName ?? null, e.studioId ?? null, e.studioName ?? null, e.locationId ?? null,
         e.locationName ?? null, e.slotLabel ?? null, e.spotSection ?? null, fetchedAt);
@@ -79,7 +79,7 @@ function upsertEntries(userId, gymId, entries, fetchedAt = new Date().toISOStrin
 
 function rowToEntry(r) {
   const out = {
-    bookingId: r.booking_id, eventId: r.event_id, status: r.status, startAt: r.start_at,
+    bookingId: r.booking_id, eventId: r.event_id, status: r.status, attendeeKind: r.attendee_kind, startAt: r.start_at,
     timeZone: r.time_zone, durationMin: r.duration_min, name: r.class_name, discipline: r.discipline,
     instructorId: r.instructor_id, instructorName: r.instructor_name, studioId: r.studio_id,
     studioName: r.studio_name, locationId: r.location_id, locationName: r.location_name,
@@ -338,6 +338,30 @@ function classForWorkout(userId, gymId, bookingId) {
   return { ...rowToEntry(r), gymId:r.gym_id, classKey:r.event_id ? `e:${r.event_id}` : `b:${r.booking_id}`, name:r.class_name || 'Class', startTs:r.start_ts };
 }
 
+/** Confirmed, distinct eligible strength classes for private exercise statistics.
+ * Multiple provider bookings for one event cannot be attributed to this member, so
+ * they are excluded even if a guest row reports attendance. The 90-day boundary is
+ * a rolling duration, not a local calendar-day or a weekday-derived schedule.
+ */
+function strengthFocusHistory(userId, { now = Date.now() } = {}) {
+  const { getGymConfig } = require('./gyms.config');
+  const rows = db.db.prepare(`
+    WITH ranked AS (
+      SELECT h.*, CASE WHEN NULLIF(h.event_id,'') IS NULL THEN 'b:' || h.booking_id ELSE 'e:' || h.event_id END AS class_key,
+        COUNT(*) OVER (PARTITION BY h.gym_id, CASE WHEN NULLIF(h.event_id,'') IS NULL THEN 'b:' || h.booking_id ELSE 'e:' || h.event_id END) AS seats,
+        ROW_NUMBER() OVER (PARTITION BY h.gym_id, CASE WHEN NULLIF(h.event_id,'') IS NULL THEN 'b:' || h.booking_id ELSE 'e:' || h.event_id END ORDER BY h.booking_id) AS rank
+      FROM class_history h JOIN user_gyms ug ON ug.user_id=h.user_id AND ug.gym_id=h.gym_id
+      WHERE h.user_id=?
+    ) SELECT * FROM ranked WHERE rank=1 AND seats=1 AND status='attended' AND (attendee_kind IS NULL OR attendee_kind='self') AND start_ts>=? AND start_ts<? ORDER BY start_ts DESC,gym_id,class_key
+  `).all(userId,now-90*864e5,now);
+  return rows.flatMap(r => {
+    if (Number(r.duration_min)>0 && r.start_ts+Number(r.duration_min)*60000>now) return [];
+    const title = String(r.class_name || '').trim().toLowerCase().replace(/\s+/g,' ').replace(/\s*\((?:50|60) min\)$/, '');
+    const focus = getGymConfig(r.gym_id)?.strengthFocus?.[title];
+    return focus ? [{gymId:r.gym_id,classKey:r.class_key,bookingId:r.booking_id,focus:focus.key,label:focus.label,className:r.class_name,discipline:r.discipline || null,startAt:r.start_at,timeZone:r.time_zone || null}] : [];
+  });
+}
+
 /** Account-wide event history. Guest identity is not retained by the normalized store:
  * when duplicate seats disagree, do not attribute any attendance to the account holder.
  * A cursor names the complete descending sort key, so ties and gym-local IDs are stable.
@@ -408,6 +432,6 @@ function personalStats(userId, { zone, now = Date.now(), refresh = true } = {}) 
 }
 
 module.exports = {
-  analysisZoneOf, aggregatePersonalHistory, personalStats, listAccountHistory, classForWorkout, COUNTED_STATUSES, upsertEntries, listHistory, topInstructors, summary, getSyncState,
+  analysisZoneOf, aggregatePersonalHistory, personalStats, listAccountHistory, classForWorkout, strengthFocusHistory, COUNTED_STATUSES, upsertEntries, listHistory, topInstructors, summary, getSyncState,
   syncUserGym, ensureHistory, syncStale,
 };

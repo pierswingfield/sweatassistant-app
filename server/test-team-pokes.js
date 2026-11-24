@@ -6,7 +6,13 @@ const a=user('poke-a@test.local'),b=user('poke-b@test.local'),c=user('poke-c@tes
 const makeTeam=()=>{const t=teams.createTeam(a,{name:'Pokes',share:share.defaultShare()}); for(const u of [b,c]){const r=teams.requestJoin(u,t.inviteToken,share.defaultShare());teams.decideRequest(a,t.team.id,r.requestId,'approve');}return t.team.id;};
 db.setUserSettings(a, { firstName: 'Ana', lastName: 'Smithwick' });
 const one=makeTeam(),two=makeTeam(),key='abcdefghijklmnop';
-const solo=teams.createTeam(a,{name:'Empty'}).team.id;assert.throws(()=>teams.sendPoke(a,solo,{requestKey:'invalid-solo-key',sticker:'good-luck'}));
+const solo=teams.createTeam(a,{name:'Empty'}).team.id;const soloPoke=teams.sendPoke(a,solo,{requestKey:'invalid-solo-key',sticker:'good-luck'});assert.equal(teams.activePokes(a,solo)[0].id,soloPoke.poke.id);assert.equal(db.db.prepare('SELECT count(*) n FROM team_poke_recipients WHERE poke_id=?').get(soloPoke.poke.id).n,0);assert.deepEqual(teams.claimPokePushes(soloPoke.poke.id),[]);assert.equal(teams.sendPoke(a,solo,{requestKey:'invalid-solo-key',sticker:'good-luck'}).repeated,true);assert.throws(()=>teams.sendPoke(a,solo,{requestKey:'another-solo-key',sticker:'good-luck'}),e=>e.code==='POKE_DAILY_LIMIT');
+const allPaused=makeTeam();teams.updateMe(b,allPaused,{pause:'24h'});teams.updateMe(c,allPaused,{pause:'24h'});
+const pausedRecipients=teams.sendPoke(a,allPaused,{requestKey:'paused-recipients-key',sticker:'rest-up'});
+assert.equal(db.db.prepare('SELECT count(*) n FROM team_poke_recipients WHERE poke_id=?').get(pausedRecipients.poke.id).n,0);
+assert.deepEqual(teams.claimPokePushes(pausedRecipients.poke.id),[]);assert.equal(teams.activePokes(a,allPaused)[0].id,pausedRecipients.poke.id);
+const pausedSender=teams.createTeam(a,{name:'Paused'}).team.id;teams.updateMe(a,pausedSender,{pause:'24h'});
+assert.throws(()=>teams.sendPoke(a,pausedSender,{requestKey:'paused-sender-key',sticker:'good-luck'}),e=>e.code==='TEAM_PAUSED');
 assert.throws(()=>teams.sendPoke(a,one,{requestKey:key,sticker:'wrong'}));
 assert.equal(teams.activePokes(b).length,0);
 teams.setPokeAlerts(b,one,true); teams.updateMe(c,one,{pause:'24h'});

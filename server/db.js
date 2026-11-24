@@ -259,6 +259,7 @@ db.exec(`
     booking_id TEXT NOT NULL,
     event_id TEXT,
     status TEXT NOT NULL,
+    attendee_kind TEXT CHECK(attendee_kind IS NULL OR attendee_kind IN ('self','guest')),
     start_at TEXT NOT NULL,
     start_ts INTEGER NOT NULL,
     time_zone TEXT,
@@ -798,6 +799,11 @@ function migrateTeamPokeQuota() {
   }
 }
 migrateTeamPokeQuota();
+
+// Older history rows did not retain whether a provider identified a guest.
+if (!db.prepare('PRAGMA table_info(class_history)').all().some((col) => col.name === 'attendee_kind')) {
+  db.exec("ALTER TABLE class_history ADD COLUMN attendee_kind TEXT CHECK(attendee_kind IS NULL OR attendee_kind IN ('self','guest'))");
+}
 
 // Retain the original booking identity when a provider later fills in its event ID.
 if (!db.prepare('PRAGMA table_info(workout_logs)').all().some((col) => col.name === 'booking_id')) {

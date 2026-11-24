@@ -10,7 +10,18 @@ const norm = s => String(s || '').trim().toLocaleLowerCase('en').replace(/\s+/g,
 function searchExercises(userId, query = '') {
   const q = norm(query).slice(0,100);
   const custom = db.prepare('SELECT id,name FROM workout_custom_exercises WHERE user_id=?').all(userId).map(e=>({...e,equipment:null,custom:true}));
-  return [...custom, ...catalog].filter(e => exerciseNames(e).some(name => norm(name).includes(q)));
+  const rows = [...custom, ...catalog];
+  if (!q) return rows;
+  const score = e => {
+    const names = exerciseNames(e).map(norm);
+    if (names[0] === q) return 0;
+    if (names.slice(1).includes(q)) return 1;
+    if (names[0].startsWith(q)) return 2;
+    if (names.slice(1).some(name => name.startsWith(q))) return 3;
+    return names.some(name => name.includes(q)) ? 4 : Infinity;
+  };
+  return rows.map(e => ({ e, rank: score(e) })).filter(x => Number.isFinite(x.rank))
+    .sort((a,b) => a.rank-b.rank || a.e.name.localeCompare(b.e.name) || a.e.id.localeCompare(b.e.id)).map(x => x.e);
 }
 function addCustomExercise(userId, name) {
   if (typeof name !== 'string' || !name.trim() || name.trim().length > 100 || /[\x00-\x1f]/.test(name)) fail('Invalid exercise name.');
@@ -86,8 +97,57 @@ function classWorkout(userId,gymId,bookingId) {
   const candidates=db.prepare('SELECT id,class_name FROM workout_logs WHERE user_id=? AND gym_id=? AND start_ts<? AND start_ts>=? ORDER BY start_ts DESC,id DESC').all(userId,gymId,cls.startTs,cls.startTs-28*864e5);
   const match=candidates.find(x=>norm(x.class_name)===norm(cls.name));
   const previous=match ? readWorkout(userId,match.id) : null;
-  return {workout:null,suggestion:previous ? {exercises:previous.exercises.map(e=>({id:e.id,name:e.name,hint:{weight:e.weight,unit:e.unit,effort:e.effort,sets:e.sets,reps:e.reps}}))} : null};
+  return {workout:null,suggestion:previous ? {source:{className:previous.className,startAt:previous.startAt},exercises:previous.exercises.map(e=>({id:e.id,name:e.name,hint:{weight:e.weight,unit:e.unit,effort:e.effort,sets:e.sets,reps:e.reps}}))} : null};
 }
+/** Private all-exercise cards and confirmed, gym-configured class-focus counts. */
+function exerciseStats(userId, { gymId, focus, now = Date.now() } = {}) {
+  if ((gymId != null && typeof gymId !== 'string') || (focus != null && typeof focus !== 'string')) fail('Invalid exercise stats filter.');
+  const eligible = history.strengthFocusHistory(userId,{now});
+  const groups = new Map();
+  for (const c of eligible) {
+    const key = JSON.stringify([c.gymId,c.focus]);
+    if (!groups.has(key)) groups.set(key,{gymId:c.gymId,key:c.focus,label:c.label,className:c.className,discipline:c.discipline,startAt:c.startAt,timeZone:c.timeZone,classCount:0});
+    groups.get(key).classCount++;
+  }
+  const classFocus = [...groups.values()].sort((a,b)=>a.gymId.localeCompare(b.gymId)||a.label.localeCompare(b.label)||a.key.localeCompare(b.key));
+  const selected = eligible.filter(c=>(!gymId || c.gymId===gymId) && (!focus || c.focus===focus));
+  const byClass = new Map(selected.map(c=>[JSON.stringify([c.gymId,c.classKey]),c]));
+  const byBooking = new Map(selected.map(c=>[JSON.stringify([c.gymId,c.bookingId]),c]));
+  const filtered = !!(gymId || focus);
+  const rows = db.prepare(`SELECT l.id AS workout_id,l.gym_id,l.class_key,l.booking_id,l.start_at,l.start_ts,l.detailed,
+      e.exercise_id,e.exercise_name,e.weight,e.unit,e.effort,e.sets,e.reps
+    FROM workout_logs l JOIN workout_exercises e ON e.workout_id=l.id
+    WHERE l.user_id=? ORDER BY l.start_ts DESC,l.id DESC,e.position`).all(userId);
+  const cards = new Map(), workoutZones = new Map();
+  for (const r of rows) {
+    const cls = byClass.get(JSON.stringify([r.gym_id,r.class_key])) || (r.booking_id && byBooking.get(JSON.stringify([r.gym_id,r.booking_id])));
+    if (filtered && !cls) continue;
+    let card = cards.get(r.exercise_id);
+    if (!card) {
+      const definition = catalogById.get(r.exercise_id);
+      card={id:r.exercise_id,name:r.exercise_name,primaryMuscle:definition?.primaryMuscle || 'other',equipment:definition?.equipment || null,workoutCount:0,latestWeight:null,heaviestWeight:null,heaviestByUnit:{},points:[]};
+      cards.set(r.exercise_id,card);
+    }
+    card.workoutCount++;
+    if (r.weight == null) continue;
+    const weightKg = r.unit === 'lb' ? r.weight * 0.45359237 : r.weight;
+    const reading = {weight:r.weight,unit:r.unit,weightKg};
+    if (!card.latestWeight) card.latestWeight=reading;
+    if (!card.heaviestWeight || weightKg>card.heaviestWeight.weightKg) card.heaviestWeight=reading;
+    card.heaviestByUnit[r.unit] = Math.max(card.heaviestByUnit[r.unit] ?? -Infinity,r.weight);
+    if (r.start_ts>=now-90*864e5 && r.start_ts<now) {
+      if (!workoutZones.has(r.workout_id)) {
+        const details = cls || (r.booking_id && history.classForWorkout(userId,r.gym_id,r.booking_id));
+        workoutZones.set(r.workout_id, details?.timeZone || require('./providers/timezone').zoneOfGym(r.gym_id));
+      }
+      card.points.push({workoutId:r.workout_id,gymId:r.gym_id,startAt:r.start_at,timeZone:workoutZones.get(r.workout_id),...reading,effort:r.effort,sets:r.sets,reps:r.reps,detailed:!!r.detailed});
+    }
+  }
+  const exercises = [...cards.values()].sort((a,b)=>b.workoutCount-a.workoutCount||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+  for (const card of exercises) card.points.reverse();
+  return {days:90,asOf:new Date(now).toISOString(),classFocus,exercises};
+}
+
 function exerciseHistory(userId,id) {
   const rows=db.prepare(`SELECT l.id,l.gym_id,l.start_at,l.start_ts,l.detailed,e.weight,e.unit,e.effort,e.sets,e.reps
     FROM workout_exercises e JOIN workout_logs l ON l.id=e.workout_id WHERE l.user_id=? AND e.exercise_id=? ORDER BY l.start_ts DESC,l.id DESC`).all(userId,id);
@@ -98,4 +158,4 @@ function exerciseHistory(userId,id) {
     classCount:rows.length, latestWeight:latest ? {weight:latest.weight,unit:latest.unit} : null, heaviestByUnit,
     trend:latest && prior && latest.weight>prior.weight ? {increase:latest.weight-prior.weight,unit:latest.unit,baselineAt:prior.start_at} : null};
 }
-module.exports={searchExercises,addCustomExercise,saveWorkout,readWorkout,listWorkouts,classWorkout,exerciseHistory};
+module.exports={searchExercises,addCustomExercise,saveWorkout,readWorkout,listWorkouts,classWorkout,exerciseHistory,exerciseStats};

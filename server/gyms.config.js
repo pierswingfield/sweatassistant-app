@@ -161,6 +161,13 @@ const GYMS = {
   },
 
   'jab-boxing': {
+    // Exact provider class titles with documented strength programming. Unknown titles
+    // remain unclassified; boxing is intentionally not inferred as strength.
+    strengthFocus: {
+      'train - chest, back, arms': { key: 'chest-back-arms', label: 'Chest, back & arms' },
+      'train - core & glutes': { key: 'core-glutes', label: 'Core & glutes' },
+      'train - full body conditioning': { key: 'full-body', label: 'Full body' },
+    },
     id: 'jab-boxing',
     name: 'JAB Boxing Club',
     shortName: 'JAB',
@@ -320,6 +327,19 @@ const GYMS = {
     notifications: { bookingWindowReminder: false },
   },
   'barrys-uk': {
+    // Explicit titles published by Barry's; never infer the focus from a weekday.
+    // Source: https://www.barrys.com/the-workout and https://app.barrys.com/schedule?location=9642
+    strengthFocus: {
+      'run x lift: arms & abs': { key: 'arms-abs', label: 'Arms & abs' },
+      'run x lift: chest, back, & abs': { key: 'chest-back-abs', label: 'Chest, back & abs' },
+      'run x lift: chest, back & abs': { key: 'chest-back-abs', label: 'Chest, back & abs' },
+      'run x lift: abs & ass': { key: 'abs-glutes', label: 'Abs & glutes' },
+      'run x lift: full body-lower focus': { key: 'full-body-lower', label: 'Full body · lower focus' },
+      'run x lift: full body (lower focus)': { key: 'full-body-lower', label: 'Full body · lower focus' },
+      'run x lift: full body-upper focus': { key: 'full-body-upper', label: 'Full body · upper focus' },
+      'run x lift: full body (upper focus)': { key: 'full-body-upper', label: 'Full body · upper focus' },
+      'run x lift: total body': { key: 'full-body', label: 'Full body' },
+    },
     id: 'barrys-uk', name: "Barry's UK", shortName: "Barry's",
     websiteUrl: 'https://www.barrys.com/', provider: 'marianatek', timezone: 'Europe/London',
     enabled: process.env.BARRYS_UK_ENABLED === 'true', tenant: 'barrysbootcamp',

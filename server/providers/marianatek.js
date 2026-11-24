@@ -1385,6 +1385,7 @@ class MarianaTekProvider extends GymProvider {
         const startMs = Date.parse(event.startAt);
         if (!Number.isFinite(startMs) || startMs >= nowMs) continue;
         out.push(makeHistoryEntry({ bookingId: r.id, eventId: r.class_session.id, status, event,
+          attendeeKind: (r.is_booked_for_me === false || !!r.guest_email) ? 'guest' : r.is_booked_for_me === true ? 'self' : undefined,
           slotLabel: r.spot && r.spot.name, spotSection: this._spotSection(r.spot, r.class_session && r.class_session.classroom), raw: r }));
       }
       const nextLink = (data.links && data.links.next) || data.next;

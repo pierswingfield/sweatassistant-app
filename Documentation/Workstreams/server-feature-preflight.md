@@ -13,3 +13,7 @@ Workout logging: no `server/workout-log.js` exists; an in-memory require check e
 - Home stickers were static; the poke projection lacked the roster's last initial and the sticker CSS restyled the avatar. Chrome showed `D` on the sticker versus `DF` in the Team.
 - Choose a class rendered a separate history card and pill action. Chrome confirmed the bespoke row and successful attended-history request before the change.
 - Workout landing began with a pill above its content. The old picker had no combobox or facets and no gaps between exercise rows. In a 390 × 844 Chrome viewport, the editor Save button occupied y414–458 inside the scroll area. The standard Teams footer began at y777.
+
+2026-11-24 follow-up server preflight: isolated in-memory checks exited 1 for each unmet contract: `NO_POKE_RECIPIENTS` for a solo Team; suggestion source metadata absent; private exercise stats API absent. The existing workout suggestion returns only exercise hints, and the normalized history store has no exercise statistics endpoint. Provider focus classification must be explicit and confirmed-attendance-only.
+
+Known guest preflight: an isolated `attendeeKind: 'guest'` attended reservation was incorrectly included in the core/glutes count (expected 2, got 3; exit 1), because existing history drops attendee identity. MarianaTek already uses `is_booked_for_me`/`guest_email` for upcoming bookings; the history path did not retain those indicators. Legacy unknown singleton check-ins remain provider-confirmed but have an attribution limitation until resync.

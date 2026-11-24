@@ -5,7 +5,7 @@ const row=(id,date)=>({bookingId:id,eventId:id,status:'unconfirmed',startAt:date
 history.upsertEntries(a,'psycle-london',[row('one','2020-01-01T10:00:00Z'),row('two','2020-01-10T10:00:00Z'),row('three','2020-01-15T10:00:00Z')]);
 const exercise=logs.searchExercises(a,'squat')[0]; assert.ok(exercise);
 const catalog = logs.searchExercises(a);
-assert.equal(catalog.length, 877);
+assert.equal(catalog.length, 930);
 assert.equal(new Set(catalog.map(entry => entry.id)).size, catalog.length);
 assert.ok(catalog.every(entry => entry.primaryMuscle));
 for (const variant of ['curtsy lunge', 'curtsey lunge', 'curtsy lunges', 'curtsey lunges']) {
@@ -17,6 +17,15 @@ for (const variant of ['Curtsy Lunge', '  CURTSEY   LUNGES ']) {
 }
 assert.equal(logs.searchExercises(a).length, catalog.length, 'catalog names and aliases do not create custom duplicates');
 assert.ok(logs.searchExercises(a, 'Crossover Reverse Lunge').every(entry => entry.id !== 'Curtsy_Lunge'));
+for (const [query,id] of [['Chest Press','Dumbbell_Bench_Press'],['Chest Flyes','Dumbbell_Flyes'],['Narrow Chest Press','Close_Grip_Double_Dumbbell_Bench_Press'],['Supernated Dumbbell Row','Supinated_Dumbbell_Row'],['Humanmaker','Dumbbell_Man_Maker']]) {
+  assert.equal(logs.searchExercises(a,query)[0]?.id,id,query);
+}
+assert.notEqual(logs.searchExercises(a,'Narrow Chest Press')[0].id,logs.searchExercises(a,'Narrow Floor Chest Press')[0].id);
+assert.notEqual(logs.searchExercises(a,'Single Dumbbell Narrow Chest Press')[0].id,logs.searchExercises(a,'Narrow Chest Press')[0].id);
+assert.ok(logs.searchExercises(a,'Chest Press').some(e=>e.id==='Barbell_Bench_Press_-_Medium_Grip' && e.equipment==='barbell'));
+assert.ok(logs.searchExercises(a,'Bench Press').some(e=>e.id==='Dumbbell_Bench_Press' && e.equipment==='dumbbell'));
+assert.equal(logs.searchExercises(a,'Barbell Pendlay Row')[0].equipment,'barbell');
+assert.equal(logs.searchExercises(a,'Dumbbell Pendlay Row')[0].equipment,'dumbbell');
 const custom=logs.addCustomExercise(a,'My private move');assert.equal(logs.addCustomExercise(a,'  my   private move ').id,custom.id);
 assert.equal(logs.searchExercises(b,'My private move').length,0);
 const save=(bookingId,weight,extra={})=>logs.saveWorkout(a,{gymId:'psycle-london',bookingId,detailed:false,exercises:[{id:exercise.id,weight,effort:0},...((extra.custom)?[{id:custom.id,weight:null}]:[])]});
@@ -24,7 +33,7 @@ const one=save('one',10,{custom:true});assert.equal(one.exercises[0].effort,0);a
 assert.equal(save('one',10).id,one.id);assert.equal(logs.readWorkout(b,one.id),null);
 assert.throws(()=>logs.saveWorkout(b,{gymId:'psycle-london',bookingId:'one',detailed:false,exercises:[]}),e=>e.status===404);
 assert.throws(()=>logs.saveWorkout(b,{gymId:'psycle-london',bookingId:'x',detailed:false,exercises:[{id:custom.id}]}));
-const suggestion=logs.classWorkout(a,'psycle-london','two').suggestion;assert.equal(suggestion.exercises[0].id,exercise.id);assert.equal(suggestion.exercises[0].hint.weight,10);
+const suggestion=logs.classWorkout(a,'psycle-london','two').suggestion;assert.equal(suggestion.exercises[0].id,exercise.id);assert.equal(suggestion.exercises[0].hint.weight,10);assert.deepEqual(suggestion.source,{className:'Lower Body',startAt:'2020-01-01T10:00:00Z'});
 const two=save('two',12);assert.equal(logs.exerciseHistory(a,exercise.id).trend.increase,2);
 logs.saveWorkout(a,{gymId:'psycle-london',bookingId:'three',detailed:true,exercises:[{id:exercise.id,weight:15,sets:3,reps:8}]});
 assert.equal(logs.exerciseHistory(a,exercise.id).trend,null);

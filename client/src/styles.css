@@ -14048,9 +14048,17 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .dibs-workout-stats .dibs-workout-gym { margin-top: 10px; }
 #app-helper-container .dibs-workout-gym .home-widget-heading { margin-bottom: 8px !important; }
 #app-helper-container .dibs-workout-gym .home-widget-title { font-size: var(--text-base); }
+#app-helper-container .dibs-workout-gym .home-widget-title:has(.fr-logo-plate) { flex: 1 1 100%; min-width: 0; }
+#app-helper-container .dibs-workout-gym .fr-logo-plate { min-height: 36px; }
+#app-helper-container .dibs-workout-gym .fr-logo-plate .gym-logo { height: 20px; max-width: 85%; }
 #app-helper-container .tm-chart-action {
   width: 100%; min-height: 76px; align-items: flex-start; justify-content: center; border: 0;
-  font: inherit; text-align: start; cursor: pointer;
+  font: inherit; text-align: start; cursor: pointer; position: relative;
+}
+#app-helper-container .tm-chart-action:has(.tm-chart-action-icon) { padding-inline-end: 38px; }
+#app-helper-container .tm-chart-action-icon {
+  position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%);
+  display: flex; color: var(--text-secondary);
 }
 #app-helper-container .dibs-workout-gym .tm-stats-carousel:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 #app-helper-container .tm-chart-action:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }

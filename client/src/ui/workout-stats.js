@@ -1,5 +1,5 @@
-import { getGymShortName } from '../gym-context.js';
-import { disciplineTag, escapeHtml as esc } from './cards.js';
+import { getGymPresentation, getGymShortName } from '../gym-context.js';
+import { cleanClassName, disciplineTag, escapeHtml as esc, gymLogoPlate } from './cards.js';
 import { exerciseWeightChart, weightSummaryHtml } from './exercise-weight-chart.js';
 import { homeCardMarkup, homeViewLink } from './home-card.js';
 import { featurePage, memberRequest, statusMessage } from './member-features.js';
@@ -13,6 +13,8 @@ const bodyParts = {
   'lower back': 'Back', 'middle back': 'Back', quadriceps: 'Legs', shoulders: 'Shoulders',
   traps: 'Back', triceps: 'Arms', neck: 'Neck',
 };
+
+const focusTitle = ({ className, discipline }) => cleanClassName(className, discipline) || className;
 
 export function mountWorkoutStats(host, openExercise) {
   host.innerHTML = homeCardMarkup('Stats');
@@ -31,9 +33,14 @@ export function mountWorkoutStats(host, openExercise) {
         gym.className = 'home-widget dibs-workout-gym';
         const gymName = getGymShortName(gymId);
         gym.innerHTML = homeCardMarkup(gymName);
-        const slides = focuses.map(focus => chartCard(focus.className, '', disciplineTag(focus.discipline || 'Strength'), focus.className, {
-          action: `${focus.className}, ${gymName} exercise stats`,
-        }));
+        if (getGymPresentation(gymId)) gym.querySelector('.home-widget-title').innerHTML = gymLogoPlate(gymId);
+        const slides = focuses.map(focus => {
+          const title = focusTitle(focus);
+          return chartCard(title, '', disciplineTag(focus.discipline || 'Strength'), title, {
+            action: `${title}, ${gymName} exercise stats`,
+            actionIcon: ICONS.chevron,
+          });
+        });
         const railHost = gym.querySelector('[data-widget-body]');
         body.append(gym);
         appendStatsCarousel(railHost, slides, gymName);
@@ -85,7 +92,7 @@ function openAllExercises(openExercise) {
 }
 
 function openFocus(focus, openExercise) {
-  const page = featurePage(focus.className);
+  const page = featurePage(focusTitle(focus));
   async function load() {
     statusMessage(page.body, 'Loading exercise stats…');
     try {

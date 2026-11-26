@@ -5,9 +5,9 @@ const T = COPY.teams;
 const fmt = formatCopyText;
 import { busiestDaysView, busiestTimesView, gymMixView } from './teams-stats-model.js';
 
-export function chartCard(title, meta, body, aria, { interactive = false, period = "", action } = {}) {
+export function chartCard(title, meta, body, aria, { interactive = false, period = "", action, actionIcon } = {}) {
   if (action) return `<button class="tm-chart tm-chart-action" type="button" aria-label="${escapeHtml(action)}">
-    ${body}<span class="tm-chart-title">${escapeHtml(title)}</span>
+    ${body}<span class="tm-chart-title">${escapeHtml(title)}</span>${actionIcon ? `<span class="tm-chart-action-icon" aria-hidden="true">${actionIcon}</span>` : ''}
   </button>`;
   return `<figure class="tm-chart" role="group" aria-label="${escapeHtml(title)}">
     <figcaption class="tm-chart-title">${escapeHtml(title)}</figcaption>${period ? `<span class="personal-chart-period">${escapeHtml(period)}</span>` : ''}

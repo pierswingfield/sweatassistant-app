@@ -6,7 +6,6 @@ import { personalStatsZone, personalStatsKey, renderPersonalStats } from './pers
 import { api } from '../api.js';
 import { appConfig } from '../config.js';
 import { COPY, formatCountLabel, formatCopyText } from '../copy.js';
-import { widgetLink } from './member-features.js';
 import { registerWidget, registry, mountWidget, isNoGymError, orderIds } from './widget-registry.js';
 import { renderCardSkeletons } from './loading-skeleton.js';
 import { homeTeamsOrderFor, HOME_TEAMS_ORDER, HOME_ORDER_LAST } from './home-order.js';
@@ -270,7 +269,7 @@ registerWidget({
 // had replaced this widget with the charts above).
 registerWidget({
   id: 'attendance', order: 71, title: COPY.home.statsHistory,
-  headerAction: () => widgetLink('View all', () => import('./class-history-page.js').then(m => m.openClassHistory())),
+  headerAction: () => homeViewLink('View all', () => import('./class-history-page.js').then(m => m.openClassHistory())),
   cacheKeys(ctx) { return uniqueGymIds(statsGyms(ctx)).map((id) => gymCacheKey('/api/attendance-totals', id)); },
   headerMeta: getHomeActivityMeta,
   async load(ctx) { return loadHomeStats(statsGyms(ctx)); },

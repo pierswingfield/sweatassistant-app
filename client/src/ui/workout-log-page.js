@@ -5,15 +5,17 @@ import { COPY } from '../copy.js';
 import { getGymShortName } from '../gym-context.js';
 import { escapeHtml } from './cards.js';
 import { openClassHistory, pastClassItem, pastClassName, pastClassRowHtml, historyDate } from './class-history-page.js';
-import { featurePage, memberRequest, statusMessage, widgetLink } from './member-features.js';
-import { setFooter, switchHtml, teamCardHeading } from './teams-ui.js';
+import { featurePage, memberRequest, statusMessage } from './member-features.js';
+import { ICONS, setFooter, switchHtml } from './teams-ui.js';
 import { failResult, okResult, cancelResult } from './async-button.js';
 import { openExercisePicker } from './exercise-picker.js';
 
 const esc = escapeHtml;
-const efforts = ['Easy', 'Light', 'Moderate', 'Challenging', 'Very challenging', 'Hard'];
+// 0 is a legacy "Easy" rating that can still be stored; the scale offers 1-5.
+const efforts = ['Easy', 'Light', 'Moderate', 'Hard', 'Very hard', 'Max'];
 const effortText = (value) => `${value} · ${efforts[value]}`;
 const numberValue = (input) => input.value === '' ? null : Number(input.value);
+const REMOVE_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
 export function openWorkoutLog() {
   const page = featurePage('Workout log');
   page.body.classList.add('dibs-workout-landing');
@@ -54,84 +56,69 @@ export function openWorkoutLog() {
 function exerciseFields(entry) {
   const hint = entry.hint || {};
   const hintAttr = (value) => value == null ? '' : `placeholder="${esc(value)}"`;
-  return `<section class="tm-card dibs-exercise" aria-label="${esc(entry.name)}">
-    ${teamCardHeading(entry.name)}
-    <button class="tm-btn tm-btn-ghost dibs-icon-button" type="button" data-remove aria-label="Remove ${esc(entry.name)}">
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-    </button>
-    <div class="dibs-fields dibs-exercise-controls">
-      <label>Weight<input type="number" min="0" max="10000" step="any" name="weight" value="${esc(entry.weight ?? '')}" ${hintAttr(hint.weight)}></label>
-      <label>Unit<select name="unit"><option value="kg">kg</option><option value="lb">lb</option></select></label>
-      <label data-detail>Sets<input type="number" min="1" max="1000" name="sets" value="${esc(entry.sets ?? '')}" ${hintAttr(hint.sets)}></label>
-      <label data-detail>Reps<input type="number" min="1" max="1000" name="reps" value="${esc(entry.reps ?? '')}" ${hintAttr(hint.reps)}></label>
+  const field = (label, input, detail = false) => `<label class="tm-field"${detail ? ' data-detail' : ''}><span class="tm-field-label">${label}</span>${input}</label>`;
+  const number = (name, min, value, placeholder, step = '') => `<input class="tm-input app-exercise-input" type="number" inputmode="decimal" min="${min}" max="${name === 'weight' ? 10000 : 1000}" ${step} name="${name}" value="${esc(value ?? '')}" ${hintAttr(placeholder)}>`;
+  return `<section class="tm-card app-exercise" aria-label="${esc(entry.name)}">
+    <div class="app-exercise-head">
+      <h3 class="tm-li-title app-exercise-name">${esc(entry.name)}</h3>
+      <button type="button" class="tm-btn tm-btn-ghost tm-btn-sm app-exercise-history" data-history hidden>History${ICONS.chevron}</button>
+      <button class="tm-btn tm-btn-ghost app-exercise-remove" type="button" data-remove aria-label="Remove ${esc(entry.name)}">${REMOVE_ICON}</button>
+    </div>
+    <div class="app-exercise-fields">
+      ${field('Weight', number('weight', 0, entry.weight, hint.weight, 'step="any"'))}
+      <div class="tm-field app-exercise-unit"><span class="tm-field-label" aria-hidden="true">Unit</span>
+        <span class="tm-seg app-unit-seg" role="group" aria-label="Unit for ${esc(entry.name)}">
+          <button type="button" data-unit="kg">kg</button><button type="button" data-unit="lb">lb</button>
+        </span><input type="hidden" name="unit"></div>
+      ${field('Sets', number('sets', 1, entry.sets, hint.sets), true)}
+      ${field('Reps', number('reps', 1, entry.reps, hint.reps), true)}
     </div>
     <input type="hidden" name="effort" value="${esc(entry.effort ?? '')}">
-    <div class="dibs-effort-control">
-      <div class="dibs-effort-caption"><span>Effort</span><output data-effort-description></output></div>
-      <div class="dibs-effort-scale">
-        <span class="dibs-effort-fill" aria-hidden="true"></span>
-        <span class="dibs-effort-thumb" aria-hidden="true"></span>
-        <div class="dibs-effort-ticks" aria-hidden="true">${efforts.slice(1).map((_, i) => `<span>${i + 1}</span>`).join('')}</div>
-        <input type="range" min="1" max="5" step="1" value="${entry.effort || 1}" aria-label="Effort for ${esc(entry.name)}">
-      </div>
-      <button type="button" data-clear-effort>Clear effort</button>
+    <div class="app-effort">
+      <div class="app-effort-caption"><span class="tm-field-label" id="${esc(`effort-${entry.id}`)}">Effort</span>
+        <output data-effort-description></output>
+        <button type="button" class="app-effort-clear" data-clear-effort>Clear</button></div>
+      <span class="tm-seg tm-seg-strong tm-seg-full app-effort-seg" role="group" aria-labelledby="${esc(`effort-${entry.id}`)}">
+        <span class="tm-seg-thumb" aria-hidden="true"></span>
+        ${[1, 2, 3, 4, 5].map(i => `<button type="button" data-effort="${i}" aria-label="${i} of 5, ${efforts[i]}">${i}</button>`).join('')}
+      </span>
     </div>
-    ${entry.hint ? `<p class="tm-muted tm-sm">Previous: ${[hint.weight == null ? '' : weightText(hint.weight, hint.unit), hint.effort == null ? '' : effortText(hint.effort), hint.sets == null ? '' : `${hint.sets} sets`, hint.reps == null ? '' : `${hint.reps} reps`].filter(Boolean).map(esc).join(' · ') || 'No recorded values'}</p>` : ''}
-    <div class="dibs-action-list" data-actions></div>
+    ${entry.hint ? `<p class="tm-muted tm-sm app-exercise-hint">Previous: ${[hint.weight == null ? '' : weightText(hint.weight, hint.unit), hint.effort == null ? '' : effortText(hint.effort), hint.sets == null ? '' : `${hint.sets} sets`, hint.reps == null ? '' : `${hint.reps} reps`].filter(Boolean).map(esc).join(' · ') || 'No recorded values'}</p>` : ''}
   </section>`;
 }
 
+function mountUnit(fields, unit) {
+  const input = fields.querySelector('[name=unit]');
+  const buttons = [...fields.querySelectorAll('[data-unit]')];
+  const paint = () => buttons.forEach(button => {
+    const on = button.dataset.unit === input.value;
+    button.classList.toggle('is-on', on);
+    button.setAttribute('aria-pressed', String(on));
+  });
+  buttons.forEach(button => { button.onclick = () => { input.value = button.dataset.unit; paint(); }; });
+  input.value = unit === 'lb' ? 'lb' : 'kg';
+  paint();
+}
+
 function mountEffort(fields, effort) {
-  const scale = fields.querySelector('.dibs-effort-scale');
-  const slider = scale.querySelector('[type=range]');
+  const scale = fields.querySelector('.app-effort-seg');
+  const buttons = [...scale.querySelectorAll('[data-effort]')];
   const descriptor = fields.querySelector('[data-effort-description]');
   const clear = fields.querySelector('[data-clear-effort]');
   const paint = () => {
     const value = effort.value;
     scale.dataset.effortValue = value;
-    scale.style.setProperty('--effort-position', Math.max(0, Number(value) - 1));
-    descriptor.textContent = value === '0' ? 'Saved effort 0 · Easy' : value ? effortText(Number(value)) : '';
-    slider.setAttribute('aria-valuetext', descriptor.textContent || 'Unrated');
+    if (Number(value) >= 1) scale.style.setProperty('--effort-index', Number(value) - 1);
+    descriptor.textContent = value === '0' ? 'Saved effort 0 · Easy' : value ? effortText(Number(value)) : 'Not rated';
+    buttons.forEach(button => {
+      const on = button.dataset.effort === value;
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', String(on));
+    });
     clear.hidden = !value;
   };
-  const select = () => { effort.value = slider.value; paint(); };
-  slider.addEventListener('input', select);
-  // Use the visible fifths for pointer input while the native range owns keyboard and assistive input.
-  let touchStart;
-  const selectAt = event => {
-    const { left, width } = slider.getBoundingClientRect();
-    const position = (event.clientX - left) / width;
-    slider.value = Math.max(1, Math.min(5, 1 + Math.floor(position * 5)));
-    select();
-  };
-  slider.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    event.preventDefault();
-    slider.focus({ preventScroll: true });
-    slider.setPointerCapture(event.pointerId);
-    touchStart = event.pointerType === 'touch' ? [event.clientX, event.clientY] : null;
-    if (!touchStart) selectAt(event);
-  });
-  slider.addEventListener('pointermove', event => {
-    if (!slider.hasPointerCapture(event.pointerId)) return;
-    if (touchStart) {
-      const dx = Math.abs(event.clientX - touchStart[0]);
-      const dy = Math.abs(event.clientY - touchStart[1]);
-      if (dx < 4 || dx <= dy) return;
-      touchStart = null;
-    }
-    selectAt(event);
-  });
-  slider.addEventListener('pointerup', event => {
-    if (slider.hasPointerCapture(event.pointerId)) selectAt(event);
-  });
-  slider.addEventListener('keyup', event => {
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' '].includes(event.key)) select();
-  });
-  slider.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
-  });
-  clear.onclick = () => { effort.value = ''; slider.value = '1'; paint(); slider.focus(); };
+  buttons.forEach(button => { button.onclick = () => { effort.value = button.dataset.effort; paint(); }; });
+  clear.onclick = () => { effort.value = ''; paint(); buttons[0].focus(); };
   paint();
 }
 
@@ -197,7 +184,7 @@ export function openWorkoutEditor(source, onSaved) {
         const template = document.createElement('template');
         template.innerHTML = exerciseFields(entry);
         const fields = template.content.firstElementChild;
-        fields.querySelector('[name=unit]').value = entry.unit || 'kg';
+        mountUnit(fields, entry.unit);
         const effort = fields.querySelector('[name=effort]');
         mountEffort(fields, effort);
         fields.querySelector('[data-remove]').onclick = () => {
@@ -207,8 +194,10 @@ export function openWorkoutEditor(source, onSaved) {
           form.querySelector('[data-add]').focus();
         };
         if (workout?.exercises.some(e => e.id === entry.id)) {
-          const history = widgetLink('Exercise history', () => openExerciseHistory(entry));
-          fields.querySelector('[data-actions]').prepend(history);
+          const history = fields.querySelector('[data-history]');
+          history.hidden = false;
+          history.setAttribute('aria-label', `${entry.name} history`);
+          history.onclick = () => openExerciseHistory(entry);
         }
         added.set(entry.id, fields);
         exercises.append(fields);

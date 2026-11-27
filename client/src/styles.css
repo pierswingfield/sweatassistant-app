@@ -14103,3 +14103,5 @@ button.dibs-sticker { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #app-helper-container .app-picker-summary svg { transition: none; } }
 #app-helper-container .app-feature-page .app-filter-fields + [data-coverage] { margin-top: var(--space-2); }
 #app-helper-container .app-feature-page .app-filter-fields { margin-bottom: var(--space-4); }
+#app-helper-container .app-logged-badge { flex: 0 0 24px; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+#app-helper-container .app-logged-badge svg { width: 14px; height: 14px; }

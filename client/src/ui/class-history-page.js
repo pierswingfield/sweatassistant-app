@@ -53,14 +53,15 @@ export function pastClassRowHtml(row, { status = false, trailing = '', heading =
 }
 
 /** A list item holding one past-class row. `onOpen` makes the whole row a link with a chevron. */
-export function pastClassItem(row, { status = false, onOpen, label, action } = {}) {
+export function pastClassItem(row, { status = false, onOpen, label, action, logged = false } = {}) {
   const li = document.createElement('li');
   if (onOpen) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'tm-li tm-li-link app-past-class';
-    button.setAttribute('aria-label', `${label ? `${label}: ` : ''}${pastClassName(row)}, ${historyDate(row)}`);
-    button.innerHTML = pastClassRowHtml(row, { status, trailing: ICONS.chevron });
+    button.setAttribute('aria-label', `${label ? `${label}: ` : ''}${pastClassName(row)}, ${historyDate(row)}${logged ? ', logged' : ''}`);
+    const badge = logged ? `<span class="app-logged-badge" title="Logged" aria-hidden="true">${ICONS.check}</span>` : '';
+    button.innerHTML = pastClassRowHtml(row, { status, trailing: badge + ICONS.chevron });
     button.onclick = () => onOpen(button);
     li.append(button);
     return li;
@@ -87,7 +88,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
     .map(([id, label]) => option(id, label)).join('');
   page.body.innerHTML = `<div class="app-filter-fields">
     <label class="tm-field"><span class="tm-field-label">Gym</span><select class="tm-input" data-gym>${option('', 'All gyms')}</select></label>
-    <label class="tm-field"><span class="tm-field-label">Status</span><select class="tm-input" data-status>${option('', pickClass ? 'All eligible classes' : 'All statuses')}${statusOptions}</select></label>
+    <label class="tm-field"><span class="tm-field-label">Status</span><select class="tm-input" data-status>${option('', pickClass ? 'All eligible' : 'All statuses')}${statusOptions}</select></label>
     </div><div data-coverage></div><ul class="tm-list app-past-list" hidden></ul><div data-loading></div>`;
   const gym = page.body.querySelector('[data-gym]');
   const status = page.body.querySelector('[data-status]');
@@ -104,6 +105,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
       if (!page.isClosed()) openWorkoutEditor(row, saved => {
         logged.add(historyKey(row));
         if (!pickClass) button.textContent = COPY.memberFeatures.editLog;
+        else if (!button.querySelector('.app-logged-badge')) button.lastElementChild.insertAdjacentHTML('beforebegin', `<span class="app-logged-badge" title="Logged" aria-hidden="true">${ICONS.check}</span>`);
         onSaved?.(saved);
       });
     } catch (error) {
@@ -137,10 +139,14 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
       }));
       data.history.filter(row => !pickClass || eligible(row)).forEach(row => {
         const isLogged = logged.has(historyKey(row));
-        const label = pickClass ? 'Choose' : isLogged ? COPY.memberFeatures.editLog : 'Log';
+        if (pickClass) {
+          // Choosing is the page's one job, so the whole row is the affordance: no primary pill per row.
+          list.append(pastClassItem(row, { status: true, logged: isLogged, label: isLogged ? COPY.memberFeatures.editLog : 'Log', onOpen: button => edit(row, button) }));
+          return;
+        }
         list.append(pastClassItem(row, {
           status: true,
-          action: (pickClass || eligible(row)) ? { label, run: button => edit(row, button) } : null,
+          action: eligible(row) ? { label: isLogged ? COPY.memberFeatures.editLog : 'Log', run: button => edit(row, button) } : null,
         }));
       });
       list.hidden = !list.children.length;

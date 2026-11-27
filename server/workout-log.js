@@ -106,7 +106,6 @@ function exerciseSuggestions(userId, cls, { excludeWorkoutId = null, limit = 8 }
     FROM workout_logs l JOIN workout_exercises e ON e.workout_id=l.id
     WHERE l.user_id=? AND l.gym_id=? AND l.id IS NOT ? ORDER BY l.start_ts DESC,l.id DESC,e.position`).all(userId, cls.gymId, excludeWorkoutId)
     .filter(r => classTypeOf(cls.gymId, r.class_name).key === type.key);
-  if (!rows.length) return null;
   const byId = new Map();
   for (const r of rows) {
     let entry = byId.get(r.exercise_id);
@@ -122,10 +121,38 @@ function exerciseSuggestions(userId, cls, { excludeWorkoutId = null, limit = 8 }
     .sort((a, b) => b.workouts.size - a.workouts.size || b.lastTs - a.lastTs || a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
     .slice(0, limit)
     .map(({ id, name, workouts, lastAt, hint }) => ({ id, name, count: workouts.size, lastAt, hint }));
+  const popular = popularForType(userId, cls.gymId, type.key, new Set(byId.keys()));
+  if (!rows.length && !popular.length) return null;
   const latest = rows[0];
-  const lastIds = [...new Set(rows.filter(r => r.workout_id === latest.workout_id).map(r => r.exercise_id))];
+  const lastIds = latest ? [...new Set(rows.filter(r => r.workout_id === latest.workout_id).map(r => r.exercise_id))] : [];
   const lastExercises = lastIds.map(id => { const e = byId.get(id); return { id, name: e.name, hint: e.hint }; });
-  return { label: type.label, exercises, source: { className: latest.class_name, startAt: latest.start_at, exercises: lastExercises } };
+  return { label: type.label, exercises, popular,
+    source: latest ? { className: latest.class_name, startAt: latest.start_at, exercises: lastExercises } : null };
+}
+/** "Popular in this class type": an anonymous aggregate over OTHER members' logs for the same
+ * class type at the same gym. Privacy rules, all enforced here:
+ * - an exercise counts only once at least POPULAR_MIN_MEMBERS distinct other members logged it
+ *   (k-anonymity), so no single member's choice can be read off the list;
+ * - only catalogue exercises (custom names are member-written text and could identify someone);
+ * - the payload is { id, name } in rank order: no counts, user ids, member refs, dates or weights;
+ * - it does not use Teams at all, so Team membership and Team sharing settings neither widen nor
+ *   reveal anything here;
+ * - exercises already in the member's own list are left out (no duplicates). */
+const POPULAR_MIN_MEMBERS = 3;
+function popularForType(userId, gymId, typeKey, exclude = new Set(), limit = 6) {
+  const rows = db.prepare(`SELECT DISTINCT l.user_id,l.class_name,e.exercise_id FROM workout_logs l JOIN workout_exercises e ON e.workout_id=l.id
+    WHERE l.gym_id=? AND l.user_id<>?`).all(gymId, userId);
+  const members = new Map();
+  for (const r of rows) {
+    if (exclude.has(r.exercise_id) || !catalogById.has(r.exercise_id)) continue;
+    if (classTypeOf(gymId, r.class_name).key !== typeKey) continue;
+    if (!members.has(r.exercise_id)) members.set(r.exercise_id, new Set());
+    members.get(r.exercise_id).add(r.user_id);
+  }
+  return [...members].filter(([, who]) => who.size >= POPULAR_MIN_MEMBERS)
+    .map(([id, who]) => ({ id, name: catalogById.get(id).name, n: who.size }))
+    .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .slice(0, limit).map(({ id, name }) => ({ id, name }));
 }
 function classWorkout(userId,gymId,bookingId) {
   if (typeof gymId !== 'string' || typeof bookingId !== 'string') fail('Class is required.');
@@ -208,4 +235,4 @@ function exerciseHistory(userId,id) {
     classCount:rows.length, latestWeight:latest ? {weight:latest.weight,unit:latest.unit} : null, heaviestByUnit,
     trend:latest && prior && latest.weight>prior.weight ? {increase:latest.weight-prior.weight,unit:latest.unit,baselineAt:prior.start_at} : null};
 }
-module.exports={searchExercises,addCustomExercise,saveWorkout,readWorkout,listWorkouts,classWorkout,workoutSuggestions,exerciseSuggestions,exerciseHistory,exerciseStats};
+module.exports={searchExercises,addCustomExercise,saveWorkout,readWorkout,listWorkouts,classWorkout,workoutSuggestions,exerciseSuggestions,popularForType,POPULAR_MIN_MEMBERS,exerciseHistory,exerciseStats};

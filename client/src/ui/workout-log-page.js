@@ -128,13 +128,17 @@ const PLUS_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="
 const chipsHtml = (entries, group) => `<ul class="dibs-suggest-chips">${entries.map((entry, i) => `<li><button type="button" class="dibs-suggest-chip" data-group="${group}" data-index="${i}"
   aria-label="${esc(`Add ${entry.name}`)}">${PLUS_ICON}<span>${esc(entry.name)}</span></button></li>`).join('')}</ul>`;
 /** One suggestion card for the class type: the member's own most-chosen exercises (server-ranked)
- * as one-tap chips, plus "Repeat last" for the latest same-type workout. Chips for exercises already
+ * then "Popular in" (anonymous, other members) as one-tap chips, plus "Repeat last" for the latest
+ * same-type workout. Chips for exercises already
  * in this workout are hidden, and so is any group (or the card) left empty. */
 function mountSuggestions(host, suggestion, { className, timeZone, isAdded, add }) {
   const { source } = suggestion;
   const kind = suggestion.label || className;
-  const groups = [{ key: 'own', title: kind ? `Your most logged · ${kind}` : 'Your most logged', entries: suggestion.exercises || [] }]
-    .filter(group => group.entries.length);
+  const groups = [
+    { key: 'own', title: kind ? `Your most logged · ${kind}` : 'Your most logged', entries: suggestion.exercises || [] },
+    // Anonymous: the server only lists exercises 3+ other members logged, with no counts or names.
+    { key: 'popular', title: kind ? `Popular in ${kind}` : 'Popular in this class', entries: suggestion.popular || [] },
+  ].filter(group => group.entries.length);
   const when = source?.startAt ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone }).format(new Date(source.startAt)) : '';
   host.innerHTML = `<section class="tm-card dibs-suggestions" aria-label="Suggested exercises">
     <div class="tm-card-head"><h3 class="tm-card-title">Suggested exercises</h3>
@@ -226,7 +230,7 @@ export function openWorkoutEditor(source, onSaved) {
         toggleDetailed();
       };
       (workout?.exercises || []).forEach(entry => add(entry));
-      if (suggestion?.exercises.length) {
+      if (suggestion?.exercises?.length || suggestion?.popular?.length) {
         refreshSuggestions = mountSuggestions(suggestionArea, suggestion, {
           className: suggestion.label ? '' : pastClassName(named), timeZone: named.timeZone,
           isAdded: id => added.has(id), add,

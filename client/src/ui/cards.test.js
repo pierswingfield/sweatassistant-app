@@ -20,7 +20,7 @@ describe('cleanClassName (U1-11)', () => {
 
   it("Psycle: 'DISCIPLINE: name' and case-insensitive matches", () => {
     expect(cleanClassName('Ride: Signature 45', 'Ride')).toBe('Signature 45');
-    expect(cleanClassName('RECOVERY (Members)', 'Recovery')).toBe('Members');
+    expect(cleanClassName('RECOVERY (Members)', 'Recovery')).toBe('Recovery (Members)');
     expect(cleanClassName('barre - Burn', 'BARRE')).toBe('Burn');
   });
 

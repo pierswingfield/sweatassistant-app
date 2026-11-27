@@ -3,7 +3,7 @@ import { mountWorkoutStats } from './workout-stats.js';
 import { COPY } from '../copy.js';
 import { getGymShortName } from '../gym-context.js';
 import { escapeHtml } from './cards.js';
-import { openClassHistory, pastClassItem, pastClassRowHtml, historyDate } from './class-history-page.js';
+import { openClassHistory, pastClassItem, pastClassName, pastClassRowHtml, historyDate } from './class-history-page.js';
 import { featurePage, memberRequest, statusMessage, widgetLink } from './member-features.js';
 import { setFooter, switchHtml, teamCardHeading } from './teams-ui.js';
 import { failResult, okResult, cancelResult } from './async-button.js';
@@ -141,7 +141,7 @@ function mountPreviousWorkout(host, { source, exercises }, timeZone, apply) {
   host.innerHTML = `<section class="tm-card dibs-previous-workout">
     <div class="tm-card-head"><h3 class="tm-card-title">Previous workouts</h3>
       <button type="button" class="tm-btn tm-btn-pill" data-apply-previous aria-label="Add all exercises from the previous workout">Add</button></div>
-    <p><strong>${esc(source.className)}</strong> <time datetime="${esc(source.startAt)}">${esc(when)}</time></p>
+    <p><strong>${esc(pastClassName(source))}</strong> <time datetime="${esc(source.startAt)}">${esc(when)}</time></p>
     <ul class="dibs-previous-chips">${exercises.slice(0, 3).map(chip).join('')}</ul>
     ${extra.length ? `<div class="dibs-previous-expanded" inert><ul class="dibs-previous-chips">${extra.map(chip).join('')}</ul></div>
       <button class="tm-btn tm-btn-ghost" type="button" data-expand-previous aria-expanded="false">Show ${extra.length} more</button>` : ''}

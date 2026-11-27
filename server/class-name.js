@@ -57,10 +57,15 @@ function cleanClassNameWith(name = '', discipline = '', label = '') {
     const re = new RegExp(`^${esc}(?:\\s*[:|｜\\-–—]\\s*|\\s+)`, 'i');
     if (!re.test(n)) continue;
     let rest = trimLeadingSeparators(n.replace(re, '').trim());
-    // A remainder wrapped entirely in brackets is the real name with decoration
-    // around it: "RECOVERY (Members)" should read "Members", not "(Members)".
+    // A remainder wrapped entirely in brackets is a qualifier, not a name:
+    // "RECOVERY (Members)" reads "Recovery (Members)". Stripping it to "Members"
+    // lost the class itself wherever no discipline pill sits beside the name.
     const bracketed = rest.match(/^\((.+)\)$/);
-    if (bracketed) rest = bracketed[1].trim();
+    if (bracketed) {
+      const prefix = n.match(re)[0].replace(/[\s:|｜\-–—]+$/u, '');
+      n = `${toSentenceCase(prefix)} (${bracketed[1].trim()})`;
+      break;
+    }
     // Refuse to strip when what's left isn't a name on its own. "Barre 55" would
     // otherwise become "55" — the discipline pill says Barre, but a row reading
     // just "55" has lost the thing a person scans for.

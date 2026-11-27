@@ -14105,3 +14105,10 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-feature-page .app-filter-fields { margin-bottom: var(--space-4); }
 #app-helper-container .app-logged-badge { flex: 0 0 24px; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
 #app-helper-container .app-logged-badge svg { width: 14px; height: 14px; }
+
+/* Desktop feature pages: mobile-first single-column rows; the pop-up may grow past 640px so the
+   editor can lay exercise cards two-up. The fixed day/time column means dates never truncate. */
+@media (min-width: 1024px) {
+  .tm-ovl.app-feature-page .tm-ovl-card { max-width: 760px; }
+  #app-helper-container .app-feature-page .dibs-logged-exercises { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}

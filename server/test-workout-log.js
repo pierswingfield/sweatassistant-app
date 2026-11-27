@@ -33,7 +33,7 @@ const one=save('one',10,{custom:true});assert.equal(one.exercises[0].effort,0);a
 assert.equal(save('one',10).id,one.id);assert.equal(logs.readWorkout(b,one.id),null);
 assert.throws(()=>logs.saveWorkout(b,{gymId:'psycle-london',bookingId:'one',detailed:false,exercises:[]}),e=>e.status===404);
 assert.throws(()=>logs.saveWorkout(b,{gymId:'psycle-london',bookingId:'x',detailed:false,exercises:[{id:custom.id}]}));
-const suggestion=logs.classWorkout(a,'psycle-london','two').suggestion;assert.equal(suggestion.exercises[0].id,exercise.id);assert.equal(suggestion.exercises[0].hint.weight,10);assert.deepEqual(suggestion.source,{className:'Lower Body',startAt:'2020-01-01T10:00:00Z'});
+const suggestion=logs.classWorkout(a,'psycle-london','two').suggestion;assert.equal(suggestion.exercises[0].id,exercise.id);assert.equal(suggestion.exercises[0].hint.weight,10);assert.equal(suggestion.exercises[0].count,1);assert.deepEqual([suggestion.source.className,suggestion.source.startAt],['Lower Body','2020-01-01T10:00:00Z']);assert.deepEqual(suggestion.source.exercises.map(e=>e.id),[exercise.id]);
 const two=save('two',12);assert.equal(logs.exerciseHistory(a,exercise.id).trend.increase,2);
 logs.saveWorkout(a,{gymId:'psycle-london',bookingId:'three',detailed:true,exercises:[{id:exercise.id,weight:15,sets:3,reps:8}]});
 assert.equal(logs.exerciseHistory(a,exercise.id).trend,null);

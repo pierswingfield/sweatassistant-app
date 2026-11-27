@@ -89,15 +89,56 @@ function saveWorkout(userId, input) {
   }).immediate();
 }
 function listWorkouts(userId) { return db.prepare('SELECT id FROM workout_logs WHERE user_id=? ORDER BY start_ts DESC,id DESC LIMIT 200').all(userId).map(r=>readWorkout(userId,r.id)); }
+/** A class's type for suggestions: the gym-configured strength focus when the title maps to
+ * one (so every "Run x Lift: Arms & Abs" variant is one type), else the cleaned title. */
+const classTitle = name => norm(name).replace(/\s*\((?:50|60) min\)$/, '');
+function classTypeOf(gymId, name) {
+  const title = classTitle(name);
+  const focus = require('./gyms.config').getGymConfig(gymId)?.strengthFocus?.[title];
+  return focus ? { key: `f:${focus.key}`, label: focus.label } : { key: `n:${title}`, label: null };
+}
+/** The member's OWN most-chosen exercises for this class type at this gym: ranked by how many of
+ * their workouts include it, most recent use breaking ties. Never reads another account's rows.
+ * `source` is the latest same-type workout, so "Repeat last" adds exactly that set. */
+function exerciseSuggestions(userId, cls, { excludeWorkoutId = null, limit = 8 } = {}) {
+  const type = classTypeOf(cls.gymId, cls.name);
+  const rows = db.prepare(`SELECT l.id AS workout_id,l.class_name,l.start_at,l.start_ts,e.exercise_id,e.exercise_name,e.weight,e.unit,e.effort,e.sets,e.reps
+    FROM workout_logs l JOIN workout_exercises e ON e.workout_id=l.id
+    WHERE l.user_id=? AND l.gym_id=? AND l.id IS NOT ? ORDER BY l.start_ts DESC,l.id DESC,e.position`).all(userId, cls.gymId, excludeWorkoutId)
+    .filter(r => classTypeOf(cls.gymId, r.class_name).key === type.key);
+  if (!rows.length) return null;
+  const byId = new Map();
+  for (const r of rows) {
+    let entry = byId.get(r.exercise_id);
+    if (!entry) {
+      // Rows arrive newest first, so the first sighting carries the latest values as the hint.
+      entry = { id: r.exercise_id, name: r.exercise_name, workouts: new Set(), lastTs: r.start_ts, lastAt: r.start_at,
+        hint: { weight: r.weight, unit: r.unit, effort: r.effort, sets: r.sets, reps: r.reps } };
+      byId.set(r.exercise_id, entry);
+    }
+    entry.workouts.add(r.workout_id);
+  }
+  const exercises = [...byId.values()]
+    .sort((a, b) => b.workouts.size - a.workouts.size || b.lastTs - a.lastTs || a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+    .slice(0, limit)
+    .map(({ id, name, workouts, lastAt, hint }) => ({ id, name, count: workouts.size, lastAt, hint }));
+  const latest = rows[0];
+  const lastIds = [...new Set(rows.filter(r => r.workout_id === latest.workout_id).map(r => r.exercise_id))];
+  const lastExercises = lastIds.map(id => { const e = byId.get(id); return { id, name: e.name, hint: e.hint }; });
+  return { label: type.label, exercises, source: { className: latest.class_name, startAt: latest.start_at, exercises: lastExercises } };
+}
 function classWorkout(userId,gymId,bookingId) {
   if (typeof gymId !== 'string' || typeof bookingId !== 'string') fail('Class is required.');
   const cls=history.classForWorkout(userId,gymId,bookingId); if (!cls) fail('Class not found.',404);
   const existing=db.prepare('SELECT id FROM workout_logs WHERE user_id=? AND gym_id=? AND (class_key=? OR booking_id=?) ORDER BY class_key=? DESC LIMIT 1').get(userId,gymId,cls.classKey,cls.bookingId,cls.classKey);
-  if (existing) return {workout:readWorkout(userId,existing.id),suggestion:null};
-  const candidates=db.prepare('SELECT id,class_name FROM workout_logs WHERE user_id=? AND gym_id=? AND start_ts<? AND start_ts>=? ORDER BY start_ts DESC,id DESC').all(userId,gymId,cls.startTs,cls.startTs-28*864e5);
-  const match=candidates.find(x=>norm(x.class_name)===norm(cls.name));
-  const previous=match ? readWorkout(userId,match.id) : null;
-  return {workout:null,suggestion:previous ? {source:{className:previous.className,startAt:previous.startAt},exercises:previous.exercises.map(e=>({id:e.id,name:e.name,hint:{weight:e.weight,unit:e.unit,effort:e.effort,sets:e.sets,reps:e.reps}}))} : null};
+  const workout = existing ? readWorkout(userId,existing.id) : null;
+  return {workout,suggestion:exerciseSuggestions(userId,cls,{excludeWorkoutId:existing?.id ?? null})};
+}
+/** Suggestions for an already-saved workout (edit flow), from its own stored class name. */
+function workoutSuggestions(userId,id) {
+  const row=db.prepare('SELECT id,gym_id,class_name FROM workout_logs WHERE id=? AND user_id=?').get(id,userId);
+  if (!row) fail('Workout not found.',404);
+  return exerciseSuggestions(userId,{gymId:row.gym_id,name:row.class_name},{excludeWorkoutId:row.id});
 }
 /** Private all-exercise cards and confirmed, gym-configured class-focus counts. */
 function exerciseStats(userId, { gymId, focus, now = Date.now() } = {}) {
@@ -167,4 +208,4 @@ function exerciseHistory(userId,id) {
     classCount:rows.length, latestWeight:latest ? {weight:latest.weight,unit:latest.unit} : null, heaviestByUnit,
     trend:latest && prior && latest.weight>prior.weight ? {increase:latest.weight-prior.weight,unit:latest.unit,baselineAt:prior.start_at} : null};
 }
-module.exports={searchExercises,addCustomExercise,saveWorkout,readWorkout,listWorkouts,classWorkout,exerciseHistory,exerciseStats};
+module.exports={searchExercises,addCustomExercise,saveWorkout,readWorkout,listWorkouts,classWorkout,workoutSuggestions,exerciseSuggestions,exerciseHistory,exerciseStats};

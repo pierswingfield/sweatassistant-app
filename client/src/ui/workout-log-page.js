@@ -124,26 +124,39 @@ function mountEffort(fields, effort) {
   paint();
 }
 
-function mountPreviousWorkout(host, { source, exercises }, timeZone, apply) {
-  const chip = entry => `<li>${esc(entry.name)}</li>`;
-  const extra = exercises.slice(3);
-  const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone }).format(new Date(source.startAt));
-  host.innerHTML = `<section class="tm-card dibs-previous-workout">
-    <div class="tm-card-head"><h3 class="tm-card-title">Previous workouts</h3>
-      <button type="button" class="tm-btn tm-btn-pill" data-apply-previous aria-label="Add all exercises from the previous workout">Add</button></div>
-    <p><strong>${esc(pastClassName(source))}</strong> <time datetime="${esc(source.startAt)}">${esc(when)}</time></p>
-    <ul class="dibs-previous-chips">${exercises.slice(0, 3).map(chip).join('')}</ul>
-    ${extra.length ? `<div class="dibs-previous-expanded" inert><ul class="dibs-previous-chips">${extra.map(chip).join('')}</ul></div>
-      <button class="tm-btn tm-btn-ghost" type="button" data-expand-previous aria-expanded="false">Show ${extra.length} more</button>` : ''}
+const PLUS_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const chipsHtml = (entries, group) => `<ul class="dibs-suggest-chips">${entries.map((entry, i) => `<li><button type="button" class="dibs-suggest-chip" data-group="${group}" data-index="${i}"
+  aria-label="${esc(`Add ${entry.name}`)}">${PLUS_ICON}<span>${esc(entry.name)}</span></button></li>`).join('')}</ul>`;
+/** One suggestion card for the class type: the member's own most-chosen exercises (server-ranked)
+ * as one-tap chips, plus "Repeat last" for the latest same-type workout. Chips for exercises already
+ * in this workout are hidden, and so is any group (or the card) left empty. */
+function mountSuggestions(host, suggestion, { className, timeZone, isAdded, add }) {
+  const { source } = suggestion;
+  const kind = suggestion.label || className;
+  const groups = [{ key: 'own', title: kind ? `Your most logged · ${kind}` : 'Your most logged', entries: suggestion.exercises || [] }]
+    .filter(group => group.entries.length);
+  const when = source?.startAt ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone }).format(new Date(source.startAt)) : '';
+  host.innerHTML = `<section class="tm-card dibs-suggestions" aria-label="Suggested exercises">
+    <div class="tm-card-head"><h3 class="tm-card-title">Suggested exercises</h3>
+      ${source?.exercises?.length ? `<button type="button" class="tm-btn tm-btn-ghost tm-btn-sm dibs-repeat-last" data-repeat-last aria-label="${esc(`Repeat your last workout${when ? ` from ${when}` : ''}: ${source.exercises.map(e => e.name).join(', ')}`)}">Repeat last</button>` : ''}</div>
+    ${groups.map(group => `<div class="dibs-suggest-group" data-group-box="${group.key}"><h4 class="dibs-suggest-label">${esc(group.title)}</h4>${chipsHtml(group.entries, group.key)}</div>`).join('')}
   </section>`;
-  host.querySelector('[data-apply-previous]').onclick = apply;
-  const expand = host.querySelector('[data-expand-previous]');
-  if (expand) expand.onclick = () => {
-    const detail = host.querySelector('.dibs-previous-expanded');
-    detail.inert = !detail.inert;
-    expand.setAttribute('aria-expanded', String(!detail.inert));
-    expand.textContent = detail.inert ? `Show ${extra.length} more` : 'Show fewer';
+  const entryOf = chip => groups.find(group => group.key === chip.dataset.group).entries[Number(chip.dataset.index)];
+  const chips = [...host.querySelectorAll('.dibs-suggest-chip')];
+  const repeat = host.querySelector('[data-repeat-last]');
+  const refresh = () => {
+    chips.forEach(chip => { chip.parentElement.hidden = isAdded(entryOf(chip).id); });
+    host.querySelectorAll('[data-group-box]').forEach(box => { box.hidden = !box.querySelector('li:not([hidden])'); });
+    if (repeat) repeat.hidden = source.exercises.every(entry => isAdded(entry.id));
+    host.hidden = !chips.some(chip => !chip.parentElement.hidden) && (!repeat || repeat.hidden);
   };
+  chips.forEach(chip => { chip.onclick = () => {
+    add(entryOf(chip), { focus: false });
+    chips.find(other => !other.parentElement.hidden)?.focus();
+  }; });
+  if (repeat) repeat.onclick = () => source.exercises.forEach(entry => add(entry, { focus: false }));
+  refresh();
+  return refresh;
 }
 
 export function openWorkoutEditor(source, onSaved) {
@@ -153,7 +166,11 @@ export function openWorkoutEditor(source, onSaved) {
     loadingState(page.body, 'Loading workout', 3);
     try {
       const { workout, suggestion } = source.id
-        ? { workout: await memberRequest(`workouts/${encodeURIComponent(source.id)}`) }
+        ? await Promise.all([
+          memberRequest(`workouts/${encodeURIComponent(source.id)}`),
+          // Suggestions are optional: a failure must not block editing the log.
+          memberRequest(`workouts/${encodeURIComponent(source.id)}/suggestions`, { quiet: true }).then(r => r.suggestion, () => null),
+        ]).then(([workout, suggestion]) => ({ workout, suggestion }))
         : await memberRequest('workouts/class', { query: { gymId: source.gymId, bookingId: source.bookingId } });
       if (page.isClosed()) return;
       page.setTitle(workout ? 'Edit workout' : 'Log workout');
@@ -173,17 +190,18 @@ export function openWorkoutEditor(source, onSaved) {
       const pickerState = {};
       let saving = false;
       const [save] = setFooter(page, [{ label: 'Save workout', kind: 'primary', onClick: submit }]);
+      let refreshSuggestions = () => {};
       const refreshSave = () => {
         save.disabled = saving || (!workout && !added.size);
-        suggestionArea.hidden = added.size > 0 || !suggestion?.exercises.length;
+        refreshSuggestions();
         form.querySelector('[data-empty]').hidden = added.size > 0 || !suggestionArea.hidden;
       };
       const toggleDetailed = () => exercises.querySelectorAll('[data-detail]').forEach(detail => {
         detail.hidden = !detailed.checked;
         detail.querySelectorAll('input').forEach(input => { input.disabled = !detailed.checked; });
       });
-      const add = entry => {
-        if (added.has(entry.id)) { added.get(entry.id).querySelector('input').focus(); return; }
+      const add = (entry, { focus = true } = {}) => {
+        if (added.has(entry.id)) { if (focus) added.get(entry.id).querySelector('input').focus(); return; }
         const template = document.createElement('template');
         template.innerHTML = exerciseFields(entry);
         const fields = template.content.firstElementChild;
@@ -207,16 +225,16 @@ export function openWorkoutEditor(source, onSaved) {
         refreshSave();
         toggleDetailed();
       };
-      (workout?.exercises || []).forEach(add);
-      refreshSave();
+      (workout?.exercises || []).forEach(entry => add(entry));
       if (suggestion?.exercises.length) {
-        mountPreviousWorkout(suggestionArea, suggestion, named.timeZone, () => {
-          suggestion.exercises.forEach(add);
-          form.querySelector('[data-add]').focus();
+        refreshSuggestions = mountSuggestions(suggestionArea, suggestion, {
+          className: suggestion.label ? '' : pastClassName(named), timeZone: named.timeZone,
+          isAdded: id => added.has(id), add,
         });
       }
+      refreshSave();
       detailed.onchange = toggleDetailed;
-      form.querySelector('[data-add]').onclick = () => openExercisePicker(add, pickerState);
+      form.querySelector('[data-add]').onclick = () => openExercisePicker(entry => add(entry), pickerState);
       form.onsubmit = event => { event.preventDefault(); save.click(); };
       async function submit() {
         if (saving || (!workout && !added.size) || !form.reportValidity()) return cancelResult();

@@ -66,12 +66,12 @@ it('renders stickers as same-origin images with alt text, and keeps an unknown s
   const pickerImages = [...host.querySelectorAll('.dibs-sticker-grid img')];
   expect(pickerImages).toHaveLength(6);
   for (const img of pickerImages) {
-    expect(img.getAttribute('src')).toMatch(/^\/stickers\/[a-z]+\.webp$/);
+    expect(img.getAttribute('src')).toMatch(/^\/stickers\/[a-z]+\.svg$/);
     expect(img.alt).not.toBe('');
   }
   expect(host.querySelector('.dibs-sticker-grid svg')).toBeNull();
   const [known, unknown] = host.querySelectorAll('.dibs-sticker-tray .dibs-sticker');
   expect(known.getAttribute('aria-label')).toBe('Big pump! from Ana');
   expect(unknown.getAttribute('aria-label')).toBe('Poke! from Ben');
-  expect(unknown.querySelector('img').getAttribute('src')).toBe('/stickers/droplet.webp');
+  expect(unknown.querySelector('img').getAttribute('src')).toBe('/stickers/droplet.svg');
 });

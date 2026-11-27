@@ -1,9 +1,9 @@
 // Team poke stickers: the Dibs droplet character, one pose per sticker id.
 // Ids are the server's POKE_TYPES (server/teams.js) and are stored on every
 // poke row, so they never change; only the artwork behind an id does.
-// Images are same-origin WebP (client/public/stickers/, 160px = 2x the largest
-// rendered size), made from characters/*_alpha.png; never inline markup.
-const art = file => `/stickers/${file}.webp`;
+// Images are same-origin SVG (client/public/stickers/, optimised from
+// characters/stickers/svg/*.svg); never inline markup.
+const art = file => `/stickers/${file}.svg`;
 
 export const stickers = {
   'good-luck': { name: 'Good luck!', src: art('champion'), alt: 'Droplet on a podium holding a trophy' },

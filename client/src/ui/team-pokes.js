@@ -1,6 +1,6 @@
 import { COPY } from '../copy.js';
 import { escapeHtml } from './cards.js';
-import { stickers } from './dibs-sticker-art.js';
+import { stickerFor, stickers } from './dibs-sticker-art.js';
 import { featurePage, memberRequest, widgetLink } from './member-features.js';
 import { attendeeAvatarHtml, switchHtml } from './teams-ui.js';
 
@@ -14,18 +14,18 @@ function reportPokeError(announcement, message) {
 const sentIcon = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
 const retryKeys = new Map();
 const pathFor = (teamId) => teamId ? `teams/${encodeURIComponent(teamId)}/pokes` : 'teams/pokes/active';
-const active = (rows) => rows.filter(row => stickers[row.sticker] && Date.parse(row.expiresAt) > Date.now());
+const active = (rows) => rows.filter(row => row.sticker && Date.parse(row.expiresAt) > Date.now());
 
 function stickerHtml(key, { row, teamNames, onTeam } = {}) {
-  const { name, art } = stickers[key];
-  const content = `<svg aria-hidden="true" viewBox="0 0 64 64">${art}</svg><span>${escapeHtml(name)}</span>`;
-  if (!row) return `<button type="button" class="dibs-sticker" data-sticker-art="${key}" data-sticker="${key}">${content}</button>`;
+  const { name, src, alt } = stickerFor(key);
+  const content = `<img class="dibs-sticker-img" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="80" height="80" decoding="async" draggable="false"><span class="dibs-sticker-name">${escapeHtml(name)}</span>`;
+  if (!row) return `<button type="button" class="dibs-sticker" data-sticker-art="${escapeHtml(key)}" data-sticker="${escapeHtml(key)}">${content}</button>`;
   const sender = row.sender || { name: row.senderName, colourIndex: row.senderColourIndex };
   const teamName = teamNames?.get(row.teamId);
   const label = escapeHtml(`${name} from ${sender.name}${onTeam && teamName ? `, ${teamName}` : ''}`);
   const tag = onTeam ? 'button' : 'span';
   const action = onTeam ? `type="button" data-poke-team="${escapeHtml(row.teamId)}"` : 'role="img"';
-  return `<${tag} class="dibs-sticker" data-sticker-art="${key}" aria-label="${label}" ${action} title="${escapeHtml(sender.name)}">
+  return `<${tag} class="dibs-sticker" data-sticker-art="${escapeHtml(key)}" aria-label="${label}" ${action} title="${escapeHtml(sender.name)}">
     ${content}<span class="dibs-sticker-sender">${attendeeAvatarHtml(sender)}</span></${tag}>`;
 }
 
@@ -147,7 +147,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
       const { sticker } = button.dataset;
       const pending = retryKeys.get(keyScope);
       if (pending && pending.sticker !== sticker) {
-        announce(`Retry ${stickers[pending.sticker].name} to check whether your first poke was sent.`);
+        announce(`Retry ${stickerFor(pending.sticker).name} to check whether your first poke was sent.`);
         return;
       }
       const operation = pending || { sticker, requestKey: crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('') };
@@ -176,7 +176,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
           paint();
         }
         announcement.textContent = '';
-        announce(retryKeys.has(keyScope) ? `Couldn’t confirm the poke. Tap ${stickers[sticker].name} to retry.` : error.message);
+        announce(retryKeys.has(keyScope) ? `Couldn’t confirm the poke. Tap ${stickerFor(sticker).name} to retry.` : error.message);
       } finally {
         sending = false;
         grid.removeAttribute('aria-busy');

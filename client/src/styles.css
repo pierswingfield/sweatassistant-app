@@ -13852,15 +13852,15 @@ html { -webkit-tap-highlight-color: transparent; }
 #app-helper-container .home-page-header:has([data-home-pokes]:not([hidden])) { flex-wrap: wrap; }
 .dibs-poke-bar, .dibs-sticker-tray { display: flex; align-items: center; gap: 5px; }
 .dibs-sticker-tray { flex: 1; min-width: 0; flex-wrap: wrap; }
-.dibs-sticker { position: relative; display: grid; justify-items: center; min-width: 0; gap: 1px; border: 1px solid var(--border); padding: 3px; border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; font-size: 11px; text-align: center; }
+.dibs-sticker { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; gap: 2px; border: 0; padding: 4px; border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; }
 button.dibs-sticker { cursor: pointer; }
-.dibs-sticker svg { width: 42px; height: 42px; }
+.dibs-sticker-img { display: block; width: 64px; height: 64px; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .dibs-sticker-sender { position: absolute; display: inline-flex; top: -5px; right: -4px; }
 .dibs-sticker-picker { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 180ms ease, opacity 180ms ease; }
 .dibs-sticker-picker[inert] { grid-template-rows: 0fr; opacity: 0; }
 .dibs-sticker-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 0; overflow: hidden; gap: 5px; }
 .dibs-sticker-picker:not([inert]) .dibs-sticker-grid { padding-block: 7px; }
-.dibs-sticker:hover svg, .dibs-sticker:focus-visible svg { animation: dibs-sticker-bounce 300ms ease; }
+.dibs-sticker:hover .dibs-sticker-img, .dibs-sticker:focus-visible .dibs-sticker-img { animation: dibs-sticker-bounce 300ms ease; }
 @keyframes dibs-sticker-bounce { 45% { transform: translateY(-4px) rotate(-8deg); } }
 .dibs-poke-preference:not(:empty) { margin-bottom: 8px; }
 [data-sticker-art="good-luck"] { --sticker-tint: #ecb948; }
@@ -13872,7 +13872,7 @@ button.dibs-sticker { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   #app-helper-container .bk-view-switch:not([inert]) { animation: none; }
   .dibs-sticker-picker { transition: none; }
-  .dibs-sticker:hover svg, .dibs-sticker:focus-visible svg { animation: none; }
+  .dibs-sticker:hover .dibs-sticker-img, .dibs-sticker:focus-visible .dibs-sticker-img { animation: none; }
 }
 
 /* Class history and workout editor */
@@ -13892,15 +13892,17 @@ button.dibs-sticker { cursor: pointer; }
 }
 [data-home-pokes] { padding-block: 16px 4px; padding-inline-start: 16px; }
 [data-w-pokes] .dibs-sticker-tray { justify-content: flex-end; padding: 6px 5px; }
+/* A received sticker is the die-cut character itself (no box): the art carries
+   its own silhouette, a soft drop shadow lifts it off the card. */
 .dibs-sticker-tray > .dibs-sticker {
   --sticker-tilt: -5deg;
-  width: 61px; padding: 4px 2px; transform: rotate(var(--sticker-tilt));
-  box-shadow: 0 2px 4px color-mix(in srgb, var(--text) 12%, transparent);
+  width: 76px; padding: 2px; transform: rotate(var(--sticker-tilt));
   animation: dibs-sticker-settle 240ms ease-out both;
 }
 .dibs-sticker-tray > .dibs-sticker:nth-child(2n) { --sticker-tilt: 4deg; }
-.dibs-sticker-tray > .dibs-sticker > span:nth-child(2) { font-size: 10px; line-height: 1.15; }
-.dibs-sticker-tray > .dibs-sticker svg { width: 36px; height: 36px; }
+.dibs-sticker-tray > .dibs-sticker > .dibs-sticker-name { font-size: 11px; line-height: 1.15; color: var(--text-secondary); }
+.dibs-sticker-tray .dibs-sticker-img { width: 60px; height: 60px; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--text) 22%, transparent)); }
+.dibs-sticker-tray .dibs-sticker-sender { top: 0; right: 2px; }
 #app-helper-container .dibs-sticker-overflow { min-width: 40px; padding-inline: 6px; }
 @keyframes dibs-sticker-settle {
   from { transform: translateY(-3px) rotate(0); opacity: .65; }
@@ -13935,18 +13937,20 @@ button.dibs-sticker { cursor: pointer; }
   mask: url('./ui/droplet_react_v2.svg') center / contain no-repeat;
 }
 @media (prefers-reduced-motion: reduce) { #app-helper-container [data-poke]:active:not(:disabled) { transform: none; } }
-.dibs-sticker {
-  border-color: color-mix(in srgb, var(--sticker-tint) 37%, var(--border));
-  background: linear-gradient(152deg, color-mix(in srgb, var(--sticker-tint) 12%, var(--surface-raised)),
-    color-mix(in srgb, var(--sticker-tint) 32%, var(--surface)));
-  box-shadow: inset 0 1px 1px #fff7, 0 2px 5px color-mix(in srgb, var(--sticker-tint) 19%, transparent);
-  backdrop-filter: blur(10px);
+/* Picker tiles: solid raised surface with a faint per-sticker tint (no glass,
+   no outline box; §3.5). The character is the content, drawn large. */
+.dibs-sticker-grid { gap: 10px; padding-inline: 2px; }
+.dibs-sticker-grid .dibs-sticker {
+  min-height: 108px; padding: 8px 4px 10px;
+  background: color-mix(in srgb, var(--sticker-tint) 10%, var(--surface-raised));
+  box-shadow: var(--shadow-card);
+  transition: transform 120ms ease, background-color 120ms ease;
 }
-.dibs-sticker-grid { gap: 8px; padding-inline: 2px; }
-.dibs-sticker-grid .dibs-sticker { min-height: 66px; }
-.dibs-sticker-tray > .dibs-sticker {
-  box-shadow: inset 0 1px 1px #fff7, 0 2px 5px color-mix(in srgb, var(--sticker-tint) 22%, transparent);
-}
+.dibs-sticker-grid .dibs-sticker .dibs-sticker-img { width: 72px; height: 72px; }
+.dibs-sticker-grid .dibs-sticker:hover { background: color-mix(in srgb, var(--sticker-tint) 18%, var(--surface-raised)); }
+.dibs-sticker-grid .dibs-sticker:active { transform: scale(.96); }
+.dibs-sticker-grid .dibs-sticker:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dibs-sticker-grid .dibs-sticker { transition: none; } .dibs-sticker-grid .dibs-sticker:active { transform: none; } }
 
 /* Suggested exercises (workout editor): one card of one-tap chips, ranked on the server. */
 #app-helper-container .dibs-suggestions .tm-card-head { justify-content: space-between; margin-bottom: 2px; }

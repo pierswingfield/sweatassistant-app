@@ -52,3 +52,26 @@ it('clears only the poke error on retry, then posts with the original request ke
   expect(trigger.disabled).toBe(true);
   expect(unrelated.leaving).toBe(false);
 });
+
+it('renders stickers as same-origin images with alt text, and keeps an unknown stored id visible', async () => {
+  const host = document.createElement('section');
+  document.body.append(host);
+  const expiresAt = new Date(Date.now() + 3600_000).toISOString();
+  memberRequest.mockResolvedValueOnce({ pokes: [
+    { id: 'a', teamId: 't', sticker: 'big-pump', sender: { name: 'Ana' }, expiresAt },
+    { id: 'b', teamId: 't', sticker: 'retired-id', sender: { name: 'Ben' }, expiresAt },
+  ], used: false });
+  mountTeamPokes(host, { teamId: 't' });
+  await vi.waitFor(() => expect(host.querySelectorAll('.dibs-sticker-tray .dibs-sticker')).toHaveLength(2));
+  const pickerImages = [...host.querySelectorAll('.dibs-sticker-grid img')];
+  expect(pickerImages).toHaveLength(6);
+  for (const img of pickerImages) {
+    expect(img.getAttribute('src')).toMatch(/^\/stickers\/[a-z]+\.webp$/);
+    expect(img.alt).not.toBe('');
+  }
+  expect(host.querySelector('.dibs-sticker-grid svg')).toBeNull();
+  const [known, unknown] = host.querySelectorAll('.dibs-sticker-tray .dibs-sticker');
+  expect(known.getAttribute('aria-label')).toBe('Big pump! from Ana');
+  expect(unknown.getAttribute('aria-label')).toBe('Poke! from Ben');
+  expect(unknown.querySelector('img').getAttribute('src')).toBe('/stickers/droplet.webp');
+});

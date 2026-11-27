@@ -156,9 +156,9 @@ export function openWorkoutEditor(source, onSaved) {
       if (page.isClosed()) return;
       page.setTitle(workout ? 'Edit workout' : 'Log workout');
       const named = { ...workout, ...source };
-      page.body.innerHTML = `<div class="tm-list app-workout-class"><div class="tm-li app-past-class">${pastClassRowHtml(named, { heading: true })}</div></div>
-        <form class="dibs-workout-form">
-        <div class="tm-card"><div class="tm-sw-row"><span class="tm-grow">Log sets and reps</span>
+      page.body.innerHTML = `<form class="dibs-workout-form">
+        <div class="tm-list app-workout-class"><div class="tm-li app-past-class">${pastClassRowHtml(named, { heading: true })}</div>
+        <div class="tm-sw-row"><span class="tm-grow tm-t">Log sets and reps</span>
         ${switchHtml('detailed', !!workout?.detailed, 'Log sets and reps')}</div></div>
         <div data-suggestion hidden></div><div class="dibs-logged-exercises" data-exercises></div><div data-error></div>
         <button type="button" class="tm-btn tm-btn-block" data-add>Add exercise</button>

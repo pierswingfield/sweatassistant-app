@@ -13911,7 +13911,6 @@ button.dibs-sticker { cursor: pointer; }
 }
 .dibs-workout-form, .dibs-logged-exercises { display: grid; gap: 14px; }
 .dibs-workout-form > :empty { display: none; }
-#app-helper-container .dibs-workout-form .tm-sw-row { padding: 0; }
 [data-suggestion][hidden] { display: none; }
 
 /* Stickers sit below the greeting and on the first Team card. */
@@ -14076,3 +14075,5 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .tm-seg.app-effort-seg:is([data-effort-value=""], [data-effort-value="0"]) .tm-seg-thumb { opacity: 0; }
 #app-helper-container .app-exercise-hint { margin: -4px 0 0; }
 @media (prefers-reduced-motion: reduce) { #app-helper-container .tm-seg.app-effort-seg .tm-seg-thumb { transition: none; } }
+#app-helper-container .app-workout-class .tm-sw-row { min-height: 52px; padding-block: 4px; }
+#app-helper-container .app-workout-class .tm-sw-row .tm-t { font-weight: 500; }

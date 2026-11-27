@@ -3,7 +3,7 @@ import { mountWorkoutStats } from './workout-stats.js';
 import { COPY } from '../copy.js';
 import { getGymShortName } from '../gym-context.js';
 import { escapeHtml } from './cards.js';
-import { openClassHistory, historyClassCard, renderLoggedClassCard, historyDate, hydrateHistoryInstructors } from './class-history-page.js';
+import { openClassHistory, pastClassItem, pastClassRowHtml, historyDate } from './class-history-page.js';
 import { featurePage, memberRequest, statusMessage, widgetLink } from './member-features.js';
 import { setFooter, switchHtml, teamCardHeading } from './teams-ui.js';
 import { failResult, okResult, cancelResult } from './async-button.js';
@@ -34,14 +34,11 @@ export function openWorkoutLog() {
         return;
       }
       const list = document.createElement('ul');
-      list.className = 'dibs-class-list';
+      list.className = 'tm-list app-past-list';
       for (const workout of workouts) {
-        const row = document.createElement('li');
-        row.append(renderLoggedClassCard(workout, { label: 'Edit log', run: () => openWorkoutEditor(workout, load) }));
-        list.append(row);
+        list.append(pastClassItem(workout, { label: 'Edit log', onOpen: () => openWorkoutEditor(workout, load) }));
       }
       content.replaceChildren(list);
-      hydrateHistoryInstructors(list);
     } catch (error) {
       if (!page.isClosed()) statusMessage(content, error.message, load);
     }
@@ -171,14 +168,13 @@ export function openWorkoutEditor(source, onSaved) {
       if (page.isClosed()) return;
       page.setTitle(workout ? 'Edit workout' : 'Log workout');
       const named = { ...workout, ...source };
-      page.body.innerHTML = `<div class="dibs-workout-class">${historyClassCard(named, { header: true })}</div>
+      page.body.innerHTML = `<div class="tm-list app-workout-class"><div class="tm-li app-past-class">${pastClassRowHtml(named, { heading: true })}</div></div>
         <form class="dibs-workout-form">
         <div class="tm-card"><div class="tm-sw-row"><span class="tm-grow">Log sets and reps</span>
         ${switchHtml('detailed', !!workout?.detailed, 'Log sets and reps')}</div></div>
         <div data-suggestion hidden></div><div class="dibs-logged-exercises" data-exercises></div><div data-error></div>
         <button type="button" class="tm-btn tm-btn-block" data-add>Add exercise</button>
         <button type="submit" hidden tabindex="-1">Save workout</button></form>`;
-      hydrateHistoryInstructors(page.body);
       const form = page.body.querySelector('form');
       const detailed = form.querySelector('[data-share-key="detailed"]');
       const exercises = form.querySelector('[data-exercises]');

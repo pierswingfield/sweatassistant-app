@@ -1,11 +1,9 @@
 import { COPY } from '../copy.js';
 import { DateTime } from 'luxon';
 import { getGymShortName } from '../gym-context.js';
-import { disciplineTag, escapeHtml, gymSquareChip } from './cards.js';
-import { renderHomeFavouriteCard } from './home.js';
-import { instructorAvatar } from './tooltips.js';
-import { loadMetadata } from './timetable.js';
+import { cleanClassName, escapeHtml, gymSquareChip } from './cards.js';
 import { featurePage, memberRequest, statusMessage } from './member-features.js';
+import { ICONS } from './teams-ui.js';
 
 const statuses = {
   attended: 'Attended', unconfirmed: 'Attendance unconfirmed', cancelled: 'Cancelled',
@@ -23,59 +21,62 @@ export function historyDate({ startAt, timeZone }) {
   return (timeZone ? date.setZone(timeZone) : date).toFormat("ccc d LLL yyyy '·' HH:mm");
 }
 
-export function historyClassCard(row, { header = false, status = false } = {}) {
-  const name = escapeHtml(row.className || row.name || 'Class');
-  const instructor = row.instructorName;
-  const photo = instructor && instructorAvatar(instructor, row.gymId, row.instructorPhoto, { size: 36, lazy: !header });
-  const title = header ? `<h2 class="tm-li-title">${name}</h2>` : `<span class="tm-li-title">${name}</span>`;
-  return `<div class="dibs-class-card">
-    <div class="dibs-class-gym">${gymSquareChip(row.gymId)}</div>
-    <div class="dibs-class-detail">
-      ${row.discipline ? disciplineTag(row.discipline) : ''}
-      ${title}
-      <span class="tm-li-sub">${escapeHtml(historyDate(row))}</span>
-      ${row.locationName ? `<span class="tm-li-sub">${escapeHtml(row.locationName)}</span>` : ''}
-      ${status ? `<span class="dibs-class-status">${escapeHtml(statuses[row.status] || '')}</span>` : ''}
-    </div>
-    ${instructor ? `<figure class="ab-card-figure dibs-class-instructor">
-      <span class="dibs-instructor-avatar" data-gym-id="${escapeHtml(row.gymId)}" aria-hidden="true">${escapeHtml(instructor.trim().slice(0, 1).toUpperCase())}${photo || ''}</span>
-      <figcaption>${escapeHtml(instructor)}</figcaption>
-    </figure>` : ''}
-  </div>`;
-}
+const yearOf = date => date.toFormat('yyyy');
 
-export function hydrateHistoryInstructors(host) {
-  const pendingAvatars = host.querySelectorAll('.dibs-instructor-avatar:not(:has(img)), .dibs-class-list .home-favourite-initial[data-gym-id]');
-  if (!pendingAvatars.length) return;
-  loadMetadata(false, { quiet: true }).then(() => {
-    for (const avatar of pendingAvatars) {
-      if (!avatar.isConnected || avatar.querySelector('img')) continue;
-      const name = avatar.nextElementSibling?.textContent;
-      const native = avatar.classList.contains('home-favourite-initial');
-      const photo = instructorAvatar(name, avatar.dataset.gymId, null, native
-        ? { size: 128, lazy: true, cls: 'home-favourite-avatar' }
-        : { size: 36, lazy: true });
-      if (photo) avatar.insertAdjacentHTML(native ? 'afterend' : 'beforeend', photo);
-      if (photo && native) avatar.remove();
-    }
-  });
-}
-
-export function renderLoggedClassCard(row, { label, run, showStatus = false }) {
-  const event = {
-    gymId: row.gymId, name: row.className || row.name, discipline: row.discipline,
-    startAt: row.startAt, timeZone: row.timeZone,
-    instructors: row.instructorName ? [{ name: row.instructorName, thumbUrl: row.instructorPhoto }] : [],
+/** Day and time of a past class in the CLASS's zone (AGENTS.md: never a bare Date). */
+export function pastClassWhen({ startAt, timeZone }) {
+  const raw = DateTime.fromISO(startAt, { setZone: true });
+  const date = timeZone ? raw.setZone(timeZone) : raw;
+  const now = timeZone ? DateTime.now().setZone(timeZone) : DateTime.now();
+  return {
+    day: date.toFormat(yearOf(date) === yearOf(now) ? 'ccc d LLL' : 'd LLL yy'),
+    time: date.toFormat('HH:mm'),
+    iso: startAt,
   };
-  const detail = [showStatus ? statuses[row.status] : null, row.locationName].filter(Boolean).join(' · ');
-  const dateLabel = historyDate(row);
-  const title = `${label}: ${event.name || 'Class'}, ${dateLabel}`;
-  const card = renderHomeFavouriteCard(event, () => ({ label, variant: 'success', title, run }), null, {
-    dateLabel, status: { kind: 'unknown', label: detail },
-  });
-  const initial = card.querySelector('.home-favourite-initial');
-  if (initial && row.instructorName) initial.dataset.gymId = row.gymId;
-  return card;
+}
+
+/** The class name every workout surface shows: discipline prefix dropped, shouting calmed. */
+export const pastClassName = row => cleanClassName(row.className || row.name || '', row.discipline) || row.className || row.name || 'Class';
+
+/**
+ * One compact past-class row (the Teams week-row anatomy): gym chip, day/time column,
+ * cleaned class name over instructor and detail, then an optional trailing slot.
+ * Used by Class history, Choose a class, Recent workouts and the workout editor header.
+ */
+export function pastClassRowHtml(row, { status = false, trailing = '', heading = false } = {}) {
+  const when = pastClassWhen(row);
+  const sub = [row.instructorName, status ? statuses[row.status] : null, row.locationName].filter(Boolean).join(' · ');
+  const tag = heading ? 'h2' : 'span';
+  return `<span class="tm-workout-gym">${gymSquareChip(row.gymId)}</span>
+    <time class="tm-workout-time app-past-when" datetime="${escapeHtml(when.iso)}"><span>${escapeHtml(when.time)}</span><small>${escapeHtml(when.day)}</small></time>
+    <span class="tm-grow tm-min0 app-past-text"><${tag} class="tm-li-title app-past-name">${escapeHtml(pastClassName(row))}</${tag}>${sub ? `<span class="tm-li-sub app-past-sub">${escapeHtml(sub)}</span>` : ''}</span>${trailing}`;
+}
+
+/** A list item holding one past-class row. `onOpen` makes the whole row a link with a chevron. */
+export function pastClassItem(row, { status = false, onOpen, label, action } = {}) {
+  const li = document.createElement('li');
+  if (onOpen) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tm-li tm-li-link app-past-class';
+    button.setAttribute('aria-label', `${label ? `${label}: ` : ''}${pastClassName(row)}, ${historyDate(row)}`);
+    button.innerHTML = pastClassRowHtml(row, { status, trailing: ICONS.chevron });
+    button.onclick = () => onOpen(button);
+    li.append(button);
+    return li;
+  }
+  li.className = 'tm-li app-past-class';
+  li.innerHTML = pastClassRowHtml(row, { status });
+  if (action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tm-btn tm-btn-ghost tm-btn-sm app-past-action';
+    button.textContent = action.label;
+    button.setAttribute('aria-label', `${action.label}: ${pastClassName(row)}, ${historyDate(row)}`);
+    button.onclick = () => action.run(button);
+    li.append(button);
+  }
+  return li;
 }
 
 export function openClassHistory({ pickClass = false, onSaved } = {}) {
@@ -87,7 +88,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
   page.body.innerHTML = `<div class="dibs-fields dibs-history-filters">
     <label>Gym<select data-gym>${option('', 'All gyms')}</select></label>
     <label>Status<select data-status>${option('', pickClass ? 'All eligible classes' : 'All statuses')}${statusOptions}</select></label>
-    </div><div data-coverage></div><ul class="${pickClass ? 'dibs-class-list' : 'tm-list dibs-history-list'}"></ul><div data-loading></div>`;
+    </div><div data-coverage></div><ul class="tm-list app-past-list" hidden></ul><div data-loading></div>`;
   const gym = page.body.querySelector('[data-gym]');
   const status = page.body.querySelector('[data-status]');
   if (pickClass) status.value = 'attended';
@@ -114,7 +115,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
     pending?.abort();
     const controller = new AbortController();
     pending = controller;
-    if (!append) { cursor = null; list.replaceChildren(); }
+    if (!append) { cursor = null; list.replaceChildren(); list.hidden = true; }
     statusMessage(loading, 'Loading classes…');
     try {
       const [data, workouts] = await Promise.all([
@@ -135,27 +136,14 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
         return [line];
       }));
       data.history.filter(row => !pickClass || eligible(row)).forEach(row => {
-        const li = document.createElement('li');
-        if (pickClass) {
-          li.append(renderLoggedClassCard(row, {
-            label: 'Choose', showStatus: true, run: button => edit(row, button),
-          }));
-          list.append(li);
-          return;
-        }
-        li.className = 'tm-li dibs-history-row';
-        li.innerHTML = historyClassCard(row, { status: true });
-        if (eligible(row)) {
-          const button = document.createElement('button');
-          button.className = 'tm-btn tm-btn-pill';
-          button.type = 'button';
-          button.textContent = logged.has(historyKey(row)) ? 'Edit log' : 'Log';
-          button.onclick = () => edit(row, button);
-          li.append(button);
-        }
-        list.append(li);
+        const isLogged = logged.has(historyKey(row));
+        const label = pickClass ? 'Choose' : isLogged ? COPY.memberFeatures.editLog : 'Log';
+        list.append(pastClassItem(row, {
+          status: true,
+          action: (pickClass || eligible(row)) ? { label, run: button => edit(row, button) } : null,
+        }));
       });
-      hydrateHistoryInstructors(list);
+      list.hidden = !list.children.length;
       cursor = data.nextCursor;
       loading.replaceChildren();
       if (!list.children.length) {

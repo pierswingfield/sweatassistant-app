@@ -12,6 +12,7 @@ export const COPY = Object.freeze({
     showUnconfirmedAttendance: 'Show classes with unconfirmed attendance',
     sendingPoke: 'Sending poke…',
     pokeSent: 'Poke sent.',
+    pokeHint: 'You can send this Team one sticker a day. Everyone sees it for 12 hours.',
     loadOlderClasses: 'Load older classes',
     noWorkouts: 'No workouts logged yet.',
     retry: 'Retry',

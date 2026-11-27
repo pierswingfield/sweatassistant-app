@@ -132,7 +132,8 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
     }
   };
   if (toggle) {
-    grid.innerHTML = Object.keys(stickers).map(key => stickerHtml(key)).join('');
+    grid.innerHTML = `<p class="dibs-sticker-hint">${escapeHtml(COPY.memberFeatures.pokeHint)}</p>`
+      + Object.keys(stickers).map(key => stickerHtml(key)).join('');
     toggle.onclick = () => {
       if (!picker.inert) { closePicker(); return; }
       picker.inert = false;

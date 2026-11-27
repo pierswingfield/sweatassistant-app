@@ -13946,7 +13946,7 @@ button.dibs-sticker { cursor: pointer; }
   background: color-mix(in srgb, var(--accent) 8%, var(--surface));
   color: var(--text); font-size: var(--text-sm);
 }
-.dibs-previous-expanded { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 230ms ease, opacity 190ms ease, margin 230ms ease; margin-top: 6px; }
+.dibs-previous-expanded { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows var(--dur-slow) var(--ease-in-out), opacity var(--dur-base) var(--ease-out), margin var(--dur-slow) var(--ease-in-out); margin-top: 6px; }
 .dibs-previous-expanded[inert] { grid-template-rows: 0fr; opacity: 0; margin-top: 0; }
 .dibs-previous-expanded > ul { min-height: 0; overflow: hidden; }
 #app-helper-container .dibs-previous-workout [data-expand-previous] { margin: 6px 0 -4px; padding-inline: 8px; color: var(--accent); }
@@ -13962,7 +13962,7 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .tm-chart-action:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 #app-helper-container .tm-chart-action .ab-disc-tag { width: fit-content; }
 .dibs-chart-axes path { stroke: var(--border); }
-.dibs-chart-axes text { fill: var(--text-secondary); font-size: 10px; }
+.dibs-chart-axes text { fill: var(--text-secondary); font-size: var(--text-xs); }
 @media (prefers-reduced-motion: reduce) {
   .dibs-previous-expanded { transition: none; }
 }
@@ -14059,7 +14059,7 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-exercise-stats-head { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; margin: -6px 0 -6px; }
 #app-helper-container .app-exercise-stats-head .home-view-all { margin-left: auto; }
 #app-helper-container .tm-stat-tiles.app-exercise-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-#app-helper-container .app-exercise-tiles .tm-stat-tile { padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--tone-ink) 5%, var(--surface)); }
+#app-helper-container .app-exercise-tiles .tm-stat-tile { padding: 10px; border-radius: var(--radius-control); background: color-mix(in srgb, var(--tone-ink) 5%, var(--surface)); }
 #app-helper-container .app-exercise-tiles .tm-stat-big { font-size: var(--text-2xl); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 #app-helper-container .app-exercise-tiles .tm-stat-big small { margin-left: 2px; font: 600 var(--text-xs) var(--font-sans); color: var(--text-secondary); }
 #app-helper-container .app-exercise-stats .tm-stat-delta { margin: 0; }
@@ -14112,3 +14112,4 @@ button.dibs-sticker { cursor: pointer; }
   .tm-ovl.app-feature-page .tm-ovl-card { max-width: 760px; }
   #app-helper-container .app-feature-page .dibs-logged-exercises { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
+#app-helper-container .app-exercise-stats .personal-chart-period { font-size: var(--text-xs); }

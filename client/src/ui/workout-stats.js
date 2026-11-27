@@ -1,5 +1,5 @@
 import { getGymShortName } from '../gym-context.js';
-import { cleanClassName, disciplineTag, escapeHtml as esc, gymSquareChip } from './cards.js';
+import { cleanClassName, escapeHtml as esc, gymSquareChip } from './cards.js';
 import { exerciseStatsCardHtml } from './exercise-stats-card.js';
 import { weightText } from './exercise-weight-chart.js';
 import { homeCardMarkup, homeViewLink } from './home-card.js';
@@ -40,14 +40,24 @@ function focusSlides(host, classFocus, openExercise) {
   section.innerHTML = homeCardMarkup('By class type');
   const body = section.querySelector('[data-widget-body]');
   const slides = shown.map(focus => {
-    const title = focusTitle(focus);
-    return chartCard(title, '', `<span class="app-focus-tags">${gymSquareChip(focus.gymId)}${disciplineTag(focus.discipline || 'Strength')}</span>`, title, {
-      action: `${title}, ${getGymShortName(focus.gymId)} exercise stats`,
+    // The gym-configured focus label ("Chest, back & arms") is short enough for a compact card;
+    // the full class name stays the focus page's title.
+    const title = focus.label || focusTitle(focus);
+    const count = `${focus.loggedCount} ${focus.loggedCount === 1 ? 'workout' : 'workouts'}`;
+    return chartCard(title, '', `<span class="app-focus-tags">${gymSquareChip(focus.gymId)}</span>`, title, {
+      action: `${title}, ${getGymShortName(focus.gymId)}, ${count}. Exercise stats`,
       actionIcon: ICONS.chevron,
     });
   });
   appendStatsCarousel(body, slides, 'By class type');
+  // Several compact cards per swipe (2 + a peek on a phone), so the dots add nothing.
+  body.querySelector('.tm-stats-carousel')?.classList.add('app-focus-carousel');
+  body.querySelector('.tm-stats-dots')?.classList.add('app-focus-dots');
   body.querySelectorAll('.tm-chart-action').forEach((button, i) => {
+    const sub = document.createElement('span');
+    sub.className = 'tm-li-sub app-focus-count';
+    sub.textContent = `${shown[i].loggedCount} ${shown[i].loggedCount === 1 ? 'workout' : 'workouts'}`;
+    button.querySelector('.tm-chart-title').after(sub);
     button.onclick = () => openFocus(shown[i], openExercise);
   });
   host.append(section);

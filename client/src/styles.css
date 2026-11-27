@@ -14001,6 +14001,36 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-feature-section .tm-chart-action { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
 #app-helper-container .app-focus-tags { display: flex; align-items: center; gap: var(--space-2); }
 #app-helper-container .app-focus-tags .app-gym-mark { width: 24px; height: 24px; border-radius: 6px; }
+/* By class type: compact cards, 2 fully visible plus a peek of the third on a phone,
+   ~3 plus a peek from 600px, and a wrapping grid on desktop (no hidden cards for a mouse).
+   The chevron moves to the top corner so the title gets the card's full width. */
+#app-helper-container .app-focus-carousel {
+  --focus-gap: 10px; --focus-per-view: 2.35;
+  display: flex !important; gap: var(--focus-gap); overflow-x: auto !important;
+  scroll-snap-type: x mandatory !important; scroll-padding-inline: 2px; padding: 2px;
+  margin-inline: -2px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+}
+#app-helper-container .app-focus-carousel > .tm-stats-slide {
+  flex: 0 0 calc((100% - var(--focus-gap) * 2) / var(--focus-per-view)); scroll-snap-align: start;
+}
+#app-helper-container .app-focus-carousel .tm-chart-action {
+  min-height: 104px; justify-content: flex-start; gap: 10px; padding: 12px !important;
+}
+#app-helper-container .app-focus-carousel .tm-chart-action-icon { top: 12px; inset-inline-end: 8px; transform: none; }
+#app-helper-container .app-focus-carousel .tm-chart-action-icon svg { width: 18px; height: 18px; }
+#app-helper-container .app-focus-carousel .app-focus-tags { padding-inline-end: 22px; min-width: 0; }
+#app-helper-container .app-focus-carousel .tm-chart-title {
+  margin-top: auto; font-size: var(--text-sm); line-height: 1.3; text-wrap: balance; overflow-wrap: normal; hyphens: manual;
+}
+#app-helper-container .app-focus-carousel .app-focus-count { margin-top: -8px; font-size: var(--text-xs); }
+#app-helper-container .app-focus-dots { display: none !important; }
+@media (min-width: 600px) { #app-helper-container .app-focus-carousel { --focus-per-view: 3.35; } }
+@media (min-width: 900px) {
+  #app-helper-container .app-focus-carousel {
+    display: grid !important; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important;
+    overflow: visible !important; scroll-snap-type: none !important; padding: 0; margin-inline: 0;
+  }
+}
 
 /* Workout editor: compact exercise card (Teams field + segmented controls). Target ~200px. */
 #app-helper-container .app-exercise { display: grid; gap: 10px; padding: 10px 14px 12px; }

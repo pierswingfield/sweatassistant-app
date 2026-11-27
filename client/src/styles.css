@@ -13815,14 +13815,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .dibs-feature-page .tm-ovl-body { display: block; }
 .dibs-feature-page .tm-ovl-body > * + * { margin-top: 12px; }
 #app-helper-container :is(.dibs-workout-landing, .dibs-workout-editor, .dibs-exercise-picker) > * + * { margin-top: 12px; }
-.dibs-fields, .dibs-action-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.dibs-fields[hidden], .dibs-pokes[hidden], .bk-view-toggle[hidden] { display: none !important; }
-.dibs-fields label { display: grid; flex: 1 1 78px; gap: 4px; font-size: 13px; min-width: 0; }
-.dibs-fields select, .dibs-fields input {
-  box-sizing: border-box; width: 100%; min-height: 40px; border: 1px solid var(--border);
-  border-radius: var(--radius-control); background: var(--surface); color: var(--text);
-  padding: 6px 8px; font: inherit; font-size: 16px;
-}
+.dibs-pokes[hidden], .bk-view-toggle[hidden] { display: none !important; }
 .dibs-chart { display: block; width: 100%; max-height: 240px; color: var(--accent); }
 .dibs-effort { display: inline-flex; gap: 4px; }
 .dibs-effort::before { content: ''; width: 7px; height: 7px; margin-top: 5px; flex: 0 0 7px; border-radius: 50%; background: var(--effort); }
@@ -13883,24 +13876,9 @@ button.dibs-sticker { cursor: pointer; }
 }
 
 /* Class history and workout editor */
-.dibs-history-filters { gap: 12px; padding-bottom: 18px; }
 #app-helper-container .dibs-exercise-picker .dibs-exercise-search { display: block; width: 100%; min-width: 0; padding: 0; }
 #app-helper-container .dibs-exercise-search .app-search-list { position: static; max-height: min(32vh, 200px); margin-top: 6px; }
 .dibs-exercise-search .app-search-box { width: 100%; height: 46px; }
-#app-helper-container .dibs-exercise-picker .dibs-exercise-filters { margin-top: 16px; gap: 12px; align-items: end; }
-.dibs-exercise-filters label { flex-basis: 128px; font-weight: 600; }
-.dibs-exercise-filters select { min-height: 44px; background: var(--surface-inset); }
-#app-helper-container .dibs-exercise-filters button[hidden] { display: none; }
-.dibs-exercise-results { display: grid; gap: 12px; }
-.dibs-exercise-results:empty { display: none; }
-.dibs-exercise-category > summary { align-content: center; min-height: 44px; cursor: pointer; }
-#app-helper-container .dibs-exercise-category .tm-list { margin: 8px 0 0; padding: 0; list-style: none; }
-#app-helper-container .dibs-exercise-category button.tm-li {
-  display: grid; justify-items: start; width: 100%; min-height: 48px; gap: 3px; padding-block: 8px;
-  border: 0; background: transparent; color: var(--text); font: inherit; text-align: start; cursor: pointer;
-}
-#app-helper-container .dibs-exercise-category button.tm-li:hover { background: var(--surface-inset); }
-#app-helper-container .dibs-exercise-category .tm-li:focus-visible { outline-offset: -2px; }
 #app-helper-container .tm-ovl:has(.dibs-exercise-picker) .tm-ovl-footer .tm-btn {
   min-width: 0; white-space: normal; overflow-wrap: anywhere;
 }
@@ -14096,3 +14074,32 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-top-lifts { min-height: 60px; padding-block: 8px; }
 #app-helper-container .app-top-lifts .tm-li-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #app-helper-container .app-feature-page .tm-li-link:focus-visible { outline-offset: -2px; }
+
+/* Feature-page filter bars (Class history, exercise picker): Teams fields with the .tm-input select. */
+#app-helper-container .app-filter-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3); }
+#app-helper-container .app-filter-fields .tm-field { flex: 1 1 140px; gap: 4px; min-width: 0; }
+#app-helper-container .app-filter-fields .tm-field-label { font-size: var(--text-xs); color: var(--text-secondary); }
+#app-helper-container .app-filter-fields select.tm-input { padding: 0 12px; }
+#app-helper-container .app-filter-clear { color: var(--accent); border-color: transparent; }
+#app-helper-container .app-filter-clear[hidden] { display: none; }
+#app-helper-container .dibs-exercise-picker .app-filter-fields { margin-top: var(--space-3); }
+/* Exercise picker: one grouped .tm-list; each muscle group is a disclosure row with a chevron. */
+#app-helper-container .app-picker-groups:empty { display: none; }
+#app-helper-container .app-picker-summary { min-height: 52px; cursor: pointer; list-style: none; }
+#app-helper-container .app-picker-summary::-webkit-details-marker { display: none; }
+#app-helper-container .app-picker-summary::marker { content: ''; }
+#app-helper-container .app-picker-summary:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+#app-helper-container .app-picker-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#app-helper-container .app-picker-summary .tm-li-title { display: block; }
+#app-helper-container .app-picker-count { margin: 0; font-variant-numeric: tabular-nums; }
+#app-helper-container .app-picker-summary svg { color: var(--text-tertiary); transition: transform var(--dur-base) var(--ease-out); }
+#app-helper-container .app-picker-group[open] > .app-picker-summary svg { transform: rotate(90deg); }
+#app-helper-container .app-picker-group[open] > .app-picker-summary { border-bottom: 1px solid var(--border); }
+#app-helper-container .app-picker-rows { margin: 0; padding: 0; list-style: none; background: color-mix(in srgb, var(--tone-ink) 3%, var(--surface)); }
+#app-helper-container .app-picker-rows > li + li { border-top: 1px solid var(--separator); }
+#app-helper-container .app-picker-rows .tm-li { display: grid; justify-items: start; gap: 2px; min-height: 48px; padding: 8px 14px 8px 24px; }
+#app-helper-container .app-picker-rows .tm-li-sub { margin: 0; }
+#app-helper-container .app-picker-rows .tm-li:focus-visible { outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { #app-helper-container .app-picker-summary svg { transition: none; } }
+#app-helper-container .app-feature-page .app-filter-fields + [data-coverage] { margin-top: var(--space-2); }
+#app-helper-container .app-feature-page .app-filter-fields { margin-bottom: var(--space-4); }

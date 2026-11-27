@@ -1,6 +1,6 @@
 import { featurePage, loadingState, memberRequest, statusMessage } from './member-features.js';
 import { buildSearchCombobox } from './search-combobox.js';
-import { setFooter } from './teams-ui.js';
+import { ICONS, setFooter } from './teams-ui.js';
 import { failResult, okResult } from './async-button.js';
 
 const normalize = value => value.trim().toLocaleLowerCase('en').replace(/\s+/g, ' ');
@@ -15,15 +15,15 @@ export function openExercisePicker(onAdd, state) {
   page.body.classList.add('dibs-exercise-picker');
   page.body.addEventListener('scroll', () => { state.scrollTop = page.body.scrollTop; }, { passive: true });
   const filters = document.createElement('div');
-  filters.className = 'dibs-fields dibs-exercise-filters';
-  filters.innerHTML = `<label>Body area<select data-area></select></label>
-    <label>Equipment<select data-equipment></select></label>
-    <button type="button" class="tm-btn" hidden>Clear filters</button>`;
+  filters.className = 'app-filter-fields dibs-exercise-filters';
+  filters.innerHTML = `<label class="tm-field"><span class="tm-field-label">Body area</span><select class="tm-input" data-area></select></label>
+    <label class="tm-field"><span class="tm-field-label">Equipment</span><select class="tm-input" data-equipment></select></label>
+    <button type="button" class="tm-btn tm-btn-ghost tm-btn-sm app-filter-clear" hidden>Clear filters</button>`;
   const area = filters.querySelector('[data-area]');
   const equipment = filters.querySelector('[data-equipment]');
   const clearFilters = filters.querySelector('button');
   const results = document.createElement('div');
-  results.className = 'dibs-exercise-results';
+  results.className = 'tm-list app-picker-groups';
   const summary = document.createElement('p');
   summary.className = 'tm-muted tm-sm';
   summary.setAttribute('role', 'status');
@@ -81,15 +81,17 @@ export function openExercisePicker(onAdd, state) {
       (query ? aEntries[0].rank - bEntries[0].rank : 0) || a.localeCompare(b));
     results.replaceChildren(...orderedGroups.map(([group, entries]) => {
       const section = document.createElement('details');
-      section.className = 'tm-card dibs-exercise-category';
+      section.className = 'app-picker-group';
       section.open = expandMatches || groups.size === 1 || !!state.expanded?.has(group);
       const title = document.createElement('summary');
-      title.className = 'tm-card-title';
-      title.textContent = `${group} · ${entries.length}`;
+      title.className = 'tm-li app-picker-summary';
+      title.innerHTML = `<span class="tm-li-title tm-grow"></span><span class="tm-li-sub app-picker-count"></span>${ICONS.chevron}`;
+      title.querySelector('.tm-li-title').textContent = group;
+      title.querySelector('.app-picker-count').textContent = String(entries.length);
       const renderRows = () => {
         if (section.querySelector('ul')) return;
         const list = document.createElement('ul');
-        list.className = 'tm-list';
+        list.className = 'app-picker-rows';
         for (const { exercise, matchedAlias } of entries) {
           const row = document.createElement('li');
           const button = document.createElement('button');

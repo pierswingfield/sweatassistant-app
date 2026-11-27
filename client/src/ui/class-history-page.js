@@ -85,9 +85,9 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
   const statusOptions = Object.entries(statuses)
     .filter(([id]) => !pickClass || eligible({ status: id }))
     .map(([id, label]) => option(id, label)).join('');
-  page.body.innerHTML = `<div class="dibs-fields dibs-history-filters">
-    <label>Gym<select data-gym>${option('', 'All gyms')}</select></label>
-    <label>Status<select data-status>${option('', pickClass ? 'All eligible classes' : 'All statuses')}${statusOptions}</select></label>
+  page.body.innerHTML = `<div class="app-filter-fields">
+    <label class="tm-field"><span class="tm-field-label">Gym</span><select class="tm-input" data-gym>${option('', 'All gyms')}</select></label>
+    <label class="tm-field"><span class="tm-field-label">Status</span><select class="tm-input" data-status>${option('', pickClass ? 'All eligible classes' : 'All statuses')}${statusOptions}</select></label>
     </div><div data-coverage></div><ul class="tm-list app-past-list" hidden></ul><div data-loading></div>`;
   const gym = page.body.querySelector('[data-gym]');
   const status = page.body.querySelector('[data-status]');

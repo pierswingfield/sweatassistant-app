@@ -5,8 +5,8 @@ import { COPY } from '../copy.js';
 import { getGymShortName } from '../gym-context.js';
 import { escapeHtml } from './cards.js';
 import { openClassHistory, pastClassItem, pastClassName, pastClassRowHtml, historyDate } from './class-history-page.js';
-import { featurePage, memberRequest, statusMessage } from './member-features.js';
-import { ICONS, setFooter, switchHtml } from './teams-ui.js';
+import { emptyState, featurePage, loadingState, memberRequest, statusMessage } from './member-features.js';
+import { ICONS, mascotHtml, setFooter, switchHtml } from './teams-ui.js';
 import { failResult, okResult, cancelResult } from './async-button.js';
 import { openExercisePicker } from './exercise-picker.js';
 
@@ -28,12 +28,12 @@ export function openWorkoutLog() {
   mountWorkoutStats(stats, openExerciseHistory)();
   const content = recent.querySelector('[data-recent]');
   const load = async () => {
-    statusMessage(content, 'Loading workouts…');
+    loadingState(content, 'Loading workouts');
     try {
       const { workouts } = await memberRequest('workouts');
       if (page.isClosed()) return;
       if (!workouts.length) {
-        statusMessage(content, COPY.memberFeatures.noWorkouts);
+        emptyState(content, COPY.memberFeatures.noWorkouts, { label: 'Choose a class to log', onClick: chooseClass });
         return;
       }
       const list = document.createElement('ul');
@@ -46,8 +46,9 @@ export function openWorkoutLog() {
       if (!page.isClosed()) statusMessage(content, error.message, load);
     }
   };
+  function chooseClass() { openClassHistory({ pickClass: true, onSaved: load }); }
   setFooter(page, [{ label: 'Choose a class', kind: 'primary', onClick: () => {
-    openClassHistory({ pickClass: true, onSaved: load });
+    chooseClass();
     return cancelResult();
   } }]);
   load();
@@ -148,7 +149,7 @@ export function openWorkoutEditor(source, onSaved) {
   const page = featurePage(source.id ? 'Edit workout' : 'Log workout');
   page.body.classList.add('dibs-workout-editor');
   async function load() {
-    statusMessage(page.body, 'Loading workout…');
+    loadingState(page.body, 'Loading workout', 3);
     try {
       const { workout, suggestion } = source.id
         ? { workout: await memberRequest(`workouts/${encodeURIComponent(source.id)}`) }
@@ -160,7 +161,7 @@ export function openWorkoutEditor(source, onSaved) {
         <div class="tm-list app-workout-class"><div class="tm-li app-past-class">${pastClassRowHtml(named, { heading: true })}</div>
         <div class="tm-sw-row"><span class="tm-grow tm-t">Log sets and reps</span>
         ${switchHtml('detailed', !!workout?.detailed, 'Log sets and reps')}</div></div>
-        <div data-suggestion hidden></div><div class="dibs-logged-exercises" data-exercises></div><div data-error></div>
+        <div data-suggestion hidden></div><div class="app-exercise-empty" data-empty hidden>${mascotHtml({ size: 56 })}<p class="tm-muted">Add the exercises you did in this class.</p></div><div class="dibs-logged-exercises" data-exercises></div><div data-error></div>
         <button type="button" class="tm-btn tm-btn-block" data-add>Add exercise</button>
         <button type="submit" hidden tabindex="-1">Save workout</button></form>`;
       const form = page.body.querySelector('form');
@@ -174,6 +175,7 @@ export function openWorkoutEditor(source, onSaved) {
       const refreshSave = () => {
         save.disabled = saving || (!workout && !added.size);
         suggestionArea.hidden = added.size > 0 || !suggestion?.exercises.length;
+        form.querySelector('[data-empty]').hidden = added.size > 0 || !suggestionArea.hidden;
       };
       const toggleDetailed = () => exercises.querySelectorAll('[data-detail]').forEach(detail => {
         detail.hidden = !detailed.checked;
@@ -256,7 +258,7 @@ export function openWorkoutEditor(source, onSaved) {
 function openExerciseHistory(entry) {
   const page = featurePage(entry.name);
   async function load() {
-    statusMessage(page.body, 'Loading exercise history…');
+    loadingState(page.body, 'Loading exercise history', 2);
     try {
       const data = await memberRequest(`workouts/exercises/${encodeURIComponent(entry.id)}`);
       if (page.isClosed()) return;

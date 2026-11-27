@@ -1,6 +1,7 @@
 import { COPY } from '../copy.js';
 import { apiFetch } from '../api.js';
-import { openTeamsPage } from './teams-ui.js';
+import { mascotHtml, openTeamsPage } from './teams-ui.js';
+import { renderCardSkeletons } from './loading-skeleton.js';
 
 export async function memberRequest(path, { query, method, body, signal, quiet = !!signal } = {}) {
   const search = new URLSearchParams(Object.entries(query || {}).filter(([, value]) => value != null && value !== ''));
@@ -40,6 +41,30 @@ export function statusMessage(host, message, retry) {
     button.onclick = retry;
     host.append(button);
   }
+}
+
+/** Loading placeholder for a feature page section: card skeletons, never a text line (DESIGN §9). */
+export function loadingState(host, label, count = 3) {
+  host.innerHTML = renderCardSkeletons(count, label);
+  host.firstElementChild.classList.add('app-feature-skeleton');
+}
+
+/** Empty state: the Teams mascot, one line, and an optional action button. */
+export function emptyState(host, message, action) {
+  const box = document.createElement('div');
+  box.className = 'tm-empty app-feature-empty';
+  box.setAttribute('role', 'status');
+  box.innerHTML = `${mascotHtml({ size: 72 })}<p class="tm-empty-body"></p>`;
+  box.querySelector('p').textContent = message;
+  if (action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'tm-btn';
+    button.textContent = action.label;
+    button.onclick = action.onClick;
+    box.append(button);
+  }
+  host.replaceChildren(box);
 }
 
 export function widgetLink(label, open) {

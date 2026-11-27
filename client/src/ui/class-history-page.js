@@ -2,7 +2,7 @@ import { COPY } from '../copy.js';
 import { DateTime } from 'luxon';
 import { getGymShortName } from '../gym-context.js';
 import { cleanClassName, escapeHtml, gymSquareChip } from './cards.js';
-import { featurePage, memberRequest, statusMessage } from './member-features.js';
+import { emptyState, featurePage, loadingState, memberRequest, statusMessage } from './member-features.js';
 import { ICONS } from './teams-ui.js';
 
 const statuses = {
@@ -116,7 +116,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
     const controller = new AbortController();
     pending = controller;
     if (!append) { cursor = null; list.replaceChildren(); list.hidden = true; }
-    statusMessage(loading, 'Loading classes…');
+    loadingState(loading, 'Loading classes', append ? 1 : 4);
     try {
       const [data, workouts] = await Promise.all([
         memberRequest('history/all', { query: { cursor, gymId: gym.value, status: status.value }, signal: controller.signal }),
@@ -148,17 +148,10 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
       loading.replaceChildren();
       if (!list.children.length) {
         const attendedOnly = pickClass && status.value === 'attended';
-        statusMessage(loading, attendedOnly
+        emptyState(loading, attendedOnly
           ? COPY.memberFeatures.noConfirmedAttendance
-          : cursor ? 'Keep looking in older classes.' : 'No classes match these filters.');
-        if (attendedOnly) {
-          const broaden = document.createElement('button');
-          broaden.type = 'button';
-          broaden.className = 'tm-btn';
-          broaden.textContent = COPY.memberFeatures.showUnconfirmedAttendance;
-          broaden.onclick = () => { status.value = 'unconfirmed'; load(); };
-          loading.append(broaden);
-        }
+          : cursor ? 'Keep looking in older classes.' : 'No classes match these filters.',
+        attendedOnly ? { label: COPY.memberFeatures.showUnconfirmedAttendance, onClick: () => { status.value = 'unconfirmed'; load(); } } : null);
       }
       if (cursor) {
         const older = document.createElement('button');

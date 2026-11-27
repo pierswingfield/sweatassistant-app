@@ -14077,3 +14077,11 @@ button.dibs-sticker { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #app-helper-container .tm-seg.app-effort-seg .tm-seg-thumb { transition: none; } }
 #app-helper-container .app-workout-class .tm-sw-row { min-height: 52px; padding-block: 4px; }
 #app-helper-container .app-workout-class .tm-sw-row .tm-t { font-weight: 500; }
+
+/* Feature pages: loading is a skeleton list, empty is the Teams mascot with one line (DESIGN §9). */
+#app-helper-container .app-feature-skeleton .app-skeleton-card { border-radius: var(--radius-card); }
+#app-helper-container .app-feature-empty { padding: var(--space-6) var(--space-4); gap: var(--space-3); }
+#app-helper-container .app-feature-empty .tm-empty-body { color: var(--text-secondary); }
+#app-helper-container .app-exercise-empty { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 4px; }
+#app-helper-container .app-exercise-empty[hidden] { display: none; }
+#app-helper-container .app-exercise-empty p { margin: 0; }

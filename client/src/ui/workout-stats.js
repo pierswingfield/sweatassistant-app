@@ -2,7 +2,7 @@ import { getGymShortName } from '../gym-context.js';
 import { cleanClassName, disciplineTag, escapeHtml as esc, gymSquareChip } from './cards.js';
 import { exerciseWeightChart, weightSummaryHtml } from './exercise-weight-chart.js';
 import { homeCardMarkup, homeViewLink } from './home-card.js';
-import { featurePage, memberRequest, statusMessage } from './member-features.js';
+import { emptyState, featurePage, loadingState, memberRequest, statusMessage } from './member-features.js';
 import { appendStatsCarousel } from './personal-stats.js';
 import { chartCard } from './stats-charts.js';
 import { ICONS } from './teams-ui.js';
@@ -21,12 +21,12 @@ export function mountWorkoutStats(host, openExercise) {
   host.querySelector('[data-widget-action]').append(homeViewLink('All exercises', () => openAllExercises(openExercise)));
   const body = host.querySelector('[data-widget-body]');
   async function load() {
-    statusMessage(body, 'Loading stats…');
+    loadingState(body, 'Loading stats', 1);
     try {
       const { classFocus } = await memberRequest('workouts/exercise-stats');
       if (!host.isConnected) return;
       body.replaceChildren();
-      if (!classFocus.length) { statusMessage(body, 'No confirmed strength classes in the last 90 days.'); return; }
+      if (!classFocus.length) { emptyState(body, 'No confirmed strength classes in the last 90 days.'); return; }
       const slides = classFocus.map(focus => {
         const title = focusTitle(focus);
         return chartCard(title, '', `<span class="app-focus-tags">${gymSquareChip(focus.gymId)}${disciplineTag(focus.discipline || 'Strength')}</span>`, title, {
@@ -48,12 +48,12 @@ export function mountWorkoutStats(host, openExercise) {
 function openAllExercises(openExercise) {
   const page = featurePage('All exercises');
   async function load() {
-    statusMessage(page.body, 'Loading exercises…');
+    loadingState(page.body, 'Loading exercises');
     try {
       const { exercises } = await memberRequest('workouts/exercise-stats');
       if (page.isClosed()) return;
       page.body.replaceChildren();
-      if (!exercises.length) statusMessage(page.body, 'No logged exercises yet.');
+      if (!exercises.length) emptyState(page.body, 'No logged exercises yet.');
       const groups = Map.groupBy(exercises, entry => bodyParts[entry.primaryMuscle] || 'Other');
       const names = [...groups.keys()].filter(name => name !== 'Other').sort();
       if (groups.has('Other')) names.push('Other');
@@ -84,12 +84,12 @@ function openAllExercises(openExercise) {
 function openFocus(focus, openExercise) {
   const page = featurePage(focusTitle(focus));
   async function load() {
-    statusMessage(page.body, 'Loading exercise stats…');
+    loadingState(page.body, 'Loading exercise stats', 2);
     try {
       const data = await memberRequest('workouts/exercise-stats', { query: { gymId: focus.gymId, focus: focus.key } });
       if (page.isClosed()) return;
       page.body.replaceChildren();
-      if (!data.exercises.length) statusMessage(page.body, 'No exercises logged for these classes in the last 90 days.');
+      if (!data.exercises.length) emptyState(page.body, 'No exercises logged for these classes in the last 90 days.');
       for (const entry of data.exercises) {
         const card = document.createElement('section');
         card.className = 'home-widget tm-card dibs-workout-exercise-stat';

@@ -1,4 +1,4 @@
-import { featurePage, memberRequest, statusMessage } from './member-features.js';
+import { featurePage, loadingState, memberRequest, statusMessage } from './member-features.js';
 import { buildSearchCombobox } from './search-combobox.js';
 import { setFooter } from './teams-ui.js';
 import { failResult, okResult } from './async-button.js';
@@ -165,7 +165,7 @@ export function openExercisePicker(onAdd, state) {
     select.value = value || '';
   };
   async function load() {
-    statusMessage(error, 'Loading exercises…');
+    loadingState(error, 'Loading exercises', 4);
     try {
       const data = await memberRequest('exercises', { signal: controller.signal });
       if (controller.signal.aborted) return;

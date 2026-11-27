@@ -1,6 +1,6 @@
 import { getGymShortName } from '../gym-context.js';
 import { cleanClassName, disciplineTag, escapeHtml as esc, gymSquareChip } from './cards.js';
-import { exerciseWeightChart, weightSummaryHtml } from './exercise-weight-chart.js';
+import { exerciseStatsCardHtml } from './exercise-stats-card.js';
 import { homeCardMarkup, homeViewLink } from './home-card.js';
 import { emptyState, featurePage, loadingState, memberRequest, statusMessage } from './member-features.js';
 import { appendStatsCarousel } from './personal-stats.js';
@@ -91,16 +91,19 @@ function openFocus(focus, openExercise) {
       page.body.replaceChildren();
       if (!data.exercises.length) emptyState(page.body, 'No exercises logged for these classes in the last 90 days.');
       for (const entry of data.exercises) {
-        const card = document.createElement('section');
-        card.className = 'home-widget tm-card dibs-workout-exercise-stat';
         const unit = entry.latestWeight?.unit;
-        const figures = `<dl class="dibs-workout-weight-summary">
-          <div><dt>Latest weight</dt><dd>${weightSummaryHtml(entry.latestWeight, unit)}</dd></div>
-          <div><dt>Heaviest</dt><dd>${weightSummaryHtml(entry.heaviestWeight, unit)}</dd></div>
-          <div><dt>Workouts</dt><dd>${entry.workoutCount}</dd></div>
-        </dl>`;
-        card.innerHTML = homeCardMarkup(entry.name, chartCard('Weight', '', figures + exerciseWeightChart(entry.points, unit, data), 'Weight history', { interactive: true, period: 'Last 90 days' }));
-        card.querySelector('[data-widget-action]').append(homeViewLink('History', () => openExercise(entry)));
+        const host = document.createElement('div');
+        host.innerHTML = exerciseStatsCardHtml({
+          title: entry.name, latest: entry.latestWeight, heaviest: entry.heaviestWeight, unit,
+          count: entry.workoutCount, countLabel: entry.workoutCount === 1 ? 'Workout' : 'Workouts',
+          points: entry.points, asOf: data.asOf,
+        });
+        const card = host.firstElementChild;
+        const title = card.querySelector('.tm-chart-title');
+        title.classList.add('app-exercise-stats-head');
+        const link = homeViewLink('History', () => openExercise(entry));
+        link.setAttribute('aria-label', `${entry.name} history`);
+        title.append(link);
         page.body.append(card);
       }
     } catch (error) {

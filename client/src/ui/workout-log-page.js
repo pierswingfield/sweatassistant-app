@@ -1,10 +1,11 @@
-import { exerciseWeightChart, weightText } from './exercise-weight-chart.js';
+import { weightText } from './exercise-weight-chart.js';
+import { exerciseStatsCardHtml } from './exercise-stats-card.js';
+import { escapeHtml, gymSquareChip } from './cards.js';
 import { mountWorkoutStats } from './workout-stats.js';
 import { homeCardMarkup } from './home-card.js';
 import { COPY } from '../copy.js';
 import { getGymShortName } from '../gym-context.js';
-import { escapeHtml } from './cards.js';
-import { openClassHistory, pastClassItem, pastClassName, pastClassRowHtml, historyDate } from './class-history-page.js';
+import { openClassHistory, pastClassItem, pastClassName, pastClassRowHtml, pastClassWhen, historyDate } from './class-history-page.js';
 import { emptyState, featurePage, loadingState, memberRequest, statusMessage } from './member-features.js';
 import { ICONS, mascotHtml, setFooter, switchHtml } from './teams-ui.js';
 import { failResult, okResult, cancelResult } from './async-button.js';
@@ -263,18 +264,28 @@ function openExerciseHistory(entry) {
       const data = await memberRequest(`workouts/exercises/${encodeURIComponent(entry.id)}`);
       if (page.isClosed()) return;
       const { entries, latestWeight, heaviestByUnit, classCount, trend } = data;
-      const hasDetail = entries.some(e => e.detailed);
-      const heaviest = Object.entries(heaviestByUnit);
-      page.body.innerHTML = `<div class="tm-stat-tiles dibs-exercise-stats">
-        <div class="tm-stat-tile"><span class="tm-stat-label">Latest weight</span><b>${latestWeight ? esc(weightText(latestWeight.weight, latestWeight.unit)) : '—'}</b></div>
-        <div class="tm-stat-tile"><span class="tm-stat-label">Heaviest</span><b>${heaviest.map(([unit, weight]) => esc(weightText(weight, unit))).join(' · ') || '—'}</b></div>
-        <div class="tm-stat-tile"><span class="tm-stat-label">Classes</span><b>${classCount}</b></div></div>
-        ${trend ? `<p class="tm-stat-delta is-up">+${esc(weightText(Number(trend.increase.toFixed(2)), trend.unit))} versus ${esc(historyDate({ startAt: trend.baselineAt }))}</p>` : ''}
-        ${exerciseWeightChart(entries, latestWeight?.unit)}
-        ${entries.length ? `<div class="dibs-table"><table><caption>Exercise history</caption><thead><tr><th scope="col">Class</th><th scope="col">Weight</th><th scope="col">Effort</th>${hasDetail ? '<th scope="col">Sets × reps</th>' : ''}</tr></thead>
-          <tbody>${entries.map(e => `<tr><td>${esc(historyDate(e))}<br>${esc(getGymShortName(e.gymId))}</td><td>${esc(weightText(e.weight,e.unit))}</td>
-          <td>${e.effort == null ? '—' : `<span class="dibs-effort effort-${e.effort}">${esc(effortText(e.effort))}</span>`}</td>
-          ${hasDetail ? `<td>${e.detailed ? esc(`${e.sets ?? '—'} × ${e.reps ?? '—'}`) : '—'}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '<p class="tm-muted">No exercise history yet.</p>'}`;
+      const unit = latestWeight?.unit;
+      const heaviestUnit = unit && heaviestByUnit[unit] != null ? unit : Object.keys(heaviestByUnit)[0];
+      const heaviest = heaviestUnit ? { weight: heaviestByUnit[heaviestUnit], unit: heaviestUnit } : null;
+      const delta = trend ? `<p class="tm-stat-delta is-up">+${esc(weightText(Number(trend.increase.toFixed(2)), trend.unit))} versus ${esc(historyDate({ startAt: trend.baselineAt }))}</p>` : '';
+      const card = exerciseStatsCardHtml({
+        title: 'Weight', latest: latestWeight, heaviest, unit, trend: delta,
+        count: classCount, countLabel: classCount === 1 ? 'Class' : 'Classes', points: entries,
+      });
+      const rows = entries.map(e => {
+        const when = pastClassWhen(e);
+        const detail = [e.detailed && (e.sets != null || e.reps != null) ? `${e.sets ?? '—'} × ${e.reps ?? '—'}` : '',
+          e.effort == null ? '' : `<span class="dibs-effort effort-${Number(e.effort)}">${esc(effortText(e.effort))}</span>`].filter(Boolean);
+        return `<li class="tm-li app-entry-row"><span class="tm-workout-gym">${gymSquareChip(e.gymId)}</span>
+          <span class="tm-grow tm-min0"><span class="tm-li-title">${esc(when.day)}</span><span class="tm-li-sub">${esc(when.time)} · ${esc(getGymShortName(e.gymId))}</span></span>
+          <span class="app-entry-data"><b>${esc(weightText(e.weight, e.unit))}</b>${detail.length ? `<span class="tm-li-sub">${detail.map(d => d.startsWith('<') ? d : esc(d)).join(' · ')}</span>` : ''}</span></li>`;
+      }).join('');
+      page.body.innerHTML = card;
+      const history = document.createElement('section');
+      history.className = 'home-widget app-feature-section';
+      history.innerHTML = homeCardMarkup('History', entries.length ? `<ul class="tm-list app-past-list">${rows}</ul>` : '');
+      page.body.append(history);
+      if (!entries.length) emptyState(history.querySelector('[data-widget-body]'), 'No exercise history yet.');
     } catch (error) {
       if (!page.isClosed()) statusMessage(page.body, error.message, load);
     }

@@ -13823,12 +13823,7 @@ html { -webkit-tap-highlight-color: transparent; }
   border-radius: var(--radius-control); background: var(--surface); color: var(--text);
   padding: 6px 8px; font: inherit; font-size: 16px;
 }
-.dibs-exercise-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dibs-chart { display: block; width: 100%; max-height: 240px; color: var(--accent); }
-.dibs-table { overflow-x: auto; }
-.dibs-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.dibs-table :is(th, td, caption) { padding: 6px; text-align: left; }
-.dibs-table tr { border-bottom: 1px solid var(--border); }
 .dibs-effort { display: inline-flex; gap: 4px; }
 .dibs-effort::before { content: ''; width: 7px; height: 7px; margin-top: 5px; flex: 0 0 7px; border-radius: 50%; background: var(--effort); }
 .effort-0 { --effort: var(--success); }
@@ -13988,13 +13983,9 @@ button.dibs-sticker { cursor: pointer; }
 }
 #app-helper-container .tm-chart-action:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 #app-helper-container .tm-chart-action .ab-disc-tag { width: fit-content; }
-#app-helper-container .dibs-exercise-group + .dibs-exercise-group, #app-helper-container .dibs-workout-exercise-stat + .dibs-workout-exercise-stat { margin-top: 12px !important; }
 #app-helper-container .dibs-exercise-group .tm-list { padding: 0; list-style: none; }
 #app-helper-container .dibs-exercise-group .tm-li { min-height: 48px; padding-block: 8px; }
 #app-helper-container .dibs-exercise-group .tm-li:focus-visible { outline-offset: -2px; }
-.dibs-workout-weight-summary { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
-.dibs-workout-weight-summary dt { color: var(--text-secondary); font-size: var(--text-sm); }
-.dibs-workout-weight-summary dd { margin: 0; font-weight: 700; }
 .dibs-chart-axes path { stroke: var(--border); }
 .dibs-chart-axes text { fill: var(--text-secondary); font-size: 10px; }
 @media (prefers-reduced-motion: reduce) {
@@ -14085,3 +14076,23 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-exercise-empty { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 4px; }
 #app-helper-container .app-exercise-empty[hidden] { display: none; }
 #app-helper-container .app-exercise-empty p { margin: 0; }
+
+/* The one exercise stats card (exercise-stats-card.js): a chartCard at card level with 3-up hero tiles. */
+#app-helper-container .app-feature-page .tm-chart.app-exercise-stats { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 14px; gap: 10px; }
+#app-helper-container .app-feature-page .app-exercise-stats + .app-exercise-stats { margin-top: var(--space-3); }
+#app-helper-container .app-exercise-stats .tm-chart-title { font-size: var(--text-md); }
+#app-helper-container .app-exercise-stats-head { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; margin: -6px 0 -6px; }
+#app-helper-container .app-exercise-stats-head .home-view-all { margin-left: auto; }
+#app-helper-container .tm-stat-tiles.app-exercise-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+#app-helper-container .app-exercise-tiles .tm-stat-tile { padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--tone-ink) 5%, var(--surface)); }
+#app-helper-container .app-exercise-tiles .tm-stat-big { font-size: var(--text-2xl); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+#app-helper-container .app-exercise-tiles .tm-stat-big small { margin-left: 2px; font: 600 var(--text-xs) var(--font-sans); color: var(--text-secondary); }
+#app-helper-container .app-exercise-stats .tm-stat-delta { margin: 0; }
+#app-helper-container .app-exercise-stats .dibs-chart { margin-top: 2px; }
+#app-helper-container .app-exercise-stats + .app-feature-section { margin-top: var(--space-6) !important; }
+#app-helper-container .app-entry-row { gap: 10px; min-height: 56px; padding-block: 8px; }
+#app-helper-container .app-entry-row .tm-workout-gym .app-gym-mark { width: 28px; height: 28px; border-radius: 7px; }
+#app-helper-container .app-entry-row .tm-li-title { font-variant-numeric: tabular-nums; }
+#app-helper-container .app-entry-data { display: flex; flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#app-helper-container .app-entry-data b { font-weight: 600; color: var(--text); }
+#app-helper-container .app-entry-data .dibs-effort::before { margin-top: 6px; }

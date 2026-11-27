@@ -1,5 +1,5 @@
-import { getGymPresentation, getGymShortName } from '../gym-context.js';
-import { cleanClassName, disciplineTag, escapeHtml as esc, gymLogoPlate } from './cards.js';
+import { getGymShortName } from '../gym-context.js';
+import { cleanClassName, disciplineTag, escapeHtml as esc, gymSquareChip } from './cards.js';
 import { exerciseWeightChart, weightSummaryHtml } from './exercise-weight-chart.js';
 import { homeCardMarkup, homeViewLink } from './home-card.js';
 import { featurePage, memberRequest, statusMessage } from './member-features.js';
@@ -25,29 +25,19 @@ export function mountWorkoutStats(host, openExercise) {
     try {
       const { classFocus } = await memberRequest('workouts/exercise-stats');
       if (!host.isConnected) return;
-      const gyms = Map.groupBy(classFocus, focus => focus.gymId);
       body.replaceChildren();
-      if (!gyms.size) statusMessage(body, 'No confirmed strength classes in the last 90 days.');
-      for (const [gymId, focuses] of gyms) {
-        const gym = document.createElement('section');
-        gym.className = 'home-widget dibs-workout-gym';
-        const gymName = getGymShortName(gymId);
-        gym.innerHTML = homeCardMarkup(gymName);
-        if (getGymPresentation(gymId)) gym.querySelector('.home-widget-title').innerHTML = gymLogoPlate(gymId);
-        const slides = focuses.map(focus => {
-          const title = focusTitle(focus);
-          return chartCard(title, '', disciplineTag(focus.discipline || 'Strength'), title, {
-            action: `${title}, ${gymName} exercise stats`,
-            actionIcon: ICONS.chevron,
-          });
+      if (!classFocus.length) { statusMessage(body, 'No confirmed strength classes in the last 90 days.'); return; }
+      const slides = classFocus.map(focus => {
+        const title = focusTitle(focus);
+        return chartCard(title, '', `<span class="app-focus-tags">${gymSquareChip(focus.gymId)}${disciplineTag(focus.discipline || 'Strength')}</span>`, title, {
+          action: `${title}, ${getGymShortName(focus.gymId)} exercise stats`,
+          actionIcon: ICONS.chevron,
         });
-        const railHost = gym.querySelector('[data-widget-body]');
-        body.append(gym);
-        appendStatsCarousel(railHost, slides, gymName);
-        railHost.querySelectorAll('.tm-chart-action').forEach((button, i) => {
-          button.onclick = () => openFocus(focuses[i], openExercise);
-        });
-      }
+      });
+      appendStatsCarousel(body, slides, 'Class focus');
+      body.querySelectorAll('.tm-chart-action').forEach((button, i) => {
+        button.onclick = () => openFocus(classFocus[i], openExercise);
+      });
     } catch (error) {
       if (host.isConnected) statusMessage(body, error.message, load);
     }
@@ -102,7 +92,7 @@ function openFocus(focus, openExercise) {
       if (!data.exercises.length) statusMessage(page.body, 'No exercises logged for these classes in the last 90 days.');
       for (const entry of data.exercises) {
         const card = document.createElement('section');
-        card.className = 'home-widget dibs-workout-gym dibs-workout-exercise-stat';
+        card.className = 'home-widget tm-card dibs-workout-exercise-stat';
         const unit = entry.latestWeight?.unit;
         const figures = `<dl class="dibs-workout-weight-summary">
           <div><dt>Latest weight</dt><dd>${weightSummaryHtml(entry.latestWeight, unit)}</dd></div>

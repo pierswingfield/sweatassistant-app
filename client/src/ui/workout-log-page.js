@@ -1,5 +1,6 @@
 import { exerciseWeightChart, weightText } from './exercise-weight-chart.js';
 import { mountWorkoutStats } from './workout-stats.js';
+import { homeCardMarkup } from './home-card.js';
 import { COPY } from '../copy.js';
 import { getGymShortName } from '../gym-context.js';
 import { escapeHtml } from './cards.js';
@@ -17,10 +18,10 @@ export function openWorkoutLog() {
   const page = featurePage('Workout log');
   page.body.classList.add('dibs-workout-landing');
   const recent = document.createElement('section');
-  recent.className = 'tm-card';
+  recent.className = 'home-widget app-feature-section';
   const stats = document.createElement('section');
-  stats.className = 'home-widget dibs-workout-stats';
-  recent.innerHTML = `${teamCardHeading('Recent workouts')}<div data-recent></div>`;
+  stats.className = 'home-widget app-feature-section dibs-workout-stats';
+  recent.innerHTML = homeCardMarkup('Recent workouts', '<div data-recent></div>');
   page.body.append(stats, recent);
   mountWorkoutStats(stats, openExerciseHistory)();
   const content = recent.querySelector('[data-recent]');

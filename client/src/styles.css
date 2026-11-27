@@ -10614,7 +10614,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .app-toast { box-shadow: var(--shadow-sheet); background: var(--surface-raised); }
 
 /* 4a.5 Shared card recipe (U3-5): Home widgets read as DESIGN.md 6.1 cards, not tonal grey slabs. */
-#app-helper-container :is(#app-panel-home .home-widget, .dibs-workout-stats, .dibs-workout-gym) {
+#app-helper-container #app-panel-home .home-widget {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -10646,8 +10646,9 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   #app-helper-container .app-mobile-top-line > strong { font-size: 17px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 }
 
-/* 4a.8 Home: widget titles are section headings (18px, DESIGN.md 4.1), not page titles; tighter rhythm. */
-#app-helper-container #app-panel-home .home-widget-heading .home-widget-title {
+/* 4a.8 Home: widget titles are section headings (18px, DESIGN.md 4.1), not page titles; tighter rhythm.
+   Feature pages (member-features.js featurePage) reuse the same Home widget heading. */
+#app-helper-container :is(#app-panel-home, .app-feature-page) .home-widget-heading .home-widget-title {
   font-size: var(--text-xl); line-height: var(--lh-snug); letter-spacing: 0; margin: 0;
 }
 @media (max-width: 768px) {
@@ -14010,12 +14011,6 @@ button.dibs-sticker { cursor: pointer; }
 .dibs-previous-expanded[inert] { grid-template-rows: 0fr; opacity: 0; margin-top: 0; }
 .dibs-previous-expanded > ul { min-height: 0; overflow: hidden; }
 #app-helper-container .dibs-previous-workout [data-expand-previous] { margin: 6px 0 -4px; padding-inline: 8px; color: var(--accent); }
-#app-helper-container .dibs-workout-stats .dibs-workout-gym { margin-top: 10px; }
-#app-helper-container .dibs-workout-gym .home-widget-heading { margin-bottom: 8px !important; }
-#app-helper-container .dibs-workout-gym .home-widget-title { font-size: var(--text-base); }
-#app-helper-container .dibs-workout-gym .home-widget-title:has(.fr-logo-plate) { flex: 1 1 100%; min-width: 0; }
-#app-helper-container .dibs-workout-gym .fr-logo-plate { min-height: 36px; }
-#app-helper-container .dibs-workout-gym .fr-logo-plate .gym-logo { height: 20px; max-width: 85%; }
 #app-helper-container .tm-chart-action {
   width: 100%; min-height: 76px; align-items: flex-start; justify-content: center; border: 0;
   font: inherit; text-align: start; cursor: pointer; position: relative;
@@ -14025,7 +14020,6 @@ button.dibs-sticker { cursor: pointer; }
   position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%);
   display: flex; color: var(--text-secondary);
 }
-#app-helper-container .dibs-workout-gym .tm-stats-carousel:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 #app-helper-container .tm-chart-action:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 #app-helper-container .tm-chart-action .ab-disc-tag { width: fit-content; }
 #app-helper-container .dibs-exercise-group + .dibs-exercise-group, #app-helper-container .dibs-workout-exercise-stat + .dibs-workout-exercise-stat { margin-top: 12px !important; }
@@ -14054,3 +14048,13 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-past-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: 0; font: 600 var(--text-md)/1.3 var(--font-sans); color: var(--text); overflow: hidden; overflow-wrap: anywhere; }
 #app-helper-container .app-past-sub { margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #app-helper-container .app-past-action { flex: 0 0 auto; min-height: var(--tap-min); padding-inline: 10px; color: var(--accent); border-color: transparent; }
+
+/* Feature pages: sections are bare Home widget headings over one level-1 surface (a .tm-list or
+   tiles), never a card holding a card. The heading is the Home 18px section heading (4a.8). */
+#app-helper-container .app-feature-page .app-feature-section { padding: 0; border: 0; background: transparent; box-shadow: none; }
+#app-helper-container .app-feature-page .app-feature-section .home-widget-heading { margin: 0 2px var(--space-2) !important; min-height: 28px; align-items: center; }
+#app-helper-container .app-feature-page .app-feature-section + .app-feature-section { margin-top: var(--space-6) !important; }
+#app-helper-container .app-feature-section .tm-stats-carousel { margin-top: 0; }
+#app-helper-container .app-feature-section .tm-chart-action { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+#app-helper-container .app-focus-tags { display: flex; align-items: center; gap: var(--space-2); }
+#app-helper-container .app-focus-tags .app-gym-mark { width: 24px; height: 24px; border-radius: 6px; }

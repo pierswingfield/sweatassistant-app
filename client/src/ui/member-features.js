@@ -19,7 +19,7 @@ let featurePageSequence = 0;
 
 export function featurePage(title, onClose) {
   const page = openTeamsPage({ title, wide: true, backLabel: 'Back', onClose });
-  page.overlay.classList.add('dibs-feature-page');
+  page.overlay.classList.add('dibs-feature-page', 'app-feature-page');
   const titleElement = page.overlay.querySelector('[data-nav-title]');
   titleElement.id ||= `dibs-feature-title-${++featurePageSequence}`;
   page.overlay.setAttribute('aria-labelledby', titleElement.id);

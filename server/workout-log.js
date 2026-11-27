@@ -106,7 +106,7 @@ function exerciseStats(userId, { gymId, focus, now = Date.now() } = {}) {
   const groups = new Map();
   for (const c of eligible) {
     const key = JSON.stringify([c.gymId,c.focus]);
-    if (!groups.has(key)) groups.set(key,{gymId:c.gymId,key:c.focus,label:c.label,className:c.className,discipline:c.discipline,startAt:c.startAt,timeZone:c.timeZone,classCount:0});
+    if (!groups.has(key)) groups.set(key,{gymId:c.gymId,key:c.focus,label:c.label,className:c.className,discipline:c.discipline,startAt:c.startAt,timeZone:c.timeZone,classCount:0,loggedCount:0});
     groups.get(key).classCount++;
   }
   const classFocus = [...groups.values()].sort((a,b)=>a.gymId.localeCompare(b.gymId)||a.label.localeCompare(b.label)||a.key.localeCompare(b.key));
@@ -118,7 +118,16 @@ function exerciseStats(userId, { gymId, focus, now = Date.now() } = {}) {
       e.exercise_id,e.exercise_name,e.weight,e.unit,e.effort,e.sets,e.reps
     FROM workout_logs l JOIN workout_exercises e ON e.workout_id=l.id
     WHERE l.user_id=? ORDER BY l.start_ts DESC,l.id DESC,e.position`).all(userId);
-  const cards = new Map(), workoutZones = new Map();
+  const cards = new Map(), workoutZones = new Map(), loggedWorkouts = new Set();
+  // loggedCount: logged workouts per focus, so the client never offers a focus page that would be empty.
+  const anyClass = new Map(eligible.map(c=>[JSON.stringify([c.gymId,c.classKey]),c]));
+  const anyBooking = new Map(eligible.map(c=>[JSON.stringify([c.gymId,c.bookingId]),c]));
+  for (const r of rows) {
+    if (loggedWorkouts.has(r.workout_id)) continue;
+    loggedWorkouts.add(r.workout_id);
+    const c = anyClass.get(JSON.stringify([r.gym_id,r.class_key])) || (r.booking_id && anyBooking.get(JSON.stringify([r.gym_id,r.booking_id])));
+    if (c) groups.get(JSON.stringify([c.gymId,c.focus])).loggedCount++;
+  }
   for (const r of rows) {
     const cls = byClass.get(JSON.stringify([r.gym_id,r.class_key])) || (r.booking_id && byBooking.get(JSON.stringify([r.gym_id,r.booking_id])));
     if (filtered && !cls) continue;

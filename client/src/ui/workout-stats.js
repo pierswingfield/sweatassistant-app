@@ -1,6 +1,7 @@
 import { getGymShortName } from '../gym-context.js';
 import { cleanClassName, disciplineTag, escapeHtml as esc, gymSquareChip } from './cards.js';
 import { exerciseStatsCardHtml } from './exercise-stats-card.js';
+import { weightText } from './exercise-weight-chart.js';
 import { homeCardMarkup, homeViewLink } from './home-card.js';
 import { emptyState, featurePage, loadingState, memberRequest, statusMessage } from './member-features.js';
 import { appendStatsCarousel } from './personal-stats.js';
@@ -16,6 +17,43 @@ const bodyParts = {
 
 const focusTitle = ({ className, discipline }) => cleanClassName(className, discipline) || className;
 
+const KG_PER_LB = 0.45359237;
+const kgOf = point => point.weightKg ?? point.weight * (point.unit === 'lb' ? KG_PER_LB : 1);
+
+/** This calendar month's best weight per exercise, most-trained first (device month, like personal stats). */
+export function topLiftsThisMonth(exercises, now = new Date()) {
+  const month = `${now.getFullYear()}-${now.getMonth()}`;
+  const inMonth = point => { const d = new Date(point.startAt); return `${d.getFullYear()}-${d.getMonth()}` === month; };
+  return exercises.flatMap(entry => {
+    const points = (entry.points || []).filter(p => p.weight != null && inMonth(p));
+    if (!points.length) return [];
+    const best = points.reduce((a, b) => (kgOf(b) > kgOf(a) ? b : a));
+    return [{ name: entry.name, weight: best.weight, unit: best.unit, sessions: points.length }];
+  }).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name));
+}
+
+function focusSlides(host, classFocus, openExercise) {
+  const shown = classFocus.filter(focus => focus.loggedCount > 0);
+  if (!shown.length) return;
+  const section = document.createElement('section');
+  section.className = 'home-widget app-feature-section';
+  section.innerHTML = homeCardMarkup('By class type');
+  const body = section.querySelector('[data-widget-body]');
+  const slides = shown.map(focus => {
+    const title = focusTitle(focus);
+    return chartCard(title, '', `<span class="app-focus-tags">${gymSquareChip(focus.gymId)}${disciplineTag(focus.discipline || 'Strength')}</span>`, title, {
+      action: `${title}, ${getGymShortName(focus.gymId)} exercise stats`,
+      actionIcon: ICONS.chevron,
+    });
+  });
+  appendStatsCarousel(body, slides, 'By class type');
+  body.querySelectorAll('.tm-chart-action').forEach((button, i) => {
+    button.onclick = () => openFocus(shown[i], openExercise);
+  });
+  host.append(section);
+}
+
+/** Workout log landing: one compact "Top lifts this month" row that opens All exercises. */
 export function mountWorkoutStats(host, openExercise) {
   host.innerHTML = homeCardMarkup('Stats');
   host.querySelector('[data-widget-action]').append(homeViewLink('All exercises', () => openAllExercises(openExercise)));
@@ -23,21 +61,21 @@ export function mountWorkoutStats(host, openExercise) {
   async function load() {
     loadingState(body, 'Loading stats', 1);
     try {
-      const { classFocus } = await memberRequest('workouts/exercise-stats');
+      const { exercises } = await memberRequest('workouts/exercise-stats');
       if (!host.isConnected) return;
-      body.replaceChildren();
-      if (!classFocus.length) { emptyState(body, 'No confirmed strength classes in the last 90 days.'); return; }
-      const slides = classFocus.map(focus => {
-        const title = focusTitle(focus);
-        return chartCard(title, '', `<span class="app-focus-tags">${gymSquareChip(focus.gymId)}${disciplineTag(focus.discipline || 'Strength')}</span>`, title, {
-          action: `${title}, ${getGymShortName(focus.gymId)} exercise stats`,
-          actionIcon: ICONS.chevron,
-        });
-      });
-      appendStatsCarousel(body, slides, 'Class focus');
-      body.querySelectorAll('.tm-chart-action').forEach((button, i) => {
-        button.onclick = () => openFocus(classFocus[i], openExercise);
-      });
+      const top = topLiftsThisMonth(exercises);
+      const summary = top.slice(0, 2).map(lift => `${lift.name} ${weightText(lift.weight, lift.unit)}`).join(' · ')
+        || (exercises.length ? 'No weights logged this month' : 'Log a class to see your lifts');
+      const list = document.createElement('div');
+      list.className = 'tm-list';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tm-li tm-li-link app-top-lifts';
+      button.innerHTML = `<span class="tm-grow tm-min0"><span class="tm-li-title">Top lifts this month</span><span class="tm-li-sub">${esc(summary)}</span></span>${ICONS.chevron}`;
+      button.setAttribute('aria-label', `Top lifts this month: ${summary}. Open All exercises`);
+      button.onclick = () => openAllExercises(openExercise);
+      list.append(button);
+      body.replaceChildren(list);
     } catch (error) {
       if (host.isConnected) statusMessage(body, error.message, load);
     }
@@ -50,24 +88,26 @@ function openAllExercises(openExercise) {
   async function load() {
     loadingState(page.body, 'Loading exercises');
     try {
-      const { exercises } = await memberRequest('workouts/exercise-stats');
+      const { exercises, classFocus } = await memberRequest('workouts/exercise-stats');
       if (page.isClosed()) return;
       page.body.replaceChildren();
-      if (!exercises.length) emptyState(page.body, 'No logged exercises yet.');
+      if (!exercises.length) { emptyState(page.body, 'No logged exercises yet.'); return; }
+      focusSlides(page.body, classFocus, openExercise);
       const groups = Map.groupBy(exercises, entry => bodyParts[entry.primaryMuscle] || 'Other');
       const names = [...groups.keys()].filter(name => name !== 'Other').sort();
       if (groups.has('Other')) names.push('Other');
       for (const name of names) {
         const section = document.createElement('section');
-        section.className = 'tm-card dibs-exercise-group';
-        section.innerHTML = homeCardMarkup(name, '<ul class="tm-list"></ul>');
+        section.className = 'home-widget app-feature-section';
+        section.innerHTML = homeCardMarkup(name, '<ul class="tm-list app-past-list"></ul>');
         const list = section.querySelector('ul');
         for (const entry of groups.get(name).sort((a, b) => a.name.localeCompare(b.name))) {
           const row = document.createElement('li');
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'tm-li tm-li-link';
-          button.innerHTML = `<span class="tm-li-title tm-grow">${esc(entry.name)}</span>${ICONS.chevron}`;
+          const count = `${entry.workoutCount} ${entry.workoutCount === 1 ? 'workout' : 'workouts'}`;
+          button.innerHTML = `<span class="tm-grow tm-min0"><span class="tm-li-title">${esc(entry.name)}</span><span class="tm-li-sub">${esc(count)}</span></span>${ICONS.chevron}`;
           button.onclick = () => openExercise(entry);
           row.append(button);
           list.append(row);

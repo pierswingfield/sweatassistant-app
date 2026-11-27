@@ -13902,7 +13902,6 @@ button.dibs-sticker { cursor: pointer; }
 .dibs-sticker-tray > .dibs-sticker > span:nth-child(2) { font-size: 10px; line-height: 1.15; }
 .dibs-sticker-tray > .dibs-sticker svg { width: 36px; height: 36px; }
 #app-helper-container .dibs-sticker-overflow { min-width: 40px; padding-inline: 6px; }
-#app-helper-container [data-poke].is-sent { color: var(--success); opacity: 1; }
 @keyframes dibs-sticker-settle {
   from { transform: translateY(-3px) rotate(0); opacity: .65; }
   to { transform: translateY(0) rotate(var(--sticker-tilt)); opacity: 1; }
@@ -13912,18 +13911,30 @@ button.dibs-sticker { cursor: pointer; }
 }
 
 
+/* Poke: a solid raised disc on the Home/Teams surface tokens (no glass, §3.5).
+   The droplet art has ~15% empty margin in its viewBox, so it is drawn at 40px
+   (optically ~34px) and the tick at 28px to sit at the same visual weight. */
 #app-helper-container [data-poke] {
-  width: 44px; min-width: 44px; height: 44px; border-radius: 50%; color: var(--accent);
-  background: linear-gradient(150deg, color-mix(in srgb, var(--surface-raised) 90%, transparent),
-    color-mix(in srgb, var(--accent) 14%, var(--surface)));
-  border: 1px solid color-mix(in srgb, var(--accent) 23%, var(--border));
-  box-shadow: inset 0 1px 1px #fff7, 0 2px 7px color-mix(in srgb, var(--accent) 16%, transparent);
-  backdrop-filter: blur(12px);
+  display: inline-grid; place-items: center; flex: none;
+  width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-raised));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  box-shadow: var(--shadow-card);
 }
+#app-helper-container [data-poke]:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 15%, var(--surface-raised)); }
+#app-helper-container [data-poke]:active:not(:disabled) { transform: scale(.96); }
+#app-helper-container [data-poke].is-sent {
+  color: var(--success); opacity: 1;
+  background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));
+  border-color: color-mix(in srgb, var(--success) 28%, var(--border));
+}
+#app-helper-container [data-poke] > svg { width: 28px; height: 28px; flex: none; }
 .dibs-poke-droplet {
-  display: inline-block; width: 30px; height: 30px; background: currentColor;
+  display: block; width: 40px; height: 40px; flex: none; background: currentColor;
   mask: url('./ui/droplet_react_v2.svg') center / contain no-repeat;
 }
+@media (prefers-reduced-motion: reduce) { #app-helper-container [data-poke]:active:not(:disabled) { transform: none; } }
 .dibs-sticker {
   border-color: color-mix(in srgb, var(--sticker-tint) 37%, var(--border));
   background: linear-gradient(152deg, color-mix(in srgb, var(--sticker-tint) 12%, var(--surface-raised)),

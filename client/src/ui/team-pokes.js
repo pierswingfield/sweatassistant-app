@@ -11,7 +11,7 @@ function reportPokeError(announcement, message) {
   announcement.textContent = message;
   return showToast(message, 'error');
 }
-const sentIcon = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+const sentIcon = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
 const retryKeys = new Map();
 const pathFor = (teamId) => teamId ? `teams/${encodeURIComponent(teamId)}/pokes` : 'teams/pokes/active';
 const active = (rows) => rows.filter(row => stickers[row.sticker] && Date.parse(row.expiresAt) > Date.now());

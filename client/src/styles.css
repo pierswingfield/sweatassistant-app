@@ -13926,6 +13926,12 @@ button.dibs-sticker { cursor: pointer; }
 }
 #app-helper-container [data-poke]:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 15%, var(--surface-raised)); }
 #app-helper-container [data-poke]:active:not(:disabled) { transform: scale(.96); }
+/* Open picker: the disc reads as pressed, so a second tap visibly closes it. */
+#app-helper-container [data-poke][aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-raised));
+  border-color: var(--accent);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--text) 18%, transparent);
+}
 #app-helper-container [data-poke].is-sent {
   color: var(--success); opacity: 1;
   background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));

@@ -13954,6 +13954,8 @@ button.dibs-sticker { cursor: pointer; }
 }
 .dibs-sticker-grid .dibs-sticker .dibs-sticker-img { width: 72px; height: 72px; }
 .dibs-sticker-hint { grid-column: 1 / -1; margin: 0 2px 2px; font-size: var(--text-xs, 12px); line-height: 1.35; color: var(--text-secondary); }
+/* 'All stickers' page: one fixed sticker column so every sender name lines up. */
+.tm-li > .dibs-sticker { flex: 0 0 104px; width: 104px; }
 .dibs-sticker-grid .dibs-sticker:hover { background: color-mix(in srgb, var(--sticker-tint) 18%, var(--surface-raised)); }
 .dibs-sticker-grid .dibs-sticker:active { transform: scale(.96); }
 .dibs-sticker-grid .dibs-sticker:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

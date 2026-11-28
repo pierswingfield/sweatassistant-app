@@ -203,6 +203,14 @@
   --danger: #f08a82;
   --info: #7fb0f0;
 
+  /* Workout effort scale 1-5 (calm -> max): warm, on-brand steps; text on every step is --on-effort. */
+  --effort-1: #7fcaa6;
+  --effort-2: #e9c25c;
+  --effort-3: #f0a76c;
+  --effort-4: #e88a63;
+  --effort-5: #ec7570;
+  --on-effort: #1a1411;
+
   --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.30);
   --shadow-sheet: 0 18px 48px rgba(0, 0, 0, 0.50);
 
@@ -286,6 +294,13 @@
     --danger: #b84343;
     --info: #2f6bd1;
 
+    --effort-1: #74c29d;
+    --effort-2: #e8bb4e;
+    --effort-3: #ef9d5e;
+    --effort-4: #df7a52;
+    --effort-5: #e2665f;
+    --on-effort: #1a1411;
+
     --shadow-card: 0 4px 12px rgba(84, 56, 24, 0.10);
     --shadow-sheet: 0 18px 48px rgba(84, 56, 24, 0.15);
 
@@ -368,6 +383,13 @@
   --warning: #9a6600;
   --danger: #b84343;
   --info: #2f6bd1;
+
+  --effort-1: #74c29d;
+  --effort-2: #e8bb4e;
+  --effort-3: #ef9d5e;
+  --effort-4: #df7a52;
+  --effort-5: #e2665f;
+  --on-effort: #1a1411;
 
   --shadow-card: 0 4px 12px rgba(84, 56, 24, 0.10);
   --shadow-sheet: 0 18px 48px rgba(84, 56, 24, 0.15);
@@ -10646,8 +10668,9 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   #app-helper-container .app-mobile-top-line > strong { font-size: 17px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 }
 
-/* 4a.8 Home: widget titles are section headings (18px, DESIGN.md 4.1), not page titles; tighter rhythm. */
-#app-helper-container #app-panel-home .home-widget-heading .home-widget-title {
+/* 4a.8 Home: widget titles are section headings (18px, DESIGN.md 4.1), not page titles; tighter rhythm.
+   Feature pages (member-features.js featurePage) reuse the same Home widget heading. */
+#app-helper-container :is(#app-panel-home, .app-feature-page) .home-widget-heading .home-widget-title {
   font-size: var(--text-xl); line-height: var(--lh-snug); letter-spacing: 0; margin: 0;
 }
 @media (max-width: 768px) {
@@ -12858,7 +12881,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-attendees::-webkit-scrollbar { display: none; }
 #app-helper-container .tm-attendee { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 12px; flex: 0 0 auto; }
 #app-helper-container .tm-attendee b { font-weight: 500; }
-#app-helper-container .tm-attendee .tm-av { width: 23px; height: 23px; font-size: 10px; }
+#app-helper-container .tm-av-attendee { width: 23px; height: 23px; font-size: 10px; letter-spacing: 0; }
 #app-helper-container .tm-attendee-kind { color: var(--text-tertiary); font-size: 10px; }
 #app-helper-container .tm-spot-circle { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 3px; border-radius: 50%; border: 1px solid var(--border-strong); font: 600 10px/1 var(--font-sans); color: var(--text-secondary); box-sizing: border-box; }
 #app-helper-container .tm-workout.is-done { padding-top: 1px; padding-bottom: 1px; }
@@ -13787,3 +13810,364 @@ html { -webkit-tap-highlight-color: transparent; }
 #app-helper-container .app-settings-menu-item .ui-menu-flag { margin-left: auto !important; font-size: 11px; }
 #app-helper-container .ui-email-badge { margin-left: 6px; vertical-align: middle; }
 #app-helper-container .ui-account-email { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+
+/* Account class history, workout logs, and Team stickers */
+.dibs-feature-page .tm-ovl-body { display: block; }
+.dibs-feature-page .tm-ovl-body > * + * { margin-top: 12px; }
+#app-helper-container :is(.dibs-workout-landing, .dibs-workout-editor, .dibs-exercise-picker) > * + * { margin-top: 12px; }
+.dibs-pokes[hidden], .bk-view-toggle[hidden] { display: none !important; }
+.dibs-chart { display: block; width: 100%; max-height: 240px; color: var(--accent); }
+.dibs-effort { display: inline-flex; gap: 4px; }
+.dibs-effort::before { content: ''; width: 7px; height: 7px; margin-top: 5px; flex: 0 0 7px; border-radius: 50%; background: var(--effort); }
+.effort-0 { --effort: var(--success); }
+.effort-1 { --effort: var(--effort-1); }
+.effort-2 { --effort: var(--effort-2); }
+.effort-3 { --effort: var(--effort-3); }
+.effort-4 { --effort: var(--effort-4); }
+.effort-5 { --effort: var(--effort-5); }
+.dibs-booking-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 5px; }
+#app-helper-container .bk-view-toolbar { gap: 5px; }
+#app-helper-container .bk-view-switch {
+  overflow: hidden; min-width: 0; width: max-content; margin-right: auto;
+  transform-origin: left center;
+}
+#app-helper-container .bk-view-switch:not(.is-available) { display: none; }
+#app-helper-container .bk-view-switch[inert] { width: 0; opacity: 0; padding-inline: 0; border-inline-width: 0; }
+#app-helper-container .bk-view-switch:not([inert]) { animation: bookings-view-open 160ms ease-out; }
+@keyframes bookings-view-open {
+  from { clip-path: inset(0 100% 0 0); opacity: .4; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+#app-helper-container .bk-view-switch .app-segmented-btn { padding-inline: 6px; }
+@media (max-width: 360px) {
+  #app-helper-container .bk-view-toolbar .app-share-btn { width: 36px; padding: 0; }
+  #app-helper-container .bk-view-toolbar .app-share-btn > span { display: none; }
+}
+#app-helper-container .tm-hero:has([data-poke-action]:not(:empty)) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; row-gap: 8px;
+}
+[data-w-pokes] { grid-column: 1 / -1; min-width: 0; }
+[data-home-pokes] { flex: 0 0 100%; min-width: 0; }
+[data-poke-action]:empty, [data-w-pokes]:not(:has(.dibs-sticker-tray:not(:empty), .dibs-sticker-picker:not([inert]))) { display: none; }
+#app-helper-container .home-page-header:has([data-home-pokes]:not([hidden])) { flex-wrap: wrap; }
+.dibs-poke-bar, .dibs-sticker-tray { display: flex; align-items: center; gap: 5px; }
+.dibs-sticker-tray { flex: 1; min-width: 0; flex-wrap: wrap; }
+.dibs-sticker { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; gap: 2px; border: 0; padding: 4px; border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; }
+button.dibs-sticker { cursor: pointer; }
+.dibs-sticker-img { display: block; width: 64px; height: 64px; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.dibs-sticker-sender { position: absolute; display: inline-flex; top: -5px; right: -4px; }
+.dibs-sticker-picker { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 180ms ease, opacity 180ms ease; }
+.dibs-sticker-picker[inert] { grid-template-rows: 0fr; opacity: 0; }
+.dibs-sticker-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 0; overflow: hidden; gap: 5px; }
+.dibs-sticker-picker:not([inert]) .dibs-sticker-grid { padding-block: 7px; }
+.dibs-sticker:hover .dibs-sticker-img, .dibs-sticker:focus-visible .dibs-sticker-img { animation: dibs-sticker-bounce 300ms ease; }
+@keyframes dibs-sticker-bounce { 45% { transform: translateY(-4px) rotate(-8deg); } }
+.dibs-poke-preference:not(:empty) { margin-bottom: 8px; }
+[data-sticker-art="good-luck"] { --sticker-tint: #ecb948; }
+[data-sticker-art="great-sweat"] { --sticker-tint: #68c2e0; }
+[data-sticker-art="ready-for-more"] { --sticker-tint: #aa90c6; }
+[data-sticker-art="big-pump"] { --sticker-tint: #e7955c; }
+[data-sticker-art="rest-up"] { --sticker-tint: #7ba995; }
+[data-sticker-art="you-showed-up"] { --sticker-tint: #d87071; }
+@media (prefers-reduced-motion: reduce) {
+  #app-helper-container .bk-view-switch:not([inert]) { animation: none; }
+  .dibs-sticker-picker { transition: none; }
+  .dibs-sticker:hover .dibs-sticker-img, .dibs-sticker:focus-visible .dibs-sticker-img { animation: none; }
+}
+
+/* Class history and workout editor */
+#app-helper-container .dibs-exercise-picker .dibs-exercise-search { display: block; width: 100%; min-width: 0; padding: 0; }
+#app-helper-container .dibs-exercise-search .app-search-list { position: static; max-height: min(32vh, 200px); margin-top: 6px; }
+.dibs-exercise-search .app-search-box { width: 100%; height: 46px; }
+#app-helper-container .tm-ovl:has(.dibs-exercise-picker) .tm-ovl-footer .tm-btn {
+  min-width: 0; white-space: normal; overflow-wrap: anywhere;
+}
+.dibs-workout-form, .dibs-logged-exercises { display: grid; gap: 14px; }
+.dibs-workout-form > :empty { display: none; }
+[data-suggestion][hidden] { display: none; }
+
+/* Stickers sit below the greeting and on the first Team card. */
+#app-helper-container .tm-hero:has([data-w-pokes]) {
+  background: color-mix(in srgb, var(--surface) 93%, #d6a669);
+}
+[data-home-pokes] { padding-block: 16px 4px; padding-inline-start: 16px; }
+[data-w-pokes] .dibs-sticker-tray { justify-content: flex-end; padding: 6px 5px; }
+/* A received sticker is the die-cut character itself (no box): the art carries
+   its own silhouette, a soft drop shadow lifts it off the card. */
+.dibs-sticker-tray > .dibs-sticker {
+  --sticker-tilt: -5deg;
+  width: 76px; padding: 2px; transform: rotate(var(--sticker-tilt));
+  animation: dibs-sticker-settle 240ms ease-out both;
+}
+.dibs-sticker-tray > .dibs-sticker:nth-child(2n) { --sticker-tilt: 4deg; }
+.dibs-sticker-tray > .dibs-sticker > .dibs-sticker-name { font-size: 11px; line-height: 1.15; color: var(--text-secondary); }
+.dibs-sticker-tray .dibs-sticker-img { width: 60px; height: 60px; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--text) 22%, transparent)); }
+.dibs-sticker-tray .dibs-sticker-sender { top: 0; right: 2px; }
+#app-helper-container .dibs-sticker-overflow { min-width: 40px; padding-inline: 6px; }
+@keyframes dibs-sticker-settle {
+  from { transform: translateY(-3px) rotate(0); opacity: .65; }
+  to { transform: translateY(0) rotate(var(--sticker-tilt)); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dibs-sticker-tray > .dibs-sticker { animation: none; }
+}
+
+
+/* Poke: a solid raised disc on the Home/Teams surface tokens (no glass, §3.5).
+   The droplet art has ~15% empty margin in its viewBox, so it is drawn at 40px
+   (optically ~34px) and the tick at 28px to sit at the same visual weight. */
+#app-helper-container [data-poke] {
+  display: inline-grid; place-items: center; flex: none;
+  width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-raised));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  box-shadow: var(--shadow-card);
+}
+#app-helper-container [data-poke]:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 15%, var(--surface-raised)); }
+#app-helper-container [data-poke]:active:not(:disabled) { transform: scale(.96); }
+/* Open picker: the disc reads as pressed, so a second tap visibly closes it. */
+#app-helper-container [data-poke][aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-raised));
+  border-color: var(--accent);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--text) 18%, transparent);
+}
+#app-helper-container [data-poke].is-sent {
+  color: var(--success); opacity: 1;
+  background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));
+  border-color: color-mix(in srgb, var(--success) 28%, var(--border));
+}
+#app-helper-container [data-poke] > svg { width: 28px; height: 28px; flex: none; }
+.dibs-poke-droplet {
+  display: block; width: 40px; height: 40px; flex: none; background: currentColor;
+  mask: url('./ui/droplet_react_v2.svg') center / contain no-repeat;
+}
+@media (prefers-reduced-motion: reduce) { #app-helper-container [data-poke]:active:not(:disabled) { transform: none; } }
+/* Picker tiles: solid raised surface with a faint per-sticker tint (no glass,
+   no outline box; §3.5). The character is the content, drawn large. */
+.dibs-sticker-grid { gap: 10px; padding-inline: 2px; }
+.dibs-sticker-grid .dibs-sticker {
+  min-height: 108px; padding: 8px 4px 10px;
+  background: color-mix(in srgb, var(--sticker-tint) 10%, var(--surface-raised));
+  box-shadow: var(--shadow-card);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.dibs-sticker-grid .dibs-sticker .dibs-sticker-img { width: 72px; height: 72px; }
+.dibs-sticker-hint { grid-column: 1 / -1; margin: 0 2px 2px; font-size: var(--text-xs, 12px); line-height: 1.35; color: var(--text-secondary); }
+/* 'All stickers' page: one fixed sticker column so every sender name lines up. */
+.tm-li > .dibs-sticker { flex: 0 0 104px; width: 104px; }
+.dibs-sticker-grid .dibs-sticker:hover { background: color-mix(in srgb, var(--sticker-tint) 18%, var(--surface-raised)); }
+.dibs-sticker-grid .dibs-sticker:active { transform: scale(.96); }
+.dibs-sticker-grid .dibs-sticker:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dibs-sticker-grid .dibs-sticker { transition: none; } .dibs-sticker-grid .dibs-sticker:active { transform: none; } }
+
+/* Suggested exercises (workout editor): one card of one-tap chips, ranked on the server. */
+#app-helper-container .dibs-suggestions .tm-card-head { justify-content: space-between; margin-bottom: 2px; }
+#app-helper-container .dibs-suggestions .tm-card-title { margin: 0; }
+#app-helper-container .dibs-repeat-last { color: var(--accent) !important; border-color: transparent !important; margin-right: -8px; }
+#app-helper-container .dibs-repeat-last[hidden] { display: none; }
+#app-helper-container .dibs-suggest-group + .dibs-suggest-group { margin-top: 14px; }
+#app-helper-container .dibs-suggest-group[hidden] { display: none; }
+#app-helper-container .dibs-suggest-label { margin: 6px 0 8px; font: 600 var(--text-xs)/1.3 var(--font-sans); color: var(--text-secondary); }
+.dibs-suggest-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dibs-suggest-chips > li[hidden] { display: none; }
+#app-helper-container .dibs-suggest-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 0 14px 0 10px;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface)); color: var(--text);
+  font: 600 var(--text-sm)/1.2 var(--font-sans); text-align: start; cursor: pointer;
+}
+#app-helper-container .dibs-suggest-chip > svg { flex: none; color: var(--accent); }
+#app-helper-container .dibs-suggest-chip > span { min-width: 0; overflow-wrap: anywhere; }
+#app-helper-container .dibs-suggest-chip:hover { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+#app-helper-container .dibs-suggest-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#app-helper-container .tm-chart-action {
+  width: 100%; min-height: 76px; align-items: flex-start; justify-content: center; border: 0;
+  font: inherit; text-align: start; cursor: pointer; position: relative;
+}
+#app-helper-container .tm-chart-action:has(.tm-chart-action-icon) { padding-inline-end: 38px; }
+#app-helper-container .tm-chart-action-icon {
+  position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%);
+  display: flex; color: var(--text-secondary);
+}
+#app-helper-container .tm-chart-action:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+#app-helper-container .tm-chart-action .ab-disc-tag { width: fit-content; }
+.dibs-chart-axes path { stroke: var(--border); }
+.dibs-chart-axes text { fill: var(--text-secondary); font-size: var(--text-xs); }
+
+/* Workout logging: one compact past-class row (Teams week-row anatomy inside a .tm-list).
+   Used by Class history, Choose a class, Recent workouts and the workout editor header. */
+#app-helper-container .app-past-list { margin: 0; padding: 0; list-style: none; }
+#app-helper-container .app-past-list[hidden] { display: none; }
+#app-helper-container .app-past-list > li { min-width: 0; }
+#app-helper-container .app-past-class { gap: 10px; min-height: 56px; padding: 8px 12px 8px 14px; box-sizing: border-box; }
+#app-helper-container .app-past-class .tm-workout-gym .app-gym-mark { width: 28px; height: 28px; border-radius: 7px; }
+#app-helper-container .app-past-when { flex: 0 0 74px; width: 74px; margin: 0; color: var(--text); font-size: var(--text-md); font-weight: 600; }
+#app-helper-container .app-past-when small { font-size: var(--text-xs); font-weight: 500; color: var(--text-secondary); line-height: 1.35; }
+#app-helper-container .app-past-text { display: flex; flex-direction: column; justify-content: center; }
+#app-helper-container .app-past-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: 0; font: 600 var(--text-md)/1.3 var(--font-sans); color: var(--text); overflow: hidden; overflow-wrap: anywhere; }
+#app-helper-container .app-past-sub { margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app-helper-container .app-past-action { flex: 0 0 auto; min-height: var(--tap-min); padding-inline: 10px; color: var(--accent); border-color: transparent; }
+
+/* Feature pages: sections are bare Home widget headings over one level-1 surface (a .tm-list or
+   tiles), never a card holding a card. The heading is the Home 18px section heading (4a.8). */
+#app-helper-container .app-feature-page .app-feature-section { padding: 0; border: 0; background: transparent; box-shadow: none; }
+#app-helper-container .app-feature-page .app-feature-section .home-widget-heading { margin: 0 2px var(--space-2) !important; min-height: 28px; align-items: center; }
+#app-helper-container .app-feature-page .app-feature-section + .app-feature-section { margin-top: var(--space-6) !important; }
+#app-helper-container .app-feature-section .tm-stats-carousel { margin-top: 0; }
+#app-helper-container .app-feature-section .tm-chart-action { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+#app-helper-container .app-focus-tags { display: flex; align-items: center; gap: var(--space-2); }
+#app-helper-container .app-focus-tags .app-gym-mark { width: 24px; height: 24px; border-radius: 6px; }
+/* By class type: compact cards, 2 fully visible plus a peek of the third on a phone,
+   ~3 plus a peek from 600px, and a wrapping grid on desktop (no hidden cards for a mouse).
+   The chevron moves to the top corner so the title gets the card's full width. */
+#app-helper-container .app-focus-carousel {
+  --focus-gap: 10px; --focus-per-view: 2.35;
+  display: flex !important; gap: var(--focus-gap); overflow-x: auto !important;
+  scroll-snap-type: x mandatory !important; scroll-padding-inline: 2px; padding: 2px;
+  margin-inline: -2px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+}
+#app-helper-container .app-focus-carousel > .tm-stats-slide {
+  flex: 0 0 calc((100% - var(--focus-gap) * 2) / var(--focus-per-view)); scroll-snap-align: start;
+}
+#app-helper-container .app-focus-carousel .tm-chart-action {
+  min-height: 104px; justify-content: flex-start; gap: 10px; padding: 12px !important;
+}
+#app-helper-container .app-focus-carousel .tm-chart-action-icon { top: 12px; inset-inline-end: 8px; transform: none; }
+#app-helper-container .app-focus-carousel .tm-chart-action-icon svg { width: 18px; height: 18px; }
+#app-helper-container .app-focus-carousel .app-focus-tags { padding-inline-end: 22px; min-width: 0; }
+#app-helper-container .app-focus-carousel .tm-chart-title {
+  margin-top: auto; font-size: var(--text-sm); line-height: 1.3; text-wrap: balance; overflow-wrap: normal; hyphens: manual;
+}
+#app-helper-container .app-focus-carousel .app-focus-count { margin-top: -8px; font-size: var(--text-xs); }
+#app-helper-container .app-focus-dots { display: none !important; }
+@media (min-width: 600px) { #app-helper-container .app-focus-carousel { --focus-per-view: 3.35; } }
+@media (min-width: 900px) {
+  #app-helper-container .app-focus-carousel {
+    display: grid !important; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important;
+    overflow: visible !important; scroll-snap-type: none !important; padding: 0; margin-inline: 0;
+  }
+}
+
+/* Workout editor: compact exercise card (Teams field + segmented controls). Target ~200px. */
+#app-helper-container .app-exercise { display: grid; gap: 10px; padding: 10px 14px 12px; }
+#app-helper-container .app-exercise-head { display: flex; align-items: center; gap: 4px; min-height: 32px; margin-right: -8px; }
+#app-helper-container .app-exercise-name { flex: 1 1 auto; display: block; margin: 0; font: 600 var(--text-md)/1.3 var(--font-sans); overflow-wrap: anywhere; }
+#app-helper-container .app-exercise-head .tm-btn { min-height: 36px; border-color: transparent; color: var(--text-secondary); padding-inline: 8px; }
+#app-helper-container .app-exercise-head .tm-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 6%, transparent); }
+#app-helper-container .app-exercise-head .tm-btn[hidden] { display: none; }
+#app-helper-container .app-exercise-history { gap: 0; color: var(--accent) !important; font-size: var(--text-sm); }
+#app-helper-container .app-exercise-history svg { width: 16px; height: 16px; }
+#app-helper-container .app-exercise-remove { width: 36px; padding: 0 !important; }
+#app-helper-container .app-exercise-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); }
+#app-helper-container .app-exercise-fields:has([data-detail]:not([hidden])) { grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr) minmax(0, 1fr); }
+#app-helper-container .app-exercise-fields [hidden] { display: none; }
+#app-helper-container .app-exercise-fields .tm-field { gap: 4px; min-width: 0; }
+#app-helper-container .app-exercise-fields .tm-field-label { font-size: var(--text-xs); color: var(--text-secondary); }
+#app-helper-container .app-exercise-input { padding: 0 10px; font-variant-numeric: tabular-nums; appearance: textfield; }
+#app-helper-container .app-exercise-input::-webkit-inner-spin-button { appearance: none; }
+#app-helper-container .app-unit-seg { padding: 3px; }
+#app-helper-container .app-unit-seg button { min-height: 36px; padding: 0 10px; }
+#app-helper-container .app-effort-caption { display: flex; align-items: center; gap: var(--space-2); min-height: 22px; margin-bottom: 4px; }
+#app-helper-container .app-effort-caption .tm-field-label { font-size: var(--text-xs); color: var(--text-secondary); }
+#app-helper-container .app-effort-caption output { margin-left: auto; color: var(--text); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+#app-helper-container .app-effort-clear { min-height: 24px; padding: 0 2px; border: 0; background: transparent; color: var(--accent); font: 600 var(--text-xs) var(--font-sans); cursor: pointer; position: relative; }
+#app-helper-container .app-effort-clear::after { content: ''; position: absolute; inset: -10px -6px; }
+#app-helper-container .app-effort-clear[hidden] { display: none; }
+/* The effort scale is the Teams strong segmented control; its thumb takes the step's colour. */
+#app-helper-container .tm-seg.app-effort-seg { margin: 0; padding: 3px; --effort: var(--accent-fill); }
+#app-helper-container .tm-seg.app-effort-seg button { min-height: 38px; font-variant-numeric: tabular-nums; font-weight: 600; }
+#app-helper-container .tm-seg.app-effort-seg button::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: var(--effort-step); opacity: .85; }
+#app-helper-container .tm-seg.app-effort-seg button:nth-of-type(1) { --effort-step: var(--effort-1); }
+#app-helper-container .tm-seg.app-effort-seg button:nth-of-type(2) { --effort-step: var(--effort-2); }
+#app-helper-container .tm-seg.app-effort-seg button:nth-of-type(3) { --effort-step: var(--effort-3); }
+#app-helper-container .tm-seg.app-effort-seg button:nth-of-type(4) { --effort-step: var(--effort-4); }
+#app-helper-container .tm-seg.app-effort-seg button:nth-of-type(5) { --effort-step: var(--effort-5); }
+#app-helper-container .tm-seg.app-effort-seg button.is-on { color: var(--on-effort); }
+#app-helper-container .tm-seg.app-effort-seg button.is-on::after { opacity: 0; }
+#app-helper-container .tm-seg.app-effort-seg[data-effort-value="1"] { --effort: var(--effort-1); }
+#app-helper-container .tm-seg.app-effort-seg[data-effort-value="2"] { --effort: var(--effort-2); }
+#app-helper-container .tm-seg.app-effort-seg[data-effort-value="3"] { --effort: var(--effort-3); }
+#app-helper-container .tm-seg.app-effort-seg[data-effort-value="4"] { --effort: var(--effort-4); }
+#app-helper-container .tm-seg.app-effort-seg[data-effort-value="5"] { --effort: var(--effort-5); }
+#app-helper-container .tm-seg.app-effort-seg .tm-seg-thumb {
+  top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px - 8px) / 5);
+  background: var(--effort); box-shadow: 0 2px 6px color-mix(in srgb, var(--effort) 35%, transparent);
+  transform: translateX(calc(var(--effort-index, 0) * (100% + 2px)));
+  transition: transform var(--dur-base) var(--ease-in-out), background-color var(--dur-base) var(--ease-out), opacity var(--dur-fast) ease;
+}
+#app-helper-container .tm-seg.app-effort-seg:is([data-effort-value=""], [data-effort-value="0"]) .tm-seg-thumb { opacity: 0; }
+#app-helper-container .app-exercise-hint { margin: -4px 0 0; }
+@media (prefers-reduced-motion: reduce) { #app-helper-container .tm-seg.app-effort-seg .tm-seg-thumb { transition: none; } }
+#app-helper-container .app-workout-class .tm-sw-row { min-height: 52px; padding-block: 4px; }
+#app-helper-container .app-workout-class .tm-sw-row .tm-t { font-weight: 500; }
+
+/* Feature pages: loading is a skeleton list, empty is the Teams mascot with one line (DESIGN §9). */
+#app-helper-container .app-feature-skeleton .app-skeleton-card { border-radius: var(--radius-card); }
+#app-helper-container .app-feature-empty { padding: var(--space-6) var(--space-4); gap: var(--space-3); }
+#app-helper-container .app-feature-empty .tm-empty-body { color: var(--text-secondary); }
+#app-helper-container .app-exercise-empty { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 4px; }
+#app-helper-container .app-exercise-empty[hidden] { display: none; }
+#app-helper-container .app-exercise-empty p { margin: 0; }
+
+/* The one exercise stats card (exercise-stats-card.js): a chartCard at card level with 3-up hero tiles. */
+#app-helper-container .app-feature-page .tm-chart.app-exercise-stats { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 14px; gap: 10px; }
+#app-helper-container .app-feature-page .app-exercise-stats + .app-exercise-stats { margin-top: var(--space-3); }
+#app-helper-container .app-exercise-stats .tm-chart-title { font-size: var(--text-md); }
+#app-helper-container .app-exercise-stats-head { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; margin: -6px 0 -6px; }
+#app-helper-container .app-exercise-stats-head .home-view-all { margin-left: auto; }
+#app-helper-container .tm-stat-tiles.app-exercise-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+#app-helper-container .app-exercise-tiles .tm-stat-tile { padding: 10px; border-radius: var(--radius-control); background: color-mix(in srgb, var(--tone-ink) 5%, var(--surface)); }
+#app-helper-container .app-exercise-tiles .tm-stat-big { font-size: var(--text-2xl); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+#app-helper-container .app-exercise-tiles .tm-stat-big small { margin-left: 2px; font: 600 var(--text-xs) var(--font-sans); color: var(--text-secondary); }
+#app-helper-container .app-exercise-stats .tm-stat-delta { margin: 0; }
+#app-helper-container .app-exercise-stats .dibs-chart { margin-top: 2px; }
+#app-helper-container .app-exercise-stats + .app-feature-section { margin-top: var(--space-6) !important; }
+#app-helper-container .app-entry-row { gap: 10px; min-height: 56px; padding-block: 8px; }
+#app-helper-container .app-entry-row .tm-workout-gym .app-gym-mark { width: 28px; height: 28px; border-radius: 7px; }
+#app-helper-container .app-entry-row .tm-li-title { font-variant-numeric: tabular-nums; }
+#app-helper-container .app-entry-data { display: flex; flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#app-helper-container .app-entry-data b { font-weight: 600; color: var(--text); }
+#app-helper-container .app-entry-data .dibs-effort::before { margin-top: 6px; }
+#app-helper-container .app-top-lifts { min-height: 60px; padding-block: 8px; }
+#app-helper-container .app-top-lifts .tm-li-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#app-helper-container .app-feature-page .tm-li-link:focus-visible { outline-offset: -2px; }
+
+/* Feature-page filter bars (Class history, exercise picker): Teams fields with the .tm-input select. */
+#app-helper-container .app-filter-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-3); }
+#app-helper-container .app-filter-fields .tm-field { flex: 1 1 140px; gap: 4px; min-width: 0; }
+#app-helper-container .app-filter-fields .tm-field-label { font-size: var(--text-xs); color: var(--text-secondary); }
+#app-helper-container .app-filter-fields select.tm-input { padding: 0 12px; }
+#app-helper-container .app-filter-clear { color: var(--accent); border-color: transparent; }
+#app-helper-container .app-filter-clear[hidden] { display: none; }
+#app-helper-container .dibs-exercise-picker .app-filter-fields { margin-top: var(--space-3); }
+/* Exercise picker: one grouped .tm-list; each muscle group is a disclosure row with a chevron. */
+#app-helper-container .app-picker-groups:empty { display: none; }
+#app-helper-container .app-picker-summary { min-height: 52px; cursor: pointer; list-style: none; }
+#app-helper-container .app-picker-summary::-webkit-details-marker { display: none; }
+#app-helper-container .app-picker-summary::marker { content: ''; }
+#app-helper-container .app-picker-summary:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+#app-helper-container .app-picker-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#app-helper-container .app-picker-summary .tm-li-title { display: block; }
+#app-helper-container .app-picker-count { margin: 0; font-variant-numeric: tabular-nums; }
+#app-helper-container .app-picker-summary svg { color: var(--text-tertiary); transition: transform var(--dur-base) var(--ease-out); }
+#app-helper-container .app-picker-group[open] > .app-picker-summary svg { transform: rotate(90deg); }
+#app-helper-container .app-picker-group[open] > .app-picker-summary { border-bottom: 1px solid var(--border); }
+#app-helper-container .app-picker-rows { margin: 0; padding: 0; list-style: none; background: color-mix(in srgb, var(--tone-ink) 3%, var(--surface)); }
+#app-helper-container .app-picker-rows > li + li { border-top: 1px solid var(--separator); }
+#app-helper-container .app-picker-rows .tm-li { display: grid; justify-items: start; gap: 2px; min-height: 48px; padding: 8px 14px 8px 24px; }
+#app-helper-container .app-picker-rows .tm-li-sub { margin: 0; }
+#app-helper-container .app-picker-rows .tm-li:focus-visible { outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { #app-helper-container .app-picker-summary svg { transition: none; } }
+#app-helper-container .app-feature-page .app-filter-fields + [data-coverage] { margin-top: var(--space-2); }
+#app-helper-container .app-feature-page .app-filter-fields { margin-bottom: var(--space-4); }
+#app-helper-container .app-logged-badge { flex: 0 0 24px; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+#app-helper-container .app-logged-badge svg { width: 14px; height: 14px; }
+
+/* Desktop feature pages: mobile-first single-column rows; the pop-up may grow past 640px so the
+   editor can lay exercise cards two-up. The fixed day/time column means dates never truncate. */
+@media (min-width: 1024px) {
+  .tm-ovl.app-feature-page .tm-ovl-card { max-width: 760px; }
+  #app-helper-container .app-feature-page .dibs-logged-exercises { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+#app-helper-container .app-exercise-stats .personal-chart-period { font-size: var(--text-xs); }

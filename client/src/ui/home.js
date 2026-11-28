@@ -1,3 +1,4 @@
+import { homeViewLink } from './home-card.js';
 import { homeConnectionsWidget } from './home-connections.js';
 import { personalStatsZone, personalStatsKey, renderPersonalStats } from './personal-stats.js';
 // Home tab: a page of independent widgets (F-10-1).
@@ -254,6 +255,9 @@ if (typeof window !== 'undefined') {
 }
 registerWidget({
   id: 'stats', order: 70, title: COPY.home.stats, hideOnError: true,
+  updateHeaderAction(slot) {
+    if (!slot.hasChildNodes()) slot.append(homeViewLink('Workout log', () => import('./workout-log-page.js').then(m => m.openWorkoutLog())));
+  },
   cacheKeys() { return [personalStatsKey()]; },
   dataSignature(data) { const { generatedAt, ...stable } = data; return stable; },
   async load(ctx) { const data = await api.getPersonalStats(personalStatsZone()); scheduleStatsPoll(data, ctx); return data; },
@@ -265,6 +269,7 @@ registerWidget({
 // had replaced this widget with the charts above).
 registerWidget({
   id: 'attendance', order: 71, title: COPY.home.statsHistory,
+  headerAction: () => homeViewLink('View all', () => import('./class-history-page.js').then(m => m.openClassHistory())),
   cacheKeys(ctx) { return uniqueGymIds(statsGyms(ctx)).map((id) => gymCacheKey('/api/attendance-totals', id)); },
   headerMeta: getHomeActivityMeta,
   async load(ctx) { return loadHomeStats(statsGyms(ctx)); },
@@ -411,12 +416,7 @@ function viewAllBookingsLabel(count) {
 }
 
 function viewAllBookings(ctx, count) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'home-view-all';
-  button.textContent = viewAllBookingsLabel(count);
-  button.addEventListener('click', () => ctx.navigate('my-bookings'));
-  return button;
+  return homeViewLink(viewAllBookingsLabel(count), () => ctx.navigate('my-bookings'));
 }
 
 function updateViewAllBookings(actionSlot, count) {
@@ -485,6 +485,26 @@ function renderBookingDay(day) {
   return target;
 }
 
+const homePokeRefreshers = new WeakMap();
+const homeTeamNames = new Map();
+
+function paintHomePokes(header) {
+  let pokes = header.querySelector('[data-home-pokes]');
+  if (pokes) { homePokeRefreshers.get(pokes)?.(); return; }
+  pokes = document.createElement('div');
+  pokes.hidden = true;
+  pokes.setAttribute('data-home-pokes', '');
+  header.append(pokes);
+  import('./team-pokes.js').then(m => {
+    if (pokes.isConnected) homePokeRefreshers.set(pokes, m.mountTeamPokes(pokes, { teamNames: homeTeamNames, onTeam: openTeam }));
+  });
+}
+
+window.addEventListener('app-logout-triggered', () => {
+  homeTeamNames.clear();
+  document.querySelector('[data-home-pokes]')?.remove();
+});
+
 function paintHomeGreeting(settings) {
   const header = document.querySelector('#app-panel-home > .app-tab-header');
   if (!header) return;
@@ -497,6 +517,7 @@ function paintHomeGreeting(settings) {
     existing.querySelector('.home-greeting-avatar').alt = appConfig.appName || '';
     existing.querySelector('.home-greeting-name').textContent = greetingLine;
     header.classList.add('home-page-header');
+    paintHomePokes(header);
     return;
   }
   const greeting = document.createElement('div');
@@ -519,6 +540,7 @@ function paintHomeGreeting(settings) {
   header.replaceChildren(greeting);
   if (refresh) header.appendChild(refresh);
   header.classList.add('home-page-header');
+  paintHomePokes(header);
 }
 
 /** Count waitlisted classes that have not started yet. Unknown (null) is not zero. */
@@ -637,6 +659,8 @@ registerWidget({
     const deps = await teamsWidgetDeps();
     const res = await deps.teamsApi.list();
     const rows = deps.model.homeTeamsModel(res && res.teams, { when: deps.ui.whenOf, copy: deps.ui.T, gymName: getGymShortName, memberCountLabel: deps.ui.memberCountLabel });
+    homeTeamNames.clear();
+    (res?.teams || []).forEach(team => homeTeamNames.set(team.id, team.name));
     return { rows, deps };
   },
   dataSignature: (d) => (d ? d.rows : null),
@@ -765,6 +789,7 @@ export function getHomeFavouriteStatus(event, now = DateTime.now(), viewingZone)
  * `options` (T-3 Teams "Classes together" reuses this card, PLAN-teams.md §5.3):
  *   extra   an element placed left of the CTA (the teammates' avatars)
  *   status  { kind, label } overriding the availability line (e.g. a class not in the loaded timetable)
+ *   dateLabel  archival date and time including its year
  */
 export function renderHomeFavouriteCard(event, primaryActionForEvent, actionGlyph = null, options = {}) {
   const zone = zoneFor(event);
@@ -804,7 +829,7 @@ export function renderHomeFavouriteCard(event, primaryActionForEvent, actionGlyp
   gym.innerHTML = gymSquareChip(event.gymId);
   const when = document.createElement('div');
   when.className = 'home-favourite-when';
-  when.textContent = `${formatted.date || (dt.isValid ? dt.toFormat('ccc d LLL') : '')} · ${formatted.timeLabel}`.trim();
+  when.textContent = options.dateLabel || `${formatted.date || (dt.isValid ? dt.toFormat('ccc d LLL') : '')} · ${formatted.timeLabel}`.trim();
   meta.append(gym, when);
   const className = document.createElement('div');
   className.className = 'home-favourite-class';

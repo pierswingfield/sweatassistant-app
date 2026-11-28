@@ -31,10 +31,18 @@ export function avatarHtml(member, { size = 'md', letters = 2, label = true } = 
   return `<span class="tm-av tm-av-${size} tm-av-c${c}"${aria}>${escapeHtml(initials(name, letters, member && member.lastInitial))}</span>`;
 }
 
+export function attendeeAvatarHtml(member) {
+  return avatarHtml(member, { size: 'attendee', label: false });
+}
+
 export function avatarStackHtml(members, { max = 5 } = {}) {
   const list = (members || []).slice(0, max);
   if (!list.length) return '';
   return `<span class="tm-stack" aria-hidden="true">${list.map((m) => avatarHtml(m, { size: 'xs', letters: 2, label: false })).join('')}</span>`;
+}
+
+export function teamCardHeading(title, meta = '') {
+  return `<div class="tm-card-head"><h3 class="tm-card-title">${escapeHtml(title)}</h3>${meta ? `<span class="tm-grow"></span><span class="tm-card-meta">${escapeHtml(meta)}</span>` : ''}</div>`;
 }
 
 /** The circular 1:1 gym logo (the mobile timetable filter bar's gymDot), sized by CSS (.tm-gcirc). */

@@ -1171,6 +1171,10 @@ function setupSettingsNavigation() {
     const item = event.target.closest('.app-settings-menu-item');
     if (!item || !layout.contains(item)) return;
     const id = item.getAttribute('data-settings-section');
+    if (item.hasAttribute('data-workout-log')) {
+      import('./workout-log-page.js').then(m => m.openWorkoutLog());
+      return;
+    }
     activateSection(id);
     syncSectionUrl(id);
   });
@@ -1927,8 +1931,8 @@ function openAccountPasswordModal() {
 // app. Idempotent; per-gym entries lead with the gym's own mark instead (U1-8).
 const SETTINGS_MENU_ICONS = { general: 'sliders', calendar: 'calendar', notifications: 'bell', privacy: 'shield', favourites: 'heart', account: 'user', gyms: 'link', about: 'info', feedback: 'feedback' };
 export function decorateSettingsMenu() {
-  document.querySelectorAll('.app-settings-menu > [data-settings-section]').forEach((item) => {
-    const name = SETTINGS_MENU_ICONS[item.getAttribute('data-settings-section')];
+  document.querySelectorAll('.app-settings-menu > :is([data-settings-section], [data-workout-log])').forEach((item) => {
+    const name = item.hasAttribute('data-workout-log') ? 'strength' : SETTINGS_MENU_ICONS[item.getAttribute('data-settings-section')];
     if (!name || item.querySelector('.menu-item-lead')) return;
     const lead = document.createElement('span');
     lead.className = 'menu-item-lead';

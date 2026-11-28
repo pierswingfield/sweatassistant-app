@@ -206,6 +206,7 @@
  * @property {string}  bookingId
  * @property {string=} eventId
  * @property {'attended'|'unconfirmed'|'late-cancel'|'cancelled'|'no-show'|'class-cancelled'} status
+ * @property {'self'|'guest'=} attendeeKind  Provider-known attendee; omitted when unknown.
  * @property {string=} startAt        ISO 8601 with the class's own zone offset.
  * @property {string=} timeZone
  * @property {number=} durationMin

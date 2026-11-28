@@ -257,6 +257,18 @@ function namePartsMemo() {
   };
 }
 
+function rosterIdentity(row, names, partsOf) {
+  return {
+    memberRef: row.member_ref, name: names.get(row.user_id),
+    lastInitial: lastInitialOf(partsOf, row.user_id), colourIndex: row.colour_index,
+  };
+}
+
+function rosterIdentities(rows, partsOf = namePartsMemo()) {
+  const names = resolveNames(rows.map(row => row.user_id), partsOf);
+  return new Map(rows.map(row => [row.user_id, rosterIdentity(row, names, partsOf)]));
+}
+
 // Deterministic, clash-free: start at a slot derived from the Team id, take the first free.
 function pickColour(teamId) {
   const used = new Set(db.prepare('SELECT colour_index FROM team_members WHERE team_id = ?').all(teamId).map((r) => r.colour_index));
@@ -349,12 +361,12 @@ function projectionsFor(userId, teamIds, { zone, includeDetail, preload = null }
   const partsOf = (preload && preload.partsOf) || namePartsMemo(); // one name lookup per unique user across every Team
   const out = new Map();
   for (const [teamId, rows] of byTeam) {
-    const names = resolveNames(rows.map((r) => r.user_id), partsOf);
+    const identities = rosterIdentities(rows, partsOf);
     out.set(teamId, projectTeam({
       viewer: { userId, linkedGymIds: linked },
       team: { id: teamId },
       members: rows.map((r) => ({
-        userId: r.user_id, memberRef: r.member_ref, name: names.get(r.user_id), lastInitial: lastInitialOf(partsOf, r.user_id), colourIndex: r.colour_index,
+        userId: r.user_id, ...identities.get(r.user_id),
         isCaptain: r.is_captain === 1, share: r.share_json, pausedUntil: r.paused_until,
         ...data.get(r.user_id),
       })),
@@ -411,6 +423,104 @@ function getTeamToday(userId, teamId, { zone } = {}) {
   const target = out.team.weeklyGoal;
   out.goal = target && out.stats ? { target, count: out.stats.week.thisWeek } : null;
   return out;
+}
+
+/** Deterministic private comparison: both members must explicitly share recent data. */
+function memberInsights(userId, teamId, memberRef) {
+  const { team, me } = requireMember(userId, teamId);
+  const target = memberRows(team.id).find(r => r.member_ref === memberRef);
+  if (!target || target.user_id === me.user_id) throw notFound();
+  const now = nowFn();
+  const data = teamData.rowsForUsers([me.user_id, target.user_id], { now });
+  const input = row => ({ share: row.share_json, pausedUntil: row.paused_until, ...data.get(row.user_id) });
+  return { insights: require('./team-insights').compareMembers(input(me), input(target), { now }) };
+}
+
+const POKE_TYPES = new Set(['good-luck', 'great-sweat', 'ready-for-more', 'big-pump', 'rest-up', 'you-showed-up']);
+const { DateTime } = require('luxon');
+const { POKE_DAY_TIMEZONE } = require('./gyms.config');
+function pokeDay(now) {
+  const day = DateTime.fromMillis(now, { zone: POKE_DAY_TIMEZONE });
+  return { dayKey: day.toISODate(), nextAvailableAt: day.plus({ days: 1 }).startOf('day').toUTC().toISO() };
+}
+function pokePaused(row, now) {
+  if (!row.paused_until) return false;
+  const until = Date.parse(row.paused_until);
+  return !Number.isFinite(until) || until > now;
+}
+function pokeShape(row, member) {
+  const sender = member || { name: row.sender_name, lastInitial: null, colourIndex: null };
+  return {
+    id: row.id, teamId: row.team_id, sticker: row.sticker, sender,
+    senderName: sender.name, senderColourIndex: sender.colourIndex,
+    sentAt: row.sent_at, expiresAt: row.expires_at,
+  };
+}
+function sendPoke(userId, teamId, { sticker, requestKey } = {}) {
+  if (typeof requestKey !== 'string' || !/^[A-Za-z0-9_-]{16,128}$/.test(requestKey)) throw invalid('Invalid request key.');
+  if (!POKE_TYPES.has(sticker)) throw invalid('Invalid sticker.');
+  const now = nowFn(), { dayKey, nextAvailableAt } = pokeDay(now);
+  return db.transaction(() => {
+    const prior = db.prepare('SELECT * FROM team_pokes WHERE sender_id=? AND request_key=?').get(userId, requestKey);
+    if (prior) {
+      if (prior.team_id !== teamId || prior.sticker !== sticker) throw new TeamError('IDEMPOTENCY_CONFLICT', 409, 'Request key already used.');
+      const usedToday = db.prepare('SELECT 1 FROM team_pokes WHERE sender_id=? AND team_id=? AND day_key=?').get(userId, teamId, dayKey);
+      return { poke: pokeShape(prior, rosterIdentities(memberRows(teamId)).get(userId)), nextAvailableAt: usedToday ? nextAvailableAt : new Date(now).toISOString(), repeated: true };
+    }
+    const { team, me } = requireMember(userId, teamId);
+    if (pokePaused(me, now)) throw new TeamError('TEAM_PAUSED', 409, 'Unpause this Team before sending a poke.');
+    if (db.prepare('SELECT 1 FROM team_pokes WHERE sender_id=? AND team_id=? AND day_key=?').get(userId, teamId, dayKey)) {
+      const e = new TeamError('POKE_DAILY_LIMIT', 429, 'You have already poked this Team today.'); e.nextAvailableAt = nextAvailableAt; throw e;
+    }
+    const members = memberRows(team.id), sentAt = new Date(now).toISOString(), id = randomId(18);
+    const recipients = members.filter(m => m.user_id !== userId && !pokePaused(m, now));
+    const sender = rosterIdentities(members).get(userId);
+    db.prepare('INSERT INTO team_pokes (id,team_id,sender_id,request_key,day_key,sticker,sender_name,sent_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?)')
+      .run(id,team.id,userId,requestKey,dayKey,sticker,sender.name,sentAt,new Date(now + 12 * 3600000).toISOString());
+    const add = db.prepare('INSERT INTO team_poke_recipients (poke_id,user_id) VALUES (?,?)');
+    for (const m of recipients) add.run(id,m.user_id);
+    return { poke: pokeShape(db.prepare('SELECT * FROM team_pokes WHERE id=?').get(id), sender), nextAvailableAt, repeated: false };
+  }).immediate();
+}
+function activePokes(userId, teamId = null) {
+  if (teamId) requireMember(userId, teamId);
+  const now = nowIso();
+  const rows = db.prepare(`SELECT p.* FROM team_pokes p JOIN team_members m ON m.team_id=p.team_id AND m.user_id=?
+    LEFT JOIN team_poke_recipients r ON r.poke_id=p.id AND r.user_id=?
+    WHERE p.expires_at > ? AND (m.paused_until IS NULL OR (julianday(m.paused_until) IS NOT NULL AND julianday(m.paused_until) <= julianday(?))) AND (p.sender_id=? OR r.user_id IS NOT NULL)
+      AND (? IS NULL OR p.team_id=?) ORDER BY p.sent_at DESC, p.id DESC`).all(userId,userId,now,now,userId,teamId,teamId);
+  const partsOf = namePartsMemo();
+  const byTeam = new Map([...new Set(rows.map(row => row.team_id))]
+    .map(id => [id, rosterIdentities(memberRows(id), partsOf)]));
+  return rows.map(row => pokeShape(row, byTeam.get(row.team_id).get(row.sender_id)));
+}
+function pokeStatus(userId, teamId) {
+  const { team } = requireMember(userId, teamId);
+  const now = nowFn(), { dayKey, nextAvailableAt } = pokeDay(now);
+  const used = !!db.prepare('SELECT 1 FROM team_pokes WHERE sender_id=? AND team_id=? AND day_key=?').get(userId, teamId, dayKey);
+  const pref = db.prepare('SELECT enabled FROM team_poke_preferences WHERE team_id=? AND user_id=?').get(team.id,userId);
+  return { alertsEnabled: pref?.enabled === 1, used, nextAvailableAt: used ? nextAvailableAt : new Date(now).toISOString() };
+}
+function setPokeAlerts(userId, teamId, enabled) {
+  if (typeof enabled !== 'boolean') throw invalid('enabled must be a boolean.');
+  const { team } = requireMember(userId,teamId);
+  db.prepare('INSERT INTO team_poke_preferences (team_id,user_id,enabled) VALUES (?,?,?) ON CONFLICT(team_id,user_id) DO UPDATE SET enabled=excluded.enabled').run(team.id,userId,enabled ? 1 : 0);
+  return { enabled };
+}
+function claimPokePushes(pokeId) {
+  return db.transaction(() => {
+    const rows = db.prepare(`SELECT r.user_id, p.team_id, p.expires_at, m.paused_until, m.user_id AS member_id, pref.enabled
+      FROM team_poke_recipients r JOIN team_pokes p ON p.id=r.poke_id
+      LEFT JOIN team_members m ON m.team_id=p.team_id AND m.user_id=r.user_id
+      LEFT JOIN team_poke_preferences pref ON pref.team_id=p.team_id AND pref.user_id=r.user_id
+      WHERE r.poke_id=? AND r.push_claimed=0`).all(pokeId);
+    const claim = db.prepare('UPDATE team_poke_recipients SET push_claimed=1 WHERE poke_id=? AND user_id=? AND push_claimed=0');
+    return rows.filter(r => claim.run(pokeId,r.user_id).changes && r.member_id && r.enabled === 1 && r.expires_at > nowIso() && !pokePaused(r, nowFn()))
+      .map(r => ({ userId:r.user_id, teamId:r.team_id }));
+  })();
+}
+function pendingPokeIds() {
+  return db.prepare('SELECT DISTINCT poke_id FROM team_poke_recipients WHERE push_claimed=0').all().map(r => r.poke_id);
 }
 
 /**
@@ -592,8 +702,7 @@ function getTeam(userId, teamId) {
   expireStale();
   const { team, me } = requireMember(userId, teamId);
   const rows = memberRows(team.id);
-  const partsOf = namePartsMemo();
-  const names = resolveNames(rows.map((r) => r.user_id), partsOf);
+  const identities = rosterIdentities(rows);
   const approver = me.is_captain === 1;
   const out = {
     team: teamSummary(team),
@@ -601,10 +710,7 @@ function getTeam(userId, teamId) {
     canApprove: approver,
     ...myState(me),
     members: rows.map((r) => ({
-      memberRef: r.member_ref,
-      name: names.get(r.user_id),
-      lastInitial: lastInitialOf(partsOf, r.user_id),
-      colourIndex: r.colour_index,
+      ...identities.get(r.user_id),
       isCaptain: r.is_captain === 1,
       isMe: r.user_id === me.user_id,
       joinedAt: r.joined_at,
@@ -941,9 +1047,14 @@ function handOverIfLastCaptain(teamId, departingUserId, reason) {
   audit('team.captain.auto-promote', null, heir.user_id, { teamId, memberRef: heir.member_ref, reason });
 }
 
+function discardPokeDeliveries(teamId, userId) {
+  db.prepare('DELETE FROM team_poke_recipients WHERE user_id=? AND poke_id IN (SELECT id FROM team_pokes WHERE team_id=?)').run(userId,teamId);
+}
+
 function departAndMaybeDelete(teamId, userId, reason) {
   db.transaction(() => {
     handOverIfLastCaptain(teamId, userId, reason);
+    discardPokeDeliveries(teamId, userId);
     db.prepare('DELETE FROM team_members WHERE team_id = ? AND user_id = ?').run(teamId, userId);
     if (memberCount(teamId) === 0) {
       db.prepare('DELETE FROM teams WHERE id = ?').run(teamId);
@@ -1002,6 +1113,7 @@ function removeMember(userId, teamId, memberRef, { block = false } = {}) {
   if (typeof block !== 'boolean') throw invalid('block must be true or false.');
   const now = nowIso();
   db.transaction(() => {
+    discardPokeDeliveries(team.id, target.user_id);
     db.prepare('DELETE FROM team_members WHERE id = ?').run(target.id);
     // Same cooldown as a decline (or a permanent block), recorded as a decided request.
     db.prepare(`INSERT INTO team_join_requests (id, team_id, user_id, status, blocked, created_at, decided_by, decided_at)
@@ -1065,7 +1177,7 @@ function importMyShares(userId, list) {
 
 module.exports = {
   TeamError, LIMITS, COLOUR_PALETTE_SIZE, TOKEN_RE,
-  createTeam, listTeams, getTeam, getTeamToday, priorityMemberIds, updateTeam, deleteTeam,
+  createTeam, listTeams, getTeam, getTeamToday, memberInsights, sendPoke, activePokes, pokeStatus, setPokeAlerts, claimPokePushes, pendingPokeIds, priorityMemberIds, updateTeam, deleteTeam,
   rotateInvite, setInviteEnabled, getInvite, withdrawRequestById,
   previewInvite, requestJoin, withdrawRequest, listRequests, decideRequest,
   previewPublicInvite, createInstallContinuation, createInitialInstallContinuation, consumeInstallContinuation, installContinuationStartUrl, INSTALL_CONTINUATION_TTL_MS, INSTALL_CONTINUATION_LIMIT,

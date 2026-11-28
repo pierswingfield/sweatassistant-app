@@ -1,3 +1,4 @@
+import { homeCardMarkup } from './home-card.js';
 // Tiny widget framework for the Home page (F-10-1).
 //
 //   registerWidget({ id, title, order, load(ctx), render(el, data, ctx), isVisible?(ctx), isEmpty?(data, ctx), emptyText?, renderEmpty?(el, data, ctx), orderFor?(outcome) })
@@ -104,7 +105,7 @@ export async function mountWidget(el, widget, ctx, { skeleton = () => '', copy =
       try { cached = !!(await hasCachedData(widget, ctx)); } catch (_) { /* cache is best-effort */ }
       if (!live()) return;
     }
-    el.innerHTML = `<div class="home-widget-heading"><h3 class="home-widget-title">${esc(titleFor(undefined))}</h3><span class="home-widget-meta" data-widget-meta></span><span data-widget-action></span></div><div data-widget-body>${cached ? '' : skeleton(widget)}</div>`;
+    el.innerHTML = homeCardMarkup(titleFor(undefined), cached ? '' : skeleton(widget));
     if (typeof widget.headerAction === 'function') {
       const action = widget.headerAction(ctx);
       if (action) el.querySelector('[data-widget-action]')?.append(action);

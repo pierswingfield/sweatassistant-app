@@ -810,6 +810,27 @@ router.get('/personal-stats', authenticateToken, readLimiter, (req, res) => {
   } catch (err) { handleError(res, err); }
 });
 
+// Account-private exercise catalogue and class-linked workout log.
+const workoutLog = require('./workout-log');
+function workoutRoute(fn) { return (req,res) => { try { res.set('Cache-Control','private, no-store'); res.json(fn(req)); } catch (err) { handleError(res,err); } }; }
+router.get('/exercises', authenticateToken, readLimiter, workoutRoute(req => ({exercises:workoutLog.searchExercises(req.userId,req.query.q)})));
+router.post('/exercises/custom', authenticateToken, workoutRoute(req => workoutLog.addCustomExercise(req.userId,req.body?.name)));
+router.get('/workouts', authenticateToken, readLimiter, workoutRoute(req => ({workouts:workoutLog.listWorkouts(req.userId)})));
+router.get('/workouts/class', authenticateToken, readLimiter, workoutRoute(req => workoutLog.classWorkout(req.userId,req.query.gymId,req.query.bookingId)));
+router.get('/workouts/exercises/:exerciseId', authenticateToken, readLimiter, workoutRoute(req => workoutLog.exerciseHistory(req.userId,req.params.exerciseId)));
+router.get('/workouts/exercise-stats', authenticateToken, readLimiter, workoutRoute(req => workoutLog.exerciseStats(req.userId, {gymId:req.query.gymId,focus:req.query.focus})));
+router.get('/workouts/:id/suggestions', authenticateToken, readLimiter, workoutRoute(req => ({suggestion:workoutLog.workoutSuggestions(req.userId,req.params.id)})));
+router.get('/workouts/:id', authenticateToken, readLimiter, workoutRoute(req => { const w=workoutLog.readWorkout(req.userId,req.params.id); if (!w) throw Object.assign(new Error('Workout not found.'),{status:404}); return w; }));
+router.post('/workouts', authenticateToken, workoutRoute(req => workoutLog.saveWorkout(req.userId,req.body)));
+
+// Private, account-wide class history; the legacy gym-scoped endpoint remains unchanged.
+router.get('/history/all', authenticateToken, readLimiter, (req, res) => {
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    res.json(classHistory.listAccountHistory(req.userId, { limit: req.query.limit, cursor: req.query.cursor, gymId: req.query.gymId, status: req.query.status }));
+  } catch (err) { handleError(res, err); }
+});
+
 // GET /api/history?days=30&limit=200&top=5 — F-10-0: the member's class history for
 // the gym named by x-gym-id (normalized rows from the local store, never `.raw`), plus
 // the sync state and the top instructors over the same window. The first call for a

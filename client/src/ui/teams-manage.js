@@ -81,6 +81,7 @@ function renderMemberSections(host, ctx, refresh) {
 
 
     <h2 class="tm-group-title">${escapeHtml(T.alerts)}</h2>
+    <div class="tm-list dibs-poke-preference" data-poke-preference></div>
     <div class="tm-list${notifyOff ? ' is-disabled' : ''}" data-notify-card>
       <div class="tm-sw-row"><div class="tm-grow"><div class="tm-t">${escapeHtml(T.alertsSwitch)}</div><div class="tm-d${notifyOff ? ' tm-warn' : ''}">${escapeHtml(notifyOff === 'hidden' ? T.alertsDisabledHidden : notifyOff === 'device' ? T.alertsDisabledDevice : (detail.myRole === 'captain' ? T.alertsDesc : T.alertsDescMember))}</div></div>
       ${switchHtml('alerts', !!detail.alertsEnabled, T.alertsSwitch, `data-alerts-switch ${notifyOff ? 'disabled' : ''}`)}</div>
@@ -92,6 +93,9 @@ function renderMemberSections(host, ctx, refresh) {
       ${switchHtml('pin', !!mine.pinned, fmt(T.pinTeam, { name }), `data-pin-switch ${canTogglePin(mine, teams) ? '' : 'disabled'}`)}</div>
     </div>
     <p class="tm-group-help tm-mt-s">${escapeHtml(T.pinHelpWhy)}</p>` : ''}`;
+
+  const pokePreference = host.querySelector('[data-poke-preference]');
+  import('./team-pokes.js').then(m => { if (pokePreference.isConnected) m.mountPokeAlerts(pokePreference, team.id); });
 
   renderSharingSheet(host.querySelector('.tm-sheet'), {
     share: detail.myShare,

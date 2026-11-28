@@ -261,6 +261,7 @@ function makeHistoryEntry(h) {
     bookingId: str(h.bookingId),
     eventId: str(h.eventId ?? ev.id),
     status: HISTORY_STATUSES.includes(h.status) ? h.status : 'unconfirmed',
+    attendeeKind: ['self','guest'].includes(h.attendeeKind) ? h.attendeeKind : undefined,
     startAt: ev.startAt,
     timeZone: ev.timeZone,
     durationMin: num(ev.durationMin),

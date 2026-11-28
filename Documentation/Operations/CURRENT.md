@@ -1,5 +1,9 @@
 # Current Dibs operations
 
+## PROD and DEV release ad737d1 — 28 November 2026
+
+Master `ad737d1` (PR #28: workout logging, Team stickers, design pass) is deployed to `sweatassistant-dev` and `sweatassistant` (prod). Schema changes are additive only (new tables, `email_verified_at`, `attendee_kind`, `workout_logs.booking_id`; existing accounts stamped verified). Pre-deploy backup: `~/services/sweatassistant/data/pre-ad737d1.db` on oracle. Health HTTP 200 on dev and prod (internal and public); served bundle `index-CCPWlLuM.js`; `/stickers/dumbbell.svg` serves `image/svg+xml`. Rollback: restore the backup and redeploy the prior commit `4e92430`.
+
 ## PROD and DEV Home attendance / Team handoff release — 14 November 2026
 
 Commit `afe5f1df2da2efa10a491a6e74587f1556c1deec` is pushed to `origin/master` and deployed to `sweatassistant-dev` and `sweatassistant`. Both are ARM64 / Node 22.23.4, restart 0; internal and public health are HTTP 200, scheduler/poller/calendar are healthy, SQLite integrity is `ok`, and expected static asset hashes match the build. DB counts are preserved (DEV 4 users / 7 links / 2 Teams; PROD 3 / 6 / 2). Environment, compose, binds and networks are unchanged. Experiment and landing were not targeted. The owner confirmed the Team preview in the PWA installed before signup; full physical signup-to-welcome for that installation timing remains unconfirmed, with supporting WebKit full-flow checks passed. No fresh PROD/DEV interactive browser or device acceptance was run. [Release receipt](../QA/browser-runs/home-team-handoff-release-2026-11-14/README.md).

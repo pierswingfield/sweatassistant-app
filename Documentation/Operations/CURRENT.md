@@ -1,5 +1,9 @@
 # Current Dibs operations
 
+## PROD release bfcc975 — 29 November 2026
+
+Master `bfcc975` (PR #29: My Bookings View/History match Share; View swaps in place for the Combined/Separate control) is deployed to `sweatassistant` (prod) only; no schema change. Pre-deploy backup: `~/services/sweatassistant/data/pre-bfcc975.db` (integrity ok). Internal and public health HTTP 200; served bundle `index-BBQqYrh5.js` (was `index-CCPWlLuM.js`). Rollback: redeploy `ad737d1`.
+
 ## PROD and DEV release ad737d1 — 28 November 2026
 
 Master `ad737d1` (PR #28: workout logging, Team stickers, design pass) is deployed to `sweatassistant-dev` and `sweatassistant` (prod). Schema changes are additive only (new tables, `email_verified_at`, `attendee_kind`, `workout_logs.booking_id`; existing accounts stamped verified). Pre-deploy backup: `~/services/sweatassistant/data/pre-ad737d1.db` on oracle. Health HTTP 200 on dev and prod (internal and public); served bundle `index-CCPWlLuM.js`; `/stickers/dumbbell.svg` serves `image/svg+xml`. Rollback: restore the backup and redeploy the prior commit `4e92430`.

@@ -1233,7 +1233,7 @@ export const COPY = Object.freeze({
     bookingsTitle: 'My Bookings & Waitlists',
     bookingsSubtitle: 'Manage your active slots, waiting list status, and seat upgrade preferences.',
     activeBookings: 'Active Bookings', activeWaitlists: 'Active Waitlists', nextBookingIn: 'Next booking in',
-    bookingsViewLabel: 'Bookings view', bookingsViewCombined: 'Combined', bookingsViewSeparate: 'Separate',
+    bookingsViewLabel: 'Bookings view', bookingsViewButton: 'View', bookingsHistoryButton: 'History', bookingsHistoryLabel: 'Class history', bookingsViewCombined: 'Combined', bookingsViewSeparate: 'Separate',
     readyToBook: 'Ready to book', autoBookQueue: 'Auto-Book Queue', history: 'History',
     creditSubtitle: 'Your booking allowance and purchase options for each connected gym.',
     allGymsBack: '← All gyms', searchBundles: 'Search bundles (e.g. 5 pack, Clapham, Ride)...',

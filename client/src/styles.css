@@ -13829,18 +13829,25 @@ html { -webkit-tap-highlight-color: transparent; }
 /* View and History reuse Share's .app-share-btn look; Share is mobile-only by default, these two are not. */
 #app-helper-container .bk-view-toolbar #app-bookings-history-btn, #app-helper-container .bk-view-toolbar .bk-view-toggle:not([hidden]) { display: inline-flex; margin-left: 0; }
 #app-helper-container .bk-view-toolbar { gap: 5px; }
+/* The Combined/Separate control REPLACES the View button in place (same slot, full width) and reverts to it. */
 #app-helper-container .bk-view-switch {
   overflow: hidden; min-width: 0; width: max-content; margin-right: auto;
-  transform-origin: left center;
+  transform-origin: left center; box-sizing: border-box; height: 36px; padding: 2px; align-items: stretch;
 }
-#app-helper-container .bk-view-switch:not(.is-available) { display: none; }
-#app-helper-container .bk-view-switch[inert] { width: 0; opacity: 0; padding-inline: 0; border-inline-width: 0; }
+#app-helper-container .bk-view-switch:not(.is-available), #app-helper-container .bk-view-switch[inert] { display: none; }
 #app-helper-container .bk-view-switch:not([inert]) { animation: bookings-view-open 160ms ease-out; }
 @keyframes bookings-view-open {
   from { clip-path: inset(0 100% 0 0); opacity: .4; }
   to { clip-path: inset(0); opacity: 1; }
 }
-#app-helper-container .bk-view-switch .app-segmented-btn { padding-inline: 6px; }
+#app-helper-container .bk-view-switch .app-segmented-btn { min-height: 0; }
+@media (max-width: 768px) {
+  /* 44px tap target without growing the 36px row: a vertical hit box, like .app-share-btn. */
+  #app-helper-container .bk-view-switch .app-segmented-btn { position: relative; }
+  #app-helper-container .bk-view-switch .app-segmented-btn::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, var(--tap-min)); transform: translateY(-50%);
+  }
+}
 @media (max-width: 360px) {
   #app-helper-container .bk-view-toolbar .app-share-btn { width: 36px; padding: 0; }
   #app-helper-container .bk-view-toolbar .app-share-btn > span { display: none; }

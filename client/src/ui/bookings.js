@@ -32,6 +32,7 @@ import { loadCancelInfo } from './cancel-penalty-info.js';
 import { resolveUpgradeGroup } from './upgrade-group.js';
 import { bookingSpotActions } from './booking-spot-actions.js';
 import { currentRoute } from '../router.js';
+import { HOLD_MS } from './header-gyms-state.js';
 import { BOOKINGS_VIEW_KEY, normalizeBookingsView, resolveBookingsView, mergeBookingsTimeline } from './bookings-view.js';
 import { DateTime } from 'luxon';
 
@@ -338,8 +339,9 @@ function applyBookingsViewChrome(view, waitlists = cache.waitlists) {
   const switchEl = document.getElementById('app-bookings-view-switch');
   const toggle = document.getElementById('app-bookings-view-toggle');
   const available = !isDesktopBookings() && Array.isArray(waitlists) && waitlists.length > 0;
-  if (toggle) toggle.hidden = !available;
+  viewControlAvailable = available;
   if (!available) collapseBookingsView();
+  else syncViewToggle();
   if (switchEl) switchEl.classList.toggle('is-available', available);
   document.querySelectorAll('#app-bookings-view-switch [data-bookings-view]').forEach((btn) => {
     const on = btn.dataset.bookingsView === view;
@@ -390,19 +392,28 @@ document.addEventListener('click', (e) => {
   delayBookingsViewCollapse();
   setBookingsView(btn.dataset.bookingsView);
 });
+// The control REPLACES the View button in place and reverts after the same 5 s hold the header gym strip uses.
 let viewTimer;
+let viewControlAvailable = false;
+function syncViewToggle() {
+  const toggle = document.getElementById('app-bookings-view-toggle');
+  const options = document.getElementById('app-bookings-view-switch');
+  if (toggle && options) toggle.hidden = !viewControlAvailable || !options.inert;
+}
 function collapseBookingsView() {
   clearTimeout(viewTimer);
   const toggle = document.getElementById('app-bookings-view-toggle');
   const options = document.getElementById('app-bookings-view-switch');
   if (!toggle || !options) return;
-  if (options.contains(document.activeElement) && !toggle.hidden) toggle.focus();
-  toggle.setAttribute('aria-expanded', 'false');
+  const hadFocus = options.contains(document.activeElement);
   options.inert = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  syncViewToggle();
+  if (hadFocus && !toggle.hidden) toggle.focus();
 }
 function delayBookingsViewCollapse() {
   clearTimeout(viewTimer);
-  viewTimer = setTimeout(collapseBookingsView, 5000);
+  viewTimer = setTimeout(collapseBookingsView, HOLD_MS);
 }
 document.addEventListener('click', (event) => {
   if (event.target.closest('#app-bookings-history-btn')) {
@@ -413,15 +424,21 @@ document.addEventListener('click', (event) => {
   const toggle = event.target.closest('#app-bookings-view-toggle');
   if (!toggle) return;
   const options = document.getElementById('app-bookings-view-switch');
-  if (!options.inert) { collapseBookingsView(); return; }
   options.inert = false;
   toggle.setAttribute('aria-expanded', 'true');
+  syncViewToggle();
   options.querySelector('[aria-checked="true"]')?.focus();
   delayBookingsViewCollapse();
 });
 for (const eventName of ['pointerdown', 'focusin', 'keydown']) {
   document.addEventListener(eventName, event => {
-    if (!event.target.closest?.('#app-bookings-view-switch')) return;
+    const options = document.getElementById('app-bookings-view-switch');
+    if (!options || options.inert) return;
+    if (!event.target.closest?.('#app-bookings-view-switch')) {
+      // A tap anywhere else puts View back.
+      if (eventName === 'pointerdown') collapseBookingsView();
+      return;
+    }
     if (event.key === 'Escape') {
       event.preventDefault();
       collapseBookingsView();
@@ -430,6 +447,12 @@ for (const eventName of ['pointerdown', 'focusin', 'keydown']) {
     delayBookingsViewCollapse();
   });
 }
+// Tabbing out of the control reverts it (taps are covered by the pointerdown above).
+document.addEventListener('focusout', (event) => {
+  const options = document.getElementById('app-bookings-view-switch');
+  if (!options || options.inert || !options.contains(event.target)) return;
+  if (event.relatedTarget && !options.contains(event.relatedTarget)) collapseBookingsView();
+});
 
 // Radio-group keyboard model: arrows move (and select), like native radios.
 document.addEventListener('keydown', (e) => {

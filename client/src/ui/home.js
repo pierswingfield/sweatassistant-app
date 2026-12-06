@@ -661,9 +661,15 @@ registerWidget({
     const rows = deps.model.homeTeamsModel(res && res.teams, { when: deps.ui.whenOf, copy: deps.ui.T, gymName: getGymShortName, memberCountLabel: deps.ui.memberCountLabel });
     homeTeamNames.clear();
     (res?.teams || []).forEach(team => homeTeamNames.set(team.id, team.name));
-    return { rows, deps };
+    // rows is capped at HOME_TEAMS_MAX, so the full count decides the "All teams" link.
+    return { rows, deps, teamCount: (res?.teams || []).length };
   },
-  dataSignature: (d) => (d ? d.rows : null),
+  dataSignature: (d) => (d ? { rows: d.rows, teamCount: d.teamCount } : null),
+  // WN-10: "All teams" only for a member of more than one Team.
+  updateHeaderAction(slot, ctx, d) {
+    slot.replaceChildren();
+    if (d && d.teamCount > 1) slot.append(homeViewLink('All teams', () => goTo('teams')));
+  },
   isEmpty: (d) => !d || !d.rows.length,
   renderEmpty(el, d) {
     if (!d || !d.deps) return;

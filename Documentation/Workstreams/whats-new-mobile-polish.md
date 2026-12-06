@@ -221,6 +221,7 @@ Acceptance:
   with evidence that it already did).
 - Home nav icon has no band across the droplet, in both themes.
 Depends on: D15, D16. Model: **haiku** (all mechanical) or sonnet if the favourites order is wrong.
+Status 2026-12-06: done on the branch, with browser evidence at 390 (baseline and after, caches cleared). WN-2 occupancy card: 19px right gap before, card 0-388 of 388 after. WN-7 sticker 60px tile and 50px image, mascot hidden while a visible sticker shows (sticker injected in the DOM; no real sticker in the dev mock). WN-8 gap 48 -> 36px on all six gaps. WN-9 "Booked classes" (unit test updated; no upcoming bookings in the dev mock, so not seen on screen). WN-10 "All teams" absent for one Team (verified); the 2+ case is not browser-verified (the dev member could not be given a second Team in the browser). WN-11 closed as already correct: favourites (order 50) above trending instructors (order 80), at 665px vs 1607px. WN-21 headband removed; droplet checked in light and dark.
 
 ### WP2 - Teams: cached data, calm failure, sticker tick, overscroll (M)
 Items WN-12, WN-13, WN-14. Files: `teams-api.js`, `cache.js` (only through its exports),

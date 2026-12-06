@@ -1824,8 +1824,6 @@ html, body, * {
     margin-top: calc(var(--app-header-h, 47px) + 8px);
   }
 
-  #app-helper-container #app-panel-home .home-widget + .home-widget { margin-top: 48px !important; }
-
   #app-helper-container #app-panel-home .home-favourites-strip {
     --home-rail-bleed: max(8px, var(--sa-l), var(--sa-r));
     width: calc(100% + (2 * var(--home-rail-bleed)));
@@ -10674,7 +10672,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   font-size: var(--text-xl); line-height: var(--lh-snug); letter-spacing: 0; margin: 0;
 }
 @media (max-width: 768px) {
-  #app-helper-container #app-panel-home .home-widget + .home-widget { margin-top: 48px !important; }
+  /* Mobile gap between Home widgets (D16: 48px -> 36px). The only mobile rule for this gap. */
+  #app-helper-container #app-panel-home .home-widget + .home-widget { margin-top: 36px !important; }
   #app-helper-container #app-panel-home .home-widget .home-widget-heading { margin-bottom: var(--space-3) !important; }
 }
 
@@ -11145,6 +11144,10 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 /* Cart / checkout modal card: 420px on desktop; on a phone it is the full-screen page like every other modal. */
 .app-purchase-card { width: 420px; max-width: 92vw; }
 @media (max-width: 768px) { .app-modal.app-page .app-purchase-card { width: 100%; max-width: none; } }
+
+/* Studio occupancy card (WN-2): 420px on desktop; the full-screen page on a phone (no inline width, which beat the page rule). */
+.app-occupancy-card { width: 420px; max-width: 95vw; }
+@media (max-width: 768px) { .app-modal.app-page .app-occupancy-card { width: 100%; max-width: none; } }
 
 
 /* ============================================================================
@@ -13905,12 +13908,14 @@ button.dibs-sticker { cursor: pointer; }
    its own silhouette, a soft drop shadow lifts it off the card. */
 .dibs-sticker-tray > .dibs-sticker {
   --sticker-tilt: -5deg;
-  width: 76px; padding: 2px; transform: rotate(var(--sticker-tilt));
+  width: 60px; padding: 2px; transform: rotate(var(--sticker-tilt));
   animation: dibs-sticker-settle 240ms ease-out both;
 }
 .dibs-sticker-tray > .dibs-sticker:nth-child(2n) { --sticker-tilt: 4deg; }
 .dibs-sticker-tray > .dibs-sticker > .dibs-sticker-name { font-size: 11px; line-height: 1.15; color: var(--text-secondary); }
-.dibs-sticker-tray .dibs-sticker-img { width: 60px; height: 60px; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--text) 22%, transparent)); }
+.dibs-sticker-tray .dibs-sticker-img { width: 50px; height: 50px; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--text) 22%, transparent)); }
+/* WN-7: with received stickers on Home, the mascot steps back from the welcome line. */
+#app-helper-container .home-page-header:has([data-home-pokes]:not([hidden]) .dibs-sticker-tray > .dibs-sticker) .home-greeting-avatar { display: none; }
 .dibs-sticker-tray .dibs-sticker-sender { top: 0; right: 2px; }
 #app-helper-container .dibs-sticker-overflow { min-width: 40px; padding-inline: 6px; }
 @keyframes dibs-sticker-settle {

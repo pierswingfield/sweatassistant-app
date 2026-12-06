@@ -3591,9 +3591,7 @@ async function openOccupancyModal(event) {
   modalOverlay.className = 'app-modal-overlay';
 
   const card = document.createElement('div');
-  card.className = 'app-modal-card';
-  card.style.width = '420px';
-  card.style.maxWidth = '95vw';
+  card.className = 'app-modal-card app-occupancy-card';
 
   const header = document.createElement('div');
   header.className = 'app-modal-header';

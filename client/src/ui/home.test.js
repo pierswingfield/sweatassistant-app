@@ -66,7 +66,7 @@ describe('Home booked classes header and strip', () => {
     try {
       await mountWidget(section, widget, ctx, mountOptions);
       const heading = section.querySelector('.home-widget-heading');
-      expect(heading.querySelector('h3.home-widget-title').textContent).toBe('Booked Classes');
+      expect(heading.querySelector('h3.home-widget-title').textContent).toBe('Booked classes');
       expect(heading.querySelector('.home-view-all')?.textContent).toBe('View all 5 bookings');
       expect(section.querySelector('.home-view-all')).toBeTruthy();
       expect(section.querySelector('.home-upcoming-queue .home-widget-empty')?.textContent).toBe(COPY.home.autoBookUnavailable);

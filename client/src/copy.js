@@ -1149,7 +1149,7 @@ export const COPY = Object.freeze({
     privacyMembersCaptain: '{members} · you\'re a Captain',
     timeNow: 'just now', timeMin: '{n} min ago', timeHour: '{n} h ago', timeYesterday: 'yesterday', timeDays: '{n} days ago',
     // T-5 timetable Team chips (§5.3) and the Home widget
-    ttChipMore: '+{count}', ttChipAria: '{team}: {names}', ttChipAriaMore: '{team}: {names}, and {count} more Teams. Show who', ttChipShow: 'Show teammates in this class',
+    ttChipMore: '+{count}', ttChipAria: '{team}: {names}', ttChipAriaMore: '{team}: {names}, and {count} more Teams. Show who', ttChipAriaOpenMore: '{team}, and {count} more Teams. Hide who', ttChipShow: 'Show teammates in this class',
     ttAnd: 'and', ttMore: '{count} more',
     homeTitle: 'Your Teams', homeEmpty: 'Train with friends: a Team shares who is doing which class, so you can book in together.',
     // T9 Team card + marketing empty state

@@ -127,13 +127,10 @@ IDs are stable; in chat and reports add a few words of gloss.
   Cancel) is collapsed behind `.ab-rail-toggle` (`styles.css` ~6624). Owner idea: show a short peek
   of the rail at the card's right edge and make Edit less prominent. Needs a design pass and a
   prototype (D8). M-L.
-- **WN-18 (free-cancellation message).** Single-booking cancel arms a confirm and calls
-  `loadCancelInfo` -> toast (`ui/bookings.js` ~898). The grace-period path (~889), the grouped chooser
-  (`openGroupedCancellationModal`) and the cancel modal (~790) never say whether cancelling is free,
-  and the success toast is just "Booking cancelled". Confirm in the browser which path the owner
-  used. Then: show the free/penalty line where the confirm is armed, in every path, and end with a
-  success toast that says "No charge" when the provider said `free`. Unknown never reads as free
-  (invariant 6). S-M.
+- **WN-18 (free-cancellation message). OWNER-RESOLVED: say nothing when free.** When a cancel is
+  free, show NO notification or line about it being free (no toast, no modal line, no "No charge").
+  Warnings stay for a penalty and for unknown (`loadCancelInfo` in `ui/bookings.js`, the grouped
+  chooser and the cancel modal). Unknown never reads as free (invariant 6). Implemented in 7e15b6c.
 
 ### Booking modal
 
@@ -245,9 +242,9 @@ Items WN-15, WN-18. Files: `styles.css`, `ui/bookings.js`, `ui/grouped-cancellat
 Acceptance:
 - History and Share right edges are flush with the list's right edge (within 1px) with the switch
   shown, hidden, and mid-animation.
-- Cancelling a free-to-cancel booking (dev mock; live only per the playbook) shows the "free"
-  message before the confirm in every path (single, grace, grouped, modal), and the success toast
-  says no charge. An `unknown` answer never says free (unit test for each path).
+- Cancelling a free-to-cancel booking (dev mock; live only per the playbook) shows no free/no-charge
+  message anywhere; penalty and `unknown` answers still warn and never read as free (unit test for
+  each path).
 Depends on: none. Model: **sonnet**.
 
 ### WP4 - Team attendance chip expands in place (M)

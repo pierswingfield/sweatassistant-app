@@ -61,7 +61,7 @@ const teamLabel = (t) => (t.emoji ? `${t.emoji} ${t.name}` : t.name);
 
 /**
  * Pure: what one row's chip shows. Teams arrive ordered by pin, then name (server).
- * @returns {null | { label, more, avatars: {initials, colour}[], aria, detail: {team, names}[] }}
+ * @returns {null | { label, more, avatars: {initials, colour}[], aria, ariaOpen, detail: {team, names}[], members, others }}
  */
 export function chipModel(teams) {
   if (!Array.isArray(teams) || !teams.length) return null;
@@ -70,10 +70,16 @@ export function chipModel(teams) {
   const avatars = first.members.slice(0, CHIP_STACK_MAX).map((m) => ({ initials: initials(m.name, 2, m.lastInitial), colour: avatarColourIndex(m.colourIndex) }));
   const detail = teams.map((t) => ({ team: teamLabel(t), names: namesText(t.members.map((m) => (m.spot ? `${m.name}${T.spotSep}${m.spot}` : m.name)), 8) }));
   const firstNames = namesText(first.members.map((m) => m.name));
+  // The first Team's members, one row each when expanded; the first CHIP_STACK_MAX rows adopt the
+  // collapsed stack's avatar nodes. Later Teams are sub-rows carrying their own name.
+  const members = first.members.map((m) => ({ name: m.name, spot: m.spot || '', initials: initials(m.name, 2, m.lastInitial), colour: avatarColourIndex(m.colourIndex) }));
+  const others = teams.slice(1).map((t) => ({ team: teamLabel(t), names: namesText(t.members.map((m) => (m.spot ? `${m.name}${T.spotSep}${m.spot}` : m.name)), 8) }));
   const aria = more > 0
     ? fmt(T.ttChipAriaMore, { team: teamLabel(first), names: firstNames, count: more })
     : fmt(T.ttChipAria, { team: teamLabel(first), names: firstNames });
-  return { label: teamLabel(first), more, avatars, aria, detail };
+  // Expanded, the rows already list the names, so the button reads the Team name once more only.
+  const ariaOpen = more > 0 ? fmt(T.ttChipAriaOpenMore, { team: teamLabel(first), count: more }) : teamLabel(first);
+  return { label: teamLabel(first), more, avatars, aria, ariaOpen, detail, members, others };
 }
 
 // Expansion survives re-renders (each linked gym's data arriving repaints the whole list and
@@ -83,33 +89,80 @@ export const expansionKey = (classKey, teams) => (classKey && teams && teams[0] 
 export const isChipExpanded = (key) => !!key && expanded.has(key);
 export function setChipExpanded(key, open) { if (key) { if (open) expanded.add(key); else expanded.delete(key); } }
 
-/** Escaped markup for a row's chip line (empty string when no teammates). `classKey` = chipKey(event). */
+const avHtml = (a, z) => `<span class="tt-av tm-av-c${a.colour}"${z == null ? '' : ` style="z-index:${z}"`}>${escapeHtml(a.initials)}</span>`;
+
+/**
+ * Escaped markup for a row's chip (empty string when no teammates). `classKey` = chipKey(event).
+ * One chip: the header button (stack + Team name + "+n") and, inside the same pill, the member
+ * rows. Expanded, the stack's avatar nodes live in the first rows (wireTeamChip moves them), so
+ * the Team name appears once and no second stack is drawn.
+ */
 export function teamChipHtml(teams, classKey = '') {
   const m = chipModel(teams);
   if (!m) return '';
   const xk = expansionKey(classKey, teams);
   const open = isChipExpanded(xk);
-  const stack = m.avatars.map((a, i) => `<span class="tt-av tm-av-c${a.colour}" style="z-index:${m.avatars.length - i}">${escapeHtml(a.initials)}</span>`).join('');
+  const stack = open ? '' : m.avatars.map((a, i) => avHtml(a, m.avatars.length - i)).join('');
   const more = m.more > 0 ? `<b class="tt-team-more">${escapeHtml(fmt(T.ttChipMore, { count: m.more }))}</b>` : '';
-  const detail = m.detail.map((d) => `<div><strong>${escapeHtml(d.team)}</strong>: ${escapeHtml(d.names)}</div>`).join('');
+  const rows = m.members.map((mem, i) => {
+    const av = i < m.avatars.length ? (open ? avHtml(m.avatars[i], m.avatars.length - i) : '') : avHtml(mem, null);
+    const spot = mem.spot ? `<span class="tt-member-spot">${escapeHtml(mem.spot)}</span>` : '';
+    return `<div class="tt-member"><span class="tt-av-slot"${i < m.avatars.length ? ' data-tt-slot' : ''} aria-hidden="true">${av}</span><span class="tt-member-name">${escapeHtml(mem.name)}</span>${spot}</div>`;
+  }).join('');
+  const others = m.others.map((d) => `<div class="tt-team-sub"><strong>${escapeHtml(d.team)}</strong>: ${escapeHtml(d.names)}</div>`).join('');
   return `<div class="tt-team-line">
-    <button type="button" class="tt-team-badge" data-tt-team-chip data-tt-team-key="${escapeHtml(xk)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${escapeHtml(m.aria)}" title="${escapeHtml(T.ttChipShow)}">
-      <span class="tt-stack" aria-hidden="true">${stack}</span><span class="tt-team-name">${escapeHtml(m.label)}</span>${more}
-    </button>
-    <div class="tt-team-detail"${open ? '' : ' hidden'}>${detail}</div>
+    <div class="tt-team-badge${open ? ' is-open' : ''}">
+      <button type="button" class="tt-team-toggle" data-tt-team-chip data-tt-team-key="${escapeHtml(xk)}" data-aria-closed="${escapeHtml(m.aria)}" data-aria-open="${escapeHtml(m.ariaOpen)}" aria-expanded="${open ? 'true' : 'false'}" aria-label="${escapeHtml(open ? m.ariaOpen : m.aria)}" title="${escapeHtml(T.ttChipShow)}">
+        <span class="tt-stack" aria-hidden="true">${stack}</span><span class="tt-team-name">${escapeHtml(m.label)}</span>${more}
+      </button>
+      <div class="tt-team-detail"${open ? '' : ' hidden'}>${rows}${others}</div>
+    </div>
   </div>`;
 }
 
-/** Wire the chip's expand/collapse inside `root` (a row or card). Null-safe. */
+const prefersReducedMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Wire the chip's expand/collapse inside `root` (a row or card). Null-safe. The same avatar
+ * nodes move between the stack and the member rows; the move is animated FLIP-style with
+ * transform only, and skipped under prefers-reduced-motion.
+ */
 export function wireTeamChip(root) {
   const btn = root && root.querySelector('[data-tt-team-chip]');
   if (!btn) return;
-  const panel = btn.parentElement && btn.parentElement.querySelector('.tt-team-detail');
+  const badge = btn.closest('.tt-team-badge');
+  const stack = btn.querySelector('.tt-stack');
+  const panel = badge && badge.querySelector('.tt-team-detail');
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     const open = btn.getAttribute('aria-expanded') !== 'true';
+    const nodes = stack && panel ? [...stack.querySelectorAll('.tt-av'), ...panel.querySelectorAll('[data-tt-slot] .tt-av')] : [];
+    const first = nodes.map((n) => n.getBoundingClientRect());
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (panel) panel.hidden = !open;
+    btn.setAttribute('aria-label', btn.getAttribute(open ? 'data-aria-open' : 'data-aria-closed') || '');
+    if (panel) {
+      panel.hidden = !open;
+      badge.classList.toggle('is-open', open);
+      const slots = [...panel.querySelectorAll('[data-tt-slot]')];
+      const count = nodes.length;
+      if (open) nodes.forEach((n, i) => { if (slots[i]) slots[i].appendChild(n); });
+      else nodes.forEach((n, i) => { n.style.zIndex = String(count - i); stack.appendChild(n); });
+      if (!prefersReducedMotion()) {
+        nodes.forEach((n, i) => {
+          const last = n.getBoundingClientRect();
+          const dx = first[i].left - last.left;
+          const dy = first[i].top - last.top;
+          if (!dx && !dy) return;
+          n.style.transition = 'none';
+          n.style.transform = `translate(${dx}px, ${dy}px)`;
+          void n.offsetWidth; // commit the inverted position before releasing it
+          n.style.transition = 'transform 280ms cubic-bezier(.2,.8,.2,1)';
+          n.style.transform = '';
+          const done = () => { n.style.transition = ''; };
+          n.addEventListener('transitionend', done, { once: true });
+        });
+      }
+    }
     setChipExpanded(btn.getAttribute('data-tt-team-key'), open);
   });
 }

@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="en-GB" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dibs · Feature prototype</title>
+<style>
+/* Standalone extracts from the Dibs styles.css token layer and Teams/Home patterns. */
+:root {
+  --bg:#f6f1e8; --surface:#fcfaf5; --surface-raised:#fffdf9; --surface-2:#f3eee5;
+  --text:#1f1b16; --text-secondary:#655b4c; --border:#e6dbcd; --accent:#a8553a;
+  --accent-hover:#8f452d; --accent-wash:#fae9df; --success:#24634d; --success-wash:#e2eee4;
+  --font-serif:Fraunces,Georgia,serif; --font-sans:Inter,system-ui,sans-serif;
+  --radius-card:20px; --radius-control:12px; --radius-pill:999px; --tap-min:44px;
+  color-scheme:light;
+}
+:root[data-theme="dark"] {
+  --bg:#050505; --surface:#202020; --surface-raised:#2a2a2a; --surface-2:#292522;
+  --text:#f3ede4; --text-secondary:#b9ae9f; --border:#453b33; --accent:#e09a7f;
+  --accent-hover:#eaaa91; --accent-wash:#3a2721; --success:#a4d9b9; --success-wash:#234335;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 var(--font-sans)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.52}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header{background:var(--surface);border-bottom:1px solid var(--border)}
+.shell{max-width:760px;margin:auto;padding-inline:clamp(16px,4vw,32px)}
+.brandbar{display:flex;align-items:center;gap:11px;min-height:60px}
+.brand{font:700 30px/1 var(--font-serif);letter-spacing:-.07em}
+.brand-dot{color:var(--accent)}
+.prototype{font-size:12px;color:var(--text-secondary);border-left:1px solid var(--border);padding-left:11px}
+.spacer{flex:1}
+main{padding-block:20px 92px;min-height:64vh}
+h1,h2{font-family:var(--font-serif);line-height:1.16}
+h1{font-size:clamp(28px,6vw,37px);letter-spacing:-.025em;margin:0}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:15px;margin:0}
+p{margin:0}
+small,.muted{color:var(--text-secondary)}
+small{font-size:12px}
+.stack{display:grid;gap:16px}
+.tight{display:grid;gap:8px}
+.page-title{margin-bottom:19px}
+.page-title p{margin-top:5px}
+.panel,.tm-card,.rows{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card)}
+.panel,.tm-card{padding:16px}
+.tm-list{list-style:none;padding:0;margin:0;overflow:hidden}
+.tm-li{min-width:0;min-height:60px;display:flex;align-items:center;gap:11px;padding:10px 13px}
+.tm-li+.tm-li{border-top:1px solid var(--border)}
+.tm-li-title{font-weight:650;display:block}
+.tm-li-sub{font-size:12px;color:var(--text-secondary);display:block;margin-top:2px}
+.grow{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.cta,.button,.link,.pill,.back,.nav-btn,.icon-button{min-height:var(--tap-min);border-radius:var(--radius-control);font-weight:650}
+.cta,.button,.pill,.icon-button{border:1px solid var(--border);background:var(--surface-raised);padding:7px 12px}
+.cta{background:var(--accent-wash);color:var(--accent-hover);border-color:color-mix(in srgb,var(--accent),transparent 70%)}
+.link,.back{border:0;background:none;color:var(--accent-hover);text-align:left;padding:4px 0}
+.link.inline{display:inline;min-height:0;padding:2px;text-decoration:underline;text-underline-offset:3px}
+.back{margin:-5px 0 4px}
+.button:hover:not(:disabled),.pill:hover:not(:disabled),.click-row:hover{background:var(--surface-2)}
+.click-row{border:0;background:none;width:100%;text-align:left;color:inherit;font:inherit;padding:0;display:flex;align-items:center;gap:11px;min-height:44px}
+.chev{color:var(--accent);font-size:22px;line-height:1}
+.avatar,.gym-mark{display:grid;place-items:center;flex:none;border-radius:50%;width:38px;height:38px;font-weight:760;background:var(--accent-wash);color:var(--accent-hover)}
+.avatar.team{background:#e9e2f1;color:#543f79;font-size:21px}
+.avatar.hero-avatar{width:58px;height:58px;font-size:23px}
+.gym-mark{border-radius:9px;font-size:11px;letter-spacing:-.01em}
+.gym-mark.jab{background:#eed9c4;color:#3d281d}
+.gym-mark.psycle{background:#efdfef;color:#522a59}
+.gym-mark.barrys{background:#f0dddd;color:#732734}
+.home-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(120deg,var(--accent-wash),var(--surface) 75%)}
+.home-hero h1{font-size:clamp(26px,6vw,34px)}
+.home-hero .stickers{flex-basis:100%}
+.tool-icon{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.tool-icon svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-only{width:44px;min-width:44px;padding:0}
+.bookings-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.booking-actions,.view-tools{display:flex;align-items:center;gap:6px}
+.view-toggle{display:none}
+.booking-switch{display:flex;min-width:max-content;align-items:center;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface-2);padding:3px;gap:2px}
+.booking-switch button{min-height:36px;border:1px solid transparent;border-radius:9px;background:none;padding:0 8px;font-size:12px;font-weight:650;color:var(--text-secondary)}
+.booking-switch button[aria-checked=true]{background:var(--surface-raised);border-color:var(--border);color:var(--accent-hover);box-shadow:0 1px 2px #3a231912}
+.booking-switch button:focus-visible{outline-offset:-2px}
+dialog{max-width:min(90vw,340px);color:var(--text);box-shadow:0 12px 54px #20141038}
+dialog::backdrop{background:#20141065}
+.home-widget-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-widget-heading h2{margin:0}
+.home-attendance-grid,.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.home-attendance-tile,.stat{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:11px 6px;text-align:center}
+.home-attendance-number,.stat-number{display:block;font:700 25px/1.2 var(--font-serif)}
+.stat small{display:block}
+.nav{position:fixed;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 20px),690px);z-index:1;display:flex;justify-content:space-around;background:color-mix(in srgb,var(--surface) 93%,transparent);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:24px;padding:5px 3px;box-shadow:0 7px 24px #301b151c}
+.nav-btn{flex:1;min-width:0;border:0;background:transparent;padding:4px 1px;font-size:11px;color:var(--text-secondary)}
+.nav-btn.active{background:var(--accent-wash);color:var(--accent-hover)}
+.nav-btn svg{display:block;margin:0 auto 1px;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.insights{border-color:color-mix(in srgb,var(--accent),transparent 69%);background:color-mix(in srgb,var(--accent-wash) 40%, var(--surface))}
+.insights ul{padding-left:20px;margin:0;display:grid;gap:7px}
+.insights li::marker{color:var(--accent)}
+.pill{border-radius:var(--radius-pill);white-space:nowrap}
+.pill[aria-pressed=true]{border-color:var(--accent);background:var(--accent-wash);color:var(--accent-hover)}
+.fields{display:flex;flex-wrap:wrap;gap:9px}
+.fields label{flex:1;min-width:125px}
+label span{display:block;font-size:12px;font-weight:650;margin-bottom:3px}
+input:not([type=checkbox]),select{width:100%;min-height:44px;background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--radius-control);padding:8px 9px}
+input[role=switch]{appearance:none;position:relative;flex:none;width:44px;height:26px;margin:9px 0;border:1px solid var(--border);border-radius:15px;background:var(--surface-2);cursor:pointer}
+input[role=switch]::before{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface-raised);border:1px solid var(--border);transition:transform .16s}
+input[role=switch]:checked{background:var(--accent);border-color:var(--accent)}
+input[role=switch]:checked::before{transform:translateX(18px)}
+.badge{display:inline-block;font-size:11px;font-weight:650;padding:4px 7px;border-radius:var(--radius-pill);background:var(--surface-2);color:var(--text-secondary)}
+.badge.good{background:var(--success-wash);color:var(--success)}
+.status{margin-top:5px}
+.team-hero{background:linear-gradient(120deg,var(--accent-wash),var(--surface) 78%)}
+.team-hero h1{font-size:clamp(26px,6vw,34px)}
+.team-hero .stickers{padding-top:11px}
+.poke-toggle{width:49px;height:49px;min-width:49px;color:var(--accent-hover);border-radius:17px;border-color:color-mix(in srgb,var(--accent),transparent 65%);background:var(--surface-raised);box-shadow:0 2px 5px #3a231919;transition:background .16s,transform .16s,color .16s}
+.poke-toggle svg{width:25px;height:25px}
+.poke-toggle:hover:not(:disabled){transform:translateY(-2px) rotate(-6deg);background:var(--accent-wash)}
+.poke-toggle[aria-expanded=true]{background:var(--accent-wash);color:var(--accent-hover);transform:rotate(-6deg)}
+.poke-toggle.is-spent{color:var(--success);opacity:.8}
+.poke-picker{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .26s ease,opacity .21s ease,visibility .26s}
+.poke-picker.is-open{grid-template-rows:1fr;opacity:1;visibility:visible}
+.poke-picker-body{min-height:0;overflow:hidden}
+.poke-picker-content{padding:12px 4px 4px;margin-top:13px;border-top:1px solid var(--border)}
+.poke-picker-content p{margin-bottom:8px}
+.stickers{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.sticker{position:relative;display:inline-flex;min-height:43px;align-items:center;justify-content:center;gap:6px;padding:3px 9px 3px 4px;border:2px solid #fff7ed;border-radius:16px;box-shadow:0 1px 3px #3a231938;font-size:12px;font-weight:800;color:#392a2a;white-space:nowrap}
+.sticker-character{display:block;flex:none;width:36px;height:36px}
+.sticker .sticker-sender{position:absolute;right:-4px;top:-7px;width:20px;height:20px;border:1.5px solid var(--surface);font-size:8px;letter-spacing:-.05em;box-shadow:0 1px 2px #3a231935}
+.sticker.luck{background:#fbe0a8;transform:rotate(-2deg)}
+.sticker.sweat{background:#c9e5ec;color:#264857;transform:rotate(2deg)}
+.sticker.more{background:#e4d3f2;color:#563b70;transform:rotate(-2deg)}
+.sticker.pump{background:#f5c7bb;color:#702e27;transform:rotate(2deg)}
+.sticker.rest{background:#d6e9d1;color:#2c5239;transform:rotate(-1deg)}
+.sticker.showed{background:#f6d2e2;color:#71334d;transform:rotate(1deg)}
+.sticker.selecting{flex-direction:column;min-height:95px;gap:2px;padding:3px 3px 6px;white-space:normal;line-height:1.13;text-align:center;transform:none;transition:transform .17s ease,box-shadow .17s}
+.sticker.selecting:hover{transform:translateY(-2px) rotate(-2deg);box-shadow:0 4px 7px #3a231927}
+.sticker.selecting:focus-visible{outline-offset:-2px}
+.sticker.selecting .sticker-character{width:59px;height:59px}
+.sticker-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.hint{padding:11px 12px;background:var(--surface-2);border-radius:var(--radius-control)}
+.form-footer{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+.exercise+.exercise{border-top:1px solid var(--border);padding-top:12px}
+.exercise-fields{display:grid;grid-template-columns:2ch minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:8px;margin-top:7px}
+.exercise-fields.simple{grid-template-columns:minmax(0,1fr);max-width:175px}
+.exercise-fields strong{align-self:center}
+.exercise-fields button{padding:4px 8px}
+.exercise .link{min-height:34px}
+.workout-mode label{font-weight:650}
+.effort-field{display:grid;gap:3px;margin-top:10px}
+.effort-field legend{font-size:12px;font-weight:650;padding:0}
+.effort-choices{display:flex;gap:4px;flex-wrap:wrap}
+.effort-choice{width:44px;min-width:38px;min-height:44px;padding:3px 0;border:1px solid var(--border);border-radius:10px;background:var(--surface-raised);font-weight:650}
+.effort-choice[aria-checked=true]{border-color:var(--text-secondary);background:var(--surface-2)}
+.effort-choice .effort-dot{display:block;margin:2px auto 0;width:17px;height:4px;border-radius:4px}
+.effort-ends{display:flex;justify-content:space-between;max-width:280px}
+.effort-dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:50%;background:var(--effort)}
+.effort-tag{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.effort-0{--effort:#67b788}.effort-1{--effort:#8dad55}.effort-2{--effort:#c6a341}.effort-3{--effort:#db8a48}.effort-4{--effort:#d26c50}.effort-5{--effort:#c65360}
+.chart{display:block;width:100%;height:auto;max-height:240px}
+.chart text{fill:var(--text-secondary);font-size:11px;font-family:var(--font-sans)}
+.chart .grid{stroke:var(--border)}
+.chart .trace{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round}
+.chart circle{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:9px 5px;border-bottom:1px solid var(--border)}
+th{color:var(--text-secondary);font-size:12px}
+tr:last-child td{border-bottom:0}
+.output{min-height:0}
+.output:not(:empty){margin-bottom:14px;padding:10px 12px;border-radius:var(--radius-control);background:var(--success-wash);color:var(--success)}
+details summary{cursor:pointer;min-height:var(--tap-min);padding-block:10px;font-weight:650}
+@media(max-width:580px){
+  .view-toggle{display:inline-flex}
+  .view-tools{gap:0}
+  .booking-switch-reveal{max-width:0;opacity:0;visibility:hidden;overflow:hidden;transition:max-width .24s ease,opacity .17s ease,visibility .24s}
+  .view-tools.is-open .booking-switch-reveal{max-width:147px;opacity:1;visibility:visible;padding-left:4px}
+  .booking-switch{width:143px;min-width:0}
+  .booking-switch button{flex:1;min-width:0;padding-inline:3px;font-size:11px}
+  .booking-actions .history-label{display:none}
+  .booking-actions .history-action{width:44px;min-width:44px;padding:0}
+  .sticker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:375px){
+  .view-tools.is-open + .booking-actions .share-label{display:none}
+  .view-tools.is-open + .booking-actions .share-action{width:44px;min-width:44px;padding:0}
+  .effort-choices{gap:3px}.effort-choice{width:38px;min-width:35px}
+  .sticker.selecting{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.poke-picker,.poke-toggle,.sticker.selecting,.booking-switch-reveal,input[role=switch]::before{transition:none}}
+@media(max-width:380px){.prototype{font-size:11px}.tm-li{padding-inline:9px;gap:8px}.pill{padding-inline:9px}.badge{font-size:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="shell brandbar">
+    <span class="brand">dibs<span class="brand-dot">.</span></span>
+    <span class="prototype">Prototype · Sample data</span>
+    <span class="spacer"></span>
+    <button type="button" id="theme" class="icon-button" aria-label="Switch to dark theme">◐</button>
+  </div>
+</header>
+<main id="main" class="shell">
+  <div class="output" id="announcement" role="status"></div>
+  <div id="screen"></div>
+</main>
+<nav class="nav" id="nav" aria-label="Dibs"></nav>
+<script>
+(() => {
+'use strict';
+
+const gyms = {
+  jab: { name: 'JAB Boxing', mark: 'JAB' },
+  psycle: { name: 'Psycle', mark: 'P' },
+  barrys: { name: 'Barry’s', mark: 'B' }
+};
+const exercises = {
+  'goblet-squat': 'Goblet squat',
+  'romanian-deadlift': 'Dumbbell Romanian deadlift',
+  'reverse-lunge': 'Reverse lunge',
+  'split-squat': 'Bulgarian split squat',
+  'hip-thrust': 'Hip thrust',
+  'dumbbell-press': 'Dumbbell bench press',
+  'overhead-press': 'Dumbbell shoulder press',
+  'single-arm-row': 'Single-arm dumbbell row',
+  'pull-up': 'Pull-up',
+  'push-up': 'Push-up',
+  'plank': 'Plank'
+};
+// Flat sticker illustrations based on the Dibs team-champion, team-stretch,
+// team-running, team-dumbbell, team-bed and team-boxing character art.
+const mascotBody = '<path d="M30 8c2-4 6 0 10 6 6 8 11 16 11 25a17 17 0 0 1-34 0c0-10 9-20 13-31Z" fill="#d77b55" stroke="#a75036" stroke-width="1.6"/><path d="M22 27q12-6 25-3l2 5q-15-2-30 4z" fill="#4f7289"/><path d="M22 27q12-6 25-3l1 2q-14-2-27 3z" fill="#96bccb"/><circle cx="29" cy="36" r="1.5" fill="#35231f"/><circle cx="40" cy="35" r="1.5" fill="#35231f"/><path d="M32 41q3 2 6-1" fill="none" stroke="#35231f" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="25" cy="40" rx="2.2" ry="1.3" fill="#bd563f"/><ellipse cx="44" cy="39" rx="2.2" ry="1.3" fill="#bd563f"/>';
+const limbs = path => '<path d="' + path + '" fill="none" stroke="#b85a3a" stroke-width="6" stroke-linecap="round"/>';
+const stickers = {
+  luck: { name: 'Good luck!', art: '<rect x="22" y="55" width="25" height="8" rx="2" fill="#fff4cf"/><path d="M32 60l2-2v5" fill="none" stroke="#80592d" stroke-width="1.4"/>'
+    + limbs('M24 45l-2 9m20-9 2 9M20 33l-9-12m36 13 10-13') + mascotBody
+    + '<path d="M7 9h11l-1 7q-5 5-9 0zM6 11H3q1 6 6 6m10-6h2q0 6-5 6m-4 0v5m-3 0h6" fill="#f2bb43" stroke="#9d682d" stroke-width="1.4" stroke-linecap="round"/><path d="m29 31 6 15 6-17" fill="none" stroke="#f7c560" stroke-width="1.5"/><circle cx="35" cy="46" r="3" fill="#f7c560"/>' },
+  sweat: { name: 'Great sweat!', art: limbs('M23 45l-2 12m21-10 3 10M23 31Q13 22 20 14m28 21 6 11')
+    + '<g transform="rotate(8 32 39)">' + mascotBody + '</g><path d="M56 14q-8 9-4 12t7-2q1-3-3-10Zm4 17q-5 5-2 8t4-2z" fill="#61aecd"/><path d="M9 45h7v11H9z" fill="#7599ad"/><path d="M11 41h3v5h-3z" fill="#537488"/>' },
+  more: { name: 'Ready for more', art: '<path d="M4 33h13m-11 8h13m-9 8h9" stroke="#ae8dc9" stroke-width="2" stroke-linecap="round"/>'
+    + '<g transform="rotate(-10 32 38)">' + limbs('M27 47l-9 10m23-9 9 7M21 30l-8 10m34-7 9-3') + mascotBody + '</g>' },
+  pump: { name: 'Big pump!', art: limbs('M25 46l-2 12m18-12 2 12M20 33 9 21m37 12 10-13') + mascotBody
+    + '<path d="m3 25 14-7m29 1 15 6" stroke="#524747" stroke-width="3"/><path d="m4 19 4 10m6-15 4 10m29-9-4 10m16-6-4 11" stroke="#433a3a" stroke-width="5" stroke-linecap="round"/>' },
+  rest: { name: 'Rest up!', art: '<rect x="9" y="37" width="46" height="19" rx="4" fill="#9db5bf"/><path d="m43 29 11 6 2 9-22-5z" fill="#f1e9d6"/>'
+    + '<g transform="translate(10 10) rotate(25 35 40) scale(.83)">' + mascotBody + '</g>'
+    + '<path d="M10 37q13-6 32 5l-6 16H9q-5-8 1-21Z" fill="#d7e7ee" stroke="#789cac" stroke-width="1.5"/><path d="M19 40q-5 8-6 14m15-13q-4 7-6 15" fill="none" stroke="#aac6d2" stroke-width="2"/><path d="M51 11h7l-7 7h7" fill="none" stroke="#527965" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' },
+  showed: { name: 'You showed up!', art: limbs('M25 45l-3 11m19-10 4 10M21 33l-8 3m33-5 10-7') + mascotBody
+    + '<path d="M9 31q5-4 10 2l4 5-6 6-9-2q-4-5 1-11Zm43-12q9-6 11 2l-1 7-7 1-5-3z" fill="#d65a55" stroke="#a84443" stroke-width="1.3"/><path d="m16 37 4 4m34-17 3 4" stroke="#f08a75" stroke-width="1.6" stroke-linecap="round"/>' }
+};
+const actionIcons = {
+  poke: '<path d="M11 3a9 9 0 1 0 9 9v-1M9 16c5 0 7-2 7-7M16.5 2l1.1 3.4L21 6.5l-3.4 1.1-1.1 3.4-1.1-3.4L12 6.5l3.4-1.1z"/><circle cx="8" cy="10" r=".6" fill="currentColor" stroke="none"/>',
+  sent: '<path d="m6 12 4 4 8-8"/><circle cx="12" cy="12" r="9"/>',
+  view: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16M14 9h3m-3 4h3"/>',
+  history: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5M4 8V4m0 4h4"/>',
+  share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7m-4-6-4-4-4 4m4-4v13"/>'
+};
+const navIcons = {
+  home: '<path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/>',
+  timetable: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-13 5h4"/>',
+  bookings: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/>',
+  teams: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3m5 0v-3a4 4 0 0 0-3-4m-2-8a3 3 0 0 1 0 6"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M10 3h4l1 3 3 1 3 3v4l-3 1-1 3-3 3h-4l-1-3-3-1-3-3v-4l3-1 1-3z"/>'
+};
+const teams = {
+  early: { name: 'Before the Bell', emoji: '⚡', members: ['Maya', 'Rowan', 'Nia'] },
+  weekend: { name: 'Weekend Club', emoji: '☕', members: ['Rowan', 'Ellis'] }
+};
+const memberData = {
+  Maya: { full: 'Maya Chen', initials: 'MC', recent: true, alerts: true },
+  Rowan: { full: 'Rowan Bell', initials: 'RB', recent: false, alerts: false },
+  Nia: { full: 'Nia King', initials: 'NK', recent: false, alerts: true },
+  Ellis: { full: 'Ellis Low', initials: 'EL', recent: false, alerts: true }
+};
+const fixedNow = Date.parse('2026-11-22T12:00:00Z');
+const hour = 60 * 60 * 1000;
+const classEntry = (id, day, time, gym, name, coach, coachId, discipline, status, location) =>
+  ({ id, at: day + 'T' + time + ':00Z', gym, name, coach, coachId, discipline, status, location, zone: 'Europe/London' });
+const myClasses = [
+  classEntry('j21', '2026-11-21', '08:30', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', 'Attended', 'Mayfair'),
+  classEntry('p19', '2026-11-19', '07:15', 'psycle', 'Ride 45', 'Kemi Lane', 'kemi', 'Cycle', 'Attendance unconfirmed', 'Oxford Circus'),
+  classEntry('j15', '2026-11-15', '08:30', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', 'Attended', 'Mayfair'),
+  classEntry('j08', '2026-11-08', '09:15', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', 'Attended', 'Mayfair'),
+  classEntry('p07', '2026-11-07', '12:30', 'psycle', 'Barre 45', 'Jess Moss', 'jess', 'Barre', 'Attendance unconfirmed', 'Victoria'),
+  classEntry('j04', '2026-11-04', '18:00', 'jab', 'Upper Body', 'Amara James', 'amara', 'Boxing', 'Late cancel', 'Mayfair'),
+  classEntry('b03', '2026-11-03', '07:15', 'barrys', 'Full Body', 'Alex Stone', 'alex', 'Strength', 'No-show', 'Central'),
+  classEntry('j01', '2026-11-01', '08:30', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', 'Attended', 'Mayfair'),
+  classEntry('b22', '2026-10-22', '18:20', 'barrys', 'Arms & Abs', 'Alex Stone', 'alex', 'Strength', 'Attended', 'Central'),
+  classEntry('p20', '2026-10-20', '07:15', 'psycle', 'Ride 45', 'Kemi Lane', 'kemi', 'Cycle', 'Attendance unconfirmed', 'Oxford Circus'),
+  classEntry('j18oct', '2026-10-18', '08:30', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', 'Class cancelled', 'Mayfair'),
+  classEntry('b11oct', '2026-10-11', '07:15', 'barrys', 'Full Body', 'Alex Stone', 'alex', 'Strength', 'Cancelled', 'Central')
+];
+const mayaClasses = [
+  classEntry('mj21', '2026-11-21', '08:30', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', 'Attended', 'Mayfair'),
+  classEntry('mj15', '2026-11-15', '08:30', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', 'Attended', 'Mayfair'),
+  classEntry('mj08', '2026-11-08', '09:15', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', 'Attended', 'Mayfair'),
+  classEntry('mp07', '2026-11-07', '12:30', 'psycle', 'Barre 45', 'Jess Moss', 'jess', 'Barre', 'Attendance unconfirmed', 'Victoria'),
+  classEntry('mj04', '2026-11-04', '18:00', 'jab', 'Upper Body', 'Amara James', 'amara', 'Boxing', 'Late cancel', 'Mayfair'),
+  classEntry('mj01', '2026-11-01', '08:30', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', 'Attended', 'Mayfair')
+];
+const upcoming = [
+  classEntry('j24', '2026-11-24', '07:30', 'jab', 'Upper Body', 'Amara James', 'amara', 'Boxing', 'Booked', 'Mayfair'),
+  classEntry('p25', '2026-11-25', '07:15', 'psycle', 'Ride 45', 'Kemi Lane', 'kemi', 'Cycle', 'Booked', 'Oxford Circus'),
+  classEntry('j28', '2026-11-28', '08:30', 'jab', 'Lower Body', 'Amara James', 'amara', 'Boxing', '', 'Mayfair'),
+  classEntry('p28', '2026-11-28', '11:15', 'psycle', 'Barre 45', 'Jess Moss', 'jess', 'Barre', '', 'Victoria'),
+  classEntry('j29', '2026-11-29', '09:30', 'jab', 'Full Body', 'Theo Gray', 'theo', 'Boxing', '', 'Mayfair')
+];
+const waitlists = [
+  classEntry('p24', '2026-11-24', '18:15', 'psycle', 'Barre 45', 'Jess Moss', 'jess', 'Barre', 'Waitlisted', 'Victoria')
+];
+const initialLogs = {
+  j01: { detailed: true, items: [{ id: 'goblet-squat', effort: 2, sets: [{ kg: 12.5, reps: 10 }] }] },
+  j08: { detailed: true, items: [{ id: 'goblet-squat', effort: 3, sets: [{ kg: 12, reps: 10 }] }] },
+  j15: { detailed: true, items: [
+    { id: 'goblet-squat', effort: 4, sets: [{ kg: 15, reps: 10 }, { kg: 12.5, reps: 12 }] },
+    { id: 'romanian-deadlift', effort: 3, sets: [{ kg: 17.5, reps: 10 }] },
+    { id: 'reverse-lunge', effort: null, sets: [{ kg: '', reps: 12 }] }
+  ] }
+};
+const logStorageKey = 'dibs-prototype-workout-v2';
+let savedWorkout;
+try {
+  savedWorkout = JSON.parse(localStorage.getItem(logStorageKey));
+} catch {
+  savedWorkout = null;
+}
+Object.assign(exercises, savedWorkout?.customExercises);
+const state = {
+  route: 'home', trail: [], team: 'early', member: 'Maya', historyGym: 'all',
+  historyStatus: 'all', historyLimit: 5, filterGym: 'all', filterCoach: '',
+  sent: [], ownPokeAlerts: { early: true, weekend: false }, advance: 0, bookingView: 'combined',
+  inbox: [{ team: 'early', from: 'Maya', sticker: 'sweat', at: fixedNow - hour }],
+  logs: savedWorkout?.logs || structuredClone(initialLogs), classId: '', draft: null, exerciseId: ''
+};
+
+const byId = id => myClasses.find(item => item.id === id);
+const counted = record => record.status === 'Attended' || record.status === 'Attendance unconfirmed';
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const makeDate = (record, options) => new Intl.DateTimeFormat('en-GB', { timeZone: record.zone, ...options }).format(new Date(record.at));
+const dateOf = record => makeDate(record, { weekday: 'short', day: 'numeric', month: 'short' });
+const timeOf = record => makeDate(record, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const shortDate = record => makeDate(record, { day: 'numeric', month: 'short' });
+const now = () => fixedNow + state.advance;
+const dayKey = timestamp => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', dateStyle: 'short' }).format(timestamp);
+const normalize = value => value.trim().toLowerCase().replace(/\s+/g, ' ');
+
+function sharedInsights(mine, other, reference) {
+  const sharedGyms = Object.keys(gyms);
+  const eligible = records => records.filter(record => counted(record) && sharedGyms.includes(record.gym)
+    && Date.parse(record.at) <= reference && reference - Date.parse(record.at) <= 30 * 24 * hour);
+  const left = eligible(mine);
+  const right = eligible(other);
+  if (left.length < 4 || right.length < 4) return [];
+  const candidates = [];
+  const coaches = [...new Set(left.filter(item => item.coachId).map(item => item.gym + ':' + item.coachId))]
+    .map(key => {
+      const matches = item => item.gym + ':' + item.coachId === key;
+      const record = left.find(matches);
+      return { record, a: left.filter(matches).length, b: right.filter(matches).length };
+    })
+    .filter(item => item.a >= 2 && item.b >= 2)
+    .sort((a, b) => Math.min(b.a, b.b) - Math.min(a.a, a.b)
+      || b.a + b.b - a.a - a.b || (a.record.gym + a.record.coachId).localeCompare(b.record.gym + b.record.coachId));
+  if (coaches.length) candidates.push({ type: 'coach', record: coaches[0].record });
+  const bothPrefer = predicate => [left, right].every(items => {
+    const matched = items.filter(predicate).length;
+    return matched >= 3 && matched / items.length >= .60;
+  });
+  const focus = [['Lower Body', 'lower-body days'], ['Upper Body', 'upper-body days'], ['Core', 'core days']]
+    .find(([label]) => bothPrefer(item => item.gym === 'jab' && item.name === label));
+  const discipline = [['Boxing', 'boxing'], ['Cycle', 'cycling'], ['Barre', 'barre'], ['Strength', 'strength classes']]
+    .find(([label]) => bothPrefer(item => item.discipline === label));
+  if (focus || discipline) candidates.push({ type: 'text', text: 'both gravitate towards ' + (focus || discipline)[1] + '.' });
+  if (bothPrefer(item => ['Sat', 'Sun'].includes(makeDate(item, { weekday: 'short' })))) {
+    candidates.push({ type: 'text', text: 'are weekend warriors.' });
+  } else {
+    const windows = [
+      ['early mornings', minutes => minutes < 9 * 60],
+      ['lunchtime workouts', minutes => minutes >= 11 * 60 + 30 && minutes < 14 * 60],
+      ['evening classes', minutes => minutes >= 17 * 60]
+    ];
+    const window = windows.find(([, matches]) => bothPrefer(item => {
+      const [h, m] = timeOf(item).split(':').map(Number);
+      return matches(h * 60 + m);
+    }));
+    if (window) candidates.push({ type: 'text', text: 'both go for ' + window[0] + '.' });
+  }
+  return candidates.slice(0, 3);
+}
+
+function personalSuggestion(record, logs) {
+  return Object.entries(logs).filter(([id, log]) => {
+    const candidate = byId(id);
+    const age = Date.parse(record.at) - Date.parse(candidate.at);
+    return candidate.id !== record.id && candidate.gym === record.gym && normalize(candidate.name) === normalize(record.name)
+      && age > 0 && age <= 28 * 24 * hour && log.items.length;
+  }).map(([id, log]) => ({ record: byId(id), ids: log.items.map(item => item.id) }))
+    .sort((a, b) => Date.parse(b.record.at) - Date.parse(a.record.at))[0];
+}
+
+function exerciseEntries(id, logs = state.logs) {
+  return Object.entries(logs).flatMap(([classId, log]) =>
+    log.items.filter(item => item.id === id).flatMap(item => item.sets.map((set, index) =>
+      ({ ...set, effort: index === 0 ? item.effort : null, detailed: log.detailed, record: byId(classId) }))))
+    .sort((a, b) => Date.parse(a.record.at) - Date.parse(b.record.at));
+}
+
+function comparableProgress(entries) {
+  const measured = entries.filter(entry => entry.kg !== '' && (!entry.detailed || entry.reps > 0));
+  if (measured.length < 2) return null;
+  const latestRecord = measured.at(-1).record;
+  const latest = measured.filter(entry => entry.record.id === latestRecord.id).sort((a, b) => b.kg - a.kg)[0];
+  const baseline = measured.find(entry => entry.record.id !== latest.record.id
+    && entry.detailed === latest.detailed && entry.reps === latest.reps
+    && Date.parse(latest.record.at) - Date.parse(entry.record.at) <= 28 * 24 * hour);
+  if (!baseline || latest.kg <= baseline.kg) return null;
+  return { delta: Number((latest.kg - baseline.kg).toFixed(2)), reps: latest.reps, baseline, latest };
+}
+
+function progressLabel(trend) {
+  return '+' + trend.delta + ' kg' + (trend.reps > 0 ? ' at ' + trend.reps + ' reps' : '');
+}
+
+const screen = document.querySelector('#screen');
+const announcement = document.querySelector('#announcement');
+let message = '';
+
+function heading(title, subtitle = '', back = '') {
+  return `<div class="page-title">${back ? `<button type="button" class="back" data-act="back">‹ ${esc(back)}</button>` : ''}
+    <h1 tabindex="-1">${esc(title)}</h1>${subtitle ? `<p class="muted">${esc(subtitle)}</p>` : ''}</div>`;
+}
+
+function glyph(path) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24">${path}</svg>`;
+}
+
+function badge(text, good = false) {
+  return `<span class="badge${good ? ' good' : ''}">${esc(text)}</span>`;
+}
+
+function gymMark(id) {
+  return `<span class="gym-mark ${esc(id)}" title="${esc(gyms[id].name)}">${esc(gyms[id].mark)}</span>`;
+}
+
+function classRow(record, options = {}) {
+  const { day = true, status = true, action = false } = options;
+  return `<li class="tm-li">
+    ${gymMark(record.gym)}
+    <div class="grow">
+      <span class="tm-li-title">${esc(record.name)}</span>
+      <span class="tm-li-sub">${esc(gyms[record.gym].name)} · ${esc(record.location)} · ${esc(record.coach)}</span>
+      <span class="tm-li-sub">${day ? esc(dateOf(record)) + ' · ' : ''}${esc(timeOf(record))}</span>
+      ${status && record.status ? `<span class="tm-li-sub status">${badge(record.status, record.status === 'Attended')}</span>` : ''}
+    </div>
+    ${action && counted(record) ? `<button type="button" class="button" data-act="log-edit" data-id="${esc(record.id)}"
+      aria-label="${state.logs[record.id] ? 'Edit' : 'Log'} ${esc(record.name)} on ${esc(shortDate(record))}">${state.logs[record.id] ? 'Edit log' : 'Log'}</button>` : ''}
+  </li>`;
+}
+
+function classList(rows, options) {
+  return rows.length ? `<ul class="tm-list rows">${rows.map(record => classRow(record, options)).join('')}</ul>`
+    : '<p class="hint muted">No classes match these filters.</p>';
+}
+
+function entryRow(title, description, action, lead = '', id = '') {
+  return `<li class="tm-li"><button class="click-row" type="button" data-act="${action}" data-id="${esc(id)}">
+    ${lead}<span class="grow"><span class="tm-li-title">${esc(title)}</span>
+    ${description ? `<span class="tm-li-sub">${esc(description)}</span>` : ''}</span><span class="chev" aria-hidden="true">›</span>
+  </button></li>`;
+}
+
+function sticker(id, sender = '') {
+  const { name, art } = stickers[id];
+  const label = sender === 'Jamie' ? 'Jamie Taylor' : memberData[sender]?.full;
+  const initials = sender === 'Jamie' ? 'JT' : memberData[sender]?.initials;
+  const content = `<svg class="sticker-character" aria-hidden="true" viewBox="0 0 64 64">${art}</svg><span>${esc(name)}</span>`;
+  return !sender
+    ? `<button type="button" class="sticker ${id} selecting" data-act="send-poke" data-id="${id}">${content}</button>`
+    : `<span class="sticker ${id}" role="img" aria-label="${esc(name + ' from ' + label)}" title="${esc(label)}">${content}
+      <span class="avatar sticker-sender" aria-hidden="true">${esc(initials)}</span></span>`;
+}
+
+function activeStickers(team = '') {
+  const pokes = team ? [...state.inbox, ...state.sent.map(item => ({ ...item, from: 'Jamie' }))] : state.inbox;
+  return pokes.filter(item => (!team || item.team === team) && item.at + 12 * hour > now())
+    .sort((a, b) => b.at - a.at);
+}
+
+function stickerTray(team = '') {
+  const visible = activeStickers(team);
+  if (!visible.length) return '';
+  const items = visible.slice(0, 3).map(item => sticker(item.sticker, item.from));
+  if (visible.length > 3) items.push(`<button type="button" class="pill" data-act="sticker-inbox"
+    aria-label="Show all ${visible.length} stickers">+${visible.length - 3}</button>`);
+  return `<div class="stickers" aria-label="Team stickers">${items.join('')}</div>`;
+}
+
+function stickerInboxPage() {
+  const inTeam = state.trail.at(-1) === 'team';
+  const items = activeStickers(inTeam ? state.team : '');
+  return heading('Team stickers', '', inTeam ? teams[state.team].name : 'Home') + `<ul class="tm-list rows">${items.map(item => {
+    const remaining = Math.ceil((item.at + 12 * hour - now()) / hour);
+    return `<li class="tm-li">${sticker(item.sticker, item.from)}<span class="grow">
+      <span class="tm-li-title">${esc(item.from === 'Jamie' ? 'Jamie Taylor' : memberData[item.from].full)} · ${esc(teams[item.team].name)}</span>
+      <span class="tm-li-sub">Expires in ${remaining === 1 ? 'under an hour' : 'about ' + remaining + ' hours'}</span>
+    </span></li>`;
+  }).join('')}</ul>`;
+}
+
+function homePage() {
+  const count = Object.keys(state.logs).length;
+  const attending = myClasses.filter(counted);
+  return `<div class="stack">
+    <section class="panel home-hero">
+      <span class="avatar hero-avatar" aria-hidden="true">JT</span>
+      <div class="grow"><h1 tabindex="-1">Hi, Jamie</h1><p class="muted">Good to see you.</p></div>
+      ${stickerTray()}
+    </section>
+    <section class="tight">
+      <div class="home-widget-heading"><h2>Your stats</h2>
+      <button type="button" class="link" data-act="workouts">Workout log ›</button></div>
+      <div class="stats-grid">
+        <div class="stat"><span class="stat-number">${attending.length}</span><small>Past classes</small></div>
+        <div class="stat"><span class="stat-number">${count}</span><small>Workouts logged</small></div>
+        <div class="stat"><span class="stat-number">${Object.keys(gyms).length}</span><small>Gyms</small></div>
+      </div>
+    </section>
+    <section class="tight">
+      <div class="home-widget-heading"><h2>Your class history</h2>
+      <button type="button" class="link" data-act="history">View all ›</button></div>
+      <div class="home-attendance-grid">
+        ${Object.entries(gyms).map(([id, gym]) => `<button type="button" class="home-attendance-tile button" data-act="history" data-id="${id}">
+          <span class="home-attendance-number">${attending.filter(item => item.gym === id).length}</span><small>${esc(gym.name)}</small></button>`).join('')}
+      </div>
+    </section>
+    <section><h2>Your Teams today</h2>
+      <ul class="tm-list rows">${entryRow(teams.early.name, '3 teammates', 'team', '<span class="avatar team" aria-hidden="true">⚡</span>', 'early')}</ul>
+    </section>
+  </div>`;
+}
+
+function bookingsPage() {
+  return heading('My Bookings') + `<div class="stack">
+    <div class="bookings-toolbar">
+      <div class="view-tools">
+        <button type="button" class="icon-button tool-icon icon-only view-toggle" title="View" aria-label="View"
+          aria-expanded="false" aria-controls="booking-view-reveal" data-act="booking-view-toggle">${glyph(actionIcons.view)}</button>
+        <div id="booking-view-reveal" class="booking-switch-reveal">
+          <div class="booking-switch" role="radiogroup" aria-label="Bookings view">
+            ${[['combined', 'Combined'], ['separate', 'Separate']].map(([value, label]) =>
+              `<button type="button" role="radio" data-act="booking-view" data-id="${value}"
+                aria-checked="${state.bookingView === value}" tabindex="${state.bookingView === value ? '0' : '-1'}">${label}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="booking-actions">
+        <button type="button" class="button tool-icon share-action" aria-label="Share my classes" title="Share my classes" data-act="share-bookings">${glyph(actionIcons.share)}<span class="share-label">Share</span></button>
+        <button type="button" class="button tool-icon history-action" aria-label="Class history" title="Class history" data-act="history">${glyph(actionIcons.history)}<span class="history-label">Class history</span></button>
+      </div>
+    </div>
+    <div id="booking-lists" class="stack">${bookingLists()}</div>
+    <dialog id="share-bookings" class="panel"><h2>Share my classes</h2>
+      <p class="muted">Choose which upcoming bookings to share in Dibs.</p>
+      <form method="dialog" class="form-footer"><button class="button">Close</button></form>
+    </dialog>
+  </div>`;
+}
+
+function bookingLists() {
+  const booked = upcoming.filter(item => item.status === 'Booked');
+  if (state.bookingView === 'separate') {
+    return `<section><h2>Active Bookings</h2>${classList(booked)}</section><section><h2>Waitlists</h2>${classList(waitlists)}</section>`;
+  }
+  const chronological = [...booked, ...waitlists].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  return `<section><h2>Upcoming classes</h2>${classList(chronological)}</section>`;
+}
+
+function gymOptions(pick, allCopy = 'All gyms') {
+  return `<option value="all"${pick === 'all' ? ' selected' : ''}>${allCopy}</option>`
+    + Object.entries(gyms).map(([id, gym]) => `<option value="${id}"${id === pick ? ' selected' : ''}>${esc(gym.name)}</option>`).join('');
+}
+
+function historyPage() {
+  const statuses = [['all', 'All statuses'], ['Attended', 'Attended'], ['Attendance unconfirmed', 'Attendance unconfirmed'],
+    ['Late cancel', 'Late cancel'], ['No-show', 'No-show'], ['Cancelled', 'Cancelled'], ['Class cancelled', 'Class cancelled']];
+  const rows = myClasses.filter(item => (state.historyGym === 'all' || state.historyGym === item.gym)
+    && (state.historyStatus === 'all' || state.historyStatus === item.status));
+  return heading('Class history', 'Past classes from your linked gyms, wherever you booked.', state.trail.at(-1) === 'home' ? 'Home' : 'My Bookings')
+    + `<div class="stack"><div class="fields">
+      <label><span>Gym</span><select id="history-gym">${gymOptions(state.historyGym)}</select></label>
+      <label><span>Status</span><select id="history-status">${statuses.map(([value, label]) =>
+        `<option value="${value}"${state.historyStatus === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label>
+    </div>
+    ${classList(rows.slice(0, state.historyLimit), { action: true })}
+    ${rows.length > state.historyLimit ? '<button type="button" class="button" data-act="load-history">Show older classes</button>' : ''}
+    <details><summary>About your history</summary>
+      <p class="muted">Gyms vary in how far back they report and whether they confirm attendance. Unlinking a gym removes its classes from this view.</p>
+    </details></div>`;
+}
+
+function teamsPage() {
+  return heading('Teams') + `<ul class="tm-list rows">
+    ${Object.entries(teams).map(([id, team]) => entryRow(team.name, team.members.length + ' teammates', 'team',
+      `<span class="avatar team" aria-hidden="true">${team.emoji}</span>`, id)).join('')}
+  </ul>`;
+}
+
+function teamPage() {
+  const team = teams[state.team];
+  const sent = state.sent.find(item => dayKey(item.at) === dayKey(now()));
+  return `<button type="button" class="back" data-act="back">‹ Teams</button><div class="stack">
+    <section class="panel team-hero">
+      <div class="row">
+        <span class="avatar team hero-avatar" aria-hidden="true">${team.emoji}</span>
+        <div class="grow"><h1 tabindex="-1">${esc(team.name)}</h1><p class="muted">${team.members.length} teammates</p></div>
+        <button type="button" class="icon-button tool-icon icon-only poke-toggle${sent ? ' is-spent' : ''}" data-act="poke"
+          aria-expanded="false" aria-controls="poke-picker" ${sent
+            ? `disabled aria-label="Daily poke used" title="Today’s poke went to ${esc(teams[sent.team].name)}"`
+            : 'aria-label="Send a poke" title="Send a poke"'}>${glyph(sent ? actionIcons.sent : actionIcons.poke)}</button>
+      </div>
+      <div id="team-stickers">${stickerTray(state.team)}</div>
+      <div class="poke-picker" id="poke-picker" inert><div class="poke-picker-body">
+        <div class="poke-picker-content">
+          <p class="muted">React with a sticker for your team</p>
+          <div class="sticker-grid" role="group" aria-label="Poke stickers">${Object.keys(stickers).map(id => sticker(id)).join('')}</div>
+        </div>
+      </div></div>
+    </section>
+    <section><div class="home-widget-heading"><h2>Members</h2><button type="button" class="link" data-act="team-settings">Team settings ›</button></div>
+    <ul class="tm-list rows">${team.members.map(name => {
+      const member = memberData[name];
+      return entryRow(member.full, name === 'Maya' ? 'Next class · Tue 07:30' : '', 'member',
+        `<span class="avatar" aria-hidden="true">${member.initials}</span>`, name);
+    }).join('')}</ul></section>
+  </div>`;
+}
+
+function memberPage() {
+  const name = state.member;
+  const member = memberData[name];
+  const insights = member.recent && state.team === 'early' ? sharedInsights(myClasses, mayaClasses, fixedNow) : [];
+  const insightRows = insights.map(item => {
+    const lead = `<strong>You</strong> and <strong>${esc(name)}</strong> `;
+    if (item.type === 'text') return `<li>${lead}${esc(item.text)}</li>`;
+    const { record } = item;
+    return `<li>${lead}share a favourite instructor, <button type="button" class="link inline" data-act="coach" data-id="${record.gym}:${record.coachId}">${esc(record.coach)} · ${esc(gyms[record.gym].name)}</button>.</li>`;
+  });
+  return heading(member.full, '', teams[state.team].name) + `<div class="stack">
+    <div class="row"><span class="avatar hero-avatar" aria-hidden="true">${member.initials}</span><p class="muted">Member of ${esc(teams[state.team].name)}</p></div>
+    ${insights.length ? `<section class="tm-card insights"><h2>In common</h2><ul>${insightRows.join('')}</ul></section>` : ''}
+    <section><h2>Upcoming classes</h2>${name === 'Maya' ? classList([upcoming[0]], { status: false }) : '<p class="panel muted">No upcoming classes shared.</p>'}</section>
+    ${member.recent && state.team === 'early' ? `<section><h2>Recent classes</h2>${classList(mayaClasses.filter(counted).slice(0, 4), { status: false })}</section>` : ''}
+  </div>`;
+}
+
+function timetablePage() {
+  const coaches = [...new Map(upcoming.map(item => [item.gym + ':' + item.coachId, item])).entries()]
+    .filter(([, item]) => state.filterGym === 'all' || item.gym === state.filterGym);
+  const rows = upcoming.filter(item => (state.filterGym === 'all' || state.filterGym === item.gym)
+    && (!state.filterCoach || state.filterCoach === item.gym + ':' + item.coachId));
+  return heading('Timetable', '', state.trail.at(-1) === 'member' ? memberData[state.member].full : '')
+    + `<div class="stack"><div class="fields">
+      <label><span>Gym</span><select id="filter-gym">${gymOptions(state.filterGym)}</select></label>
+      <label><span>Instructor</span><select id="filter-coach"><option value="">All instructors</option>
+      ${coaches.map(([id, item]) => `<option value="${id}"${id === state.filterCoach ? ' selected' : ''}>${esc(item.coach)}</option>`).join('')}</select></label>
+    </div>
+    ${classList(rows, { status: false })}
+    ${state.filterCoach || state.filterGym !== 'all' ? '<button type="button" class="link" data-act="clear-filters">Clear filters</button>' : ''}
+  </div>`;
+}
+
+function teamSettingsPage() {
+  return heading('Team settings', teams[state.team].name, teams[state.team].name) + `<div class="stack">
+    <div class="panel row spread"><div><h2><label for="poke-alerts">Poke alerts</label></h2><p id="poke-alerts-description" class="muted">Push notifications when a teammate pokes this Team.</p></div>
+      <input type="checkbox" id="poke-alerts" role="switch" aria-describedby="poke-alerts-description"${state.ownPokeAlerts[state.team] ? ' checked' : ''}></div>
+    <p class="muted">You’ll still see active stickers on this Team and on Home with push alerts off.</p>
+  </div>`;
+}
+
+function settingsPage() {
+  return heading('Settings') + `<div class="stack"><section><h2>Activity</h2>
+    <ul class="tm-list rows">${entryRow('Workout log', 'Log exercises and see your progress', 'workouts')}</ul></section>
+    <details class="panel"><summary>Prototype controls</summary>
+      <div class="tight"><p class="muted">Explore the same sample account when it receives a Team poke or when time passes.</p>
+      <div class="row wrap"><button type="button" class="button" data-act="receive">Simulate receiving a poke</button>
+      <button type="button" class="button" data-act="advance">Advance by 12 hours</button></div>
+      <p class="muted">Demo date: ${esc(new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/London' }).format(now()))} London time.</p></div>
+    </details>
+  </div>`;
+}
+
+function workoutsPage() {
+  const sessions = Object.keys(state.logs).map(byId).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const tracks = [...new Set(Object.values(state.logs).flatMap(log => log.items.map(item => item.id)))];
+  return heading('Workout log', 'Your classes, exercises and progress.', state.trail.at(-1) === 'settings' ? 'Settings' : 'Home') + `<div class="stack">
+    <div class="panel row spread"><div><h2>Log a class</h2><p class="muted">Start from a recent class.</p></div><button type="button" class="cta" data-act="choose-class">Choose class</button></div>
+    <section><h2>Logged workouts</h2>${classList(sessions, { action: true, status: false })}</section>
+    <section><h2>Exercise history</h2><ul class="tm-list rows">
+      ${tracks.map(id => {
+        const progress = comparableProgress(exerciseEntries(id));
+        return entryRow(exercises[id], progress ? progressLabel(progress) : 'View exercise history', 'exercise', '', id);
+      }).join('')}
+    </ul></section>
+  </div>`;
+}
+
+function chooseClassPage() {
+  return heading('Choose a class', 'Log a past class from any linked gym.', 'Workout log') + classList(myClasses.filter(counted), { action: true, status: false });
+}
+
+function editorPage() {
+  const record = byId(state.classId);
+  const draft = state.draft;
+  const suggestion = draft.sourceChosen ? null : personalSuggestion(record, state.logs);
+  const back = ({ workouts: 'Workout log', 'choose-class': 'Choose a class', history: 'Class history' })[state.trail.at(-1)];
+  return heading(state.logs[record.id] ? 'Edit workout' : 'Log workout', record.name + ' · ' + gyms[record.gym].name + ' · ' + dateOf(record), back)
+    + `<form id="workout-form" class="stack">
+      ${suggestion ? `<section class="panel tight"><h2>Start with exercises</h2>
+        <div class="hint"><div class="row wrap spread">
+          <div><h3>Your previous class</h3><span class="muted">${esc(shortDate(suggestion.record))}</span></div>
+          <button type="button" class="cta" data-act="apply-template">Use exercises</button>
+        </div><p class="muted">${suggestion.ids.map(id => esc(exercises[id])).join(' · ')}</p></div>
+        <button type="button" class="link" data-act="manual">Start from scratch</button>
+      </section>` : ''}
+      <div class="panel row spread workout-mode">
+        <div><label for="workout-details">Log sets and reps</label><p class="muted" id="mode-description">For this workout</p></div>
+        <input type="checkbox" id="workout-details" role="switch" aria-describedby="mode-description"${draft.detailed ? ' checked' : ''}>
+      </div>
+      ${!draft.detailed && draft.items.some(item => item.sets.length > 1 || item.sets.some(set => set.reps !== ''))
+        ? '<p class="hint muted">Saving in simple mode keeps the first weight and effort for each exercise. Turn sets and reps back on to keep the remaining details.</p>' : ''}
+      <section class="panel tight"><h2>Exercises</h2>
+        ${draft.items.length ? draft.items.map(editorExercise).join('') : '<p class="muted">Add an exercise to start your log.</p>'}
+        <label><span>Search exercises</span><input type="search" id="exercise-search" placeholder="e.g. squat" autocomplete="off"></label>
+        <div id="search-results" class="tight"></div>
+      </section>
+      <p class="muted">Use total load consistently for each exercise. ${draft.detailed ? 'Weight, reps and effort are optional.' : 'Weight and effort are optional.'}</p>
+      <div class="form-footer"><button type="button" class="button" data-act="back">Cancel</button>
+      <button type="submit" class="cta"${draft.items.length ? '' : ' disabled'}>Save workout</button></div>
+    </form>`;
+}
+
+const effortNames = ['Easy', 'Light', 'Moderate', 'Challenging', 'Very challenging', 'Hard'];
+
+function effortPicker(item, index) {
+  return `<div class="effort-field">
+    <div class="row spread"><span><strong>Effort</strong>${item.effort === null ? '' : ' · ' + effortNames[item.effort]}</span>
+      ${item.effort !== null ? `<button type="button" class="link" data-act="clear-effort" data-id="${index}" aria-label="Clear effort for ${esc(exercises[item.id])}">Clear</button>` : ''}
+    </div>
+    <div class="effort-choices" role="radiogroup" aria-label="${esc(exercises[item.id])} effort">
+      ${effortNames.map((name, value) => `<button type="button" class="effort-choice effort-${value}"
+        role="radio" aria-label="${value} · ${name}" aria-checked="${item.effort === value}"
+        tabindex="${(item.effort ?? 0) === value ? '0' : '-1'}" data-act="effort" data-id="${index}:${value}">
+        ${value}<span class="effort-dot" aria-hidden="true"></span></button>`).join('')}
+    </div><div class="effort-ends" aria-hidden="true"><small>Easy</small><small>Hard</small></div>
+  </div>`;
+}
+
+function editorExercise(item, index) {
+  const detailed = state.draft.detailed;
+  const name = exercises[item.id];
+  const history = exerciseEntries(item.id).filter(entry => entry.record.id !== state.classId
+    && Date.parse(entry.record.at) < Date.parse(byId(state.classId).at));
+  const last = history.at(-1);
+  const setsFromLast = last ? history.filter(entry => entry.record.id === last.record.id) : [];
+  const lastText = setsFromLast.map(entry => [
+    entry.kg === '' ? '' : entry.kg + ' kg',
+    !detailed || entry.reps === '' ? '' : entry.reps + ' reps'
+  ].filter(Boolean).join(' × ')).filter(Boolean).slice(0, detailed ? undefined : 1).join(' · ');
+  return `<div class="exercise">
+    <div class="row spread"><h3><button type="button" class="link" data-act="exercise" data-id="${esc(item.id)}">${esc(exercises[item.id])} ›</button></h3>
+      <button type="button" class="button" data-act="remove-exercise" data-id="${index}" aria-label="Remove ${esc(exercises[item.id])}">Remove</button></div>
+    ${lastText ? `<p class="muted">Last time · ${esc(shortDate(last.record))} · ${esc(lastText)}</p>` : ''}
+    ${(detailed ? item.sets : item.sets.slice(0, 1)).map((set, setIndex) => `<div class="exercise-fields${detailed ? '' : ' simple'}">
+      ${detailed ? `<strong aria-label="Set ${setIndex + 1}">${setIndex + 1}</strong>` : ''}
+      <label><span>Weight (kg)</span><input type="number" min="0" step="0.01" inputmode="decimal" data-ex="${index}" data-set="${setIndex}" data-field="kg"
+        aria-label="${esc(name)}${detailed ? ' set ' + (setIndex + 1) : ''} weight (kg)" value="${esc(set.kg)}"></label>
+      ${detailed ? `<label><span>Reps</span><input type="number" min="0" step="1" inputmode="numeric" data-ex="${index}" data-set="${setIndex}" data-field="reps"
+        aria-label="${esc(name)} set ${setIndex + 1} reps" value="${esc(set.reps)}"></label>` : ''}
+      ${detailed && item.sets.length > 1 ? `<button type="button" class="button" data-act="remove-set" data-id="${index}:${setIndex}" aria-label="Remove set ${setIndex + 1}">×</button>` : ''}
+    </div>`).join('')}
+    ${detailed ? `<button type="button" class="link" data-act="add-set" data-id="${index}">+ Add set</button>` : ''}
+    ${effortPicker(item, index)}
+  </div>`;
+}
+
+function updateSearch(input, showInitial = false) {
+  const results = document.querySelector('#search-results');
+  const query = normalize(input.value);
+  const available = Object.entries(exercises).filter(([id]) => !state.draft.items.some(item => item.id === id));
+  const matches = available.filter(([, name]) => normalize(name).includes(query)).slice(0, 6);
+  if (!query && !showInitial) { results.innerHTML = ''; return; }
+  const exactMatch = Object.values(exercises).some(name => normalize(name) === query);
+  results.innerHTML = (matches.length ? `<ul class="tm-list rows">${matches.map(([id, name]) => entryRow(name, '', 'add-exercise', '', id)).join('')}</ul>` : '')
+    + (query && !matches.length && !exactMatch ? `<button type="button" class="button" data-act="custom-exercise">Add “${esc(input.value.trim().slice(0, 60))}” as a custom exercise</button>` : '');
+}
+
+function chart(points) {
+  if (!points.length) return '<p class="muted">Log a weight to see it here.</p>';
+  const max = Math.max(...points.map(entry => entry.kg)) + 2;
+  const min = Math.max(0, Math.min(...points.map(entry => entry.kg)) - 2);
+  const x = index => points.length === 1 ? 164 : 43 + index * 246 / (points.length - 1);
+  const y = value => 122 - (value - min) * 96 / (max - min);
+  const ticks = [max, (max + min) / 2, min];
+  return `<svg class="chart" viewBox="0 0 320 150" role="img" aria-label="${esc(points.map(entry => shortDate(entry.record) + ' ' + entry.kg + ' kilograms').join(', '))}">
+    ${ticks.map(tick => `<line class="grid" x1="38" x2="301" y1="${y(tick)}" y2="${y(tick)}"/><text x="1" y="${y(tick) + 4}">${Number(tick.toFixed(1))} kg</text>`).join('')}
+    <polyline class="trace" points="${points.map((entry, index) => x(index) + ',' + y(entry.kg)).join(' ')}"/>
+    ${points.map((entry, index) => `<circle cx="${x(index)}" cy="${y(entry.kg)}" r="5"/>`).join('')}
+    ${points.map((entry, index) => index === 0 || index === points.length - 1
+      ? `<text x="${x(index)}" y="142" text-anchor="middle">${esc(shortDate(entry.record))}</text>` : '').join('')}
+  </svg>`;
+}
+
+function exercisePage() {
+  const id = state.exerciseId;
+  const entries = exerciseEntries(id);
+  const hasDetailed = entries.some(entry => entry.detailed);
+  const trend = comparableProgress(entries);
+  const bestBySession = new Map();
+  for (const item of entries.filter(entry => entry.kg !== '')) {
+    const current = bestBySession.get(item.record.id);
+    if (!current || item.kg > current.kg) bestBySession.set(item.record.id, item);
+  }
+  const points = [...bestBySession.values()];
+  const latest = points.at(-1);
+  const lastPage = state.trail.at(-1) === 'editor' ? 'Workout' : 'Workout log';
+  return heading(exercises[id], 'Exercise history', lastPage) + `<div class="stack">
+    ${latest ? `<div class="stats-grid">
+      <div class="stat"><span class="stat-number">${latest.kg} kg</span><small>Latest top weight</small></div>
+      <div class="stat"><span class="stat-number">${Math.max(...points.map(entry => entry.kg))} kg</span><small>Heaviest logged</small></div>
+      <div class="stat"><span class="stat-number">${new Set(entries.map(item => item.record.id)).size}</span><small>Logged classes</small></div>
+    </div>` : ''}
+    <section class="tm-card tight"><div class="row spread wrap"><h2>Weight over time</h2>
+      ${trend ? badge(progressLabel(trend), true) : ''}</div>
+      <p class="muted">Heaviest recorded weight per class.${trend ? ' Compared with ' + esc(shortDate(trend.baseline.record))
+        + (trend.reps > 0 ? ' at the same reps.' : ' in simple mode.') : ''}</p>
+      ${chart(points)}</section>
+    <section class="tm-card"><h2>Past entries</h2>
+      ${entries.length ? `<table><thead><tr><th scope="col">Date</th><th scope="col">Gym</th><th scope="col">Weight</th>${hasDetailed ? '<th scope="col">Reps</th>' : ''}<th scope="col">Effort</th></tr></thead>
+      <tbody>${[...entries].reverse().map(entry => `<tr><td>${esc(shortDate(entry.record))}</td><td>${esc(gyms[entry.record.gym].name)}</td>
+        <td>${entry.kg === '' ? '—' : entry.kg + ' kg'}</td>
+        ${hasDetailed ? '<td>' + (entry.reps === '' ? '—' : entry.reps) + '</td>' : ''}
+        <td>${entry.effort === null ? '—' : `<span class="effort-tag effort-${entry.effort}" title="${effortNames[entry.effort]}">
+          <span class="effort-dot" aria-hidden="true"></span>${entry.effort}/5<span class="sr-only"> · ${effortNames[entry.effort]}</span></span>`}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="muted">You haven’t logged this exercise yet.</p>'}</section>
+  </div>`;
+}
+
+const pages = {
+  home: homePage, bookings: bookingsPage, history: historyPage, teams: teamsPage, team: teamPage,
+  member: memberPage, timetable: timetablePage, 'team-settings': teamSettingsPage,
+  settings: settingsPage, workouts: workoutsPage, 'choose-class': chooseClassPage,
+  editor: editorPage, exercise: exercisePage, 'sticker-inbox': stickerInboxPage
+};
+const navTabs = {
+  home: 'Home', timetable: 'Timetable', bookings: 'My Bookings', teams: 'Teams', settings: 'Settings'
+};
+
+function render(focusHeading = false) {
+  clearTimeout(bookingViewTimer);
+  screen.innerHTML = pages[state.route]();
+  syncBookingViewDisclosure();
+  announcement.textContent = message;
+  const nav = document.querySelector('#nav');
+  const base = state.route === 'timetable' ? 'timetable'
+    : [state.route, ...[...state.trail].reverse()].find(route => Object.hasOwn(navTabs, route)) || 'home';
+  nav.innerHTML = Object.entries(navTabs).map(([id, label]) => `<button type="button" class="nav-btn${base === id ? ' active' : ''}"
+    data-act="nav" data-id="${id}"${base === id ? ' aria-current="page"' : ''}>${glyph(navIcons[id])}${label}</button>`).join('');
+  if (focusHeading) {
+    window.scrollTo(0, 0);
+    screen.querySelector('h1')?.focus({ preventScroll: true });
+  }
+}
+
+function go(route) {
+  state.trail.push(state.route);
+  state.route = route;
+  render(true);
+}
+
+function top(route) {
+  state.trail = [];
+  state.route = route;
+  render(true);
+}
+
+function back() {
+  state.route = state.trail.pop() || 'home';
+  render(true);
+}
+
+function historyStart(gym = 'all') {
+  state.historyGym = gym;
+  state.historyStatus = 'all';
+  state.historyLimit = 5;
+  go('history');
+}
+
+function beginWorkout(id) {
+  state.classId = id;
+  state.draft = { ...(structuredClone(state.logs[id]) || { detailed: false, items: [] }), sourceChosen: Object.hasOwn(state.logs, id) };
+  go('editor');
+}
+
+function blankExercise(id) {
+  return { id, effort: null, sets: [{ kg: '', reps: '' }] };
+}
+
+function appendExercise(id) {
+  state.draft.sourceChosen = true;
+  state.draft.items.push(blankExercise(id));
+  render();
+  document.querySelector('#exercise-search')?.focus({ preventScroll: true });
+}
+
+function togglePokePicker(open) {
+  const toggle = screen.querySelector('.poke-toggle');
+  const picker = screen.querySelector('#poke-picker');
+  toggle.setAttribute('aria-expanded', String(open));
+  picker.inert = !open;
+  picker.classList.toggle('is-open', open);
+}
+
+function sendPoke(stickerId) {
+  if (state.sent.some(item => dayKey(item.at) === dayKey(now()))) return;
+  state.sent.push({ team: state.team, sticker: stickerId, at: now() });
+  message = 'Poke sent to ' + teams[state.team].name + '.';
+  togglePokePicker(false);
+  const toggle = screen.querySelector('.poke-toggle');
+  toggle.disabled = true;
+  toggle.classList.add('is-spent');
+  toggle.setAttribute('aria-label', 'Daily poke used');
+  toggle.title = message;
+  toggle.innerHTML = glyph(actionIcons.sent);
+  screen.querySelector('#team-stickers').innerHTML = stickerTray(state.team);
+  announcement.textContent = message;
+  screen.querySelector('.team-hero h1').focus({ preventScroll: true });
+}
+
+const mobileBookings = window.matchMedia('(max-width: 580px)');
+let bookingViewTimer;
+
+function syncBookingViewDisclosure() {
+  const reveal = screen.querySelector('#booking-view-reveal');
+  if (reveal) reveal.inert = mobileBookings.matches && !reveal.closest('.view-tools').classList.contains('is-open');
+}
+
+function toggleBookingView(open) {
+  const tools = screen.querySelector('.view-tools');
+  if (!tools) return;
+  const toggle = tools.querySelector('.view-toggle');
+  if (!open && tools.querySelector('#booking-view-reveal').contains(document.activeElement)) toggle.focus({ preventScroll: true });
+  tools.classList.toggle('is-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
+  syncBookingViewDisclosure();
+  resetBookingViewTimer();
+}
+
+function resetBookingViewTimer() {
+  clearTimeout(bookingViewTimer);
+  if (mobileBookings.matches && screen.querySelector('.view-tools.is-open')) {
+    bookingViewTimer = setTimeout(() => toggleBookingView(false), 5000);
+  }
+}
+
+function setEffort(index, value) {
+  const item = state.draft.items[index];
+  if (!item) return;
+  item.effort = value;
+  render();
+  screen.querySelector(`[data-act="effort"][data-id="${index}:${value ?? 0}"]`)?.focus({ preventScroll: true });
+}
+
+function setBookingView(value) {
+  state.bookingView = value;
+  for (const radio of screen.querySelectorAll('[data-act="booking-view"]')) {
+    const picked = radio.dataset.id === value;
+    radio.setAttribute('aria-checked', String(picked));
+    radio.tabIndex = picked ? 0 : -1;
+  }
+  screen.querySelector('#booking-lists').innerHTML = bookingLists();
+  resetBookingViewTimer();
+}
+
+mobileBookings.addEventListener('change', () => {
+  syncBookingViewDisclosure();
+  resetBookingViewTimer();
+});
+
+for (const type of ['pointermove', 'pointerdown', 'focusin', 'keydown']) {
+  screen.addEventListener(type, event => {
+    if (event.target.closest('.view-tools')) resetBookingViewTimer();
+  });
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || !button.dataset.act) return;
+  const { act, id } = button.dataset;
+  message = '';
+  switch (act) {
+    case 'nav': top(id); break;
+    case 'back': back(); break;
+    case 'history': historyStart(id || 'all'); break;
+    case 'load-history': state.historyLimit += 5; render(); break;
+    case 'booking-view-toggle': toggleBookingView(button.getAttribute('aria-expanded') === 'false'); break;
+    case 'booking-view': setBookingView(id); break;
+    case 'share-bookings': screen.querySelector('#share-bookings').showModal(); break;
+    case 'team': state.team = id; go('team'); break;
+    case 'member': state.member = id; go('member'); break;
+    case 'coach': state.filterGym = id.split(':')[0]; state.filterCoach = id; go('timetable'); break;
+    case 'clear-filters': state.filterGym = 'all'; state.filterCoach = ''; render(); break;
+    case 'poke': togglePokePicker(button.getAttribute('aria-expanded') === 'false'); break;
+    case 'team-settings': go('team-settings'); break;
+    case 'sticker-inbox': go('sticker-inbox'); break;
+    case 'send-poke': sendPoke(id); break;
+    case 'receive': {
+      const choices = Object.keys(stickers);
+      const added = choices[(state.inbox.length + 1) % choices.length];
+      state.inbox.push({ team: state.team, from: teams[state.team].members[0], sticker: added, at: now() });
+      message = state.ownPokeAlerts[state.team]
+        ? 'Simulated push · ' + teams[state.team].name + ' sent you a poke.'
+        : 'Sticker received. Poke alerts are off for this Team.';
+      top('home');
+      break;
+    }
+    case 'advance':
+      state.advance += 12 * hour;
+      message = '12 hours passed. Expired stickers have cleared.';
+      top('home');
+      break;
+    case 'workouts': go('workouts'); break;
+    case 'choose-class': go('choose-class'); break;
+    case 'log-edit': beginWorkout(id); break;
+    case 'exercise': state.exerciseId = id; go('exercise'); break;
+    case 'effort': setEffort(...id.split(':').map(Number)); break;
+    case 'clear-effort': setEffort(Number(id), null); break;
+    case 'manual':
+      state.draft.sourceChosen = true;
+      render();
+      document.querySelector('#exercise-search')?.focus();
+      break;
+    case 'apply-template': {
+      const selected = personalSuggestion(byId(state.classId), state.logs);
+      state.draft.items = selected.ids.map(blankExercise);
+      state.draft.sourceChosen = true;
+      message = 'Exercises added from your previous class.';
+      render();
+      screen.querySelector('input[type="number"]')?.focus({ preventScroll: true });
+      break;
+    }
+    case 'add-exercise': appendExercise(id); break;
+    case 'custom-exercise': {
+      const name = document.querySelector('#exercise-search').value.trim().slice(0, 60);
+      const key = 'custom-' + normalize(name);
+      if (name) {
+        exercises[key] = name;
+        appendExercise(key);
+      }
+      break;
+    }
+    case 'remove-exercise': state.draft.items.splice(Number(id), 1); render(); break;
+    case 'add-set': {
+      const sets = state.draft.items[Number(id)].sets;
+      sets.push({ kg: '', reps: '' });
+      render();
+      screen.querySelector(`[data-ex="${id}"][data-set="${sets.length - 1}"]`)?.focus({ preventScroll: true });
+      break;
+    }
+    case 'remove-set': {
+      const [exercise, set] = id.split(':').map(Number);
+      state.draft.items[exercise].sets.splice(set, 1);
+      render();
+      break;
+    }
+  }
+});
+
+document.addEventListener('change', event => {
+  const input = event.target;
+  message = '';
+  switch (input.id) {
+    case 'history-gym': state.historyGym = input.value; state.historyLimit = 5; break;
+    case 'history-status': state.historyStatus = input.value; state.historyLimit = 5; break;
+    case 'filter-gym': state.filterGym = input.value; state.filterCoach = ''; break;
+    case 'filter-coach': state.filterCoach = input.value; break;
+    case 'workout-details': state.draft.detailed = input.checked; break;
+    case 'poke-alerts':
+      state.ownPokeAlerts[state.team] = input.checked;
+      announcement.textContent = input.checked ? 'Poke alerts enabled.' : 'Poke alerts turned off.';
+      return;
+    default: return;
+  }
+  render();
+  document.getElementById(input.id)?.focus({ preventScroll: true });
+});
+
+document.addEventListener('input', event => {
+  const input = event.target;
+  if (input.id === 'exercise-search') updateSearch(input, true);
+  const { ex, set, field } = input.dataset;
+  if (field) state.draft.items[Number(ex)].sets[Number(set)][field] = input.value === '' ? '' : Number(input.value);
+});
+
+document.addEventListener('focusin', event => {
+  if (event.target.id === 'exercise-search') updateSearch(event.target, true);
+});
+
+document.addEventListener('keydown', event => {
+  if (event.target.id === 'exercise-search' && event.key === 'Enter') {
+    event.preventDefault();
+    screen.querySelector('#search-results button')?.click();
+  }
+  if (event.key === 'Escape' && screen.querySelector('.poke-picker.is-open')) {
+    togglePokePicker(false);
+    screen.querySelector('.poke-toggle').focus();
+  }
+  if (event.key === 'Escape' && event.target.closest('.view-tools.is-open')) toggleBookingView(false);
+  const radio = event.target.closest('[role="radio"]');
+  if (radio && ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
+    event.preventDefault();
+    const choices = [...radio.closest('[role="radiogroup"]').querySelectorAll('[role="radio"]')];
+    const step = ['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : -1;
+    const next = event.key === 'Home' ? choices[0] : event.key === 'End' ? choices.at(-1)
+      : choices[(choices.indexOf(radio) + step + choices.length) % choices.length];
+    next.focus();
+    next.click();
+  }
+});
+
+document.addEventListener('submit', event => {
+  if (event.target.id !== 'workout-form') return;
+  event.preventDefault();
+  if (!state.draft.items.length) return;
+  const { detailed, items } = state.draft;
+  state.logs[state.classId] = structuredClone({
+    detailed,
+    items: detailed ? items : items.map(item => ({ ...item, sets: [{ kg: item.sets[0].kg, reps: '' }] }))
+  });
+  try {
+    const customExercises = Object.fromEntries(Object.entries(exercises).filter(([id]) => id.startsWith('custom-')));
+    localStorage.setItem(logStorageKey, JSON.stringify({ logs: state.logs, customExercises }));
+  } catch {
+    // Direct-file storage can be unavailable. The session still holds the saved workout.
+  }
+  message = 'Workout saved for ' + byId(state.classId).name + '.';
+  back();
+});
+
+document.querySelector('#theme').addEventListener('click', event => {
+  const dark = document.documentElement.dataset.theme === 'light';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  event.target.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+});
+
+render();
+})();
+</script>
+</body>
+</html>

@@ -45,3 +45,5 @@ Storage keys, IndexedDB, custom events, CSS classes/ids and service-worker cache
 | `appOnboardingStep` | `localStorage` | Current onboarding step (resumable on iOS after install relaunch) |
 
 IndexedDB database `app-cache` (v3) has two stores: `cache` (raw timetable events + metadata) and `api-responses` (all API GET response caching, per-user key prefix isolation).
+
+**Teams data is cached on the device** (WN-13, decision D4, `teams-api.js`). The Team list and Team page reads (`list`, `today`) are written to `api-responses`; `ui/teams.js` paints the cached copy at once, then always fetches fresh and repaints only if it differs. Any Teams write (`call` with a non-GET method) invalidates the `/api/teams` prefix, and logout clears the whole store. A failed refresh over cached data shows a quiet "Couldn't refresh" line; with nothing cached it shows the mascot, "Teams can't load right now" and Retry (never a card or the raw error). This reverses the earlier "uncached privacy projection" rule; the owner accepted the privacy trade-off.

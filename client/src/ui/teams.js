@@ -13,6 +13,7 @@ import { teamCardModel, teamCardHtml } from './teams-card.js';
 import { pitchHtml } from './teams-pitch.js';
 import { getGymShortName } from '../gym-context.js';
 import { asyncHandler, cancelResult } from './async-button.js';
+import { emptyState } from './member-features.js';
 import {
   orderTeams, canOfferPin, canTogglePin, pinsUsed,
   consumePendingInvite, TEAMS_HOME_PATH,
@@ -82,27 +83,54 @@ function loadingHtml() {
   return `<div class="tm-loading-skeleton"><p role="status" aria-live="polite">${escapeHtml(T.loadingTeams)}</p><div aria-hidden="true" class="tm-skeleton-head"><i></i><i></i></div>${[0, 1].map(() => '<div class="tm-card tm-skeleton-card" aria-hidden="true"><i class="tm-skeleton-avatar"></i><div><i></i><i></i><i></i></div></div>').join('')}<i class="tm-skeleton-footer" aria-hidden="true"></i></div>`;
 }
 
-function errorState(el, message, retry) {
+// WN-13 (D5): nothing cached and the load failed. The mascot, one plain line and Retry; never a
+// card, a banner, or the raw browser/provider message (iOS says "Load failed").
+function errorState(el, retry) {
   el.setAttribute('aria-busy', 'false');
-  el.innerHTML = `<section class="tm-card tm-error" role="alert"><p>${escapeHtml(message)}</p><button type="button" class="tm-btn">${escapeHtml(T.retry)}</button></section>`;
-  el.querySelector('button').addEventListener('click', retry);
+  emptyState(el, T.cantLoad, { label: T.retry, onClick: retry });
 }
+
+// With cached data on screen a failed refresh is a quiet line above it, not an error card.
+function refreshNote(page) {
+  if (!page || page.querySelector('.tm-refresh-note')) return;
+  const note = document.createElement('p');
+  note.className = 'tm-refresh-note tm-muted tm-xs';
+  note.setAttribute('role', 'status');
+  note.textContent = T.couldntRefresh;
+  page.prepend(note);
+}
+
+const sameData = (a, b) => { try { return JSON.stringify(a) === JSON.stringify(b); } catch (_) { return false; } };
 
 // ---- Teams list (§5.2) ------------------------------------------------------------------------
 
 async function renderList(el, { stale }) {
-  if (!el.querySelector('.tm-list-page')) el.innerHTML = loadingHtml();
+  // Stale-while-revalidate (D4): paint the cached list at once, then replace it with the fresh one.
+  let shown = null;
+  if (!el.querySelector('.tm-list-page')) {
+    const cached = await teamsApi.peekList();
+    if (stale()) return;
+    if (cached && Array.isArray(cached.teams)) { shown = cached.teams; paintList(el, shown); }
+    else el.innerHTML = loadingHtml();
+  }
   el.setAttribute('aria-busy', 'true');
   let teams;
   try {
     teams = (await teamsApi.list()).teams || [];
   } catch (err) {
     if (stale()) return;
-    errorState(el, errorText(err, T.loadFailed), () => initTeams());
+    el.setAttribute('aria-busy', 'false');
+    const page = el.querySelector('.tm-list-page');
+    if (page) refreshNote(page); else errorState(el, () => initTeams());
     return;
   }
   if (stale()) return;
   el.setAttribute('aria-busy', 'false');
+  if (shown && sameData(shown, teams)) return;
+  paintList(el, teams);
+}
+
+function paintList(el, teams) {
   if (!teams.length) { renderEmpty(el); return; }
 
   const ordered = orderTeams(teams);
@@ -187,25 +215,47 @@ function stopDashboardTimers() {
 async function renderTeamPage(el, teamId, { stale, returnMemberRef }) {
   stopDashboardTimers();
   el.setAttribute('aria-busy', 'true');
-  if (!el.querySelector(`.tm-team-page[data-team-id="${CSS.escape(teamId)}"]`)) el.innerHTML = loadingHtml();
+  const onPage = el.querySelector(`.tm-team-page[data-team-id="${CSS.escape(teamId)}"]`);
+  const dashLoad = import('./teams-dashboard.js');
+  let shown = null;
+  if (!onPage) {
+    const cached = await teamsApi.peekToday(teamId);
+    if (stale()) return;
+    if (cached && cached.team) {
+      try {
+        const dash = await dashLoad;
+        if (stale()) return;
+        shown = cached;
+        paintTeamPage(el, teamId, cached, dash, { stale, returnMemberRef });
+      } catch (_) { shown = null; }
+    }
+    if (!shown) el.innerHTML = loadingHtml();
+  }
   let data;
   let dash;
   try {
     // One projection call (GET /api/teams/:id/today): members, classes, today, mascot.
-    [data, dash] = await Promise.all([teamsApi.today(teamId), import('./teams-dashboard.js')]);
+    [data, dash] = await Promise.all([teamsApi.today(teamId), dashLoad]);
   } catch (err) {
     if (stale()) return;
+    el.setAttribute('aria-busy', 'false');
     if (err.status === 404) {
-      el.setAttribute('aria-busy', 'false');
       el.innerHTML = `<section class="tm-card tm-error" role="alert"><p>${escapeHtml(T.teamGone)}</p><button type="button" class="tm-btn">${escapeHtml(T.backToTeams)}</button></section>`;
       el.querySelector('button').addEventListener('click', () => goTeams({ view: 'list' }, { replace: true }));
       return;
     }
-    errorState(el, errorText(err, T.loadFailed), () => initTeams());
+    const page = el.querySelector('.tm-team-page');
+    if (page) refreshNote(page); else errorState(el, () => initTeams());
     return;
   }
   if (stale()) return;
   el.setAttribute('aria-busy', 'false');
+  if (shown && sameData(shown, data)) return;
+  paintTeamPage(el, teamId, data, dash, { stale, returnMemberRef: shown ? null : returnMemberRef });
+}
+
+function paintTeamPage(el, teamId, data, dash, { stale, returnMemberRef }) {
+  stopDashboardTimers();
   data.members = data.members || [];
   data.classes = data.classes || [];
   data.recent = data.recent || [];

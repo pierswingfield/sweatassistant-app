@@ -1004,7 +1004,7 @@ export const COPY = Object.freeze({
     hiddenFromTeam: "You're hidden from this Team", hiddenUntil: 'Until {when}', hiddenIndefinite: 'Until you unhide', unhide: 'Unhide',
     pin: 'Pin to top', unpin: 'Unpin', notPinned: 'Not pinned', pinTeam: 'Pin {name}', pinHelpUsed: '{used} of 2 pins used.', pinHelpWhy: "Shown because you're in more than 3 Teams.",
     pinLimit: 'You can pin at most 2 Teams.', pinNotYet: 'You can pin Teams once you are in more than 3.',
-    loadFailed: "Couldn't load your Teams.", retry: 'Retry', loading: 'Loading', loadingTeams: 'Loading Teams…',
+    loadFailed: "Couldn't load your Teams.", cantLoad: "Teams can't load right now", couldntRefresh: "Couldn't refresh", retry: 'Retry', loading: 'Loading', loadingTeams: 'Loading Teams…',
     back: 'Teams', backAria: 'Back to Teams', share: 'Share', copy: 'Copy', invite: 'Invite', shareAria: 'Share invite link', inviteMembers: 'Invite members', manage: 'Edit Team', manageAria: 'Manage Team',
     // T-2 list card lines (§5.2) and mascot states (§5.4)
     restDay: 'Rest day', allDone: 'All done for today', classesTodayOne: '1 class today', classesTodayMany: '{count} classes today',

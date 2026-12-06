@@ -2085,10 +2085,12 @@ html, body, * {
   #app-helper-container .app-body.app-home-active,
   #app-helper-container .app-main.app-home-active { padding-top: 0 !important; }
 
-  /* Keep app-body as the scrollport on the short Bookings and Auto-Book states;
+  /* Keep app-body as the scrollport on the short Bookings, Auto-Book and Teams states (WN-14: a
+     one-Team list or the empty/failure state is shorter than the viewport and did not bounce);
      a single extra pixel lets iOS enter native edge bounce without a blank screen of scroll. */
 
   #app-helper-container #app-panel-my-bookings,
+  #app-helper-container #app-panel-teams,
   #app-helper-container #app-panel-auto-book { min-height: calc(100% + 1px); }
 
   /* (Removed: padding-top used to snap here when the header hid, jumping the whole timetable.
@@ -12038,6 +12040,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 @media (prefers-reduced-motion: reduce) { #app-helper-container .tm-spinner { animation: none; } }
 #app-helper-container .tm-error { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 #app-helper-container .tm-error p { margin: 0; }
+#app-helper-container .tm-refresh-note { margin: 0 0 8px; text-align: center; }
 
 /* Team page (§5.3) */
 #app-helper-container .tm-dash-top { display: flex; align-items: center; gap: 4px; min-height: var(--tap-min); }
@@ -13929,7 +13932,7 @@ button.dibs-sticker { cursor: pointer; }
 
 /* Poke: a solid raised disc on the Home/Teams surface tokens (no glass, §3.5).
    The droplet art has ~15% empty margin in its viewBox, so it is drawn at 40px
-   (optically ~34px) and the tick at 28px to sit at the same visual weight. */
+   (optically ~34px) and the tick at 20px to sit at the same visual weight. */
 #app-helper-container [data-poke] {
   display: inline-grid; place-items: center; flex: none;
   width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%;
@@ -13951,7 +13954,14 @@ button.dibs-sticker { cursor: pointer; }
   background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));
   border-color: color-mix(in srgb, var(--success) 28%, var(--border));
 }
-#app-helper-container [data-poke] > svg { width: 28px; height: 28px; flex: none; }
+/* WN-12/D3: green tick only as the confirmation right after a send, then the droplet muted and disabled. */
+#app-helper-container [data-poke] { transition: color .4s ease, background-color .4s ease, border-color .4s ease; }
+#app-helper-container [data-poke].is-used {
+  color: var(--text-secondary); opacity: .55; box-shadow: none;
+  background: color-mix(in srgb, var(--text) 5%, var(--surface-raised));
+  border-color: var(--border);
+}
+#app-helper-container [data-poke] > svg { width: 20px; height: 20px; flex: none; }
 .dibs-poke-droplet {
   display: block; width: 40px; height: 40px; flex: none; background: currentColor;
   mask: url('./ui/droplet_react_v2.svg') center / contain no-repeat;

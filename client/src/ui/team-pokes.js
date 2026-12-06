@@ -11,7 +11,9 @@ function reportPokeError(announcement, message) {
   announcement.textContent = message;
   return showToast(message, 'error');
 }
-const sentIcon = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+// WN-12: the path spans x 5-19, y 7-17, so its centre is the 24-unit box centre (12, 12). Drawn at 20px.
+const sentIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
+const CONFIRM_MS = 2000; // how long the green tick confirms a send before the muted used state takes over
 const retryKeys = new Map();
 const pathFor = (teamId) => teamId ? `teams/${encodeURIComponent(teamId)}/pokes` : 'teams/pokes/active';
 const active = (rows) => rows.filter(row => row.sticker && Date.parse(row.expiresAt) > Date.now());
@@ -83,6 +85,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
   const keyScope = JSON.stringify([localStorage.getItem('appUserId'), teamId]);
   let rows = [];
   let usedUntil = 0;
+  let confirmUntil = 0; // set only by a send in this session; a reload never shows the tick (D3)
   let timer;
   let sending = false;
   let revision = 0;
@@ -106,14 +109,16 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
     if (toggle) {
       const used = usedUntil > Date.now() && !retryKeys.has(keyScope);
       toggle.disabled = used;
-      toggle.classList.toggle('is-sent', used);
-      toggle.setAttribute('aria-label', used ? 'Poke sent to this Team today' : 'Send a poke');
-      toggle.title = used ? 'Poke sent to this Team today' : 'Send a poke';
-      toggle.innerHTML = used ? sentIcon : pokeIcon;
+      const confirming = used && confirmUntil > Date.now();
+      toggle.classList.toggle('is-sent', confirming);
+      toggle.classList.toggle('is-used', used && !confirming);
+      toggle.setAttribute('aria-label', used ? 'Poke sent today' : 'Send a poke');
+      toggle.title = used ? 'Poke sent today' : 'Send a poke';
+      toggle.innerHTML = confirming ? sentIcon : pokeIcon;
       if (used) closePicker();
     }
     const unexpired = mountInbox(tray, rows, teamNames, onTeam);
-    const next = Math.min(...unexpired.map(row => Date.parse(row.expiresAt)), usedUntil > Date.now() ? usedUntil : Infinity);
+    const next = Math.min(...unexpired.map(row => Date.parse(row.expiresAt)), usedUntil > Date.now() ? usedUntil : Infinity, confirmUntil > Date.now() ? confirmUntil : Infinity);
     if (Number.isFinite(next)) timer = setTimeout(paint, Math.max(20, next - Date.now()));
     host.hidden = !toggle && !unexpired.length;
   };
@@ -164,6 +169,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
         if (!host.isConnected) return;
         rows = [result.poke, ...rows.filter(row => row.id !== result.poke.id)];
         usedUntil = Date.parse(result.nextAvailableAt) || 0;
+        confirmUntil = Date.now() + CONFIRM_MS;
         closePicker();
         paint();
         announcement.textContent = COPY.memberFeatures.pokeSent;

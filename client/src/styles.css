@@ -13831,7 +13831,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .effort-3 { --effort: var(--effort-3); }
 .effort-4 { --effort: var(--effort-4); }
 .effort-5 { --effort: var(--effort-5); }
-.dibs-booking-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 5px; }
+#app-helper-container .bk-view-toolbar > .dibs-booking-actions { margin-left: auto; margin-inline-start: auto; display: flex; align-items: center; gap: 5px; }
 /* View and History reuse Share's .app-share-btn look; Share is mobile-only by default, these two are not. */
 #app-helper-container .bk-view-toolbar #app-bookings-history-btn, #app-helper-container .bk-view-toolbar .bk-view-toggle:not([hidden]) { display: inline-flex; margin-left: 0; }
 #app-helper-container .bk-view-toolbar { gap: 5px; }

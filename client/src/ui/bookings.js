@@ -895,7 +895,7 @@ function wireCancelBooking(btn, card, group, within12h) {
       confirmState = true;
       labelSpan.textContent = within12h ? COPY.bookings.penaltyQuestion : COPY.bookings.confirm;
       const primaryBooking = group.bookings.find((booking) => !booking.isGuest) || group.bookings[0];
-      loadCancelInfo(api, bookingIdOf(primaryBooking), primaryBooking.gymId || group.event?.gymId).then((info) => showToast(info.text, info.kind === 'free' ? 'info' : 'warning'));
+      loadCancelInfo(api, bookingIdOf(primaryBooking), primaryBooking.gymId || group.event?.gymId).then((info) => { if (info.kind !== 'free') showToast(info.text, 'warning'); }); // free cancels say nothing; penalty and unknown still warn
       btn.classList.add('confirming');
       setTimeout(() => {
         confirmState = false;
@@ -986,7 +986,7 @@ export function openGroupedCancellationModal(group, onChange = renderBookings) {
         <div class="bk-cancel-info">
           <span class="bk-role-container"><small class="bk-role-label">${escapeHtml(role)}</small><span class="ab-spot-upgrade-chip${isGuest ? ' is-guest' : ''} bk-upgrade-chip">${escapeHtml(labelFor(booking))}</span></span>
           ${blocked ? '<span class="bk-guest-warning">Cancel guest spots first</span>' : ''}
-          ${(() => { const info = cancelInfo.get(String(bookingId)); return info ? `<span class="cancel-info is-${info.kind}" style="font-size:12px;color:${info.kind === 'free' ? 'var(--text-secondary)' : 'var(--warning)'};">${escapeHtml(info.text)}</span>` : '<span class="bk-cancel-meta">Checking cancellation policy…</span>'; })()}
+          ${(() => { const info = cancelInfo.get(String(bookingId)); if (info && info.kind === 'free') return ''; return info ? `<span class="cancel-info is-${info.kind}" style="font-size:12px;color:${info.kind === 'free' ? 'var(--text-secondary)' : 'var(--warning)'};">${escapeHtml(info.text)}</span>` : '<span class="bk-cancel-meta">Checking cancellation policy…</span>'; })()}
         </div>
         <button class="app-btn cancel-confirm grouped-cancel-one bk-cancel-action" data-booking-id="${escapeHtml(bookingId)}" ${disabled ? 'disabled' : ''}>${action}</button>
       </div>`;

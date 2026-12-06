@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WP7 prototypes: timetable filter bar and search bar</title>
+<!-- Throwaway design prototype for WP7 (timetable filter bar and search redesign), decision D7.
+     Static: no app code. Tokens are copied from the CSSv2 token layer at the top of client/src/styles.css
+     (dark default + forced light); gym plates and marks from server/gyms.config.js and client/public/gyms/.
+     The only network asset is the Google Fonts stylesheet the app itself loads (client/index.html). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+/* ---- Token layer (copied from client/src/styles.css) ---- */
+:root {
+  --font-serif: 'Fraunces', 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --text-2xl: 22px; --text-xl: 18px; --text-lg: 16px; --text-md: 15px; --text-base: 14px; --text-sm: 13px; --text-xs: 12px;
+  --radius-card: 20px; --radius-control: 12px; --radius-sm: 8px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --tap-min: 44px;
+  --dur-fast: 100ms; --dur-base: 180ms; --dur-slow: 240ms;
+  --ease-out: cubic-bezier(.25, 1, .5, 1); --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --glass-blur: blur(18px) saturate(1.25);
+  /* Dark (app default) */
+  color-scheme: dark;
+  --bg: #050505; --header-solid: #101010;
+  --surface: #202020; --surface-2: rgba(255, 238, 215, 0.045); --surface-inset: rgba(0, 0, 0, 0.22); --surface-raised: #2a2a2a;
+  --text: #f3ede4; --text-secondary: #b9ae9f; --text-tertiary: #948a7c;
+  --border: rgba(255, 238, 215, 0.10); --border-strong: rgba(255, 238, 215, 0.18); --separator: rgba(255, 238, 215, 0.07);
+  --accent: #e09a7f; --accent-fill: #c9785c; --on-accent-fill: #1a1411;
+  --cta-wait: #e4b7a2; --on-cta: #1a1411;
+  --nav-active: var(--accent);
+  --disc-ride: #5ec6c6; --disc-barre: #e8a0b4; --disc-strength: #e0aa5a;
+  --success: #4cc794;
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.30); --shadow-sheet: 0 18px 48px rgba(0, 0, 0, 0.50);
+  --glass-bg: rgba(32, 28, 24, 0.82); --glass-edge: rgba(255, 238, 215, 0.10);
+  /* Prototype page only (not app tokens) */
+  --page: #151413; --frame: #000; --kbd: #2b2b2d; --key: #6b6b6e; --key-ink: #fff;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f1e8; --header-solid: #eee7da;
+  --surface: #fcfaf5; --surface-2: rgba(84, 56, 24, 0.035); --surface-inset: rgba(84, 56, 24, 0.055); --surface-raised: #fffdf9;
+  --text: #1f1b16; --text-secondary: #655b4c; --text-tertiary: #6e6352;
+  --border: rgba(84, 56, 24, 0.13); --border-strong: rgba(84, 56, 24, 0.22); --separator: rgba(84, 56, 24, 0.09);
+  --accent: #a8553a; --accent-fill: #b5593d; --on-accent-fill: #ffffff;
+  --cta-wait: #8a4430; --on-cta: #ffffff;
+  --disc-ride: #2f8f8f; --disc-barre: #c25d7a; --disc-strength: #a9761a;
+  --success: #047857;
+  --shadow-card: 0 4px 12px rgba(84, 56, 24, 0.10); --shadow-sheet: 0 18px 48px rgba(84, 56, 24, 0.15);
+  --glass-bg: rgba(252, 250, 245, 0.92); --glass-edge: rgba(84, 56, 24, 0.12);
+  --page: #e4ddd0; --frame: #1c1b1a; --kbd: #d1d3d9; --key: #fff; --key-ink: #000;
+}
+
+/* ---- Prototype page ---- */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.doc { max-width: 1380px; margin: 0 auto; padding: 32px 24px 64px; }
+.doc h1 { font: 600 28px/1.2 var(--font-serif); margin: 0 0 6px; }
+.doc > p { color: var(--text-secondary); font-size: 14px; max-width: 860px; line-height: 1.5; margin: 0 0 8px; }
+.toolbar { display: flex; gap: 8px; margin: 16px 0 8px; }
+.toolbar button { font: 600 13px var(--font-sans); height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); cursor: pointer; }
+.option { margin-top: 40px; }
+.option-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
+.option-head h2 { font: 600 22px/1.2 var(--font-serif); margin: 0; }
+.option-head .tag { font: 600 12px var(--font-sans); letter-spacing: .02em; color: var(--accent); }
+.rationale { color: var(--text-secondary); font-size: 14px; line-height: 1.5; margin: 0 0 18px; max-width: 900px; }
+.phones { display: flex; gap: 24px; flex-wrap: wrap; }
+.shot { width: 410px; }
+.shot h3 { font: 600 13px var(--font-sans); letter-spacing: .02em; color: var(--text-secondary); margin: 0 0 10px; text-transform: uppercase; }
+.note { font-size: 12.5px; line-height: 1.5; color: var(--text-secondary); margin: 10px 4px 0; }
+.note b { color: var(--text); font-weight: 600; }
+
+/* ---- Phone frame: 390 x 760 viewport ---- */
+.phone { width: 410px; height: 780px; padding: 10px; border-radius: 56px; background: var(--frame); box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.screen { position: relative; width: 390px; height: 760px; border-radius: 46px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+.status { height: 50px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 36px; font: 600 15px var(--font-sans); background: var(--header-solid); }
+.status .island { width: 110px; height: 32px; border-radius: 20px; background: #000; }
+.status .sys { display: flex; gap: 5px; align-items: center; }
+.status .sys i { display: block; width: 24px; height: 11px; border-radius: 3px; border: 1.5px solid currentColor; opacity: .9; }
+
+/* App header (simplified) */
+.hdr { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 16px 10px; background: var(--header-solid); }
+.hdr h4 { margin: 0; font: 600 var(--text-2xl)/1.15 var(--font-serif); letter-spacing: -.005em; }
+.hdr .credits { font: 600 12px var(--font-sans); padding: 6px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-secondary); }
+
+/* Sticky stack: date strip + rail */
+.sticky { flex: none; background: var(--bg); border-bottom: 1px solid var(--separator); }
+.dates { display: flex; justify-content: space-between; padding: 8px 10px 6px; }
+.day { width: 46px; height: 52px; border-radius: var(--radius-control); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--text-secondary); font-size: 11px; font-weight: 600; }
+.day b { font-size: 17px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.day.on { background: var(--accent-fill); color: var(--on-accent-fill); }
+.day.on b { color: var(--on-accent-fill); }
+
+.rail { height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 8px; margin-bottom: 6px; overflow: hidden; white-space: nowrap; }
+.gq { position: relative; width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.dot { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+.dot svg { width: 100%; height: 100%; }
+.dot.psy { background: #212121; } .dot.jab { background: #6C1F20; }
+.dot.sm { width: 20px; height: 20px; }
+.gq .tick { position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 1.5px var(--bg); display: flex; align-items: center; justify-content: center; }
+.gq .tick svg { width: 8px; height: 8px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gq.off .dot { opacity: .45; filter: saturate(.5); }
+.sep { width: 1px; height: 20px; background: var(--border-strong); flex: none; margin: 0 2px; }
+svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.i.s13 { width: 13px; height: 13px; }
+svg.i.s18 { width: 18px; height: 18px; }
+
+/* Search entry point: the existing round icon, kept (32px face, 44px hit area) */
+.search-ico { width: 32px; height: 32px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); position: relative; }
+.search-ico::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+
+/* Filters trigger + chips: .tm-chip language (surface-raised, 1px border-strong, 999, 13px/600) */
+.ftrig { height: 32px; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); font: 600 var(--text-sm) var(--font-sans); }
+.ftrig .count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent-fill); color: var(--on-accent-fill); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.chip { height: 32px; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 0 3px 0 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); font: 600 var(--text-sm) var(--font-sans); }
+.chip > svg.i { color: var(--text-secondary); }
+.chip .x { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--text-secondary); background: var(--surface-2); }
+.chip .x svg { width: 10px; height: 10px; stroke-width: 2; }
+
+/* Option B chip variant: an applied filter reads as "on" (accent-tinted), still the tm-chip shape */
+.optB .chip { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.optB .chip > svg.i { color: var(--accent); }
+.optB .chip .x { background: transparent; }
+.optB .ftrig { width: 32px; padding: 0; justify-content: center; position: relative; }
+.optB .ftrig .count { position: absolute; top: -5px; right: -6px; min-width: 16px; height: 16px; font-size: 10px; box-shadow: 0 0 0 2px var(--bg); }
+
+/* Content */
+.content { flex: 1; min-height: 0; overflow: hidden; padding: 4px 12px 0; }
+.dayhead { font: 600 var(--text-md) var(--font-sans); margin: 12px 4px 8px; display: flex; justify-content: space-between; align-items: baseline; }
+.dayhead span { font: 500 12px var(--font-sans); color: var(--text-tertiary); }
+.card { display: grid; grid-template-columns: 30px 1fr auto; align-items: stretch; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-card); overflow: hidden; margin-bottom: 8px; min-height: 68px; }
+.card .plate { display: flex; align-items: center; justify-content: center; }
+.card .plate.psy { background: #212121; } .card .plate.jab { background: #6C1F20; }
+.card .plate svg { width: 22px; height: 22px; }
+.card .body { padding: 10px 12px; min-width: 0; }
+.card .t { font: 600 var(--text-md) var(--font-sans); font-variant-numeric: tabular-nums; display: flex; gap: 8px; align-items: baseline; }
+.card .t .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .t .time { color: var(--text-secondary); font-weight: 600; font-size: 13px; }
+.card .sub { font-size: var(--text-sm); color: var(--text-secondary); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .disc { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; transform: translateY(-1px); }
+.card .act { display: flex; align-items: center; padding-right: 12px; }
+.btn { height: 34px; padding: 0 14px; border-radius: var(--radius-control); font: 600 var(--text-base) var(--font-sans); border: 0; background: var(--accent-fill); color: var(--on-accent-fill); display: inline-flex; align-items: center; }
+.btn.wait { background: var(--cta-wait); color: var(--on-cta); }
+mark { background: none; color: var(--text); font-weight: 700; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 70%, transparent); }
+
+/* Bottom nav (glass is allowed here, DESIGN.md 3.5) */
+.nav { flex: none; height: 84px; display: flex; justify-content: space-around; padding: 10px 8px 0; background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border-top: 1px solid var(--glass-edge); }
+.nav span { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 600 10.5px var(--font-sans); color: var(--text-tertiary); width: 64px; }
+.nav span.on { color: var(--nav-active); }
+.nav svg.i { width: 22px; height: 22px; }
+
+/* iOS keyboard (state 2) */
+.kbd { flex: none; height: 290px; background: var(--kbd); padding: 8px 3px 0; }
+.kbd .row { display: flex; justify-content: center; gap: 6px; margin-bottom: 11px; }
+.kbd .k { width: 32px; height: 43px; border-radius: 5px; background: var(--key); color: var(--key-ink); display: flex; align-items: center; justify-content: center; font: 400 22px -apple-system, var(--font-sans); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.kbd .k.w { width: 46px; font-size: 15px; opacity: .85; }
+.kbd .k.space { width: 190px; font-size: 15px; }
+.kbd .k.go { width: 92px; font-size: 15px; background: #0a84ff; color: #fff; }
+
+/* Field internals shared by both options */
+.field input, .fake-input { all: unset; flex: 1; min-width: 0; font: 400 16px var(--font-sans); color: var(--text); white-space: nowrap; overflow: hidden; }
+.ph { color: var(--text-tertiary); }
+.caret { display: inline-block; width: 2px; height: 20px; background: var(--accent); vertical-align: -4px; margin-left: 1px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.clear { width: 20px; height: 20px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--text) 32%, transparent); color: var(--surface-raised); position: relative; }
+.clear svg { width: 9px; height: 9px; stroke-width: 2.4; }
+.clear::after { content: ''; position: absolute; inset: -12px; }   /* 44px hit area */
+
+/* ===== OPTION A: filled field, leading icon, inline clear, Cancel ===== */
+.sbA { height: 52px; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 12px; }
+.sbA .field { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: var(--radius-control); background: var(--surface-raised); border: 1px solid var(--border-strong); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent); }
+.sbA .field > svg.i { color: var(--text-secondary); width: 18px; height: 18px; }
+.sbA .cancel { height: 44px; padding: 0 10px; display: inline-flex; align-items: center; font: 600 16px var(--font-sans); color: var(--accent); }
+.sbA-meta { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 8px; font-size: var(--text-sm); color: var(--text-secondary); }
+.sbA-meta .scope { display: inline-flex; gap: 4px; align-items: center; }
+.sugA { margin: 4px 12px 0; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-control); box-shadow: var(--shadow-sheet); padding: 4px; }
+.sug-head { padding: 10px 10px 4px; font: 600 11px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-tertiary); }
+.sug { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 8px; font-size: var(--text-base); }
+.sug.active { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.sug > svg.i { color: var(--text-secondary); }
+.sug .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sug .cnt { font-size: 12px; color: var(--text-secondary); }
+
+/* ===== OPTION B: pill that morphs out of the icon, replaces the whole sticky stack ===== */
+.sbB { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; }
+.sbB .back { width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--text); border-radius: 50%; }
+.sbB .back svg.i { width: 20px; height: 20px; stroke-width: 1.9; }
+.sbB .field { flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 14px; border-radius: 999px; background: var(--surface-raised); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border-strong)); box-shadow: var(--shadow-card); }
+.sbB .field > svg.i { color: var(--accent); width: 18px; height: 18px; }
+.sbB .n { flex: none; height: 24px; min-width: 24px; padding: 0 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font: 600 12px var(--font-sans); color: var(--text-secondary); display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
+.ctxB { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px 16px; font-size: var(--text-sm); color: var(--text-secondary); }
+.ctxB .gchip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text); font: 600 var(--text-sm) var(--font-sans); position: relative; }
+.ctxB .gchip .gq { width: 22px; height: 22px; }
+.ctxB .gchip .gq .dot { width: 22px; height: 22px; }
+.ctxB .gchip.off { background: transparent; border-style: dashed; color: var(--text-tertiary); }
+.ctxB .gchip.off .dot { opacity: .45; filter: saturate(.5); }
+.ctxB .spacer { flex: 1; }
+.ctxB .sort { display: inline-flex; gap: 4px; align-items: center; color: var(--text-secondary); font-weight: 600; }
+.sugB { border-top: 1px solid var(--separator); }
+.sugB .sug { border-radius: 0; padding: 6px 16px; min-height: 52px; border-bottom: 1px solid var(--separator); }
+.sugB .sug-head { padding: 14px 16px 6px; }
+.sugB .avatar { width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 22%, var(--surface-raised)); display: inline-flex; align-items: center; justify-content: center; font: 600 12px var(--font-sans); color: var(--text); flex: none; }
+.sugB .lbl small { display: block; font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+
+/* Option B morph demo: the 32px icon at the rail position grows into the pill (clip-path + opacity, --dur-slow) */
+.sbB.morphing .field { animation: morph var(--dur-slow) var(--ease-out) both; }
+.sbB.morphing .field > :not(svg) { animation: fadein var(--dur-slow) var(--ease-out) both; animation-delay: 80ms; }
+.sbB.morphing .back { animation: fadein var(--dur-base) var(--ease-out) both; animation-delay: 120ms; }
+@keyframes morph { from { clip-path: inset(6px calc(100% - 50px) 6px 18px round 16px); } to { clip-path: inset(0 0 0 0 round 22px); } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sbB.morphing .field, .sbB.morphing .field > *, .sbB.morphing .back, .caret { animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></symbol>
+    <symbol id="close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="filter" viewBox="0 0 16 16"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.6"/><circle cx="5.5" cy="11.5" r="1.6"/></symbol>
+    <symbol id="pin" viewBox="0 0 16 16"><path d="M12 6c0 3.5-4 8-4 8s-4-4.5-4-8a4 4 0 0 1 8 0Z"/><circle cx="8" cy="6" r="1.5"/></symbol>
+    <symbol id="user" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.7"/><path d="M2.8 13.8c.6-2.6 2.5-3.9 5.2-3.9s4.6 1.3 5.2 3.9"/></symbol>
+    <symbol id="ride" viewBox="0 0 16 16"><circle cx="4.3" cy="11" r="2.5"/><circle cx="11.7" cy="11" r="2.5"/><path d="M4.3 11 7 5.5h2.5l2.2 5.5M7 5.5 6.2 4H4.5"/></symbol>
+    <symbol id="calendar" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></symbol>
+    <symbol id="back" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></symbol>
+    <symbol id="home" viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H10V10H6v3.5H3a.5.5 0 0 1-.5-.5Z"/></symbol>
+    <symbol id="list" viewBox="0 0 16 16"><path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><circle cx="2.6" cy="4" r=".6"/><circle cx="2.6" cy="8" r=".6"/><circle cx="2.6" cy="12" r=".6"/></symbol>
+    <symbol id="users" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.4"/><path d="M1.8 13.5c.5-2.4 2.1-3.6 4.2-3.6s3.7 1.2 4.2 3.6"/><path d="M10.5 3.4a2.4 2.4 0 0 1 0 4.2M12 10.1c1.4.5 2.2 1.7 2.5 3.4"/></symbol>
+    <symbol id="tick" viewBox="0 0 10 10"><path d="M2 5.2 4.2 7.4 8 2.8"/></symbol>
+    <!-- Gym marks: client/public/gyms/psycle-london-small.svg and jab-boxing-mark.svg -->
+    <symbol id="psy" viewBox="0 0 75 75"><path fill="#ffffff" fill-rule="evenodd" d="M23.28 64.04L23.00 63.76L23.00 39.01C23.00 14.42 23.00 14.25 23.25 14.00C23.50 13.75 23.66 13.75 33.09 13.75C44.45 13.76 47.14 13.89 48.62 14.53C48.93 14.67 49.52 14.86 49.94 14.96C50.35 15.06 50.91 15.27 51.19 15.43C51.47 15.60 51.98 15.84 52.32 15.97C52.94 16.20 53.60 16.65 54.85 17.65C55.72 18.36 55.72 18.36 56.38 19.18C56.68 19.57 57.14 20.13 57.39 20.44C57.65 20.74 57.92 21.20 58.00 21.46C58.09 21.72 58.30 22.12 58.47 22.35C58.68 22.63 58.94 23.42 59.29 24.79L59.81 26.81L59.81 29.94L59.81 33.06L59.41 34.38C59.19 35.10 58.98 35.95 58.93 36.28C58.89 36.64 58.74 37.01 58.56 37.23C58.40 37.42 58.16 37.86 58.03 38.21C57.74 38.97 56.70 40.29 55.61 41.29C55.17 41.70 54.61 42.22 54.36 42.45C54.10 42.69 53.66 42.96 53.37 43.06C53.09 43.16 52.69 43.39 52.48 43.56C52.28 43.73 51.88 43.93 51.59 44.00C51.30 44.07 50.87 44.22 50.62 44.33C49.78 44.72 49.21 44.88 47.39 45.24C44.82 45.75 42.96 45.87 37.88 45.86L33.45 45.85L33.23 46.12C33.01 46.39 33.00 46.90 33.00 55.06C33.00 63.16 32.99 63.74 32.78 64.00C32.56 64.27 32.52 64.27 28.06 64.29C23.58 64.31 23.56 64.31 23.28 64.04ZM44.43 36.06C45.05 35.95 45.72 35.78 45.93 35.67C47.44 34.95 48.79 33.70 49.00 32.83C49.07 32.54 49.19 32.09 49.27 31.81C49.35 31.54 49.46 30.75 49.51 30.06C49.59 28.88 49.58 28.74 49.21 27.51C48.82 26.22 48.80 26.20 47.80 25.16C46.87 24.20 46.72 24.09 46.05 23.93C45.64 23.84 45.04 23.62 44.70 23.44L44.08 23.12L38.69 23.12C34.56 23.12 33.25 23.16 33.08 23.28C32.88 23.43 32.87 23.90 32.90 29.67L32.94 35.90L33.24 36.14C33.53 36.38 33.72 36.38 38.43 36.33C42.24 36.28 43.56 36.23 44.43 36.06Z"/></symbol>
+    <symbol id="jab" viewBox="0 0 36 36"><g transform="translate(4.5 6)"><path d="M22.48 0v18.71c-.73 6.3-12.96 5.9-17.34 4.3C3.46 22.4 1.55 20.57 1.55 18.71v-7.07h9.2v6.44l.3.33c.7.36 1.52.22 1.6-.64V0z" fill="#f9f6f5"/></g></symbol>
+  </defs>
+</svg>
+
+<template id="t-status"><div class="status"><span>9:41</span><span class="island"></span><span class="sys">5G <i></i></span></div></template>
+<template id="t-hdr"><div class="hdr"><h4>Timetable</h4><span class="credits">12 credits</span></div></template>
+<template id="t-dates"><div class="dates">
+  <div class="day on">MON<b>7</b></div><div class="day">TUE<b>8</b></div><div class="day">WED<b>9</b></div><div class="day">THU<b>10</b></div><div class="day">FRI<b>11</b></div><div class="day">SAT<b>12</b></div><div class="day">SUN<b>13</b></div>
+</div></template>
+<template id="t-nav"><div class="nav">
+  <span><svg class="i"><use href="#home"/></svg>Home</span>
+  <span class="on"><svg class="i"><use href="#calendar"/></svg>Timetable</span>
+  <span><svg class="i"><use href="#list"/></svg>Bookings</span>
+  <span><svg class="i"><use href="#users"/></svg>Teams</span>
+  <span><svg class="i"><use href="#user"/></svg>Account</span>
+</div></template>
+<template id="t-kbd"><div class="kbd">
+  <div class="row"><span class="k">q</span><span class="k">w</span><span class="k">e</span><span class="k">r</span><span class="k">t</span><span class="k">y</span><span class="k">u</span><span class="k">i</span><span class="k">o</span><span class="k">p</span></div>
+  <div class="row"><span class="k">a</span><span class="k">s</span><span class="k">d</span><span class="k">f</span><span class="k">g</span><span class="k">h</span><span class="k">j</span><span class="k">k</span><span class="k">l</span></div>
+  <div class="row"><span class="k w">&#8679;</span><span class="k">z</span><span class="k">x</span><span class="k">c</span><span class="k">v</span><span class="k">b</span><span class="k">n</span><span class="k">m</span><span class="k w">&#9003;</span></div>
+  <div class="row"><span class="k w">123</span><span class="k space">space</span><span class="k go">search</span></div>
+</div></template>
+<template id="t-rail-gyms">
+  <span class="gq"><span class="dot psy"><svg><use href="#psy"/></svg></span><span class="tick"><svg><use href="#tick"/></svg></span></span>
+  <span class="gq"><span class="dot jab"><svg><use href="#jab"/></svg></span><span class="tick"><svg><use href="#tick"/></svg></span></span>
+</template>
+<template id="t-timetable">
+  <div class="dayhead">Monday 7 December<span>Today</span></div>
+  <div class="card"><div class="plate psy"><svg><use href="#psy"/></svg></div><div class="body"><div class="t"><span class="time">07:00</span><span class="name"><i class="disc" style="background:var(--disc-ride)"></i>Ride 45</span></div><div class="sub">Kate Rowe · Oxford Circus · Ride 1</div></div><div class="act"><span class="btn">Book</span></div></div>
+  <div class="card"><div class="plate jab"><svg><use href="#jab"/></svg></div><div class="body"><div class="t"><span class="time">07:15</span><span class="name"><i class="disc" style="background:var(--disc-strength)"></i>Fundamentals</span></div><div class="sub">Marcus Bell · Shoreditch</div></div><div class="act"><span class="btn">Book</span></div></div>
+  <div class="card"><div class="plate psy"><svg><use href="#psy"/></svg></div><div class="body"><div class="t"><span class="time">08:00</span><span class="name"><i class="disc" style="background:var(--disc-barre)"></i>Barre 45</span></div><div class="sub">Ana Ortiz · Notting Hill · Mind</div></div><div class="act"><span class="btn wait">Waitlist</span></div></div>
+  <div class="card"><div class="plate psy"><svg><use href="#psy"/></svg></div><div class="body"><div class="t"><span class="time">12:30</span><span class="name"><i class="disc" style="background:var(--disc-ride)"></i>Ride 30</span></div><div class="sub">Dev Shah · Bank · Ride 2</div></div><div class="act"><span class="btn">Book</span></div></div>
+  <div class="card"><div class="plate jab"><svg><use href="#jab"/></svg></div><div class="body"><div class="t"><span class="time">18:00</span><span class="name"><i class="disc" style="background:var(--disc-strength)"></i>TRAIN</span></div><div class="sub">Lou Grant · Shoreditch</div></div><div class="act"><span class="btn">Book</span></div></div>
+</template>
+<template id="t-results">
+  <div class="dayhead">Monday 7 December<span>3 classes</span></div>
+  <div class="card"><div class="plate psy"><svg><use href="#psy"/></svg></div><div class="body"><div class="t"><span class="time">07:00</span><span class="name"><i class="disc" style="background:var(--disc-ride)"></i>Ride 45</span></div><div class="sub"><mark>Kate</mark> Rowe · Oxford Circus · Ride 1</div></div><div class="act"><span class="btn">Book</span></div></div>
+  <div class="card"><div class="plate psy"><svg><use href="#psy"/></svg></div><div class="body"><div class="t"><span class="time">12:15</span><span class="name"><i class="disc" style="background:var(--disc-ride)"></i>Ride 30</span></div><div class="sub"><mark>Kate</mark> Rowe · Bank · Ride 2</div></div><div class="act"><span class="btn">Book</span></div></div>
+  <div class="card"><div class="plate psy"><svg><use href="#psy"/></svg></div><div class="body"><div class="t"><span class="time">18:30</span><span class="name"><i class="disc" style="background:var(--disc-ride)"></i>Ride 45</span></div><div class="sub"><mark>Kate</mark> Rowe · Shoreditch · Ride 1</div></div><div class="act"><span class="btn wait">Waitlist</span></div></div>
+  <div class="dayhead">Tuesday 8 December<span>2 classes</span></div>
+  <div class="card"><div class="plate psy"><svg><use href="#psy"/></svg></div><div class="body"><div class="t"><span class="time">06:45</span><span class="name"><i class="disc" style="background:var(--disc-ride)"></i>Ride 30</span></div><div class="sub"><mark>Kate</mark> Rowe · Notting Hill · Ride 1</div></div><div class="act"><span class="btn">Book</span></div></div>
+  <div class="card"><div class="plate psy"><svg><use href="#psy"/></svg></div><div class="body"><div class="t"><span class="time">19:00</span><span class="name"><i class="disc" style="background:var(--disc-ride)"></i>Ride 45</span></div><div class="sub"><mark>Kate</mark> Rowe · Oxford Circus · Ride 1</div></div><div class="act"><span class="btn">Book</span></div></div>
+</template>
+
+<div class="doc">
+  <h1>Timetable filter bar and search bar: two options</h1>
+  <p>WP7 (timetable filter bar and search redesign), owner decision D7. Mobile, 390px wide, the app's real tokens. The round search icon stays the entry point in both. In each option the bar is the same element in the typing state and on the results page, so the committed query never collapses to plain text plus an x. Filter chips move to the <code>.tm-chip</code> language (surface-raised fill, 1px border, pill, 13px/600). Gym logos are unchanged.</p>
+  <p>Sample: two linked gyms (Psycle, JAB); search "kat" then committed to the instructor Kate Rowe, who teaches only at Psycle. Pick one option (or mix: say which parts).</p>
+  <div class="toolbar"><button type="button" id="theme">Switch to light theme</button><button type="button" id="replay">Replay Option B morph</button></div>
+
+  <!-- ================= OPTION A ================= -->
+  <section class="option optA">
+    <div class="option-head"><span class="tag">OPTION A</span><h2>Filled field with Cancel</h2></div>
+    <p class="rationale">The iOS-native search pattern: a 44px filled field (leading glass, inline circular clear, Cancel text button) takes the filter row's place under the date strip, so members recognise it instantly.<br>Lowest risk to build: the date strip and page structure stay put, and the results page only adds a one-line count under the same bar.</p>
+    <div class="phones">
+      <div class="shot"><h3>1 · Default filter bar</h3>
+        <div class="phone"><div class="screen">
+          <slot data-t="t-status"></slot><slot data-t="t-hdr"></slot>
+          <div class="sticky"><slot data-t="t-dates"></slot>
+            <div class="rail"><slot data-t="t-rail-gyms"></slot>
+              <span class="search-ico" aria-label="Search"><svg class="i"><use href="#search"/></svg></span>
+              <span class="sep"></span>
+              <span class="ftrig"><svg class="i"><use href="#filter"/></svg>Filters<span class="count">2</span></span>
+              <span class="chip"><svg class="i s13"><use href="#pin"/></svg>2 locations<span class="x"><svg class="i"><use href="#close"/></svg></span></span>
+              <span class="chip"><svg class="i s13"><use href="#ride"/></svg>Ride<span class="x"><svg class="i"><use href="#close"/></svg></span></span>
+            </div>
+          </div>
+          <div class="content"><slot data-t="t-timetable"></slot></div>
+          <slot data-t="t-nav"></slot>
+        </div></div>
+        <p class="note">Search icon unchanged in place and size (32px face, 44px hit). <b>Filters</b> keeps its label and gains a count badge; chips are 32px <code>.tm-chip</code> pills with a 24px circular remove. Rail height stays 40px.</p>
+      </div>
+
+      <div class="shot"><h3>2 · Search open, typing</h3>
+        <div class="phone"><div class="screen">
+          <slot data-t="t-status"></slot><slot data-t="t-hdr"></slot>
+          <div class="sticky"><slot data-t="t-dates"></slot>
+            <div class="sbA">
+              <div class="field"><svg class="i"><use href="#search"/></svg><span class="fake-input">kat<span class="caret"></span></span><span class="clear" aria-label="Clear search text"><svg class="i"><use href="#close"/></svg></span></div>
+              <span class="cancel">Cancel</span>
+            </div>
+          </div>
+          <div class="content" style="padding:0">
+            <div class="sugA">
+              <div class="sug active"><svg class="i"><use href="#search"/></svg><span class="lbl">Search all classes for “kat”</span></div>
+              <div class="sug-head">Instructors</div>
+              <div class="sug"><svg class="i"><use href="#user"/></svg><span class="lbl"><mark>Kat</mark>e Rowe</span><span class="dot psy sm"><svg><use href="#psy"/></svg></span><span class="cnt">5 upcoming</span></div>
+              <div class="sug"><svg class="i"><use href="#user"/></svg><span class="lbl"><mark>Kat</mark>ya Morris</span><span class="dot jab sm"><svg><use href="#jab"/></svg></span><span class="cnt">3 upcoming</span></div>
+            </div>
+          </div>
+          <slot data-t="t-kbd"></slot>
+        </div></div>
+        <p class="note">The field replaces the rail (as today) at 44px: <code>--surface-raised</code> fill and a <code>--border-strong</code> edge, so it reads as a field on <code>--bg</code> in both themes. Suggestions are a raised card below it.</p>
+      </div>
+
+      <div class="shot"><h3>3 · Search results</h3>
+        <div class="phone"><div class="screen">
+          <slot data-t="t-status"></slot><slot data-t="t-hdr"></slot>
+          <div class="sticky"><slot data-t="t-dates"></slot>
+            <div class="sbA">
+              <div class="field"><svg class="i"><use href="#search"/></svg><span class="fake-input">Kate Rowe</span><span class="clear" aria-label="Clear search text"><svg class="i"><use href="#close"/></svg></span></div>
+              <span class="cancel">Cancel</span>
+            </div>
+            <div class="sbA-meta"><span>5 upcoming classes</span><span class="scope"><span class="dot psy sm"><svg><use href="#psy"/></svg></span>Psycle only</span></div>
+          </div>
+          <div class="content"><slot data-t="t-results"></slot></div>
+          <slot data-t="t-nav"></slot>
+        </div></div>
+        <p class="note">Same bar, same position, same fill as state 2; only the keyboard is gone. A quiet count line sits under it. Tap the field to edit; <b>Cancel</b> leaves search and restores the filter rail.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OPTION B ================= -->
+  <section class="option optB">
+    <div class="option-head"><span class="tag">OPTION B</span><h2>Bar that grows from the icon</h2></div>
+    <p class="rationale">Search becomes its own mode: the icon stretches into a pill that replaces the whole date strip and filter row, with a back arrow to leave and a live result count inside the bar.<br>Results span days, so the date strip is dropped while searching; a gym row underneath shows where the matches are (and unticks gyms with none, WN-5), giving more context in the same height.</p>
+    <div class="phones">
+      <div class="shot"><h3>1 · Default filter bar</h3>
+        <div class="phone"><div class="screen">
+          <slot data-t="t-status"></slot><slot data-t="t-hdr"></slot>
+          <div class="sticky"><slot data-t="t-dates"></slot>
+            <div class="rail"><slot data-t="t-rail-gyms"></slot>
+              <span class="search-ico" aria-label="Search"><svg class="i"><use href="#search"/></svg></span>
+              <span class="sep"></span>
+              <span class="ftrig" aria-label="Filters, 2 active"><svg class="i"><use href="#filter"/></svg><span class="count">2</span></span>
+              <span class="chip"><svg class="i s13"><use href="#pin"/></svg>2 locations<span class="x"><svg class="i"><use href="#close"/></svg></span></span>
+              <span class="chip"><svg class="i s13"><use href="#ride"/></svg>Ride<span class="x"><svg class="i"><use href="#close"/></svg></span></span>
+            </div>
+          </div>
+          <div class="content"><slot data-t="t-timetable"></slot></div>
+          <slot data-t="t-nav"></slot>
+        </div></div>
+        <p class="note">Search icon unchanged. Applied filters read as "on": chips are <code>.tm-chip</code> pills with an accent tint and accent glyph, and <b>Filters</b> becomes a 32px icon with a count badge, freeing room for chips.</p>
+      </div>
+
+      <div class="shot"><h3>2 · Search open, typing</h3>
+        <div class="phone"><div class="screen">
+          <slot data-t="t-status"></slot><slot data-t="t-hdr"></slot>
+          <div class="sticky">
+            <div class="sbB">
+              <span class="back" aria-label="Leave search"><svg class="i"><use href="#back"/></svg></span>
+              <div class="field"><svg class="i"><use href="#search"/></svg><span class="fake-input">kat<span class="caret"></span></span><span class="n">8</span><span class="clear" aria-label="Clear search text"><svg class="i"><use href="#close"/></svg></span></div>
+            </div>
+          </div>
+          <div class="content" style="padding:0">
+            <div class="sugB">
+              <div class="sug-head">Instructors</div>
+              <div class="sug"><span class="avatar">KR</span><span class="lbl"><mark>Kat</mark>e Rowe<small>Psycle · 5 upcoming</small></span><span class="dot psy sm"><svg><use href="#psy"/></svg></span></div>
+              <div class="sug"><span class="avatar">KM</span><span class="lbl"><mark>Kat</mark>ya Morris<small>JAB · 3 upcoming</small></span><span class="dot jab sm"><svg><use href="#jab"/></svg></span></div>
+              <div class="sug"><svg class="i s18"><use href="#search"/></svg><span class="lbl">All 8 classes matching “kat”</span></div>
+            </div>
+          </div>
+          <slot data-t="t-kbd"></slot>
+        </div></div>
+        <p class="note">On tap, the 32px icon grows into the 44px pill in place (clip-path + opacity, <code>--dur-slow</code>, <code>--ease-out</code>; crossfade under reduced motion). The count badge is live as you type. Suggestions are full-width rows, not a floating card.</p>
+      </div>
+
+      <div class="shot"><h3>3 · Search results</h3>
+        <div class="phone"><div class="screen">
+          <slot data-t="t-status"></slot><slot data-t="t-hdr"></slot>
+          <div class="sticky">
+            <div class="sbB">
+              <span class="back" aria-label="Leave search"><svg class="i"><use href="#back"/></svg></span>
+              <div class="field"><svg class="i"><use href="#search"/></svg><span class="fake-input">Kate Rowe</span><span class="n">5</span><span class="clear" aria-label="Clear search text"><svg class="i"><use href="#close"/></svg></span></div>
+            </div>
+            <div class="ctxB">
+              <span class="gchip"><span class="gq"><span class="dot psy"><svg><use href="#psy"/></svg></span><span class="tick"><svg><use href="#tick"/></svg></span></span>Psycle 5</span>
+              <span class="gchip off" aria-pressed="false"><span class="gq"><span class="dot jab"><svg><use href="#jab"/></svg></span></span>JAB 0</span>
+              <span class="spacer"></span>
+              <span class="sort"><svg class="i s13"><use href="#calendar"/></svg>Next 14 days</span>
+            </div>
+          </div>
+          <div class="content"><slot data-t="t-results"></slot></div>
+          <slot data-t="t-nav"></slot>
+        </div></div>
+        <p class="note">Identical pill to state 2; the badge now holds the committed count. The gym row shows per-gym counts: JAB has none, so it is unticked and dashed but still tappable (D6). Back arrow (or edge swipe) leaves search and restores date strip and rail.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Static prototype helpers: stamp shared templates into <slot data-t>, theme toggle, replay Option B morph.
+  document.querySelectorAll('slot[data-t]').forEach((s) => {
+    s.replaceWith(document.getElementById(s.dataset.t).content.cloneNode(true));
+  });
+  const themeBtn = document.getElementById('theme');
+  themeBtn.addEventListener('click', () => {
+    const light = document.documentElement.dataset.theme !== 'light';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    themeBtn.textContent = light ? 'Switch to dark theme' : 'Switch to light theme';
+  });
+  const replay = () => document.querySelectorAll('.optB .sbB').forEach((b) => {
+    b.classList.remove('morphing'); void b.offsetWidth; b.classList.add('morphing');
+  });
+  document.getElementById('replay').addEventListener('click', replay);
+  if (location.hash === '#light') themeBtn.click();
+  replay();
+</script>
+</body>
+</html>

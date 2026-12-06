@@ -306,9 +306,10 @@ Depends on: D10. Model: **opus** (large shared modal, many states).
 Items WN-3, WN-4, WN-5. Files: `ui/filter-rail.js`, `ui/gym-quick-select.js` (+ tests),
 `ui/timetable-search-ui.js`, `ui/search-combobox.js`, `ui/timetable.js` (passing result gym ids),
 `styles.css`.
-Step 1 is a design proposal: two static variants of the rail and the search results header at
-390px (screenshots in the PR or a throwaway prototype) for the owner to pick from (D7). Implement
-only after the pick.
+Step 1 is a design proposal: two static variants of the rail and the search bar (open/typing and
+results states) at 390px, in [prototypes/timetable-search.html](prototypes/timetable-search.html),
+for the owner to pick from (D7). Implement only after the pick. The search icon stays the entry
+point (no Search pill).
 Acceptance:
 - Search results page: the field has a visible filled surface and border distinct from the page
   (contrast of field fill vs `--bg` at least 1.1:1, border at least 3:1 per WCAG 1.4.11), a leading
@@ -352,6 +353,8 @@ Acceptance:
 - `GET` returns at most the newest published entry the user has not dismissed; `POST dismiss` is
   idempotent; per-user isolation test.
 - Body text is escaped on output (invariant 8); no HTML from the admin is trusted.
+- Agent path per D1: the admin JSON endpoints and `scripts/whats-new.js` CLI work end to end against
+  dev (create, publish, unpublish), and their usage is documented in the Architecture topic file.
 Depends on: D1, D2. Model: **sonnet**.
 
 ### WP11 - What's New: Home card (M)
@@ -396,46 +399,73 @@ conflicts. Every package needs a browser smoke test before deploy (AGENTS.md).
 
 ## Decisions needed
 
-Each has a recommended default; agents use the default if the owner has not answered.
+All resolved by the owner on 2026-12-06. Where an answer differs from the original recommended
+default, the original default is struck and the owner's answer follows it. Every other decision
+accepts the recommended default as written.
 
-- **D1 How What's New is published.** Default: an admin page form backed by a DB table, so
-  publishing needs no deploy. Alternative: a JSON file in the repo, shipped with a deploy.
-- **D2 Dismissal scope.** Default: per account, stored on the server, so dismissing on the phone also
-  hides it on desktop. Alternative: per device (localStorage).
-- **D3 Poke button after a reload, when today's poke is used.** Default: the droplet in a muted,
-  disabled state with the title "Poke sent today"; the green tick appears only as the confirmation
-  straight after sending (fades to the muted state after about 2s).
-- **D4 Caching Teams data on the device.** Default: yes, stale-while-revalidate in the existing
-  per-user IndexedDB cache, purged on logout and refreshed after every Teams write and on every
-  visit. This reverses the "no caching" note in `teams-api.js`; the owner should confirm that the
-  privacy trade-off is acceptable.
-- **D5 Teams failure with nothing cached.** Default: the mascot empty state with one plain line
-  ("Teams can't load right now") and Retry. No card, no banner, no raw error text.
-- **D6 Gym logos during a search.** Default: gyms with no results show unticked but stay tappable
-  (tapping narrows the results to that gym, which will be empty). Alternative: dim and disable them.
-- **D7 Filter bar direction.** Default: Search becomes a labelled pill ("Search", leading icon) the
-  same height as the Filters pill; filter chips adopt `.tm-chip` tokens (surface-raised fill, 1px
-  border, 999 radius, 13px/600); gym logos unchanged. The owner picks from two prototypes before
-  build.
-- **D8 Booking card actions.** Default: replace the visible edit button with a quiet 20px "more"
-  glyph in `--text-tertiary` (as on the mobile timetable card, DESIGN.md 9). Show a 12px peek of the
-  rail on the first card only, once per install, as a hint that it slides.
-- **D9 Marquee behaviour.** Default: starts 3s after the list paints, 30px/s, pauses 2s at the end,
-  returns, runs twice, then rests truncated; restarts on the next visit; off under reduced motion.
-- **D10 Purple spot-setup content in the booking modal.** Default: remove the purple banner; keep a
-  single compact "Set up spots" row in the footer (scenario 2 only). See the opinion below.
-- **D11 Required install.** Default: a hard gate for new sign-ups in mobile browsers (no skip). Existing
-  users see a dismissable install page once per day. In-app browsers get "Open in Safari/Chrome"
-  steps instead of a dead end. Desktop is never gated.
-- **D12 Account menu.** Default: tap opens the menu every time (Settings is one of its three
-  items); the menu scales and fades up from the nav item (`--dur-base`, `--ease-out`); Workout log and
-  Favourites highlight the account nav item.
-- **D13 TRAIN icon.** Default: dumbbell glyph, keep the TRAIN label and its current colour token.
-- **D14 Fundamentals label.** Default: one filter and chip label "Fundamentals"; class names on cards
-  keep "Beginners"/"Advanced".
-- **D15 Sticker size on Home.** Default: received stickers 76px -> 60px wide (image 64 -> 50px).
-- **D16 Home widget gap on mobile.** Default: 48px -> 36px (`--space-7` is 32, so use 36 explicitly
-  or `--space-7` if 32 reads fine).
+- **D1 How What's New is published. RESOLVED: admin form plus an agent-usable API.** An admin page
+  form backed by a DB table (no deploy to publish), **and** the same operations exposed so an agent
+  can publish without a browser:
+  - Authenticated admin JSON endpoints on the existing admin router (`server/admin.js`, same auth as
+    the admin page): `GET /admin/api/whats-new` (list, drafts included), `POST /admin/api/whats-new`
+    (create draft: `title`, `summary`, `body`), `PATCH /admin/api/whats-new/:id` (edit),
+    `POST /admin/api/whats-new/:id/publish`, `POST /admin/api/whats-new/:id/unpublish`. JSON in and
+    out; the admin form calls these same endpoints, so there is one code path.
+  - A thin CLI wrapper, `scripts/whats-new.js` (`list`, `create --title --summary --body-file`,
+    `publish <id>`, `unpublish <id>`), reading the base URL and admin credential from the
+    environment (never from argv, never committed), so an agent can run
+    `node scripts/whats-new.js create ... && node scripts/whats-new.js publish <id>` against dev or
+    prod.
+  - WP10 documents the endpoints, auth and CLI usage here and, on landing, in the matching
+    Architecture topic file (the admin/operations doc listed in `Architecture/README.md`), with one
+    worked example. A `run-tests.js` suite covers auth rejection, create, publish, unpublish.
+  Rejected alternative: a JSON file in the repo shipped with a deploy.
+- **D2 Dismissal scope. RESOLVED: default accepted.** Per account, stored on the server, so
+  dismissing on the phone also hides it on desktop.
+- **D3 Poke button after a reload, when today's poke is used. RESOLVED: default accepted.** The
+  droplet in a muted, disabled state with the title "Poke sent today"; the green tick appears only as
+  the confirmation straight after sending (fades to the muted state after about 2s).
+- **D4 Caching Teams data on the device. RESOLVED: accepted.** Cache on the device
+  (stale-while-revalidate in the existing per-user IndexedDB cache), refresh on every visit and after
+  every Teams write, clear on logout. The owner accepts the privacy trade-off; this reverses the
+  "no caching" note in `teams-api.js`.
+- **D5 Teams failure with nothing cached. RESOLVED: default accepted.** The mascot empty state with
+  one plain line ("Teams can't load right now") and Retry. No card, no banner, no raw error text.
+- **D6 Gym logos during a search. RESOLVED: default accepted.** Gyms with no results show unticked
+  but stay tappable (tapping narrows the results to that gym, which will be empty).
+- **D7 Filter bar and search direction. RESOLVED: no search pill; redesign the search bar; two
+  prototypes first.** ~~Search becomes a labelled pill.~~ The existing round search icon stays as the
+  entry point. The work is the search **bar** that appears when search opens: it must look like a
+  real, polished field and be visually identical in its open/typing state and on the committed
+  results page (today the results page reads as plain text plus a clear button). Filter chips are
+  brought into line with current design standards (`.tm-chip` language: surface-raised fill, 1px
+  border, 999 radius, 13px/600). Gym logos unchanged apart from WN-5 (logos ticked when search
+  excludes them). The owner picks between two prototypes before any build:
+  [prototypes/timetable-search.html](prototypes/timetable-search.html) (Option A: filled field with
+  Cancel; Option B: bar that morphs from the icon and replaces the rail, with result context).
+- **D8 Booking card actions. RESOLVED: default accepted.** Replace the visible edit button with a
+  quiet 20px "more" glyph in `--text-tertiary` (as on the mobile timetable card, DESIGN.md 9). Show a
+  12px peek of the rail on the first card only, once per install, as a hint that it slides.
+- **D9 Marquee behaviour. RESOLVED: default accepted.** Starts 3s after the list paints, 30px/s,
+  pauses 2s at the end, returns, runs twice, then rests truncated; restarts on the next visit; off
+  under reduced motion.
+- **D10 Purple spot-setup content in the booking modal. RESOLVED: default accepted.** Remove the
+  purple banner; keep a single compact "Set up spots" row in the footer (scenario 2 only). See the
+  opinion below.
+- **D11 Required install. RESOLVED: accepted.** New sign-ups in mobile browsers cannot skip (hard
+  gate). Existing users see a dismissable full-page install screen at most once a day. In-app
+  browsers get "Open in Safari/Chrome" steps instead of a dead end. Desktop is never gated.
+- **D12 Account menu. RESOLVED: default accepted.** Tap opens the menu every time (Settings is one of
+  its three items); the menu scales and fades up from the nav item (`--dur-base`, `--ease-out`);
+  Workout log and Favourites highlight the account nav item.
+- **D13 TRAIN icon. RESOLVED: default accepted.** Dumbbell glyph, keep the TRAIN label and its
+  current colour token.
+- **D14 Fundamentals label. RESOLVED: default accepted.** One filter and chip label "Fundamentals";
+  class names on cards keep "Beginners"/"Advanced".
+- **D15 Sticker size on Home. RESOLVED: default accepted.** Received stickers 76px -> 60px wide
+  (image 64 -> 50px).
+- **D16 Home widget gap on mobile. RESOLVED: default accepted.** 48px -> 36px (`--space-7` is 32,
+  so use 36 explicitly or `--space-7` if 32 reads fine).
 
 ### Opinion on the purple spot-setup content (D10)
 

@@ -300,6 +300,8 @@ Acceptance:
 - Desktop booking modal unchanged (screenshot diff at 1280px).
 Depends on: D10. Model: **opus** (large shared modal, many states).
 
+Status 2026-12-07: done on the branch, browser-verified at 390x844 (dev mock, no bookings submitted). Before: the sticky footer sat 16px above the card bottom at the top of the list and 16px with content showing beneath it at the end. After: 0px gap at top and end in Book, Quick-Book, Auto-Book, FCFS, edit spots and Auto-Upgrade configure; at most one Set up spots control. Also removed the false "Your preferred spots are numbered" helper (Book, Quick-Book, edit spots), the repeated setup helper on the Auto-Upgrade map, the second "Booking is open" line, "Infinity credits" for membership gyms and "0 spots left" on FCFS classes. Left: the spotmap.js editor's own actions bar (re-rendered on every tap) and the guest-booking page are not pinned.
+
 ### WP7 - Timetable filter bar and search, to current standards (M-L)
 Items WN-3, WN-4, WN-5. Files: `ui/filter-rail.js`, `ui/gym-quick-select.js` (+ tests),
 `ui/timetable-search-ui.js`, `ui/search-combobox.js`, `ui/timetable.js` (passing result gym ids),

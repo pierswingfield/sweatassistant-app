@@ -25,6 +25,7 @@ function dismissHelper(id) {
 }
 /** Static task title + identity strip. Call after the flow's own title assignments. */
 export function applyBookingChrome(modal, { titleText, gymId, locationName, studioName, stepper = null, stepBookLabel = null }) {
+  clearBookingFooter(modal);
   if (!isMobile() || !modal) return;
   const title = modal.querySelector('.app-modal-header h4');
   if (title && titleText) title.textContent = titleText;
@@ -113,21 +114,29 @@ function tickReleases() {
 }
 function startTicker() { if (!ticker) ticker = setInterval(tickReleases, 30000); }
 
-/** "Set up spots" style banner (dismissible, persisted like the helper). */
-export function bannerEl(id, text, actionText, onAction) {
-  if (!isMobile() || helperDismissed(id)) return null;
-  const el = document.createElement('div');
-  el.className = 'app-bk-helper app-bk-banner';
-  el.innerHTML = '<p></p><button type="button" class="app-btn app-bk-banner-action"></button><button type="button" class="app-bk-helper-x"></button>';
-  el.querySelector('p').textContent = text;
-  const act = el.querySelector('.app-bk-banner-action');
-  act.textContent = actionText;
-  act.onclick = onAction;
-  const x = el.querySelector('.app-bk-helper-x');
-  x.textContent = '×';
-  x.setAttribute('aria-label', COPY.bookingFlow.dismissTip);
-  x.onclick = () => { dismissHelper(id); el.remove(); };
-  return el;
+/**
+ * WN-19: the flow's controls (prompt, options, primary action) as a card-level footer on a mobile page,
+ * outside the scrolling body, so it sits on the card's bottom edge at every scroll position
+ * (DESIGN.md 6.2.1). A sticky footer inside the body floated above the body's bottom padding.
+ * No-op above 768px: the desktop card keeps the controls inline at the end of the body.
+ */
+export function pinBookingFooter(modal, el) {
+  if (!isMobile() || !modal?.classList.contains('app-page') || !el) return;
+  const card = modal.querySelector('.app-modal-card');
+  const body = card?.querySelector(':scope > .app-modal-body');
+  if (!body) return;
+  let foot = card.querySelector(':scope > .app-bk-footer');
+  if (!foot) {
+    foot = document.createElement('div');
+    foot.className = 'app-bk-footer';
+    body.insertAdjacentElement('afterend', foot);
+  }
+  foot.replaceChildren(el);
+}
+
+/** Drop the previous flow's (or view's) footer; every flow that reuses the shell starts without one. */
+export function clearBookingFooter(modal) {
+  modal?.querySelector('.app-modal-card > .app-bk-footer')?.remove();
 }
 
 // ── offline / reconnect guards (spec section 5) ─────────────────────────────

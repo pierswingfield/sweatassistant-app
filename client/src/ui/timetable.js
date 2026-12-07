@@ -62,7 +62,7 @@ import { haptic } from './haptics.js';
 import { runButton, waitUntilSettled, asyncHandler, okResult, failResult, cancelResult, isCancelled } from './async-button.js';
 import { keepOriginalForAutoCreate } from './autoupgrade-setup.js';
 import { openPage as openNavPage, closePage as closeNavPage, pushLayer, setDesktopBack, isMobile } from './modal-nav.js';
-import { applyBookingChrome, mountBookingContext, bannerEl } from './booking-chrome.js';
+import { applyBookingChrome, mountBookingContext, pinBookingFooter } from './booking-chrome.js';
 import { openSpotSetup, setupDeferred, spotSetupBookingOptions } from './spot-setup.js';
 import { applyStudioPreferenceMutation, hasStudioPreferences } from './studio-preferences-state.js';
 import { instructorToken, addInstructorSearchFilter, migrateInstructorSelection, hasLegacyInstructors, passesInstructorFilter, pruneInstructorSelection, findInstructor, parseInstructorToken } from './instructor-filter.js';
@@ -4207,7 +4207,9 @@ export async function openBookingModal(c, mode, opts = {}) {
     const classCtx = {
       className: groupName === c.name || !c.name ? groupName : c.name, instructorName: instrName || c.instructors?.[0]?.name || '',
       instructorPhoto: c.instructors?.[0]?.thumbUrl || c.instructors?.[0]?.imageUrl, startAt: c.startAt,
-      spotsLeft: Array.isArray(availableSlots) ? availableSlots.length : undefined, gymId: c.gymId, timeZone: c.timeZone,
+      // A first-come-first-served class has no slots, so its count comes from the event, never "0 spots left".
+      spotsLeft: layoutSlots.length ? availableSlots.length : (c.availableCount != null && Number.isFinite(Number(c.availableCount)) ? Number(c.availableCount) : undefined),
+      gymId: c.gymId, timeZone: c.timeZone,
     };
     // Auto-Book: the map is for preferences, picked when booking OPENS (release instant), not live occupancy.
     const releaseDT = isAutoBookMode ? getClassReleaseTime(c) : null;
@@ -4217,9 +4219,14 @@ export async function openBookingModal(c, mode, opts = {}) {
       helperId: 'spotmap-live',
           helperText: opts.oneOffSpots
         ? COPY.bookingFlow.oneOffSpots
+        // Once booking is open, "picked the moment booking opens at <past time>" is untrue: no helper.
+        : isAutoBookMode && isLive ? null
         : isAutoBookMode
         ? (releaseWhen ? formatCopyText(COPY.bookingFlow.helperAutoBookAt, { time: `${releaseWhen.date}, ${releaseWhen.timeLabel}` }) : COPY.bookingFlow.helperAutoBook)
-        : COPY.bookingFlow.helperLive,
+        // WN-20: Book and Quick-Book have no helper. Book never shows saved spots (its numbers are the live
+        // pick order) and its footer says what to tap; Quick-Book's map is read-only and its banner already
+        // explains the preferred map, so "tap any free spot" was both repeated and untrue there.
+        : null,
     };
 
     if (layoutSlots.length === 0) {
@@ -4227,13 +4234,13 @@ export async function openBookingModal(c, mode, opts = {}) {
       const compactAuto = isAutoBookMode;
       body.innerHTML = compactAuto ? `
         <div class="app-bk-compact">
-          <p>${COPY.bookingFlow.fcfsAutoBook}</p>
+          <p>${isLive ? COPY.bookingFlow.fcfsAutoBookOpen : COPY.bookingFlow.fcfsAutoBook}</p>
           ${showAttendeeSelector ? `<label class="app-bk-compact-qty"><span>${COPY.bookingFlow.spotsToBook}</span>
             <select id="compact-autobook-qty" class="app-select">${attendeeOptions.map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>` : ''}
           <button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent); display:flex; align-items:center; justify-content:center; gap:6px;">${COPY.bookingFlow.titleAutoBook}</button>
         </div>` : `
         <div style="padding: 24px; text-align: center; color: var(--text-secondary);">
-          <p style="margin-bottom: 16px;">${COPY.timetable.noFloorMap}</p>
+          <p style="margin-bottom: 16px;">${isAutoBookMode ? COPY.timetable.noFloorMap : COPY.bookingFlow.fcfsBook}</p>
           ${isAutoBookMode
             ? `<button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${COPY.timetable.scheduleAnySeat}</button>`
             : `<button class="app-btn" id="btn-book-any" style="background:var(--accent-fill);color:var(--on-accent-fill);">${formatCopyText(COPY.timetable.bookAnyAvailable, { noun: nounCap })}</button>`
@@ -4242,6 +4249,8 @@ export async function openBookingModal(c, mode, opts = {}) {
       `;
 
       mountBookingContext(body, null, classCtx, { helperId: 'spotmap-live' });
+      // WN-19: the one action sits on the card's bottom edge on a phone, as on the map pages.
+      pinBookingFooter(modal, body.querySelector('#btn-save-simple-autobook, #btn-book-any'));
       if (isAutoBookMode) {
         document.getElementById('btn-save-simple-autobook').onclick = asyncHandler(() => {
           const qtyEl = document.getElementById('compact-autobook-qty');
@@ -4312,6 +4321,9 @@ export async function openBookingModal(c, mode, opts = {}) {
 
     const floorGrid = body.querySelector('#app-floor-plan-grid');
     const floorContainer = body.querySelector('#app-floor-plan-container');
+    // WN-19: on a phone the controls leave the scrolling body for a footer on the card's bottom edge.
+    const controls = body.querySelector('#app-modal-controls-container');
+    pinBookingFooter(modal, controls);
     // Unrotated maps keep a minimum spot size: wider than the box = pan sideways (rotated maps and the
     // blurred summary preview are width-locked and never scroll).
     if (fit.scrolls) {
@@ -4731,7 +4743,7 @@ export async function openBookingModal(c, mode, opts = {}) {
       if (isAutoBookMode) {
         const layoutSlotIds = new Set(layoutSlots.map(s => String(s.id)));
         const unmappedSlots = availableSlots.filter(id => !layoutSlotIds.has(id));
-        const unmappedEl = body.querySelector('#app-unmapped-warning');
+        const unmappedEl = controls.querySelector('#app-unmapped-warning');
         if (unmappedEl) {
           unmappedEl.style.display = unmappedSlots.length > 0 ? 'block' : 'none';
           if (unmappedSlots.length > 0) {
@@ -4748,7 +4760,6 @@ export async function openBookingModal(c, mode, opts = {}) {
 
     // ── Auto-Book controls ─────────────────────────────────────────────
     if (isAutoBookMode) {
-      const controls = body.querySelector('#app-modal-controls-container');
       const layoutSlotIds = new Set(layoutSlots.map(s => String(s.id)));
       const unmappedSlots = availableSlots.filter(id => !layoutSlotIds.has(id));
       const releaseStr = isLive || !classReleaseTime ? '' : classReleaseTime.setZone(zoneFor(c)).toFormat('EEE d MMM, HH:mm');
@@ -4824,7 +4835,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             })()}
             <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--feat-autoupgrade);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
             ${opts.autoBookEdit?.onRemove ? `<button type="button" class="app-btn" id="btn-remove-autobook" style="width:100%;background:transparent;border:1px solid var(--danger);color:var(--danger);">${COPY.timetable.removeAutoBook}</button>` : ''}
-            <div style="font-size:12px;text-align:center;color:${isLive ? 'var(--success)' : 'var(--text-tertiary)'};">
+            <div class="app-ab-release" style="font-size:12px;text-align:center;color:${isLive ? 'var(--success)' : 'var(--text-tertiary)'};">
               ${isLive ? COPY.timetable.bookingWindowIsOpen : !releaseStr ? COPY.autoBook.releaseUnknown : `${formatCopyText(COPY.timetable.bookingOpens, { date: `<span class="u-text-2">${escapeHtml(releaseStr)}</span>` })}`}
             </div>
           </div>
@@ -4918,19 +4929,13 @@ export async function openBookingModal(c, mode, opts = {}) {
       updateAutoBookControls();
     } else if (isSimpleBookMode) {
       // ── Simple Book controls (just pick slots, no preferences) ────────────────────
-      const controls = body.querySelector('#app-modal-controls-container');
 
       // Mobile: set up preferred spots as a Back-arrow child; the live selection on this page survives.
       const openSimpleSetup = () => openStudioFloorPlanEditor(c.studioId, studioName, (slots = [], rows = []) => {
         hasExistingPrefs = slots.length > 0 || rows.length > 0;     // from the saved payload, not a racing refetch
         cache.studioPreferences = { ...(cache.studioPreferences || {}), [`${c.gymId}:${c.studioId}`]: { preferredSlots: slots, preferredRows: rows } };
-        body.querySelector('.app-bk-banner')?.remove();
         updateSimpleBookControls();
       }, { gymId: c.gymId });
-      if (isMobile() && !hasExistingPrefs && layoutSlots.length > 0) {
-        const banner = bannerEl('spotmap-simple-setup', COPY.bookingFlow.simpleSetupBanner, COPY.spotSetup.setUpSpots, openSimpleSetup);
-        if (banner) body.prepend(banner);
-      }
 
       updateSimpleBookControls = () => {
         const slotsSelected = state.selectedSlots.length || 0;
@@ -4943,7 +4948,9 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         controls.innerHTML = `
           <div class="app-booking-controls${isSpotFlowStep ? ' is-spot-flow' : ''}" style="display:flex;flex-direction:column;gap:12px;background:var(--surface-inset);padding:14px;border-radius:12px;border:1px solid var(--border);">
-            <div style="font-size:12px;color:var(--text-secondary);font-style:italic;">${formatCopyText(COPY.timetable.simpleBookPrompt, { noun: seatNoun(groupName), count: `<strong>${isDataLoaded ? availableCredits : '?'}</strong>`, plural: availableCredits !== 1 ? 's' : '' })}</div>
+            <div style="font-size:12px;color:var(--text-secondary);font-style:italic;">${formatCopyText(COPY.timetable.simpleBookPrompt, { noun: state.qty > 1 ? `${seatNoun(groupName)}(s)` : seatNoun(groupName) })}${
+              // A membership, free or not-yet-known balance is Infinity: say nothing rather than "Infinity credits".
+              !isDataLoaded || Number.isFinite(availableCredits) ? formatCopyText(COPY.timetable.simpleBookCredits, { count: `<strong>${isDataLoaded ? availableCredits : '?'}</strong>`, plural: availableCredits !== 1 ? 's' : '' }) : ''}</div>
             ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}
             ${(() => {
               const hasLayout = layoutSlots.length > 0;
@@ -5063,7 +5070,6 @@ export async function openBookingModal(c, mode, opts = {}) {
       updateSimpleBookControls();
     } else if (isQuickBookMode) {
       // ── Quick-Book controls (preference setter) ────────────────────────────────────────
-      const controls = body.querySelector('#app-modal-controls-container');
 
       updateQuickBookControls = () => {
         const selectedQty = state.qty;
@@ -5239,7 +5245,7 @@ export async function openBookingModal(c, mode, opts = {}) {
     // controls re-render with Auto-Upgrade enabled (qty / fallback live in `state`, so they are untouched).
     openSetupChild = () => openStudioFloorPlanEditor(c.studioId, studioName, (slots = [], rows = []) => {
       // The fallback box is only read from the DOM at submit time; capture it before the controls re-render.
-      const fb = body.querySelector('#autobook-fallback-any, #quickbook-fallback-any');
+      const fb = controls.querySelector('#autobook-fallback-any, #quickbook-fallback-any');
       if (fb) state.bookAny = fb.checked;
       state.selectedSlots.length = 0;
       slots.forEach(s => state.selectedSlots.push(String(s)));

@@ -15,7 +15,7 @@ import { asyncHandler, okResult, failResult, cancelResult } from './async-button
 import { COPY, formatCopyText } from '../copy.js';
 import { countPendingAutoBooks } from './autobook-nav.js';
 import { openPage as openNavPage, closePage as closeNavPage } from './modal-nav.js';
-import { applyBookingChrome, bookingContextEl, mountBookingContext } from './booking-chrome.js';
+import { applyBookingChrome, bookingContextEl, mountBookingContext, pinBookingFooter, clearBookingFooter } from './booking-chrome.js';
 import {
   applyGroupedCancellationResult,
   createGroupedCancellationState,
@@ -1185,9 +1185,10 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
       className, instructorName: event.instructors?.[0]?.name || '', instructorPhoto: event.instructors?.[0]?.thumbUrl || event.instructors?.[0]?.imageUrl,
       startAt: event.startAt, gymId: event.gymId, timeZone: event.timeZone,
       spotsLeft: layoutSlots.filter(s => s.isAvailable).length,
-    }, { helperId: 'spotmap-live', helperText: COPY.bookingFlow.helperLive });
+    }, { helperId: 'spotmap-live' }); // WN-20: the edit note above already explains the map; no second helper.
     const summaryEl = body.querySelector('#app-edit-summary');
     const controls = body.querySelector('#app-edit-controls');
+    pinBookingFooter(modal, controls); // WN-19: Close / Save sit on the card's bottom edge on a phone
 
     // Stage marker(s) — NormalizedLayoutObject[]; empty for providers with none.
     layoutObjects.forEach(obj => {
@@ -1320,7 +1321,7 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
         renderControls();
         return failResult('too many spots');
       }
-      const saveBtn = body.querySelector('#bk-edit-save');
+      const saveBtn = controls.querySelector('#bk-edit-save');
       if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = COPY.static.saving; }
       try {
         const gymId = group.event?.gymId || null;
@@ -1761,9 +1762,12 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
           return failResult(err);
         }
       });
+      // WN-19: Save / Disable on the card's bottom edge on a phone (moved after wiring, so the handlers go with them).
+      pinBookingFooter(modal, body.querySelector('.app-upgrade-actions'));
     };
 
     const showMap = () => {
+      clearBookingFooter(modal); // the map editor has its own actions
       body.innerHTML = `<div id="app-upgrade-editor"></div>`;
       const editorContainer = body.querySelector('#app-upgrade-editor');
       const bannerHtml = `
@@ -1793,7 +1797,8 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
         // Deliberately no availability filter: this edits the studio-wide shared map, so occupied
         // spots in this class must stay selectable.
         currentSlotId,
-        aboveMap: () => bookingContextEl(contextInfo, { helperId: 'spotmap-setup', helperText: COPY.bookingFlow.helperSetup })
+        // WN-20: the editor prints the same "tap spots in order" instruction under the map; say it once.
+        aboveMap: () => bookingContextEl(contextInfo)
       });
       const back = document.createElement('button');
       back.type = 'button';

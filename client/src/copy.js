@@ -231,7 +231,7 @@ export const COPY = Object.freeze({
   }),
   disciplines: Object.freeze({
     ride: 'Ride', barre: 'Barre', reformer: 'Reformer', pilates: 'Pilates', lagree: 'Lagree', recovery: 'Recovery', infrared: 'Infrared',
-    yoga: 'Yoga', boxing: 'Boxing', train: 'Train', conditioning: 'Conditioning', strength: 'Strength',
+    yoga: 'Yoga', boxing: 'Boxing', fundamentals: 'Fundamentals', train: 'Train', conditioning: 'Conditioning', strength: 'Strength',
     workshop: 'Workshop', bootcamp: 'Bootcamp', personalTraining: 'PT',
   }),
   common: Object.freeze({ gymNameJoiner: ' and ', classFallback: 'Class', ineligibleAtGym: 'Not eligible to book at this gym' }),

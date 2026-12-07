@@ -98,16 +98,22 @@ const BOOTCAMP_CLASS_TYPE = { id: '7700', name: 'Bootcamp', duration: 50, durati
 // matches it by name for the 90-degree mobile rotation); Cycle is matched by its id, 6182.
 const NOHO_ROOM = 'NoHo Bootcamp';
 const NOHO_CYCLE_ROOM = 'NoHo Cycle';
+const EC1_TRAIN_ROOM = 'Train Studio';
+const EC1_BOXING_ROOM = 'Boxing Studio';
 const NOHO_FIXTURE_DIR = require('path').join(__dirname, '..', 'client', 'src', 'ui', '__fixtures__');
 const NOHO_ROOMS = {
   [NOHO_ROOM]: { id: '6184', fixture: require(`${NOHO_FIXTURE_DIR}/aarmy-bootcamp-6184.json`), layoutId: 'mock-layout-noho' },
   [NOHO_CYCLE_ROOM]: { id: '6182', fixture: require(`${NOHO_FIXTURE_DIR}/aarmy-cycle-6182.json`), layoutId: 'mock-layout-noho-cycle' },
+  // JAB EC1 (Moorgate) rooms: real sanitized live layouts (public GET /classes/{id}, 2026-12-06), so the dev mock
+  // draws the same 40-spot shapes and spacing a phone gets live. Names match the live classroom names.
+  [EC1_TRAIN_ROOM]: { id: '6482', fixture: require(`${NOHO_FIXTURE_DIR}/jab-ec1-train-6482.json`), layoutId: 'mock-layout-ec1-train' },
+  [EC1_BOXING_ROOM]: { id: '6481', fixture: require(`${NOHO_FIXTURE_DIR}/jab-ec1-boxing-6481.json`), layoutId: 'mock-layout-ec1-boxing' },
 };
 function nohoSpotIds(room) { return NOHO_ROOMS[room].fixture.slots.map((s) => String(s.id)); }
 function makeNohoLayout(bookedSpotIds, room = NOHO_ROOM) {
   const def = NOHO_ROOMS[room];
   const spots = def.fixture.slots.map((s) => ({
-    id: String(s.id), name: String(s.label), spot_type: { id: '6600', is_primary: true, name: 'Spot' },
+    id: String(s.id), name: String(s.label), spot_type: s.spotType ? { id: s.spotType === 'Bag' ? '6564' : '6563', is_primary: true, name: s.spotType } : { id: '6600', is_primary: true, name: 'Spot' },
     x_position: s.x, y_position: s.y, is_available: !bookedSpotIds.has(String(s.id)),
   }));
   return { id: def.layoutId, name: room.toUpperCase(), spots };
@@ -207,6 +213,8 @@ function generateClasses(zone = DEFAULT_ZONE, gymId = null) {
     });
   }
   if (gymId === 'aarmy') classes.push(...nohoBootcampClasses(zone, now), ...nohoCycleClasses(zone, now));
+  // EC1 rooms appear for whichever gym's config rotates the EC1 Train studio (no gym id in the mock).
+  if (activeRotatesRoom(NOHO_ROOMS[EC1_TRAIN_ROOM].id)) classes.push(...ec1Classes(zone, now));
   return classes;
 }
 
@@ -219,6 +227,23 @@ function nohoBootcampClasses(zone, now) {
 // Cycle room (real layout 6182): one released and one unreleased class, ids 9620+.
 function nohoCycleClasses(zone, now) {
   return nohoRoomClasses(zone, now, NOHO_CYCLE_ROOM, CYCLE_CLASS_TYPE, [[1, '19:00'], [12, '19:00']], 9620);
+}
+
+// JAB EC1: TRAIN studio (6482) and the new Boxing studio (6481), incl. the two Fundamentals class types the live
+// timetable publishes separately. Ids 9640+. Days 1-4 released.
+const EC1_FUNDAMENTALS = [
+  { id: '6420', name: 'Advanced Fundamentals', duration: 45, duration_formatted: '45 minutes' },
+  { id: '6421', name: 'Beginners Fundamentals', duration: 45, duration_formatted: '45 minutes' },
+];
+function ec1Classes(zone, now) {
+  const train = { id: '6430', name: 'TRAIN - Fullbody', duration: 50, duration_formatted: '50 minutes' };
+  const box = { id: '6431', name: 'BOXING Drills & Endurance', duration: 60, duration_formatted: '60 minutes' };
+  return [
+    ...nohoRoomClasses(zone, now, EC1_TRAIN_ROOM, train, [[1, '07:00'], [2, '18:30']], 9640),
+    ...nohoRoomClasses(zone, now, EC1_BOXING_ROOM, box, [[1, '12:00']], 9650),
+    ...nohoRoomClasses(zone, now, EC1_BOXING_ROOM, EC1_FUNDAMENTALS[0], [[2, '09:00']], 9652),
+    ...nohoRoomClasses(zone, now, EC1_BOXING_ROOM, EC1_FUNDAMENTALS[1], [[3, '09:00']], 9654),
+  ];
 }
 
 function nohoRoomClasses(zone, now, room, classType, days, idBase) {
@@ -280,9 +305,14 @@ function mockClass(id, classType, dateStr, timeStr, classroomName, layoutFormat,
 const classCaches = new Map();
 let activeZone = DEFAULT_ZONE;
 let activeGymId = null;
+let activeGymConfig = null;
+function activeRotatesRoom(roomId) {
+  const ids = activeGymConfig?.spotMap?.mobileRotationStudios?.ids;
+  return Array.isArray(ids) && ids.includes(roomId);
+}
 let activeRegionId = null;
 function getClasses() {
-  const cacheKey = `${activeGymId}|${activeZone}`;
+  const cacheKey = `${activeGymId}|${activeZone}`; // activeGymConfig is fixed per gym id
   if (!classCaches.has(cacheKey)) classCaches.set(cacheKey, generateClasses(activeZone, activeGymId));
   // Recompute availability counts live (bookedSpotsByClass mutates over the session).
   return classCaches.get(cacheKey).map((c) => {
@@ -386,6 +416,7 @@ function mockHistoryPage(query) {
 function handleMockRequest(pathName, method, body, gym) {
   activeZone = (gym && gym.timezone) || DEFAULT_ZONE;
   activeGymId = (gym && gym.id) || null;
+  activeGymConfig = gym || null;
   activeRegionId = gym?.allowedRegionIds?.[0] || null;
   activeCreditBased = !!(gym && gym.capabilities && gym.capabilities.metered);
   console.log(`[Mock MarianaTek] Intercepted ${method} ${pathName}`);

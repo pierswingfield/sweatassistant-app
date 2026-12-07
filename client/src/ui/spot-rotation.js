@@ -107,7 +107,7 @@ export function chooseMapScale({ rotated = false, fillScale, minGapScale }) {
   return { scale, scrolls: minGapScale > fillScale };
 }
 
-export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, itemPx = 28, minGapPx = 32, lockWidth = true, rotated = false } = {}) {
+export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, padY = pad, itemPx = 28, minGapPx = 32, lockWidth = true, rotated = false } = {}) {
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
   const w = maxX - minX, h = maxY - minY;
@@ -118,7 +118,7 @@ export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, i
     if (d > 0 && d < minDist) minDist = d;
   }
   const minGapScale = Number.isFinite(minDist) ? minGapPx / minDist : Infinity;
-  const availW = Math.max(1, boxW - pad - padRight - itemPx), availH = Math.max(1, boxH - 2 * pad - itemPx);
+  const availW = Math.max(1, boxW - pad - padRight - itemPx), availH = Math.max(1, boxH - 2 * padY - itemPx);
   const fitW = w > 0 ? availW / w : Infinity, fitH = h > 0 ? availH / h : Infinity;
   const heightFit = Math.min(fitW, Math.max(fitH, minGapScale));
   // lockWidth (rotated maps, non-scrolling previews): width-limited. Otherwise the minimum spot size wins
@@ -126,7 +126,7 @@ export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, i
   let scale = rotated ? Math.min(fitW, minGapScale) : lockWidth ? heightFit : chooseMapScale({ rotated: false, fillScale: heightFit, minGapScale }).scale;
   if (!Number.isFinite(scale)) scale = 1;
   const contentW = w * scale + itemPx, contentH = h * scale + itemPx;
-  const neededH = Math.ceil(contentH + 2 * pad);
+  const neededH = Math.ceil(contentH + 2 * padY);
   const neededW = Math.ceil(contentW + pad + padRight);
   const boxHUsed = Math.max(boxH, neededH);
   const boxWUsed = lockWidth ? boxW : Math.max(boxW, neededW);

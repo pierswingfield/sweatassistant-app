@@ -245,7 +245,19 @@ const GYMS = {
     // Which studios show the spot type in spot labels (providers/spot-map.js).
     // BOXING (classroom 6286) does; TRAIN (6282) and anything unlisted do not.
     // namePattern covers the dev mock, whose classroom ids are synthetic.
-    spotMap: { spotTypeStudios: { ids: ['6286'], namePattern: '^boxing$' } },
+    //
+    // EC1 (Moorgate) Train Studio (6482) is 18 units wide and 2.4 deep (40 spots), so on a phone it is drawn
+    // turned 90 degrees (like Aarmy Bootcamp), which makes it a compact vertical map instead of a wide scroll.
+    // The front side is not published by MarianaTek; 'top' (the original orientation's top edge, so the LEFT
+    // after the turn) is the same convention as Aarmy Bootcamp and is the one thing to confirm with the gym.
+    spotMap: {
+      spotTypeStudios: { ids: ['6286'], namePattern: '^boxing$' },
+      mobileRotationStudios: { ids: ['6482'], degrees: 90 },
+      frontStudios: { ids: ['6482'], side: 'top' },
+    },
+    // JAB publishes "Advanced Fundamentals" and "Beginners Fundamentals" as separate class types. One filter
+    // and chip label ("Fundamentals"); the class name on the card is left unchanged (rule sets no `name`).
+    classNameRules: [{ match: '\\bfundamentals\\b', discipline: 'Fundamentals' }],
     // MarianaTek publishes a per-class release instant (`booking_start_datetime`),
     // already resolved server-side for the viewing account — MT supports both
     // interval (weekly) and rolling window configs and just tells us the answer.

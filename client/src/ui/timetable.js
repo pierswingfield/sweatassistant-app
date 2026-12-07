@@ -4286,8 +4286,15 @@ export async function openBookingModal(c, mode, opts = {}) {
     let initialMapHeight = isPreferredSummaryFlow ? Math.min(200, minMapHeight) : minMapHeight;
     // One uniform scale for both axes (relative geometry kept); grow the box when a tall rotated room needs it.
     const fitBoxW = Math.max(240, (body.clientWidth || 340) - 2);
-    const fit = makeUniformFit(displaySlots, { boxW: fitBoxW, boxH: initialMapHeight, pad: frontSide ? 10 + FRONT_BAR_PX : 10, padRight: rowGroupsForStudio(c.studioId, c.gymId) ? 36 : (frontSide ? 10 + FRONT_BAR_PX : 10), lockWidth: mobileRotation !== 0 || isPreferredSummaryFlow, rotated: mobileRotation !== 0, minGapPx: mobileRotation !== 0 ? ROTATED_MIN_GAP_PX : undefined });
-    initialMapHeight = Math.max(initialMapHeight, fit.neededH);
+    // Vertical padding is 6px (spot edge to map edge) unless the front bar sits on the top or bottom edge.
+    const padY = frontSide === 'top' || frontSide === 'bottom' ? 10 + FRONT_BAR_PX : 6;
+    const fitOpts = { boxW: fitBoxW, pad: frontSide ? 10 + FRONT_BAR_PX : 10, padY, padRight: rowGroupsForStudio(c.studioId, c.gymId) ? 36 : (frontSide ? 10 + FRONT_BAR_PX : 10), lockWidth: mobileRotation !== 0 || isPreferredSummaryFlow, rotated: mobileRotation !== 0, minGapPx: mobileRotation !== 0 ? ROTATED_MIN_GAP_PX : undefined };
+    let fit = makeUniformFit(displaySlots, { ...fitOpts, boxH: initialMapHeight });
+    // Fit the box to the spots: the row-count floor above only guards against overlap, which the uniform scale
+    // already guarantees, and it left tall blank bands above and below a wide map. Refit at the needed height so
+    // the scale is unchanged (the preferred-summary preview keeps its fixed height).
+    if (!isPreferredSummaryFlow) fit = makeUniformFit(displaySlots, { ...fitOpts, boxH: fit.neededH });
+    initialMapHeight = isPreferredSummaryFlow ? Math.max(initialMapHeight, fit.neededH) : fit.neededH;
     if (isPreferredSummaryFlow) title.textContent = isAutoBookMode ? COPY.bookingFlow.titleAutoBook : COPY.bookingFlow.titleFinishQuickBook;
     const preferredSummaryIdentity = isPreferredSummaryFlow
       ? `<div class="app-preferred-summary-identity"><strong>${escapeHtml(classCtx.className)}</strong>${classCtx.instructorName ? `<span>${escapeHtml(formatCopyText(COPY.bookingFlow.withInstructor, { instructor: classCtx.instructorName }))}</span>` : ''}</div>${isAutoBookMode && !opts.autoBookEdit ? '<p class="app-preferred-summary-impact">Changing these studio preferences also affects your other Auto-Books here.</p>' : ''}`

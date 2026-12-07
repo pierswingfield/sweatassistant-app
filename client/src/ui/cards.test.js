@@ -130,3 +130,13 @@ describe('action rail state', () => {
     container.remove();
   });
 });
+
+describe('JAB discipline glyphs and Fundamentals (WN-24)', () => {
+  it('Train keeps its label and colour key but uses the dumbbell glyph', () => {
+    expect(getDiscipline('TRAIN')).toEqual({ key: 'conditioning', label: 'Train', icon: 'strength' });
+  });
+  it('Fundamentals is one label with the boxing glyph', () => {
+    expect(getDiscipline('Fundamentals')).toEqual({ key: 'boxing', label: 'Fundamentals', icon: 'boxing' });
+    expect(getDiscipline('Beginners Fundamentals').label).toBe('Fundamentals');
+  });
+});

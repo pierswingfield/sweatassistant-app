@@ -97,17 +97,19 @@ export function getDiscipline(name = '') {
   if (/infrared|hot|sweat/.test(s)) return D('infrared', COPY.disciplines.infrared);
   if (/yoga|flow|mind|meditat/.test(s)) return D('yoga', COPY.disciplines.yoga);
   if (/recovery/.test(s)) return D('recovery', COPY.disciplines.recovery);
+  // "Fundamentals" is a boxing class level (JAB's Beginners/Advanced Fundamentals, unified to one filter label by
+  // the gym's classNameRules): own label, boxing icon and colour. Checked before the generic boxing keywords.
+  if (/\bfundamentals\b/.test(s)) return { key: 'boxing', label: COPY.disciplines.fundamentals, icon: 'boxing' };
   if (/box|punch|bag|spar/.test(s)) return D('boxing', COPY.disciplines.boxing);
   // "Train" is JAB's own first-class discipline (its `discipline` field is
   // literally "TRAIN"), not a synonym for Psycle's "Conditioning" keyword
   // bucket below — regression found 2026-09-02: mapping it into that bucket
   // gave it an icon but relabelled every JAB Train booking as "Conditioning".
-  // Reuses the conditioning icon (both read as circuit/functional training)
-  // but keeps its own label. "Throwdown" is JAB's monthly themed TRAIN-room
+  // Uses the dumbbell (strength) glyph but keeps the conditioning colour key and its own label. "Throwdown" is JAB's monthly themed TRAIN-room
   // event ("THURSDAY THROWDOWN") — its class_type.name carries no discipline
   // word at all, so without this it fell to its own one-off bucket instead of
   // grouping with the room it's actually held in.
-  if (/\btrain|throwdown/.test(s)) return { key: 'conditioning', label: COPY.disciplines.train, icon: 'conditioning' };
+  if (/\btrain|throwdown/.test(s)) return { key: 'conditioning', label: COPY.disciplines.train, icon: 'strength' };
   if (/condition|circuit|metcon|cardio/.test(s)) return D('conditioning', COPY.disciplines.conditioning);
   // Bootcamp (Aarmy): own label, dumbbell glyph + strength colour token (SVG_PATHS.strength is a dumbbell).
   if (/boot\s*camp/.test(s)) return { key: 'strength', label: COPY.disciplines.bootcamp, icon: 'strength' };

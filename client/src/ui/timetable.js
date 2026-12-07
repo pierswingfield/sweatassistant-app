@@ -40,6 +40,7 @@ import { claimAutoUpgradeTipOnce, hasDisabledAutoUpgradeGym } from './autoupgrad
 import { decideRefresh } from './refresh-policy.js';
 import { bookingNotifyPayload } from './booking-notify.js';
 import { spotSelectionRule } from './spot-selection.js';
+import { scheduleCardMarquees, classNameHtml } from './card-marquee';
 import { disciplineTag, seatNoun, sparklesIcon, trendingUpIcon, icon, pulseIcon, trimLocation, displayStudioName, equalizeDiscTagWidths , gymChip , cleanClassName, getDiscipline, passesDisciplineFilter, escapeHtml } from './cards';
 import { openEditBookingModal, openGroupedCancellationModal, syncBookingCache } from './bookings';
 import { openStudioFloorPlanEditor } from './settings';
@@ -628,49 +629,6 @@ function wireTimetableSwipe() {
   grid.addEventListener('touchend', end, { passive: true });
   grid.addEventListener('touchcancel', () => { tracking = false; locked = false; grid.style.transform = ''; }, { passive: true });
 }
-
-// Row 2 shows "class name · instructor". ONLY when the class name would be truncated does the instructor move (the
-// same node, so its tooltip handlers survive) to row 3 after the studio ("Studio · Instructor"), giving row 2 the
-// full class name. One batched pass per render / width change: reset all -> read all -> move flagged.
-let instrFitObserver = null;
-let instrFitWidth = 0;
-function fitInstructorRows() {
-  const rows = [...document.querySelectorAll('#app-timetable-grid .app-mobile-main')];
-  if (!rows.length) return;
-  rows.forEach((main) => {
-    const line2 = main.querySelector('.app-mobile-line2');
-    const bottom = main.querySelector('.app-mobile-bottom-line');
-    const moved = bottom.querySelectorAll('.app-mobile-dot, .app-mobile-instructor');
-    moved.forEach((n) => line2.appendChild(n));   // back to row 2 (dot then instructor keeps DOM order)
-  });
-  const flagged = rows.filter((main) => {
-    const cls = main.querySelector('.app-mobile-class-name');
-    return main.querySelector('.app-mobile-instructor') && cls.scrollWidth > cls.clientWidth;
-  });
-  flagged.forEach((main) => {
-    const bottom = main.querySelector('.app-mobile-bottom-line');
-    const dot = main.querySelector('.app-mobile-line2 .app-mobile-dot');
-    const ins = main.querySelector('.app-mobile-line2 .app-mobile-instructor');
-    if (dot) bottom.appendChild(dot);
-    if (ins) bottom.appendChild(ins);
-    main.classList.add('instr-below');
-  });
-  rows.filter((m) => !flagged.includes(m)).forEach((m) => m.classList.remove('instr-below'));
-}
-function scheduleInstructorFit() {
-  if (!window.matchMedia('(max-width: 768px)').matches) return;
-  requestAnimationFrame(fitInstructorRows);
-  const grid = document.getElementById('app-timetable-grid');
-  if (grid && typeof ResizeObserver !== 'undefined' && !instrFitObserver) {
-    instrFitObserver = new ResizeObserver(() => {
-      const w = grid.clientWidth;
-      if (w !== instrFitWidth) { instrFitWidth = w; requestAnimationFrame(fitInstructorRows); }
-    });
-    instrFitObserver.observe(grid);
-    document.fonts?.ready?.then(() => requestAnimationFrame(fitInstructorRows));
-  }
-}
-
 
 // ── U4-19 phases 4-5: URL <-> timetable state ─────────────────────────────────────────────
 // The URL carries day + the filter set when it differs from the SAVED defaults. Filters that
@@ -2301,7 +2259,7 @@ export async function renderTimetableGrid(reason = 'interaction') {
   equalizeDiscTagWidths(ttGrid);
   equalizePrimaryCTAWidths(ttGrid);
   wireTimetableSwipe();
-  scheduleInstructorFit();
+  scheduleCardMarquees(ttGrid);
   recordTimetableTiming('render-dom', domStartedAt, {
     reason,
     eventCount: sortedEvents.length,
@@ -3511,11 +3469,11 @@ function buildMobileClassRow(event, ctx, model) {
           ${favIndicator}
         </div>
         <div class="app-mobile-line2">
-          <span class="app-mobile-class-name">${escapeHtml(strippedClassName)}</span>
-          ${instrName ? `<span class="app-mobile-dot">&middot;</span><span class="app-mobile-instructor app-instructor-hover" ${instructorHoverAttrs(event.instructors?.[0], event.gymId, instrName)}>${escapeHtml(instrName)}</span>` : ''}
+          <span class="app-mobile-class-name">${classNameHtml(strippedClassName)}</span>
         </div>
         <div class="app-mobile-bottom-line">
           <span class="app-mobile-location">${escapeHtml(displayLoc)}</span>
+          ${instrName ? `<span class="app-mobile-dot">&middot;</span><span class="app-mobile-instructor app-instructor-hover" ${instructorHoverAttrs(event.instructors?.[0], event.gymId, instrName)}>${escapeHtml(instrName)}</span>` : ''}
         </div>
         ${teamChip}
       </div>
@@ -4913,7 +4871,6 @@ export async function openBookingModal(c, mode, opts = {}) {
         });
         wireGuestFields(controls, { state, count: guestPlacesFor(selectedQty), cta: controls.querySelector('#btn-save-autobook') })();
 
-        controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
         const removeBtn = controls.querySelector('#btn-remove-autobook');
         if (removeBtn) removeBtn.onclick = asyncHandler(() => twoTapConfirm(removeBtn, COPY.timetable.confirmRemoveAutoBook, () => opts.autoBookEdit.onRemove({ close: closeModal })));
         // Editing an existing Auto-Book: the CTA is a filled primary only while something differs from the
@@ -5196,6 +5153,7 @@ export async function openBookingModal(c, mode, opts = {}) {
         `;
 
         controls.querySelector('[data-au-setup]')?.addEventListener('click', () => openSetupChild());
+        controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
         wireGuestFields(controls, { state, count: guestPlacesFor(selectedQty), cta: controls.querySelector('#btn-submit-quickbook') })();
         controls.querySelector('#btn-submit-quickbook').onclick = asyncHandler(async () => {
           if (state.selectedSlots.length === 0 && state.selectedRows.size === 0) {

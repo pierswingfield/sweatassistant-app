@@ -1,4 +1,4 @@
-// WN-16: a booking card's class name that still overflows its line scrolls
+// WN-16: a booking card's (and, since WN-5 follow-up, a timetable row's) class name that still overflows its line scrolls
 // slowly so the whole name can be read (D9). Rules:
 //  - starts START_DELAY_MS after the list last painted, moves at SPEED px/s,
 //    holds HOLD_MS at the end, returns, rests REST_MS, runs RUNS times, then
@@ -12,6 +12,8 @@
 //    background re-render (reconcileCards keeps the node) does not restart it.
 import { escapeHtml } from './cards';
 
+// My Bookings / Waitlist / Home cards, and the mobile timetable row.
+const NAME_SELECTOR = '.ab-card-class, .app-mobile-class-name';
 export const MARQUEE = { START_DELAY_MS: 3000, SPEED: 30, HOLD_MS: 2000, REST_MS: 1000, RUNS: 2 };
 
 /** Markup for the class name: the inner span is what moves. */
@@ -75,7 +77,7 @@ function start(container, st) {
   if (reducedMotion() || !container.isConnected) return;
   // Drop animations whose card was replaced, and restart this visit's stale ones.
   Array.from(st.anims.keys()).forEach((el) => { if (!el.isConnected || el._mqVisit !== visit) stop(st, el); });
-  const els = Array.from(container.querySelectorAll('.ab-card-class'))
+  const els = Array.from(container.querySelectorAll(NAME_SELECTOR))
     .filter((el) => el._mqVisit !== visit && el.firstElementChild?.classList.contains('ab-card-class-text'));
   // Read pass.
   const measured = els.map((el) => [el, el.clientWidth, el.scrollWidth - el.clientWidth]);

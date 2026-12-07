@@ -2241,17 +2241,6 @@ html, body, * {
 
   #app-helper-container .app-mobile-top-line .ab-disc-tag:has(+ .app-mobile-fav-indicator) { flex-shrink: 1 !important; min-width: 0 !important; overflow: hidden; text-overflow: ellipsis; }
 
-  #app-helper-container .app-mobile-main.instr-below .app-mobile-bottom-line .app-mobile-location {
-    flex: 0 1 auto; overflow: visible !important; text-overflow: clip; white-space: normal;
-    max-width: 100%;
-  }
-
-  #app-helper-container .app-mobile-main.instr-below .app-mobile-bottom-line .app-mobile-instructor {
-    flex: 0 1 auto; min-width: 0; max-width: 100%;
-  }
-
-  #app-helper-container .app-mobile-main.instr-below .app-mobile-bottom-line { flex-wrap: wrap !important; overflow: visible !important; row-gap: 0; }
-
   .home-favourites-strip::-webkit-scrollbar { display: none; }
 
   #app-helper-container #app-panel-home > #app-home-widgets {
@@ -14423,3 +14412,48 @@ button.dibs-sticker { cursor: pointer; }
 .app-booking-controls .app-bk-prompt { min-height: calc(2 * 1.4em); line-height: 1.4; }
 .app-booking-controls .app-bk-prompt strong { color: var(--text-primary); }
 .app-bk-cancel { border: 0; background: none; color: var(--text-secondary); font: 600 14px/1.2 var(--font-sans); cursor: pointer; padding: 8px; }
+
+/* ==========================================================================
+   Timetable mobile polish (WP7 follow-up): full-width class name, chip spacing, bigger clear X.
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Row layout: the action rail floats over the card's right edge (kebab top, CTA bottom) instead of taking a
+     column, so the class name (row 2) runs the full width of the text block. Row 3 (studio, instructor) is
+     CTA-high and leaves room for the CTA; the card is taller, which pushes the CTA down below the name line. */
+  #app-helper-container .app-mobile-class-card { position: relative; }
+  #app-helper-container .app-mobile-class-card .app-mobile-rail {
+    position: absolute; top: 0; right: 0; bottom: 0; justify-content: space-between; pointer-events: none;
+  }
+  #app-helper-container .app-mobile-class-card .app-mobile-rail > * { pointer-events: auto; }
+  #app-helper-container .app-mobile-class-card .app-mobile-seg.ellipsis { flex: 0 0 44px; min-height: 0; height: 44px; }
+  #app-helper-container .app-mobile-class-card .app-mobile-content { padding-right: 12px !important; }
+  #app-helper-container .app-mobile-class-card .app-mobile-top-line { padding-right: 40px; }
+  #app-helper-container .app-mobile-line2 .app-mobile-class-name { flex: 0 1 auto; max-width: 100%; }
+  #app-helper-container .app-mobile-class-card .app-mobile-bottom-line {
+    min-height: 40px; align-items: center;
+    padding-right: calc(var(--timetable-cta-w, 74px) + 12px);
+  }
+  #app-helper-container .app-mobile-bottom-line .app-mobile-instructor {
+    flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary);
+  }
+  /* Marquee (card-marquee.js) on the timetable name, same rules as My Bookings. */
+  .app-mobile-class-name.is-marquee { text-overflow: clip !important; }
+  .app-mobile-class-name.is-marquee > .ab-card-class-text { display: inline-block; will-change: transform; }
+
+  /* Light theme kept the old capsule fill on the chip group (the dark rule was overridden by WP7, this one was
+     not), which with its radius removed read as a square slab behind the chips. */
+  :root[data-theme="light"] #app-filter-rail .fr-filtergroup { background: none; }
+
+  /* Chip content spacing: +2px between a logo and its value, more air after a value before the next logo. */
+  #app-filter-rail .fr-tile-part { gap: 4.5px; }
+  #app-filter-rail .fr-tile-part + .fr-tile-part { margin-left: 7px; }
+  /* Instructor chip, several gyms with no instructor filter: logos overlapped like the gym selector. */
+  #app-filter-rail .fr-tile-stack { display: inline-flex; align-items: center; }
+  #app-filter-rail .fr-tile-stack > .fr-stack-item { position: relative; display: inline-flex; }
+  #app-filter-rail .fr-tile-stack > .fr-stack-item + .fr-stack-item { margin-left: -7px; }
+  #app-filter-rail .fr-tile-stack .fr-gym-dot { box-shadow: 0 0 0 1.5px var(--surface-raised); }
+  #app-filter-rail .fr-all { text-transform: lowercase; }
+
+  /* The clear X: a larger disc and a clearly bigger mark (was a 24px disc with a 10px glyph). */
+  #app-filter-rail .fr-chip-x { width: 26px; height: 26px; font-size: 17px; font-weight: 600; line-height: 1; }
+}

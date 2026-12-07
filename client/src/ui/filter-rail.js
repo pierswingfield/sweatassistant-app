@@ -52,6 +52,21 @@ function avatar(instr) {
   return `<span class="fr-avatar fr-avatar-fallback">${initial}</span>`;
 }
 
+// Instructor chip face: a gym with picks shows its logo and the count. Gyms with no instructor filter
+// (every one of them says "all") share ONE stacked-logo group (same overlap as the gym selector, leftmost
+// on top) followed by a single lowercase "all", placed where the first such gym falls.
+export function instructorTileHtml(byGym) {
+  const allGyms = byGym.filter(g => !g.count);
+  let allDone = false;
+  return byGym.map(({ gymId, count }) => {
+    if (count) return `<span class="fr-tile-part">${gymDot(gymId)}<span class="fr-initials"><b class="fr-num">${count}</b></span></span>`;
+    if (allDone) return '';
+    allDone = true;
+    const stack = allGyms.map((g, i) => `<span class="fr-stack-item" style="z-index:${gymStackZ(allGyms.length, i)}">${gymDot(g.gymId)}</span>`).join('');
+    return `<span class="fr-tile-part"><span class="fr-tile-stack">${stack}</span><span class="fr-initials fr-all">${escapeHtml(COPY.filters.all.toLowerCase())}</span></span>`;
+  }).join('');
+}
+
 // Which sheet section each chip's filter lives in (gym chips carry locations).
 const CHIP_SECTION = { gyms: 'locations', eventTypes: 'workouts', instructors: 'instructors' };
 
@@ -197,8 +212,7 @@ export function renderFilterRail(ctx) {
 
     // U6-15: Several gyms: tile folds into grand total count on scroll (e.g. "8 Instructors" or "8+ Instructors" if any configured gym has no instructor filter).
     if (targetGymIds.length > 1) {
-      const fullTile = summariseInstructorsByGym(state.instructors, targetGymIds).map(({ gymId, count }) =>
-        `<span class="fr-tile-part">${gymDot(gymId)}<span class="fr-initials">${count ? `<b class="fr-num">${count}</b>` : COPY.filters.all}</span></span>`).join('');
+      const fullTile = instructorTileHtml(summariseInstructorsByGym(state.instructors, targetGymIds));
       const compactTile = `<span class="fr-tile-compact" aria-hidden="true">${compactInstructorsLabel(state, targetGymIds)}</span>`;
       const tile = `<span class="fr-tile-full">${fullTile}</span>${compactTile}`;
       groupParts.push(chip(chipBodyHtml(icon('user', 13), tile), 'instructors', COPY.filters.instructorFilterChip, 'has-compact'));

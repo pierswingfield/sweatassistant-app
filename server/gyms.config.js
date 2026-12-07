@@ -31,8 +31,8 @@ const GYMS = {
     // instead of the live API; the dev login also seeds every enabled gym that
     // declares one. Core code never names a dev email: it asks the config / adapter.
     devMock: { email: 'dev@psycle.com' },
-    // Psycle publishes the concept in capitals ("MOVEMENT & WELLNESS"); show it in sentence case everywhere.
-    classNameRules: [{ match: '^movement\\s*&\\s*wellness$', discipline: 'Movement & wellness' }],
+    // Psycle publishes the concept as "MOVEMENT & WELLNESS"; show it as "Wellness" everywhere.
+    classNameRules: [{ match: '^movement\\s*&\\s*wellness$', discipline: 'Wellness' }],
     websiteUrl: 'https://psyclelondon.com/',
     // The gym's own public page for one class ({id} = the provider event id), for
     // the debug modal's "Open native booking page". Per gym because the path is
@@ -259,8 +259,13 @@ const GYMS = {
       frontStudios: { ids: ['6482'], side: 'top' },
     },
     // JAB publishes "Advanced Fundamentals" and "Beginners Fundamentals" as separate class types. One filter
-    // and chip label ("Fundamentals"); the class name on the card is left unchanged (rule sets no `name`).
-    classNameRules: [{ match: '\\bfundamentals\\b', discipline: 'Fundamentals' }],
+    // and chip label ("Fundamentals"). The two levels are shortened to "Beginner" / "Advanced" because the chip already
+    // says "Fundamentals"; any other Fundamentals class keeps its own name.
+    classNameRules: [
+      { match: '^beginners?\\s+fundamentals$', discipline: 'Fundamentals', name: 'Beginner' },
+      { match: '^advanced\\s+fundamentals$', discipline: 'Fundamentals', name: 'Advanced' },
+      { match: '\\bfundamentals\\b', discipline: 'Fundamentals' },
+    ],
     // MarianaTek publishes a per-class release instant (`booking_start_datetime`),
     // already resolved server-side for the viewing account — MT supports both
     // interval (weekly) and rolling window configs and just tells us the answer.

@@ -237,9 +237,9 @@ export const COPY = Object.freeze({
     ride: 'Ride', barre: 'Barre', reformer: 'Reformer', pilates: 'Pilates', lagree: 'Lagree', recovery: 'Recovery', infrared: 'Infrared',
     yoga: 'Yoga', boxing: 'Boxing', fundamentals: 'Fundamentals', train: 'Train', conditioning: 'Conditioning', strength: 'Strength',
     workshop: 'Workshop', bootcamp: 'Bootcamp', personalTraining: 'PT',
-    movementWellness: 'Movement & wellness', atHome: 'At Home', base: 'Base', endurance: 'Endurance', speed: 'Speed',
+    movementWellness: 'Wellness', reset: 'Reset', atHome: 'At Home', base: 'Base', endurance: 'Endurance', speed: 'Speed',
   }),
-  common: Object.freeze({ gymNameJoiner: ' and ', classFallback: 'Class', ineligibleAtGym: 'Not eligible to book at this gym' }),
+  common: Object.freeze({ cancel: 'Cancel', gymNameJoiner: ' and ', classFallback: 'Class', ineligibleAtGym: 'Not eligible to book at this gym' }),
   notifications: Object.freeze({
     requiresInstall: 'Requires Install',
     iosInstallHelp: 'Add this app to your Home Screen to enable push notifications on iOS. Tap the Share button, then "Add to Home Screen".',

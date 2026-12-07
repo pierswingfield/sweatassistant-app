@@ -11146,6 +11146,9 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
     background: var(--surface-inset); border-top: 1px solid var(--border);
   }
   .app-bk-footer > .app-btn { width: 100%; min-height: 48px; }
+  /* Text-only Cancel under the primary action: no outline, no fill; closes the page like the header Back. */
+  .app-bk-footer .app-bk-cancel { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 0; background: none; color: var(--text-secondary); font: 600 14px/1.2 var(--font-sans); cursor: pointer; }
+  .app-bk-footer .app-bk-cancel:active { color: var(--text); }
   .app-modal.app-page .app-bk-footer .app-spotmap-actions { position: static; margin: 0; padding: 0; background: transparent; box-shadow: none; }
   #app-booking-modal .app-bk-footer #app-edit-controls { position: static !important; margin: 0 !important; padding: 0 !important; background: transparent; box-shadow: none; }
   .app-bk-footer :is(.app-booking-controls, .app-inset-card, .bk-editor-panel) { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
@@ -13930,7 +13933,8 @@ html { -webkit-tap-highlight-color: transparent; }
 .dibs-sticker-tray { flex: 1; min-width: 0; flex-wrap: wrap; }
 .dibs-sticker { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; gap: 2px; border: 0; padding: 4px; border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; }
 button.dibs-sticker { cursor: pointer; }
-.dibs-sticker-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Never truncated: one line when it fits, otherwise it wraps (balanced) onto a second line. */
+.dibs-sticker-name { display: block; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
 .dibs-sticker-img { display: block; width: 64px; height: 64px; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .dibs-sticker-sender { position: absolute; display: inline-flex; top: -5px; right: -4px; }
 .dibs-sticker-picker { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 180ms ease, opacity 180ms ease; }
@@ -14014,7 +14018,12 @@ button.dibs-sticker { cursor: pointer; }
 /* Once-per-day: a small green tick confirms a send for 2s (team-pokes.js POKE_CONFIRM_MS), then the
    button is hidden outright until the next day. The tick is 20px, centred by the disc's place-items. */
 #app-helper-container [data-poke][hidden] { display: none; }
-#app-helper-container [data-poke] > svg { width: 32px; height: 32px; flex: none; }
+/* The droplet art has ~15% empty margin in its viewBox, so it is drawn at 34px (optically ~29px). */
+.dibs-poke-droplet {
+  display: block; width: 34px; height: 34px; flex: none; background: currentColor;
+  mask: url('./ui/droplet_react_v2.svg') center / contain no-repeat;
+}
+#app-helper-container [data-poke] > svg { width: 20px; height: 20px; flex: none; }
 #app-helper-container [data-poke].is-sent {
   color: var(--success); opacity: 1;
   background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));
@@ -14413,3 +14422,4 @@ button.dibs-sticker { cursor: pointer; }
 /* Regular booking flow: the bar prompt swaps between an instruction and the selected spots; reserve two lines so the bar never jumps. */
 .app-booking-controls .app-bk-prompt { min-height: calc(2 * 1.4em); line-height: 1.4; }
 .app-booking-controls .app-bk-prompt strong { color: var(--text-primary); }
+.app-bk-cancel { border: 0; background: none; color: var(--text-secondary); font: 600 14px/1.2 var(--font-sans); cursor: pointer; padding: 8px; }

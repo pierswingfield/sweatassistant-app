@@ -145,9 +145,12 @@ describe('JAB discipline glyphs and Fundamentals (WN-24)', () => {
 
 describe('concept aliases and glyphs', () => {
   it('Movement & Wellness shows in sentence case with the leaf glyph, in any casing', () => {
-    for (const raw of ['MOVEMENT & WELLNESS', 'Movement & Wellness', 'Movement & wellness']) {
-      expect(getDiscipline(raw)).toEqual({ key: 'yoga', label: 'Movement & wellness', icon: 'wellness' });
+    for (const raw of ['MOVEMENT & WELLNESS', 'Movement & Wellness', 'Movement & wellness', 'Wellness']) {
+      expect(getDiscipline(raw)).toEqual({ key: 'yoga', label: 'Wellness', icon: 'wellness' });
     }
+  });
+  it('JAB RESET reuses the yoga glyph', () => {
+    for (const raw of ['RESET', 'Reset']) expect(getDiscipline(raw)).toEqual({ key: 'yoga', label: 'Reset', icon: 'yoga' });
   });
   it('At Home, Barre, Base, Endurance and Speed each get their own glyph and label', () => {
     expect(getDiscipline('At Home')).toEqual({ key: 'other', label: 'At Home', icon: 'home' });

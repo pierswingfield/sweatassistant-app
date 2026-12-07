@@ -6,9 +6,8 @@ import { attendeeAvatarHtml, switchHtml } from './teams-ui.js';
 
 import { showToast } from '../main.js';
 
-// Outline smiling drop with a circled plus, 1.8 stroke like the app's other line icons (teams-pitch, workout-log).
-// The mask cuts the drop's outline where the plus circle overlaps it.
-const pokeIcon = '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><mask id="poke-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><circle cx="18.5" cy="18.5" r="5.8" fill="#000" stroke="none"/></mask><g mask="url(#poke-cut)"><path d="M11 2.8C8 6.2 4.3 9.8 4.3 14a6.7 6.7 0 0 0 13.4 0C17.7 9.8 14 6.2 11 2.8Z"/><path d="M8.2 14.4q2.8 2.6 5.6 0"/><path d="M8.9 11.6v.1M13.1 11.6v.1"/></g><circle cx="18.5" cy="18.5" r="4"/><path d="M18.5 16.6v3.8M16.6 18.5h3.8"/></svg>';
+// The original filled smiling drop with a circled plus (droplet_react_v2.svg, drawn as a CSS mask in styles.css).
+const pokeIcon = '<span class="dibs-poke-droplet" aria-hidden="true"></span>';
 // The tick's path spans x 5-19, y 7-17, so it centres on the 24-unit box; drawn at 20px in the 48px disc.
 const sentIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
 export const POKE_CONFIRM_MS = 2000; // the green tick confirms a send this long, then the button hides until the next day

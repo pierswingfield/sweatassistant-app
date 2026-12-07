@@ -97,7 +97,9 @@ export function getDiscipline(name = '') {
   const D = (key, label) => ({ key, label, icon: SVG_PATHS[key] ? key : 'other' });
   // Display aliases for concepts a gym publishes in its own casing (Psycle's "MOVEMENT & WELLNESS"): one sentence-case
   // label for chip, card and filter, with its own glyph. Anchored to the whole discipline so a class NAME never trips them.
-  if (/^movement\s*(&|and)\s*wellness$/.test(s)) return { key: 'yoga', label: COPY.disciplines.movementWellness, icon: 'wellness' };
+  if (/^(movement\s*(&|and)\s*)?wellness$/.test(s)) return { key: 'yoga', label: COPY.disciplines.movementWellness, icon: 'wellness' };
+  // JAB's RESET (a recovery-style mobility class) borrows the yoga glyph and colour; its own label.
+  if (/^reset\b/.test(s)) return { key: 'yoga', label: COPY.disciplines.reset, icon: 'yoga' };
   if (/^at[\s-]home$/.test(s)) return { key: 'other', label: COPY.disciplines.atHome, icon: 'home' };
   // Homerun's three concepts (Base arrives from its classNameRules; Speed and Endurance are published as is).
   if (/^base$/.test(s)) return { key: 'strength', label: COPY.disciplines.base, icon: 'strength' };

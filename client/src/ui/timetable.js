@@ -4883,6 +4883,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             })()}
             <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--feat-autoupgrade);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
             ${opts.autoBookEdit?.onRemove ? `<button type="button" class="app-btn" id="btn-remove-autobook" style="width:100%;background:transparent;border:1px solid var(--danger);color:var(--danger);">${COPY.timetable.removeAutoBook}</button>` : ''}
+            <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
             <div class="app-ab-release" style="font-size:12px;text-align:center;color:${isLive ? 'var(--success)' : 'var(--text-tertiary)'};">
               ${isLive ? COPY.timetable.bookingWindowIsOpen : !releaseStr ? COPY.autoBook.releaseUnknown : `${formatCopyText(COPY.timetable.bookingOpens, { date: `<span class="u-text-2">${escapeHtml(releaseStr)}</span>` })}`}
             </div>
@@ -4890,6 +4891,7 @@ export async function openBookingModal(c, mode, opts = {}) {
         `;
 
         controls.querySelector('[data-au-setup]')?.addEventListener('click', () => openSetupChild());
+        controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
         const qtySelector = controls.querySelector('#autobook-qty');
         if (qtySelector) qtySelector.onchange = () => {
           Object.assign(state, applyCountChange(state, parseInt(qtySelector.value) || 1));
@@ -4911,6 +4913,7 @@ export async function openBookingModal(c, mode, opts = {}) {
         });
         wireGuestFields(controls, { state, count: guestPlacesFor(selectedQty), cta: controls.querySelector('#btn-save-autobook') })();
 
+        controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
         const removeBtn = controls.querySelector('#btn-remove-autobook');
         if (removeBtn) removeBtn.onclick = asyncHandler(() => twoTapConfirm(removeBtn, COPY.timetable.confirmRemoveAutoBook, () => opts.autoBookEdit.onRemove({ close: closeModal })));
         // Editing an existing Auto-Book: the CTA is a filled primary only while something differs from the
@@ -5019,10 +5022,12 @@ export async function openBookingModal(c, mode, opts = {}) {
             <div style="display:flex;gap:8px;">
               <button class="app-btn" id="btn-book-simple" style="flex:1;background:var(--accent-fill);color:var(--on-accent-fill);" ${!isDataLoaded || !hasEnoughCredits ? 'disabled' : ''}>${formatCopyText(COPY.timetable.bookSelectedPlain, { noun: nounCap })}</button>
             </div>
+            <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
           </div>
         `;
 
         controls.querySelector('[data-au-setup]')?.addEventListener('click', () => openSimpleSetup());
+        controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
         const configLink = controls.querySelector('#simplebook-configure-link');
         if (configLink) {
           configLink.onclick = (e) => {
@@ -5186,6 +5191,7 @@ export async function openBookingModal(c, mode, opts = {}) {
                 </label>${groupUpgradeNote(selectedQty, c.gymId)}`;
             })()}
             <button class="app-btn" id="btn-submit-quickbook" style="width:100%;background:var(--accent-fill);color:var(--on-accent-fill);">${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.quickBook}</button>
+            <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
           </div>
         `;
 

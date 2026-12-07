@@ -25,7 +25,8 @@ import { COPY, formatCopyText, appCopy } from '../copy.js';
 import { setupGuideHtml } from './setup-guide.js';
 import { escapeHtml, gymLogoBanner } from './cards';
 import { runButton, pressAndAdvance, okResult, failResult, cancelResult } from './async-button.js';
-import { enableAutoUpgradeForGyms, gymsWithPreferredSlots, gymsWithAutoUpgradeOn, getPostLoginDestination as choosePostLoginDestination, detectInstallContext, shouldOfferInstall, hasSavedAccountName } from './onboarding-routing.js';
+import { enableAutoUpgradeForGyms, gymsWithPreferredSlots, gymsWithAutoUpgradeOn, getPostLoginDestination as choosePostLoginDestination, hasSavedAccountName } from './onboarding-routing.js';
+import { detectInstallContext, applyInstallOverride, installGateApplies, readInstallOverride, INSTALL_OVERRIDE_KEY, dailyInstallPromptDue, localDayKey } from './install-gate.js';
 import { cleanNameField, onboardingNameSuggestion } from './name-capture.js';
 import { startGymLogoDiscovery, setGymLogoDiscoveryVisible } from './gym-logo-strip.js';
 
@@ -35,7 +36,9 @@ const STEP_KEY = 'appOnboardingStep';
 // v4: focused, resumable flow with one optional setup roll-up.
 const ONBOARDING_VERSION = '4';
 
-const STEPS = ['intro', 'install', 'authchoice', 'login', 'gyms', 'name', 'features'];
+// Install comes after the account (WN-22): logging in to an existing account in a mobile browser is allowed,
+// while a new account cannot continue to gym setup until the app is installed.
+const STEPS = ['intro', 'login', 'install', 'gyms', 'name', 'features'];
 
 // --- platform / capability detection (mirrors main.js:279) ---
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -51,13 +54,12 @@ let justAuthenticated = false;
 let skipSetupAfterLogin = false;
 let resumeStepAfterLogin = null;
 let newSignupAfterLogin = false;
-let teamFirstFlow = false;
 
 // ---- presentation state (animation direction + progress capsule); no effect on step logic ----
 // `enter` says whether the next show() is a NEW step (play the entrance) or a re-render of the same one.
 const enter = { pending: false, dir: 'fwd' };
-// Progress phases: Welcome, Install (only if offered), Account (authchoice + login), Gyms, Name, Setup.
-const PHASE_OF = { intro: 'intro', install: 'install', authchoice: 'account', login: 'account', gyms: 'gyms', name: 'name', features: 'features' };
+// Progress phases: Welcome, Account, Install (only in a gated mobile browser), Gyms, Name, Setup.
+const PHASE_OF = { intro: 'intro', install: 'install', login: 'account', gyms: 'gyms', name: 'name', features: 'features' };
 let phases = ['intro', 'gyms', 'name', 'features'];
 let lastProgress = 0;
 let currentStep = 'intro';
@@ -69,10 +71,10 @@ function focusStepTitle() {
   requestAnimationFrame(() => container()?.querySelector('.app-onb-title')?.focus({ preventScroll: true }));
 }
 
-function planPhases(optionalOnly, teamFirst) {
-  phases = (teamFirst ? ['intro', 'account', 'install', 'gyms', 'name', 'features'] : ['intro', 'install', 'account', 'gyms', 'name', 'features']).filter((ph) => {
+function planPhases(optionalOnly) {
+  phases = ['intro', 'account', 'install', 'gyms', 'name', 'features'].filter((ph) => {
     if (optionalOnly) return ph === 'features'; // the post-login "finish setup" roll-up is one screen
-    if (ph === 'install') return installOffered();
+    if (ph === 'install') return installRequired();
     if (ph === 'account') return !isLoggedIn();
     return true;
   });
@@ -168,15 +170,14 @@ async function runFrom(startIndex, optionalOnly = false) {
   // look identical to those opened from the main app.
   document.body.id = 'app-helper-container';
   try {
-    const teamFirst = !!pendingTeamInvite() && !isLoggedIn();
-    teamFirstFlow = teamFirst;
-    const steps = teamFirst ? ['intro', 'authchoice', 'login', 'install', 'gyms', 'name', 'features'] : STEPS;
-    let i = steps.indexOf(STEPS[startIndex]);
-    planPhases(optionalOnly, teamFirst);
+    const steps = STEPS;
+    let i = startIndex;
+    planPhases(optionalOnly);
     lastProgress = 0;
     enter.dir = 'fwd';
     while (i < steps.length) {
-      const step = steps[i];
+      // A resume that jumps straight to gym setup still meets the required install first (WN-22).
+      const step = steps[i] === 'gyms' && installRequired() ? 'install' : steps[i];
       localStorage.setItem(onboardingKey(STEP_KEY), step);
       const accountId = localStorage.getItem('appUserId');
       if (['gyms', 'name', 'features'].includes(step) && isTeamInviteSignup(accountId) && pendingTeamInvite()) {
@@ -193,7 +194,7 @@ async function runFrom(startIndex, optionalOnly = false) {
       if (step === 'login' && justAuthenticated) {
         justAuthenticated = false;
         if (['gyms', 'name', 'features'].includes(resumeStepAfterLogin)) {
-          i = steps.indexOf(teamFirst && newSignupAfterLogin && resumeStepAfterLogin === 'gyms' ? 'install' : resumeStepAfterLogin);
+          i = steps.indexOf(resumeStepAfterLogin === 'gyms' ? 'install' : resumeStepAfterLogin);
           continue;
         }
         if (skipSetupAfterLogin) {
@@ -344,7 +345,6 @@ function stepIntro() {
     const slides = getSlides();
     const c = show();
     const O = COPY.onboarding;
-    introContinuesToInstall = !isLoggedIn() && !pendingTeamInvite() && installOffered();
     const perks = [
       { icon: 'autobook', title: O.perkAutoBookTitle, text: O.perkAutoBookText },
       { icon: 'autoupgrade', title: O.perkAutoUpgradeTitle, text: O.perkAutoUpgradeText },
@@ -382,7 +382,7 @@ function stepIntro() {
         </div>
           ${slides.length > 1 ? `<div class="app-onb-dots">${slides.map((_, i) => `<button class="app-onb-dot${i === 0 ? ' is-active' : ''}" type="button" aria-label="${COPY.onboarding.slideLabel.replace('{number}', i + 1)}"></button>`).join('')}</div>` : ''}
         <div class="app-onb-footer">
-          ${isLoggedIn() ? `<button class="app-btn-primary app-onb-auth" type="button" data-auth-mode="continue">${COPY.onboarding.continueSetup}</button>` : introContinuesToInstall ? `<button class="app-btn-primary app-onb-auth" type="button" data-auth-mode="login">${COPY.onboarding.continue}</button>` : `<button class="app-btn-primary app-onb-auth" type="button" data-auth-mode="login">${COPY.onboarding.logInButton}</button><button class="app-btn-secondary app-onb-auth" type="button" data-auth-mode="signup">${COPY.onboarding.createAccountButton}</button>`}
+          ${isLoggedIn() ? `<button class="app-btn-primary app-onb-auth" type="button" data-auth-mode="continue">${COPY.onboarding.continueSetup}</button>` : `<button class="app-btn-primary app-onb-auth" type="button" data-auth-mode="login">${COPY.onboarding.logInButton}</button><button class="app-btn-secondary app-onb-auth" type="button" data-auth-mode="signup">${COPY.onboarding.createAccountButton}</button>`}
         </div>
       </div>`;
 
@@ -423,33 +423,39 @@ function stepIntro() {
   });
 }
 
-// ---- STEP: install to home screen ----
-// Mobile browser tabs only (never an installed app), at most once per browser session, with a skip.
-// Install step: shown on EVERY flow entry in a mobile browser tab until BOTH the user has chosen "Continue in
-// browser" (pending, session-scoped) AND has logged in (which promotes it to the persistent dismissed flag).
-// Merely showing the step sets nothing.
-const INSTALL_PENDING_KEY = 'appInstallPending';
-const INSTALL_DISMISSED_KEY = 'appInstallDismissed';
-const installContext = () => detectInstallContext({
+// ---- STEP: install to home screen (WN-22, D11) ----
+// Decisions live in install-gate.js. In a gated mobile browser tab the onboarding step has no way past it
+// (a new account cannot continue in the browser); an existing account sees the same screen, dismissable, at
+// most once a local day (`appInstallPromptDay`). Installed apps, desktop and exempt paths are never gated.
+const INSTALL_PROMPT_DAY_KEY = 'appInstallPromptDay';
+let cachedOverride = null;
+let cachedSearch = null;
+function installOverride() {
+  if (cachedOverride && cachedSearch === location.search) return cachedOverride;
+  let stored = null;
+  try { stored = localStorage.getItem(INSTALL_OVERRIDE_KEY); } catch (_) {}
+  const { override, store } = readInstallOverride({ search: location.search, stored });
+  try {
+    if (store === '') localStorage.removeItem(INSTALL_OVERRIDE_KEY);
+    else if (store) localStorage.setItem(INSTALL_OVERRIDE_KEY, store);
+  } catch (_) {}
+  cachedOverride = override;
+  cachedSearch = location.search;
+  return override;
+}
+const installContext = () => applyInstallOverride(detectInstallContext({
   userAgent: navigator.userAgent,
   standalone: window.navigator.standalone === true,
   displayStandalone: window.matchMedia('(display-mode: standalone)').matches,
   maxTouchPoints: navigator.maxTouchPoints || 0,
   viewportWidth: window.innerWidth,
-});
-const installDismissed = () => { try { return localStorage.getItem(INSTALL_DISMISSED_KEY) === '1'; } catch (_) { return false; } };
-const markInstallPending = () => { try { sessionStorage.setItem(INSTALL_PENDING_KEY, '1'); } catch (_) {} };
-/** Called on every successful login/account creation: a pending "Continue in browser" becomes permanent. */
-export function promoteInstallDismissal() {
-  try {
-    if (sessionStorage.getItem(INSTALL_PENDING_KEY) === '1') localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
-  } catch (_) {}
+}), installOverride());
+/** Is this page load in a gated mobile browser tab? Synchronous, so it decides before anything paints. */
+export function installRequired() {
+  return installGateApplies({ ctx: installContext(), pathname: location.pathname, override: installOverride() });
 }
-const installOffered = () => shouldOfferInstall(installContext(), installDismissed());
-// Mobile-browser first screen shows a single Continue (next screen is the install step, not login).
-let introContinuesToInstall = false;
 // Which steps apply right now (used to skip them when walking Back).
-const stepApplies = (step) => (step === 'install' ? installOffered() : step === 'authchoice' ? introContinuesToInstall : true);
+const stepApplies = (step) => (step === 'install' ? installRequired() : step === 'login' ? !isLoggedIn() : true);
 
 // Inline glyphs for the numbered steps (currentColor, so they follow the theme tokens).
 const INSTALL_ICON = {
@@ -466,99 +472,122 @@ const INSTALL_ICON = {
 function installStepsHtml(platform) {
   const O = COPY.onboarding;
   const s = (icon, html) => `<li class="app-install-step"><span class="app-install-ico" aria-hidden="true">${INSTALL_ICON[icon]}</span><span class="app-install-txt">${html}</span></li>`;
+  const iosSteps = [s('share', O.installStepIosShare), s('addSquare', O.installStepIosAdd), s('check', O.installStepIosConfirm), s('open', appCopy(O.installStepIosOpen))];
   let steps;
-  if (platform === 'ios-safari' || platform === 'ios-other') {
-    steps = [s('share', O.installStepIosShare), s('addSquare', O.installStepIosAdd), s('check', O.installStepIosConfirm), s('open', appCopy(O.installStepIosOpen))];
-  } else if (platform === 'android-chrome') {
+  if (platform === 'ios-safari' || platform === 'ios-other') steps = iosSteps;
+  else if (platform === 'ios-inapp') steps = [s('kebab', O.installStepInAppIos), ...iosSteps];
+  else if (platform === 'android-chrome') {
     steps = [s('kebab', O.installStepAndroidMenu), s('install', O.installStepAndroidInstall), s('check', O.installStepAndroidConfirm)];
   } else if (platform === 'android-samsung') {
     steps = [s('menu', O.installStepSamsungMenu), s('addSquare', O.installStepSamsungAdd), s('check', O.installStepIosConfirm)];
+  } else if (platform === 'android-inapp') {
+    steps = [s('kebab', O.installStepInAppAndroid), s('kebab', O.installStepAndroidMenu), s('install', O.installStepAndroidInstall)];
   } else {
     steps = [s('kebab', O.installStepGenericMenu), s('addSquare', O.installStepGenericAdd)];
   }
-  const note = platform === 'ios-other' ? `<p class="app-install-note">${O.installIosOtherNote}</p>` : '';
+  const note = platform === 'ios-other' ? `<p class="app-install-note">${O.installIosOtherNote}</p>`
+    : platform === 'ios-inapp' || platform === 'android-inapp' ? `<p class="app-install-note">${appCopy(O.installInAppNote)}</p>` : '';
   return `${note}<ol class="app-install-steps">${steps.join('')}</ol>`;
 }
 
-function stepInstall() {
+/**
+ * The install screen. `dismissable` (the existing-account daily prompt) adds "Not now"; otherwise there is
+ * no way forward in the browser (only `onBack`, when the caller has somewhere to go back to).
+ */
+function stepInstall({ dismissable = false, onBack = null } = {}) {
   return new Promise((resolve) => {
-    // Back only exists inside the onboarding flow (the pre-login offer has nothing before it).
-    const onBack = active && !(teamFirstFlow && isLoggedIn()) ? () => resolve('back') : null;
+    if (!installRequired()) return resolve();
     const ctx = installContext();
-    if (!shouldOfferInstall(ctx, installDismissed())) return resolve();
-
-    const promptEvent = consumeInstallPrompt();
+    const O = COPY.onboarding;
     const ios = ctx.platform.startsWith('ios');
-    const lead = appCopy(ios ? COPY.onboarding.installForHomeScreen : COPY.onboarding.installForExperience);
+    // iOS never fires beforeinstallprompt; a captured one (desktop QA with an iOS platform override) is left alone.
+    const promptEvent = ios ? null : consumeInstallPrompt();
+    const lead = appCopy(dismissable ? (ios ? O.installForHomeScreen : O.installForExperience) : O.installRequiredLead);
     // Android Chrome: a native one-tap Install when the browser handed us the prompt; steps otherwise.
-    const body = `<p class="app-onb-lead">${lead}</p>${promptEvent ? '' : installStepsHtml(ctx.platform)}`;
+    const body = `<p class="app-onb-lead">${lead}</p><div class="app-install-done" hidden><p class="app-onb-lead">${appCopy(O.installDoneOpenApp)}</p></div><div class="app-install-manual"${promptEvent ? ' hidden' : ''}>${installStepsHtml(ctx.platform)}</div>`;
     const primary = promptEvent
-      ? `<button class="app-btn-primary app-onb-install" type="button"><span>${COPY.onboarding.installButton}</span></button>` : '';
+      ? `<button class="app-btn-primary app-onb-install" type="button"><span>${O.installButton}</span></button>` : '';
+    const dismiss = dismissable ? `<button class="app-btn-mini app-onb-skip-inline" type="button">${O.installNotNow}</button>` : '';
 
     const sheet = renderSheet({
-      eyebrow: COPY.onboarding.installEyebrow,
-      title: appCopy(COPY.onboarding.installTitle),
+      title: appCopy(O.installTitle),
       body,
-      footer: `${primary}<button class="app-btn-mini app-onb-skip-inline" type="button">${COPY.onboarding.continueInBrowser}</button>`,
-      onBack,
-      hero: ICON.phone,
+      footer: `${primary}${dismiss}`,
+      onBack: onBack ? () => onBack(resolve) : null,
     });
+    sheet.closest('#app-onboarding-container')?.setAttribute('data-install-gate', dismissable ? 'prompt' : 'required');
 
-    sheet.querySelector('.app-onb-skip-inline').addEventListener('click', (e) => pressAndAdvance(e.currentTarget, () => { markInstallPending(); if (teamFirstFlow && isLoggedIn()) promoteInstallDismissal(); resolve(); }));
+    sheet.querySelector('.app-onb-skip-inline')?.addEventListener('click', (e) => pressAndAdvance(e.currentTarget, () => resolve()));
     const installBtn = sheet.querySelector('.app-onb-install');
     if (installBtn && promptEvent) {
-      // Pressed and pending while the browser's own install sheet is up, then on to the next step.
+      // The browser's own install sheet; once accepted, point at the installed app (a required gate stays put).
       installBtn.addEventListener('click', () => pressAndAdvance(installBtn, async () => {
+        let outcome = 'dismissed';
         try {
           promptEvent.prompt();
-          await promptEvent.userChoice;
+          outcome = (await promptEvent.userChoice)?.outcome || outcome;
         } catch (_) {}
-        resolve();
+        // The prompt is single-use: either way the button goes; declined falls back to the manual steps.
+        installBtn.hidden = true;
+        if (outcome === 'accepted') {
+          sheet.querySelector('.app-install-done').hidden = false;
+          if (dismissable) resolve();
+        } else sheet.querySelector('.app-install-manual').hidden = false;
       }, { showDelayMs: 0 }));
     }
   });
 }
 
 /**
- * Standalone entry for EXISTING users who are logged out (login screen) on a mobile browser: shows the
- * install step once per session without starting onboarding, then hands back to the caller (showLogin).
+ * Existing accounts in a gated mobile browser tab: the install screen, dismissable, at most once a local
+ * day. Awaited before the app shell paints (initApp) and before the login screen, so nothing flashes.
  */
-export async function offerInstallBeforeLogin() {
-  if (active || pendingTeamInvite() || !installOffered()) return;
+export async function maybeShowDailyInstallPrompt() {
+  if (active || !installRequired()) return;
+  let last = null;
+  try { last = localStorage.getItem(INSTALL_PROMPT_DAY_KEY); } catch (_) {}
+  if (!dailyInstallPromptDue(last)) return;
+  try { localStorage.setItem(INSTALL_PROMPT_DAY_KEY, localDayKey()); } catch (_) {}
   document.body.id = 'app-helper-container';
-  await stepInstall();
+  currentStep = 'install';
+  focusedStep = '';
+  await stepInstall({ dismissable: true });
   const c = container();
-  if (c) { c.style.display = 'none'; c.innerHTML = ''; }
-}
-
-// ---- STEP: log in / create account choice (only after the install step, when the intro showed Continue) ----
-function stepAuthChoice() {
-  return new Promise((resolve) => {
-    if (isLoggedIn() || !introContinuesToInstall) return resolve();
-    const O = COPY.onboarding;
-    const sheet = renderSheet({
-      title: appCopy(O.authChoiceTitle),
-      hero: ICON.user,
-      body: `<p class="app-onb-lead">${appCopy(O.authChoiceLead)}</p>`,
-      footer: `<button class="app-btn-primary app-onb-auth" type="button" data-auth-mode="login">${O.logInButton}</button><button class="app-btn-secondary app-onb-auth" type="button" data-auth-mode="signup">${O.createAccountButton}</button>`,
-      onBack: () => resolve('back'),
-    });
-    sheet.querySelectorAll('[data-auth-mode]').forEach((b) => b.addEventListener('click', () => pressAndAdvance(b, () => { requestedAuthMode = b.dataset.authMode; resolve(); })));
-  });
+  if (c) { c.style.display = 'none'; c.innerHTML = ''; c.removeAttribute('data-install-gate'); }
 }
 
 // ---- STEP: login ----
 function stepLogin() {
   return new Promise((resolve) => {
     if (isLoggedIn()) return resolve(); // already authenticated (resume case)
+    // WN-22: a new account cannot be created in a gated mobile browser; it is created in the installed app.
+    if (requestedAuthMode === 'signup' && installRequired()) {
+      currentStep = 'install';
+      stepInstall({ onBack: () => resolve('back') });
+      return;
+    }
 
     const login = document.getElementById('app-login-container');
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'app-onb-back-top';
     back.textContent = COPY.onboarding.back;
+    // WN-22: the login card's own "Create an account" link meets the same required install.
+    const interceptSignup = (e) => {
+      if (!e.target.closest('#app-auth-to-signup') || !installRequired()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      loginResolver = null;
+      back.remove();
+      login.removeEventListener('click', interceptSignup, true);
+      login.style.display = 'none';
+      currentStep = 'install';
+      stepInstall({ onBack: () => resolve('back') });
+    };
+    login.addEventListener('click', interceptSignup, true);
     back.addEventListener('click', () => {
       loginResolver = null;
+      login.removeEventListener('click', interceptSignup, true);
       back.remove();
       login.style.display = 'none';
       show();
@@ -571,6 +600,7 @@ function stepLogin() {
     // main.js onLoginSuccess() calls advanceAfterLogin() → resolves this promise.
     loginResolver = () => {
       back.remove();
+      login.removeEventListener('click', interceptSignup, true);
       // Kick off background cache warm so the app feels instant at finish.
       warmCaches();
       resolve();
@@ -1185,7 +1215,6 @@ function stepFeatures() {
 const STEP_HANDLERS = {
   intro: stepIntro,
   install: stepInstall,
-  authchoice: stepAuthChoice,
   login: stepLogin,
   gyms: stepGyms,
   name: stepName,

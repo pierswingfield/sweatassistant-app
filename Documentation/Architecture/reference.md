@@ -87,7 +87,7 @@ App/
 │   │       ├── status-line.js # Polite aria-live status region for the Auto-Book SSE line (U2-3)
 │   │       ├── spotmap.js     # Shared studio floor-plan editor (reused by bookings/timetable/settings/autobook/upgrade)
 │   │       ├── tooltips.js    # Instructor + occupancy tooltips (hover + touch tap-to-toggle)
-│   │       ├── onboarding.js  # First-run 6-step guided flow (intro → install → login → notifs → calendar → spot maps)
+│   │       ├── onboarding.js  # First-run guided flow (intro → login → install (required in a mobile browser) → gyms → name → setup)
 │   │       ├── pulltorefresh.js # Reusable pull-to-refresh for scroll containers
 │   │       ├── credit-allowance.js # ★ The ONLY credit arithmetic — Infinity when unmetered
 │   │       ├── credit-allowance.test.js
@@ -364,7 +364,7 @@ GET    /t/:token                    # (production) SPA shell with GENERIC Open G
 | **SSE Live Status** | ✅ Functional | Real-time auto-book execution updates via Server-Sent Events |
 | **Booking Cache Sync** | ✅ Functional | T-B: server refreshes every account's bookings + waitlists for every enabled gym in the background (see Architecture Constraints); the client may also push what it fetched |
 | **Calendar Feed** | ✅ Functional | Per-**account** .ics feed spanning every linked gym (webcal/Google), token auth, built from the background booking sync, VALARM, Europe/London VTIMEZONE |
-| **First-run Onboarding** | ✅ Functional | 6-step guided flow (intro → install → login → notifs → calendar → spot maps) |
+| **First-run Onboarding** | ✅ Functional | guided flow (intro → login → install (required in a mobile browser) → gyms → name → setup) |
 | **Offline Support** | ✅ Functional | SW network-first shell + cache-first assets, offline banner, button disabling |
 | **Pull-to-refresh** | ✅ Functional | Reusable pull-to-refresh on scroll containers (timetable, bookings, auto-book) |
 | **Theme Toggle** | ✅ Functional | Auto/Light/Dark segmented control, persisted to localStorage |

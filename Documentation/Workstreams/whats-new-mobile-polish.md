@@ -398,6 +398,8 @@ Acceptance:
 - Unit tests cover every `detectInstallContext` branch.
 Depends on: D11. Model: **opus** (conversion-critical flow, iOS storage edge cases).
 
+Status 2026-12-07: done on the branch. Pure decisions in `ui/install-gate.js` (detection, exempt paths, QA override, once a day; `install-gate.test.js`); flow tests in `onboarding-team-install.test.js` and `onboarding-install-prompt.test.js`; rules and override in [client.md](../Architecture/client.md). Install now follows the account step: Create account (intro or the login card's link) meets the required install with only Back; logging in to an existing account is allowed and is followed by the dismissable daily page. The old "Continue in browser" skip, its session/persistent flags and the authchoice step are gone. Browser-verified at 500px (Chrome's minimum; UA emulation not available, so platform and standalone were simulated with the override): required gate on Create account (both entry points), daily page after login with no app behind it, Not now, not again on reload, back on a later day, standalone and desktop ungated, `/reset-password` ungated even with force. Not browser-verified: the logged-in new-account gate before gyms (unit-tested), a real phone, Android's native prompt accept path, and the iOS Simulator acceptance (installed app restoring sign-in and a pending invite: sign-in is not restored, the member logs in again; the invite uses the existing Team install manifest).
+
 ### Order and dependencies
 
 ```

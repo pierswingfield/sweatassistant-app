@@ -15,7 +15,7 @@ import { setCacheKeyPrefix, clearApiCache, invalidateApiCache } from './cache.js
 import { appConfig, initConfig } from './config';
 import { coldBootDestination, shouldOpenInviteImmediately } from './ui/onboarding-routing.js';
 import { restoreTeamInvite, pendingTeamInvite, prepareTeamInstall, finishTeamInviteHandoff, markTeamInviteSignup, syncTeamInviteSignup } from './team-invite-intent.js';
-import { shouldShowOnboarding, resumeOnboarding, getPostLoginDestination, isOnboardingActive, advanceAfterLogin, promoteInstallDismissal, offerInstallBeforeLogin } from './ui/onboarding';
+import { shouldShowOnboarding, resumeOnboarding, getPostLoginDestination, isOnboardingActive, advanceAfterLogin, maybeShowDailyInstallPrompt } from './ui/onboarding';
 import { noSept } from './lib';
 import { indexFavourites } from './favourites.js';
 import { canBookAtAll, getIneligibleReason, unmeteredBadgeLabel } from './ui/credit-allowance.js';
@@ -1579,6 +1579,9 @@ export async function refreshUserData(force = false) {
 }
 
 export async function initApp() {
+  // WN-22: an existing account in a mobile browser tab sees the install page (at most once a day) before
+  // the app shell paints, so no app content flashes behind it.
+  await maybeShowDailyInstallPrompt().catch(() => {});
   // U1-15: any booking/cancel/swap/waitlist mutation updates the shared booked
   // state at once and repaints the timetable (idempotent).
   installBookingState(() => { repaintTimetableIfVisible(); import('./ui/bookings.js').then((m) => m.repaintBookingsFromCache()).catch(() => {}); });
@@ -1782,8 +1785,8 @@ async function checkAuth() {
     // install relaunch.
     resumeOnboarding();
   } else {
-    // Existing, logged-out user: on a mobile browser tab offer the install step once, then the login screen.
-    offerInstallBeforeLogin().catch(() => {}).finally(showLogin);
+    // Existing, logged-out user: in a mobile browser tab the daily install page first, then the login screen.
+    maybeShowDailyInstallPrompt().catch(() => {}).finally(showLogin);
   }
 }
 
@@ -1824,7 +1827,6 @@ function showLogin() {
 // Shared post-login routing. During onboarding we hand control back to the flow
 // (which calls initApp() at its finish step); otherwise we boot the app directly.
 async function onLoginSuccess({ newSignup = false } = {}) {
-  promoteInstallDismissal();
   if (newSignup) markTeamInviteSignup(currentUser?.id);
   const accountId = currentUser?.id;
   const loginToken = localStorage.getItem('appLocalToken');

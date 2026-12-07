@@ -98,6 +98,8 @@ IDs are stable; in chat and reports add a few words of gloss.
   `is-sent` state comes from `data.used` on every load, so a reload still shows the tick. Show the
   tick only as the confirmation right after a send; on later loads show the used state differently
   (D3). S.
+  **Revised 2026-12-07:** after a send the 20px green tick shows for 2s (`POKE_CONFIRM_MS`), then
+  the button hides until the next day; a reload never shows the tick (`team-pokes.test.js`).
 - **WN-13 (Teams load failure and caching).** `renderList` and `renderTeamPage` (`ui/teams.js` ~92,
   ~187) call `errorState()`, a `.tm-card.tm-error` with the raw message. On iOS a network failure's
   message is Safari's "Load failed", which is the banner the owner sees. `teams-api.js` is
@@ -133,9 +135,18 @@ IDs are stable; in chat and reports add a few words of gloss.
   of the rail at the card's right edge and make Edit less prominent. Needs a design pass and a
   prototype (D8). M-L.
   **Done 2026-12-07 (WP8).** The toggle is the timetable card's 20px `menu` glyph in
-  `--text-tertiary`, 44px box, `aria-label` unchanged. `hintRailOnce` (cards.js) peeks the first
-  card's rail 12px over the card's right padding (absolute, transform, no reflow) once per install
-  (`appCardRailPeekSeen`); opening any rail first cancels it.
+  `--text-tertiary`, 44px box, `aria-label` unchanged.
+  **Revised 2026-12-07 (owner: "no peek on page load").** The WP8 peek was a 12px strip of the
+  rail's own 5.5%-alpha button tint laid over the card body, so it was near-invisible, and its
+  once-per-install flag (`appCardRailPeekSeen`, now unused) was spent on the first run. Now
+  `ui/card-swipe.js`: My Bookings cards swipe left to reveal the rail (the card's content
+  translates over an opaque, absolutely placed rail; no reflow), axis lock after 8px, touches
+  within 24px of the left edge left to back-swipe, rubber-band past either end, flick-then-position
+  snap, swipe right / tap on the card / tap elsewhere closes, one open card at a time through
+  `wireRailToggle` (`_openRailSwiped`, `is-rail-swiped`). The more glyph stays the keyboard path.
+  Peek: 600ms after the first card is fully on screen, its content slides 24px left and springs
+  back (700ms), once per session (`appCardSwipePeeked`, sessionStorage), never again after the
+  member swipes (`appCardSwipeUsed`), never under reduced motion. Pinned by `card-swipe.test.js`.
 - **WN-18 (free-cancellation message). OWNER-RESOLVED: say nothing when free.** When a cancel is
   free, show NO notification or line about it being free (no toast, no modal line, no "No charge").
   Warnings stay for a penalty and for unknown (`loadCancelInfo` in `ui/bookings.js`, the grouped

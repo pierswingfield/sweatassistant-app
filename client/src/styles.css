@@ -6684,27 +6684,40 @@ html, body, * {
 .ab-rail-toggle:active { opacity: 0.6; }
 .ab-rail-toggle:focus-visible { outline: 2px solid var(--auto); outline-offset: -2px; }
 
-/* D8: the one-time peek (cards.js hintRailOnce). The rail overlays the card's 16px right padding
-   at 12px wide and slides out and back with transform, so the card's content never reflows. */
-.ab-card.is-rail-peek { position: relative; }
-.ab-card.is-rail-peek > .ab-card-rail {
+/* Card swipe (card-swipe.js, My Bookings): in swipe mode the rail sits absolutely at the card's
+   right edge, opaque, and the content (gym rail + main) is translated by --swipe-x over it, so a
+   drag, the peek and a swiped-open card never reflow the card. Past the open end the rail widens
+   with the rubber-band (its buttons stretch) so no gap opens between content and rail. */
+#app-helper-container .ab-card.is-swipe-active { position: relative; }
+#app-helper-container .ab-card.is-swipe-active > :is(.ab-card-gym-rail, .ab-card-main) {
+  position: relative;
+  z-index: 1;
+  transform: translate3d(var(--swipe-x, 0px), 0, 0);
+}
+#app-helper-container .ab-card.is-swipe-active > .ab-card-main {
+  background: inherit;
+  box-shadow: 6px 0 12px -6px rgb(0 0 0 / 0.28);
+}
+#app-helper-container .ab-card.is-swipe-dragging > :is(.ab-card-gym-rail, .ab-card-main) { will-change: transform; }
+#app-helper-container .ab-card.is-swipe-settling > :is(.ab-card-gym-rail, .ab-card-main) {
+  transition: transform 340ms cubic-bezier(.22, 1, .36, 1);
+}
+#app-helper-container .ab-card.is-swipe-active > .ab-card-rail {
   position: absolute;
+  z-index: 0;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 12px;
+  width: max(var(--ab-rail-w), calc(-1 * var(--swipe-x, 0px)));
   visibility: visible;
   border-left-width: 1px;
-  box-shadow: -4px 0 10px rgb(0 0 0 / 0.28);
+  background: color-mix(in srgb, var(--text) 7%, var(--surface));
   transition: none;
-  animation: ab-rail-peek 1600ms var(--ease-in-out) both;
 }
-@keyframes ab-rail-peek {
-  0% { transform: translateX(100%); }
-  25%, 75% { transform: translateX(0); }
-  100% { transform: translateX(100%); }
+#app-helper-container .ab-card.is-swipe-active > .ab-card-rail .ab-rail-btn { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  #app-helper-container .ab-card.is-swipe-settling > :is(.ab-card-gym-rail, .ab-card-main) { transition: none; }
 }
-@media (prefers-reduced-motion: reduce) { .ab-card.is-rail-peek > .ab-card-rail { animation: none; } }
 .ab-card-footer > .ab-chip-group { flex: 1 1 auto; justify-content: flex-end; }
 .ab-card-footer > .ab-chip-group:first-child { justify-content: flex-start; }
 .ab-rail-btn {
@@ -13988,9 +14001,16 @@ button.dibs-sticker { cursor: pointer; }
   box-shadow: inset 0 1px 3px color-mix(in srgb, var(--text) 18%, transparent);
 }
 #app-helper-container [data-poke] { transition: color .4s ease, background-color .4s ease, border-color .4s ease; }
-/* Once-per-day: after a send the button is hidden outright until the next day. */
+/* Once-per-day: a small green tick confirms a send for 2s (team-pokes.js POKE_CONFIRM_MS), then the
+   button is hidden outright until the next day. The tick is 20px, centred by the disc's place-items. */
 #app-helper-container [data-poke][hidden] { display: none; }
 #app-helper-container [data-poke] > svg { width: 32px; height: 32px; flex: none; }
+#app-helper-container [data-poke].is-sent {
+  color: var(--success); opacity: 1;
+  background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));
+  border-color: color-mix(in srgb, var(--success) 28%, var(--border));
+}
+#app-helper-container [data-poke].is-sent > svg { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { #app-helper-container [data-poke]:active:not(:disabled) { transform: none; } }
 /* Picker tiles: solid raised surface with a faint per-sticker tint (no glass,
    no outline box; §3.5). The character is the content, drawn large. */

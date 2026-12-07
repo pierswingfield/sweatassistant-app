@@ -75,3 +75,41 @@ it('renders stickers as same-origin images with alt text, and keeps an unknown s
   expect(unknown.getAttribute('aria-label')).toBe('Poke! from Ben');
   expect(unknown.querySelector('img').getAttribute('src')).toBe('/stickers/droplet.svg');
 });
+
+it('confirms a send with the green tick for 2 seconds, then hides the button outright', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const host = document.createElement('section');
+    document.body.append(host);
+    const nextAvailableAt = new Date(Date.now() + 3600_000).toISOString();
+    const poke = { id: 'p', teamId: 't', sticker: 'good-luck', sender: { name: 'Me' }, expiresAt: nextAvailableAt };
+    memberRequest.mockResolvedValueOnce({ pokes: [], used: false }).mockResolvedValueOnce({ poke, nextAvailableAt });
+    mountTeamPokes(host, { teamId: 't' });
+    const trigger = host.querySelector('[data-poke]');
+    await vi.waitFor(() => expect(trigger.disabled).toBe(false));
+    expect(trigger.classList.contains('is-sent')).toBe(false);
+    trigger.click();
+    host.querySelector('[data-sticker="good-luck"]').click();
+    await vi.waitFor(() => expect(trigger.classList.contains('is-sent')).toBe(true));
+    expect(trigger.hidden).toBe(false);
+    expect(trigger.disabled).toBe(true);
+    expect(trigger.querySelector('path').getAttribute('d')).toBe('m5 13 4 4L19 7');
+    vi.advanceTimersByTime(1500);
+    expect(trigger.hidden).toBe(false);
+    vi.advanceTimersByTime(700);
+    expect(trigger.hidden).toBe(true);
+    expect(trigger.classList.contains('is-sent')).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('a reload after today\'s send never shows the tick: the button is simply hidden', async () => {
+  const host = document.createElement('section');
+  document.body.append(host);
+  memberRequest.mockResolvedValueOnce({ pokes: [], used: true, nextAvailableAt: new Date(Date.now() + 3600_000).toISOString() });
+  mountTeamPokes(host, { teamId: 't' });
+  const trigger = host.querySelector('[data-poke]');
+  await vi.waitFor(() => expect(trigger.hidden).toBe(true));
+  expect(trigger.classList.contains('is-sent')).toBe(false);
+});

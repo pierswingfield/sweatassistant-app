@@ -3,7 +3,7 @@ import { canForGym, getGymShortName, getDefaultGymId, formatSpotLabel } from '..
 import { getAvailableCreditsForEvent, getTotalCredits, getIneligibleReason } from './credit-allowance.js';
 import { showToast, cache, refreshUserData, updateCreditBadge, userSettings, gymSetting } from '../main';
 import { renderStudioFloorPlan } from './spotmap';
-import { instructorInlineHtml, instructorNameLengthClass, icon, disciplineTag, trimLocation, seatNoun, stripClassNamePrefix, trendingUpIcon, pulseIcon, renderGymRail, equalizeDiscTagWidths, observeLocationWrap, wireRailToggle, hintRailOnce, reconcileCards, shortSlotLabels, escapeHtml} from './cards';
+import { instructorInlineHtml, instructorNameLengthClass, icon, disciplineTag, trimLocation, seatNoun, stripClassNamePrefix, trendingUpIcon, pulseIcon, renderGymRail, equalizeDiscTagWidths, observeLocationWrap, wireRailToggle, reconcileCards, shortSlotLabels, escapeHtml} from './cards';
 import { isInGracePeriod, GRACE_PERIOD_MS, startGraceCountdown, noSept, zoneFor, formatInZone } from '../lib';
 import { invalidateApiCache } from '../cache';
 import { renderCardSkeletons, renderFloorPlanSkeleton } from './loading-skeleton.js';
@@ -36,6 +36,7 @@ import { currentRoute } from '../router.js';
 import { HOLD_MS } from './header-gyms-state.js';
 import { BOOKINGS_VIEW_KEY, normalizeBookingsView, resolveBookingsView, mergeBookingsTimeline } from './bookings-view.js';
 import { DateTime } from 'luxon';
+import { wireCardSwipe, peekFirstCardOnce } from './card-swipe.js';
 
 // Class starts within the free-cancel cutoff (12h). Edit is hidden inside this
 // window; Cancel stays available but warns about the penalty.
@@ -491,7 +492,8 @@ function renderCombinedCards(bookings, upgrades, waitlists) {
   equalizeDiscTagWidths(container);
   observeLocationWrap(container);
   wireRailToggle(container);
-  hintRailOnce(container);
+  wireCardSwipe(container);
+  peekFirstCardOnce(container);
   scheduleCardMarquees(container);
   updateWaitlistAffordances();
 }
@@ -514,7 +516,8 @@ function renderBookingsCards(bookings, upgrades) {
   equalizeDiscTagWidths(container);
   observeLocationWrap(container);
   wireRailToggle(container);
-  hintRailOnce(container);
+  wireCardSwipe(container);
+  peekFirstCardOnce(container);
   scheduleCardMarquees(container);
   updateWaitlistAffordances();
 }

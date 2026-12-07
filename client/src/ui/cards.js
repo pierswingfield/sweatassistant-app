@@ -513,16 +513,54 @@ export function observeLocationWrap(container) {
 // The rail is collapsed by default; a "more" button at the end of the footer
 // slides it in. Remember the open card across a background re-render; opening a
 // modal or signing out clears it (closeAllRails).
+//
+// A card opened by a swipe (card-swipe.js, My Bookings) is the same open state
+// drawn differently: `is-rail-swiped` keeps the card's content translated left
+// over the rail (`is-swipe-active`, --swipe-x) instead of narrowing it. Every
+// close path (the more glyph, closeAllRails, a tap elsewhere, a swipe right)
+// goes through the card's _closeRail, which slides a swiped card back first.
 let railSeq = 0;
 let openRailKey = null;
-if (typeof window !== 'undefined') window.addEventListener('app-logout-triggered', () => { openRailKey = null; });
+let openRailSwiped = false;
+if (typeof window !== 'undefined') window.addEventListener('app-logout-triggered', () => { openRailKey = null; openRailSwiped = false; });
+
+const railWidthOf = (card) => parseFloat(getComputedStyle(card).getPropertyValue('--ab-rail-w')) || 58;
+const reducedMotionNow = () => { try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; } catch { return false; } };
+
+/** Leave swipe drawing (content translated over an absolutely placed rail) without the in-flow rail animating its width. */
+export function endSwipeMode(card) {
+  card.classList.add('is-rail-restoring');
+  card.classList.remove('is-swipe-active', 'is-swipe-settling', 'is-rail-swiped');
+  card.style.removeProperty('--swipe-x');
+  void card.offsetWidth;
+  requestAnimationFrame(() => card.classList.remove('is-rail-restoring'));
+}
+
+/** Animate a card in swipe drawing to `x` px (0 = closed, -railW = open); `done` runs once settled. */
+export function settleSwipe(card, x, done) {
+  clearTimeout(card._swipeSettleTimer);
+  const finish = () => { clearTimeout(card._swipeSettleTimer); card.classList.remove('is-swipe-settling'); done?.(); };
+  if (reducedMotionNow()) { card.style.setProperty('--swipe-x', `${x}px`); finish(); return; }
+  card.classList.add('is-swipe-settling');
+  void card.offsetWidth; // the settling transition applies to this change
+  card.style.setProperty('--swipe-x', `${x}px`);
+  card._swipeSettleTimer = setTimeout(finish, 380);
+}
 
 export function closeAllRails(root = typeof document !== 'undefined' ? document : null) {
   openRailKey = null;
+  openRailSwiped = false;
   if (!root) return 0;
   const open = Array.from(root.querySelectorAll('.ab-card.is-rail-open'));
   open.forEach(card => { if (card._closeRail) card._closeRail(); else card.classList.remove('is-rail-open'); });
   return open.length;
+}
+function closeOtherRails(card) {
+  // Only one card's edit options may be expanded at a time, across every
+  // list (bookings, waitlists, auto-book, auto-upgrade).
+  document.querySelectorAll('.ab-card.is-rail-open').forEach(other => {
+    if (other !== card && other._closeRail) other._closeRail();
+  });
 }
 export function wireRailToggle(container) {
   container.querySelectorAll('.ab-card').forEach(card => {
@@ -537,82 +575,40 @@ export function wireRailToggle(container) {
     btn.setAttribute('aria-controls', rail.id);
     // D8: a quiet 20px "more" glyph (the mobile timetable card's), named by aria-label.
     btn.innerHTML = icon('menu', 20);
-    const apply = (open) => {
-      if (open) openRailKey = railKey;
-      else if (openRailKey === railKey) openRailKey = null;
+    const apply = (open, swiped = false) => {
+      if (open) { openRailKey = railKey; openRailSwiped = swiped; }
+      else if (openRailKey === railKey) { openRailKey = null; openRailSwiped = false; }
       card.classList.toggle('is-rail-open', open);
       btn.setAttribute('aria-expanded', String(open));
       btn.setAttribute('aria-label', open ? COPY.accessibility.hideCardActions : COPY.accessibility.showCardActions);
       if (open) rail.removeAttribute('inert'); else rail.setAttribute('inert', '');
+      if (open && swiped) {
+        card.classList.add('is-swipe-active', 'is-rail-swiped');
+      } else if (!open && card.classList.contains('is-swipe-active')) {
+        settleSwipe(card, 0, () => { if (!card.classList.contains('is-rail-open')) endSwipeMode(card); });
+      }
     };
     btn.addEventListener('click', () => {
-      markRailPeekSeen(); // they found it: the one-time hint is no longer needed
       const open = !card.classList.contains('is-rail-open');
-      if (open) {
-        // Only one card's edit options may be expanded at a time, across every
-        // list (bookings, waitlists, auto-book, auto-upgrade).
-        document.querySelectorAll('.ab-card.is-rail-open').forEach(other => {
-          if (other !== card && other._closeRail) other._closeRail();
-        });
-      }
+      if (open) closeOtherRails(card);
       apply(open);
     });
     card._closeRail = () => apply(false);
+    /** Swipe open (card-swipe.js): the content is already at -railW; this makes it the open state. */
+    card._openRailSwiped = () => { closeOtherRails(card); apply(true, true); };
     footer.appendChild(btn);
     const restoreOpen = openRailKey === railKey;
+    const restoreSwiped = restoreOpen && openRailSwiped;
     // A re-rendered card that was open must come back already open, not
     // animate 0 -> open again (the choppy replay on every gym's arrival).
     if (restoreOpen) card.classList.add('is-rail-restoring');
-    apply(restoreOpen);
+    if (restoreSwiped) card.style.setProperty('--swipe-x', `${-railWidthOf(card)}px`);
+    apply(restoreOpen, restoreSwiped);
     if (restoreOpen) {
       void rail.offsetWidth; // commit the open state with transitions off
       requestAnimationFrame(() => card.classList.remove('is-rail-restoring'));
     }
   });
-}
-
-// D8: once per install, the first card's rail peeks 12px out of its right edge
-// and slides back, to show that the card has actions behind the "more" glyph.
-// The peek overlays the card's right padding (absolute, transform only), so
-// nothing reflows; the rail stays inert. Waits until that card is on screen
-// and the page is visible; opening any rail first cancels it.
-const RAIL_PEEK_KEY = 'appCardRailPeekSeen';
-export const RAIL_PEEK = { DELAY_MS: 1000, SHOW_MS: 1600 };
-let railPeekArmed = false;
-let railPeekObserver = null;
-function railPeekSeen() {
-  try { return localStorage.getItem(RAIL_PEEK_KEY) === '1'; } catch { return true; }
-}
-function markRailPeekSeen() {
-  try { localStorage.setItem(RAIL_PEEK_KEY, '1'); } catch { /* storage unavailable */ }
-  if (railPeekObserver) { railPeekObserver.disconnect(); railPeekObserver = null; }
-}
-let railPeekTarget = null;
-export function hintRailOnce(container) {
-  if (!container || typeof IntersectionObserver === 'undefined' || railPeekSeen()) return;
-  const first = () => container.querySelector(':scope > .ab-card:not(.is-rail-open) > .ab-card-rail');
-  const target = first()?.closest('.ab-card');
-  if (!target) return;
-  if (railPeekArmed) {
-    // Still waiting: follow the first card if a re-render replaced it.
-    if (railPeekObserver && railPeekTarget !== target) { railPeekObserver.unobserve(railPeekTarget); railPeekTarget = target; railPeekObserver.observe(target); }
-    return;
-  }
-  railPeekArmed = true;
-  railPeekTarget = target;
-  railPeekObserver = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.9) || document.visibilityState !== 'visible') return;
-    railPeekObserver.disconnect(); railPeekObserver = null;
-    setTimeout(() => {
-      // Re-find the card: a background re-render may have replaced it.
-      const card = first()?.closest('.ab-card');
-      if (!card || railPeekSeen() || document.querySelector('.ab-card.is-rail-open')) return;
-      markRailPeekSeen();
-      card.classList.add('is-rail-peek');
-      setTimeout(() => card.classList.remove('is-rail-peek'), RAIL_PEEK.SHOW_MS);
-    }, RAIL_PEEK.DELAY_MS);
-  }, { threshold: [0.9] });
-  railPeekObserver.observe(target);
 }
 
 /**

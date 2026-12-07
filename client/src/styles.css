@@ -11687,9 +11687,9 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   #app-filter-rail .fr-gymquick-btn { transition: transform var(--tt-collapse-t); }
   #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) { margin-right: calc(6px - var(--gq-shift) * (var(--n, 1) - 1)); }
   #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn { transform: translateX(calc(var(--gq-shift) * var(--i, 0) * -1)); }
-  /* Collapsed stack: unselected logos are greyscale only, no blur (same function list as the expanded
+  /* Collapsed stack: unselected logos are greyscale only, full opacity, no blur (same function list as the expanded
      blur(1px) saturate(.5) so the filter transitions smoothly). */
-  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn.is-off .fr-gym-dot { filter: blur(0px) saturate(0) !important; }
+  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn.is-off .fr-gym-dot { filter: blur(0px) saturate(0) !important; opacity: 1 !important; }
   /* U6-10: the higher-z-index logo covers the one beneath; a masking ring would show a dark seam in iOS Safari. */
   #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn .fr-gym-dot { box-shadow: none; }
   /* Layer promotion only while moving (main.js adds .app-tt-moving for the duration of the transition). */

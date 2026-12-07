@@ -1,7 +1,7 @@
 import { gymLoginChoiceHtml, bindGymLoginChoice } from './ui/gym-login-choice.js';
 import { initPolicyLinks } from './ui/policies.js';
 import { observeEdgeFades } from './ui/edge-fades.js';
-import { parseLocation, legacyHashToPath, ACCOUNT_TABS, TAB_TO_PATH } from './url-state.js';
+import { parseLocation, legacyHashToPath, ACCOUNT_TABS } from './url-state.js';
 import { currentRoute, navigate, pathFor, migrateLegacyHash, migrateLegacyPath, initRouter, stashReturnTo, takeReturnTo } from './router.js';
 import { api, setToken, isLoggedIn } from './api';
 import { setLinkedGyms, setGymCatalogue, getLinkedGyms, getAllLinkedGyms, getGymShortName, getDefaultGymId, getGymPresentation, canForGym } from './gym-context.js';
@@ -35,7 +35,6 @@ import { resetPasswordRequest, showResetPasswordPage } from './ui/reset-password
 import { parseTeamsPath, stashPendingInvite, consumePendingInvite, clearPendingInvite } from './ui/teams-model.js';
 import { initHeaderBars } from './ui/header-bar.js';
 import { nav } from './nav-controller.js';
-import { tabKey } from './nav-stack.js';
 import { openAccountMenu, closeAccountMenu } from './ui/account-menu.js';
 import { initEdgeSwipeBack } from './ui/edge-swipe-back.js';
 import { initSafeArea } from './safe-area.js';
@@ -620,11 +619,11 @@ tabButtons.forEach(btn => {
   });
 });
 
-// WN-25: a choice from the account menu. Workout log and Favourites stack one level on the screen the
-// menu was opened from (so Back returns there) and swap with each other rather than stacking; a deep
-// link or reload rebuilds them as Home > page. Settings keeps its own behaviour: a tab switch, and on
-// mobile choosing it inside a Settings pane returns to the Settings list.
-const ACCOUNT_PAGE_KEYS = ['workout-log', 'favourites'].map(tabKey);
+// WN-25: a choice from the account menu. Workout log, Favourites and Settings are ROOT pages, like
+// the other bottom-nav tabs: choosing one re-bases the back stack to Home > page (flat mode: just the
+// page), so Back never lands on whatever screen the menu was opened from (that used to be Settings
+// when the account item was already active). On mobile, choosing Settings inside a Settings pane
+// returns to the Settings list.
 function openAccountTab(tab) {
   if (tab === 'settings') {
     if ((currentTabId === 'settings' || currentTabId === 'about') && window.matchMedia('(max-width: 900px)').matches) {
@@ -634,9 +633,7 @@ function openAccountTab(tab) {
     switchTab('settings');
     return;
   }
-  if (currentTabId === tab) { switchTab(tab, { history: 'none' }); return; } // repaint, no new level
-  nav.pushRoute({ key: tabKey(tab), url: TAB_TO_PATH[tab], swap: ACCOUNT_PAGE_KEYS });
-  switchTab(tab, { history: 'none' });
+  switchTab(tab, currentTabId === tab ? { history: 'none' } : {}); // same page: repaint, no new level
 }
 
 initHeaderBars();

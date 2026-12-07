@@ -14282,31 +14282,57 @@ button.dibs-sticker { cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) { #app-timetable-carousel { transition: none; } }
 
-/* WN-25 account menu (decision D12): anchored to the account nav item, scales and fades from it. The
-   transparent scrim catches the outside tap. Level 2 surface (popover). */
+/* WN-25 account menu (decision D12): anchored to the account nav item. The transparent scrim catches
+   the outside tap. Level 2 surface (popover). Rows are label then icon, right-aligned, so the icon
+   column sits over the nav item's icon (account-menu.js places it; icons in the bottom-nav style).
+   Above the bottom nav (.app-acct-up) it grows UP out of the nav icon: the surface first grows as the
+   icon column while the icons rise from the nav icon (nearest first), then it widens to the left as
+   the labels slide out leftwards. Below the desktop top nav it scales and fades down. */
 .app-acct-scrim { position: fixed; inset: 0; z-index: 9500; background: transparent; -webkit-tap-highlight-color: transparent; }
 .app-acct-menu {
-  position: fixed; min-width: 212px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  position: fixed; min-width: 200px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
   background: var(--surface-raised); color: var(--text); border: 1px solid var(--border); border-radius: 16px;
   box-shadow: var(--shadow-sheet, 0 18px 48px rgba(31, 27, 22, .12));
-  opacity: 0; transform: scale(.9) translateY(6px);
+  opacity: 0; transform: scale(.9) translateY(-6px);
   transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
 }
-.app-acct-menu:not(.app-acct-up) { transform: scale(.9) translateY(-6px); }
 .app-acct-menu.open { opacity: 1; transform: none; }
 .app-acct-item {
-  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 11px;
-  background: transparent; color: inherit; font: 500 16px/1.2 var(--font-sans); text-align: left; cursor: pointer;
-  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 48px; padding: 0 10px 0 16px;
+  border: 0; border-radius: 11px; background: transparent; color: inherit; font: 500 16px/1.2 var(--font-sans);
+  text-align: right; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 .app-acct-item:hover { background: var(--surface-2); }
 .app-acct-item:focus { outline: none; }
 .app-acct-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.app-acct-item:active .app-acct-ico { transform: scale(.86); opacity: .7; }
-.app-acct-ico { width: 20px; height: 20px; flex: none; display: inline-grid; place-items: center; color: var(--accent); aspect-ratio: 1; transition: transform var(--dur-fast) var(--ease-out); }
-.app-acct-item.is-current { color: var(--accent); font-weight: 600; }
+.app-acct-item:active .app-acct-glyph { transform: scale(.86); opacity: .7; }
+/* Same box, stroke and weight as the bottom-nav icons (.app-bn-icon: 25px, 1.8 on a 24 grid). */
+.app-acct-ico { width: 25px; height: 25px; flex: none; display: inline-grid; place-items: center; color: var(--text-secondary); }
+.app-acct-glyph { width: 25px; height: 25px; display: block; transition: transform var(--dur-fast) var(--ease-out); }
+.app-acct-item.is-current, .app-acct-item.is-current .app-acct-ico { color: var(--accent); font-weight: 600; }
+
+.app-acct-menu.app-acct-up { transform: none; transition: opacity var(--dur-fast) var(--ease-out); }
+.app-acct-menu.app-acct-up.open { transition: none; animation: app-acct-grow 340ms var(--ease-out) both; }
+.app-acct-up .app-acct-ico { opacity: 0; transform: translate3d(0, var(--acct-rise, 24px), 0) scale(.6); }
+.app-acct-up .app-acct-label { opacity: 0; transform: translate3d(14px, 0, 0); }
+.app-acct-up.open .app-acct-ico {
+  opacity: 1; transform: none;
+  transition: transform 220ms var(--ease-out) calc(var(--acct-i, 0) * 35ms), opacity 140ms linear calc(var(--acct-i, 0) * 35ms);
+}
+.app-acct-up.open .app-acct-label {
+  opacity: 1; transform: none;
+  transition: transform 200ms var(--ease-out) calc(150ms + var(--acct-i, 0) * 25ms), opacity 160ms linear calc(150ms + var(--acct-i, 0) * 25ms);
+}
+@keyframes app-acct-grow {
+  0% { clip-path: inset(calc(100% - 6px) 0 0 var(--acct-col, 0) round 16px); }
+  45% { clip-path: inset(0 0 0 var(--acct-col, 0) round 16px); }
+  100% { clip-path: inset(0 0 0 0 round 16px); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .app-acct-menu, .app-acct-menu:not(.app-acct-up) { transform: none; transition: opacity var(--dur-fast) linear; }
+  .app-acct-menu, .app-acct-menu.app-acct-up { transform: none; transition: opacity var(--dur-fast) linear; }
+  .app-acct-menu.app-acct-up.open { animation: none; transition: opacity var(--dur-fast) linear; }
+  .app-acct-up .app-acct-ico, .app-acct-up .app-acct-label,
+  .app-acct-up.open .app-acct-ico, .app-acct-up.open .app-acct-label { opacity: 1; transform: none; transition: none; }
 }
 
 /* WN-25 account pages: Workout log and Favourites are app pages (bottom nav showing). */

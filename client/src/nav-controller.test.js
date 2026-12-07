@@ -151,8 +151,9 @@ describe('flat mode (iOS standalone)', () => {
   });
 });
 
-describe('WN-25 account pages (Workout log, Favourites)', () => {
-  const SWAP = ['tab:workout-log', 'tab:favourites'];
+describe('WN-25 account pages (Workout log, Favourites) are root pages', () => {
+  const open = (p) => nav.routeTo(route(p), { url: p }); // what switchTab(tab) does via navigate()
+
   it('a deep link is Home > page, and Back goes Home', async () => {
     await start('sync', '/workout-log');
     expect(nav.depth()).toBe(1);
@@ -161,40 +162,37 @@ describe('WN-25 account pages (Workout log, Favourites)', () => {
     expect(handled).toEqual(['home']);
   });
 
-  it('opened from the menu it stacks on the current tab, so browser Back returns to that tab', async () => {
-    await start('sync', '/bookings');
-    nav.pushRoute({ key: 'tab:favourites', url: '/favourites', swap: SWAP });
-    await nav.idle();
-    expect(location.pathname).toBe('/favourites');
-    expect(nav.depth()).toBe(2);
-    expect(history.state.appNavDepth).toBe(2);
-    history.back(); await tick();
-    expect(location.pathname).toBe('/bookings');
-    expect(handled).toEqual(['my-bookings']);
+  it('opened from Settings (the account item was already active), Back goes Home, never to Settings', async () => {
+    for (const page of ['/workout-log', '/favourites']) {
+      await start('sync', '/settings');
+      open(page); await nav.idle(); await tick();
+      expect(location.pathname).toBe(page);
+      expect(nav.depth()).toBe(1);
+      expect(history.state.appNavDepth).toBe(1);
+      expect(nav.entries().map((e) => e.key)).not.toContain('tab:settings');
+      history.back(); await tick();
+      expect(location.pathname).toBe('/');
+      expect(handled).toEqual(['home']);
+      nav._dispose();
+    }
   });
 
-  it('switching between the two pages swaps the level instead of stacking it', async () => {
-    await start('sync', '/timetable');
-    nav.pushRoute({ key: 'tab:workout-log', url: '/workout-log', swap: SWAP });
-    await nav.idle();
-    const len = history.length;
-    nav.pushRoute({ key: 'tab:favourites', url: '/favourites', swap: SWAP });
-    await nav.idle();
-    expect(history.length).toBe(len);
-    expect(location.pathname).toBe('/favourites');
-    expect(nav.depth()).toBe(2);
+  it('opened from a Settings pane, the pane and the Settings list are both dropped', async () => {
+    await start('sync', '/settings/account');
+    open('/favourites'); await nav.idle(); await tick();
+    expect(nav.entries().map((e) => e.key)).toEqual(['home', 'tab:favourites']);
     history.back(); await tick();
-    expect(location.pathname).toBe('/timetable');
+    expect(location.pathname).toBe('/');
   });
 
-  it('a bottom-nav tab from an account page re-bases to Home > tab', async () => {
+  it('opened from another tab, it replaces that tab like any bottom-nav tab', async () => {
     await start('sync', '/bookings');
-    nav.pushRoute({ key: 'tab:workout-log', url: '/workout-log', swap: SWAP });
-    await nav.idle();
-    nav.routeTo(route('/teams'), { url: '/teams' });
-    await nav.idle(); await tick();
+    open('/workout-log'); await nav.idle(); await tick();
     expect(nav.depth()).toBe(1);
-    expect(location.pathname).toBe('/teams');
+    open('/favourites'); await nav.idle(); await tick();
+    expect(nav.entries().map((e) => e.key)).toEqual(['home', 'tab:favourites']);
+    history.back(); await tick();
+    expect(location.pathname).toBe('/');
   });
 
   it('the old /settings/favourites link is the Favourites page (one level above Home)', async () => {
@@ -203,15 +201,44 @@ describe('WN-25 account pages (Workout log, Favourites)', () => {
     expect(nav.top().key).toBe('tab:favourites');
   });
 
-  it('flat mode: no history growth, Back returns to the tab the menu was opened on', async () => {
-    await start('flat', '/bookings');
+  it('the boot-time redirect of /settings/favourites leaves Home below it, and no Settings entry', async () => {
+    history.replaceState(null, '', '/settings/favourites');
+    nav = createNav({ mode: 'sync' });
+    handled = [];
+    nav.setRouteHandler((r) => handled.push(r.tab));
     const len = history.length;
-    nav.pushRoute({ key: 'tab:favourites', url: '/favourites', swap: SWAP });
-    await nav.idle();
-    expect(history.length).toBe(len);
+    nav.replaceUrl('/favourites'); // what migrateLegacyPath() does before boot
+    await nav.boot();
+    expect(history.length).toBe(len + 1); // a real Home entry was written below the page
     expect(location.pathname).toBe('/favourites');
-    await nav.back(); await tick();
-    expect(location.pathname).toBe('/bookings');
-    expect(handled).toEqual(['my-bookings']);
+    expect(nav.entries().map((e) => e.key)).toEqual(['home', 'tab:favourites']);
+    expect(history.state.appNavDepth).toBe(1);
+    history.back(); await tick();
+    expect(location.pathname).toBe('/');
+    expect(handled).toEqual(['home']);
+  });
+
+  it('flat mode (iOS standalone): opened from Settings there is nothing to go back to, like any root tab', async () => {
+    for (const page of ['/workout-log', '/favourites']) {
+      await start('flat', '/settings');
+      const len = history.length;
+      open(page); await nav.idle();
+      expect(history.length).toBe(len);
+      expect(location.pathname).toBe(page);
+      expect(nav.canGoBack()).toBe(false);
+      expect(await nav.back()).toBe(false);
+      await tick();
+      expect(location.pathname).toBe(page);
+      expect(handled).toEqual([]);
+      nav._dispose();
+    }
+  });
+
+  it('flat mode: with the account menu layer open on Settings, choosing a page leaves only that page', async () => {
+    await start('flat', '/settings');
+    nav.push({ kind: 'layer', key: 'account-menu', onPop() {} });
+    await nav.back(); await tick(); // the menu closes first (layer.release())
+    open('/workout-log'); await nav.idle();
+    expect(nav.entries().map((e) => e.key)).toEqual(['tab:workout-log']);
   });
 });

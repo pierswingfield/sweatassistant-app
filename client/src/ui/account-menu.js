@@ -1,16 +1,28 @@
 // WN-25 (decision D12): the account nav item opens a small menu (Workout log, Favourites, Settings)
-// on every tap. It scales and fades from the nav item (above it in the mobile bottom nav, below it in
-// the desktop top nav). Outside tap, Escape and Back close it and focus returns to the nav item.
+// on every tap. Above the bottom nav it grows UP out of the nav item's icon: the icons rise from it
+// first, in a column centred on the nav icon's x, then the labels slide out to the left. Below the
+// desktop top nav it scales and fades down. Reduced motion: a plain fade. While it is open the
+// account item is `aria-expanded`, which also moves the glass nav lens onto it (nav-lens.js).
+// Outside tap, Escape and Back close it and focus returns to the nav item.
 // Back works because on mobile the open menu is a modal-nav layer (one level on the nav-controller
 // back stack); this module never touches history itself.
-import { icon } from './cards.js';
 import { isMobile, pushLayer } from './modal-nav.js';
 
 export const ACCOUNT_MENU_ID = 'app-account-menu';
+// Glyphs in the bottom-nav icon style: 24-unit box, 1.8 stroke, round caps and joins, no fill.
+const GLYPHS = {
+  'workout-log': '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  favourites: '<path d="M12 19.5s-7.5-4.4-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.6-7.5 10-7.5 10Z"/>',
+  // A gear: eight teeth round a hub, drawn as one closed outline plus the hub circle.
+  settings: '<path d="M10.3 3h3.4l.5 2.4 1.7.7 2-1.4 2.4 2.4-1.4 2 .7 1.7 2.4.5v3.4l-2.4.5-.7 1.7 1.4 2-2.4 2.4-2-1.4-1.7.7-.5 2.4h-3.4l-.5-2.4-1.7-.7-2 1.4-2.4-2.4 1.4-2-.7-1.7L3 13.7v-3.4l2.4-.5.7-1.7-1.4-2 2.4-2.4 2 1.4 1.7-.7Z"/><circle cx="12" cy="12" r="3"/>',
+};
+export function navGlyph(name) {
+  return `<svg class="app-acct-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[name] || ''}</svg>`;
+}
 const ITEMS = [
-  { tab: 'workout-log', label: 'Workout log', icon: 'strength' },
-  { tab: 'favourites', label: 'Favourites', icon: 'heart' },
-  { tab: 'settings', label: 'Settings', icon: 'cog' },
+  { tab: 'workout-log', label: 'Workout log' },
+  { tab: 'favourites', label: 'Favourites' },
+  { tab: 'settings', label: 'Settings' },
 ];
 const GAP = 8;
 const EDGE = 8;
@@ -22,15 +34,23 @@ export function isAccountMenuOpen() { return !!state; }
 
 /**
  * Pure placement: the menu's fixed position and transform origin for an anchor rect.
- * Bottom-half anchors (the bottom nav) open upwards, top-half anchors (desktop nav) downwards; the
- * menu's right edge follows the anchor's, kept EDGE px inside the viewport.
+ * Bottom-half anchors (the bottom nav) open upwards, top-half anchors (desktop nav) downwards.
+ * With `alignX` (the anchor icon's centre x) and `iconX` (the menu icons' centre x measured from the
+ * menu's left edge), the menu's icon column sits exactly over the nav icon; otherwise the menu's right
+ * edge follows the anchor's. Either way the menu stays EDGE px inside the viewport.
  */
-export function placeMenu(rect, { width, height, vw, vh }) {
+export function placeMenu(rect, { width, height, vw, vh, alignX = null, iconX = null }) {
   const up = rect.top + rect.height / 2 > vh / 2;
-  const left = Math.max(EDGE, Math.min(rect.right - width, vw - EDGE - width));
+  const want = alignX != null && iconX != null ? alignX - iconX : rect.right - width;
+  const left = Math.max(EDGE, Math.min(want, vw - EDGE - width));
   const top = up ? rect.top - GAP - height : rect.bottom + GAP;
-  const originX = Math.max(0, Math.min(width, rect.left + rect.width / 2 - left));
+  const originX = Math.max(0, Math.min(width, (alignX ?? rect.left + rect.width / 2) - left));
   return { left, top: Math.max(EDGE, top), up, origin: `${Math.round(originX)}px ${up ? '100%' : '0'}` };
+}
+
+/** The nav item's icon (initials disc or glyph) whose centre the menu's icon column lines up with. */
+function anchorIcon(anchor) {
+  return anchor.querySelector('.app-account-initials, svg') || anchor;
 }
 
 function items(menu) { return [...menu.querySelectorAll('[role="menuitem"]')]; }
@@ -55,14 +75,34 @@ export function openAccountMenu(anchor, { current = null, onChoose } = {}) {
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', 'Account');
   menu.innerHTML = ITEMS.map((it) => `<button type="button" role="menuitem" class="app-acct-item${it.tab === current ? ' is-current' : ''}" data-account-tab="${it.tab}"${it.tab === current ? ' aria-current="page"' : ''}>
-      <span class="app-acct-ico">${icon(it.icon, 20)}</span><span class="app-acct-label">${it.label}</span></button>`).join('');
+      <span class="app-acct-label">${it.label}</span><span class="app-acct-ico">${navGlyph(it.tab)}</span></button>`).join('');
   scrim.appendChild(menu);
   document.body.appendChild(scrim);
 
   const r = anchor.getBoundingClientRect();
-  const pos = placeMenu(r, { width: menu.offsetWidth, height: menu.offsetHeight, vw: window.innerWidth, vh: window.innerHeight });
+  const ir = anchorIcon(anchor).getBoundingClientRect();
+  const ico = menu.querySelector('.app-acct-ico');
+  // offsetLeft/offsetTop are relative to the fixed menu's padding box and ignore the entrance
+  // transforms; clientLeft/clientTop add its border so they measure from the menu's outer edge.
+  const icoLeft = ico ? menu.clientLeft + ico.offsetLeft : 0;
+  const iconX = ico ? icoLeft + ico.offsetWidth / 2 : null;
+  const pos = placeMenu(r, { width: menu.offsetWidth, height: menu.offsetHeight, vw: window.innerWidth, vh: window.innerHeight, alignX: ir.left + ir.width / 2, iconX });
   Object.assign(menu.style, { left: `${pos.left}px`, top: `${pos.top}px`, transformOrigin: pos.origin });
   menu.classList.toggle('app-acct-up', pos.up);
+  if (pos.up && ico) {
+    // The icon column the surface first grows as, and each icon's rise from the nav icon's centre.
+    // Column = the icon plus the same padding on its left as it has on its right (clip inset from the left).
+    const padR = menu.offsetWidth - (icoLeft + ico.offsetWidth);
+    menu.style.setProperty('--acct-col', `${Math.max(0, icoLeft - padR)}px`);
+    const navCy = ir.top + ir.height / 2;
+    const list = items(menu);
+    list.forEach((btn, i) => {
+      const ic = btn.querySelector('.app-acct-ico');
+      const cy = pos.top + menu.clientTop + ic.offsetTop + ic.offsetHeight / 2;
+      btn.style.setProperty('--acct-rise', `${Math.round(navCy - cy)}px`);
+      btn.style.setProperty('--acct-i', String(list.length - 1 - i)); // nearest the nav item first
+    });
+  }
 
   const s = { anchor, scrim, menu, layer: null, then: null, focusAnchor: true };
   state = s;
@@ -120,10 +160,13 @@ function finish(s) {
   if (state === s) state = null;
   document.removeEventListener('keydown', s.onKey, true);
   window.removeEventListener('resize', s.onResize);
-  s.anchor.setAttribute('aria-expanded', 'false');
   s.menu.classList.remove('open');
   s.scrim.style.pointerEvents = 'none';
   setTimeout(() => s.scrim.remove(), LEAVE_MS);
   if (s.focusAnchor) { try { s.anchor.focus({ preventScroll: true }); } catch (_) { /* gone */ } }
-  if (s.then) setTimeout(s.then, 0);
+  // A choice runs first (the chosen page marks the account item active) and the item stops being
+  // expanded in the same task, so the nav lens stays on it; a plain close slides the lens back.
+  const collapse = () => s.anchor.setAttribute('aria-expanded', 'false');
+  if (s.then) setTimeout(() => { try { s.then(); } finally { collapse(); } }, 0);
+  else collapse();
 }

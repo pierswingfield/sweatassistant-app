@@ -262,11 +262,21 @@ export function frontForStudio(studioId, gymId) {
   return ['top', 'right', 'bottom', 'left'].includes(studio?.front) ? studio.front : null;
 }
 
+/**
+ * True while any studio is an event-harvested stub (or a persisted pre-rotation copy): the server's
+ * makeStudio always stamps mobileRotation, so a studio without it never came from /api/metadata and
+ * carries no rotation / front / xStretch / hasLayout. loadMetadata refetches while this holds.
+ */
+export function metadataHasStudioStubs() {
+  return metadata.studios.some(s => s && s.mobileRotation === undefined);
+}
+
 export function mergeMetadataFromEvents(events) {
   if (!Array.isArray(events) || events.length === 0) return;
   const knownInstructorIds = new Set(metadata.instructors.map(i => String(i.id)));
   const knownLocationIds = new Set(metadata.locations.map(l => String(l.id)));
-  const knownStudioIds = new Set(metadata.studios.map(s => String(s.id)));
+  // Provider ids collide across gyms (invariant 3): key studios by gym + id.
+  const knownStudioIds = new Set(metadata.studios.map(s => `${s.gymId || ''}:${s.id}`));
   const knownTypeIds = new Set(metadata.eventTypes.map(t => String(t.id)));
 
   let added = false;
@@ -289,8 +299,8 @@ export function mergeMetadataFromEvents(events) {
       metadata.locations.push({ id: String(ev.locationId), name: ev.locationName || 'Location', address: ev.locationAddress, gymId: ev.gymId });
       added = true;
     }
-    if (ev.studioId && !knownStudioIds.has(String(ev.studioId))) {
-      knownStudioIds.add(String(ev.studioId));
+    if (ev.studioId && !knownStudioIds.has(`${ev.gymId || ''}:${ev.studioId}`)) {
+      knownStudioIds.add(`${ev.gymId || ''}:${ev.studioId}`);
       metadata.studios.push({ id: String(ev.studioId), name: ev.studioName || 'Studio', locationId: ev.locationId ? String(ev.locationId) : null, gymId: ev.gymId });
       added = true;
     }
@@ -893,7 +903,7 @@ function loadStoredFilters() {
 export async function loadMetadata(force = false, { quiet = false } = {}) {
   try {
     if (force || !metadata.locations.length || !metadata.instructors.length
-        || !metadata.eventTypes.length || !metadata.studios.length) {
+        || !metadata.eventTypes.length || !metadata.studios.length || metadataHasStudioStubs()) {
       // Reuse the same per-gym SWR keys as Home. Explicit refreshes invalidate
       // first; normal timetable bootstrap reads fresh metadata without network.
       if (force) await invalidateApiCache('/api/metadata');
@@ -902,6 +912,7 @@ export async function loadMetadata(force = false, { quiet = false } = {}) {
       metadata.instructors = m.instructors || [];
       metadata.studios = m.studios || [];
       metadata.eventTypes = m.eventTypes || m.classTypes || [];
+      buildMetaMaps();   // studioObjMap must stop pointing at the stub objects this replaced
     }
   } catch (err) {
     console.error('[Timetable] Metadata load failed:', err);

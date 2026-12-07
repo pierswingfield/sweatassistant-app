@@ -747,6 +747,7 @@ export const COPY = Object.freeze({
     autoUpgradeGuestUnavailable: "Auto-Upgrade isn't available yet for bookings that include a guest.",
     bookAnyPreferredFallback: 'Book any slot if preferred is unavailable',
     preferredLabel: 'Preferred',
+    selectedSpotsLabel: 'Selected {noun}s',
     rowLabel: 'Rows',
     spotLabel: 'Spots',
     confirmPenaltyCancel: 'Cancel this booking? A cancellation penalty may apply.',

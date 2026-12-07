@@ -4540,6 +4540,7 @@ export async function openBookingModal(c, mode, opts = {}) {
 
     // Hoisted so the read-only map's edit toggle can refresh banners/controls
     let updateSimpleBookControls = null;
+    let simpleSelectedHtml = ''; // regular flow: the chosen spots, shown in the footer bar instead of the body
     // Auto-Upgrade without saved spots: a visible, tappable way to fix it (never a silently greyed box).
     const upgradeNeedsRowHtml = () => `<div class="app-au-needs"><span class="t">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.spotSetup.needsSpots}</span><button type="button" class="app-btn app-au-setup" data-au-setup>${COPY.spotSetup.setUpSpots}</button></div>`;
     let openSetupChild = () => {};
@@ -4732,7 +4733,20 @@ export async function openBookingModal(c, mode, opts = {}) {
       }
 
       // Update summary
-      if (summaryEl) {
+      if (summaryEl && isSimpleBookMode) {
+        // Regular choose-a-spot flow: the choice is "Selected spots" in the pinned bar, never in the body
+        // ("Preferred" belongs to the spot-map editor and Auto-Upgrade).
+        summaryEl.style.display = 'none';
+        const { labels: pickedLabels, unresolved: pickedUnresolved } = resolveSpotLabels(state.selectedSlots, layoutSlots, {
+          format: (slot) => formatSpotLabel(c.gymId, slot),
+        });
+        const shown = pickedLabels.slice(0, 3).map(escapeHtml).join(', ');
+        const more = pickedLabels.length > 3 ? ` ${formatCopyText(COPY.timetable.moreCount, { count: pickedLabels.length - 3 })}` : '';
+        const unresolvedText = pickedUnresolved > 0 ? `${pickedLabels.length ? ', ' : ''}${pickedUnresolved} ${pickedLabels.length ? 'more' : ''}`.trim() : '';
+        simpleSelectedHtml = (pickedLabels.length || pickedUnresolved)
+          ? `${formatCopyText(COPY.timetable.selectedSpotsLabel, { noun: seatNoun(groupName) })}: <strong class="u-strong">${shown}${more}${unresolvedText ? escapeHtml(unresolvedText) : ''}</strong>.`
+          : '';
+      } else if (summaryEl) {
         const { labels: spotLabels, unresolved: unresolvedSpots } = resolveSpotLabels(state.selectedSlots, layoutSlots, {
           format: (slot) => formatSpotLabel(c.gymId, slot),
         });
@@ -4963,7 +4977,7 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         controls.innerHTML = `
           <div class="app-booking-controls${isSpotFlowStep ? ' is-spot-flow' : ''}" style="display:flex;flex-direction:column;gap:12px;background:var(--surface-inset);padding:14px;border-radius:12px;border:1px solid var(--border);">
-            <div style="font-size:12px;color:var(--text-secondary);font-style:italic;">${formatCopyText(COPY.timetable.simpleBookPrompt, { noun: state.qty > 1 ? `${seatNoun(groupName)}(s)` : seatNoun(groupName) })}${
+            <div class="app-bk-prompt" style="font-size:12px;color:var(--text-secondary);${simpleSelectedHtml ? '' : 'font-style:italic;'}">${simpleSelectedHtml || formatCopyText(COPY.timetable.simpleBookPrompt, { noun: state.qty > 1 ? `${seatNoun(groupName)}(s)` : seatNoun(groupName) })}${
               // A membership, free or not-yet-known balance is Infinity: say nothing rather than "Infinity credits".
               !isDataLoaded || Number.isFinite(availableCredits) ? formatCopyText(COPY.timetable.simpleBookCredits, { count: `<strong>${isDataLoaded ? availableCredits : '?'}</strong>`, plural: availableCredits !== 1 ? 's' : '' }) : ''}</div>
             ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}

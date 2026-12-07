@@ -14361,3 +14361,7 @@ button.dibs-sticker { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .wn-panel, .wn-chevron { transition: none; }
 }
+
+/* Regular booking flow: the bar prompt swaps between an instruction and the selected spots; reserve two lines so the bar never jumps. */
+.app-booking-controls .app-bk-prompt { min-height: calc(2 * 1.4em); line-height: 1.4; }
+.app-booking-controls .app-bk-prompt strong { color: var(--text-primary); }

@@ -1164,6 +1164,9 @@ export const COPY = Object.freeze({
     pitchJoinHint: 'Been sent an invite link? Open it to join that Team.',
     homeCreate: 'Create a Team', homeSeeAll: 'All Teams', homeOpenAria: 'Open {name}',
   }),
+  whatsNew: Object.freeze({
+    title: "What's New", readMore: 'Read more', showLess: 'Show less', dismiss: "Dismiss What's New",
+  }),
   home: Object.freeze({
     title: 'Home', subtitle: 'Your classes and bookings at a glance.',
     comingSoon: 'Coming soon', loadingWidget: 'Loading', error: "Couldn't load this.", retry: 'Retry',

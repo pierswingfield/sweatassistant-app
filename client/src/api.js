@@ -1479,6 +1479,19 @@ export const api = {
     return res.json();
   },
 
+  // What's New (WN-1): the newest published, undismissed post for this account, or null.
+  async getWhatsNew() {
+    const res = await apiFetch('/api/whats-new', { quiet: true });
+    if (!res.ok) throw new Error('Failed to load What\'s New');
+    const data = await res.json();
+    return data && data.announcement ? data.announcement : null;
+  },
+  async dismissWhatsNew(id) {
+    const res = await apiFetch(`/api/whats-new/${encodeURIComponent(id)}/dismiss`, { method: 'POST', quiet: true });
+    if (!res.ok && res.status !== 404) throw new Error('Failed to dismiss What\'s New');
+    return true;
+  },
+
   // Settings & Preferences
   async getSettings(gymId = null) {
     if (gymId) {

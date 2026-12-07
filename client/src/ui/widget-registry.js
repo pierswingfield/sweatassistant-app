@@ -99,6 +99,9 @@ export async function mountWidget(el, widget, ctx, { skeleton = () => '', copy =
   el.dataset.widgetContextKey = contextKey;
   el.dataset.widgetState = canKeepContent ? 'refreshing' : 'loading';
   place(canKeepContent && el._wOutcome ? el._wOutcome : 'loading');
+  // hiddenWhileLoading: a widget that usually has nothing to show takes no space until it knows
+  // (no skeleton card that vanishes again, no content pushed down after paint).
+  if (!canKeepContent && widget.hiddenWhileLoading) el.hidden = true;
   if (!canKeepContent) {
     let cached = false;
     if (typeof hasCachedData === 'function') {

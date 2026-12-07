@@ -1,5 +1,6 @@
 import { homeViewLink } from './home-card.js';
 import { homeConnectionsWidget } from './home-connections.js';
+import { homeWhatsNewWidget } from './home-whats-new.js';
 import { personalStatsZone, personalStatsKey, renderPersonalStats } from './personal-stats.js';
 // Home tab: a page of independent widgets (F-10-1).
 // Framework lives in widget-registry.js; this file registers the widgets and paints the page.
@@ -25,6 +26,7 @@ import { instructorAvatar } from './tooltips.js';
 import { safeImageUrl } from './safe-url.js';
 import { indexFavourites, isFavouriteIn } from '../favourites.js';
 
+registerWidget(homeWhatsNewWidget);
 registerWidget(homeConnectionsWidget);
 
 const goTo = (tabId) => (window.switchTab ? window.switchTab(tabId) : null);
@@ -999,7 +1001,7 @@ let renderRun = 0;
 // (order >= HOME_ORDER_LAST, e.g. the no-Team "Create a Team" card) leaves its column for
 // a tail row under BOTH columns (owner: "the bottom of the other widgets"), at its
 // column's width.
-const HOME_LEFT_COLUMN_ORDER = ['connections', 'upcoming', 'teams', 'book', 'stats', 'attendance'];
+const HOME_LEFT_COLUMN_ORDER = ['whats-new', 'connections', 'upcoming', 'teams', 'book', 'stats', 'attendance'];
 const HOME_RIGHT_COLUMN_ORDER = ['favourites', 'top-instructors'];
 
 /** Pure: [{ id, order }] (effective registry orders) -> { mobile, left, right, tail } id lists. */
@@ -1162,6 +1164,7 @@ if (typeof window !== 'undefined') {
   const onHome = () => !!document.getElementById('app-panel-home') && document.getElementById('app-panel-home').style.display !== 'none';
   window.addEventListener('app:gyms-changed', () => { if (onHome()) renderHome(); });
   window.addEventListener('app-favourites-changed', () => { if (onHome()) renderHome(); });
+  window.addEventListener('app-whats-new-changed', () => { if (onHome()) renderHome(); });
   window.addEventListener('app-timetable-rendered', () => { if (onHome()) renderHome(); });
   // booking-state dispatches only after it has refreshed the shared cache and
   // the corresponding Home SWR row, so this repaint never reuses a 120s-old

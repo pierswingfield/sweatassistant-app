@@ -73,6 +73,10 @@ Monday.
   `0`. Returning 0 makes every downstream `total < needed` check render "cannot book" at a gym
   where there is simply nothing to charge.
 
+### Automated mock browser smoke
+
+Run `npx playwright install chromium` after `npm run install:all`, then `npm run test:smoke`. The check starts its own loopback servers and tests mock login, Home, and Psycle and JAB timetable filtering. It uses a disposable database and bookings file. **Dibs mock smoke** runs the same check on pull requests to `master`, with screenshots and traces saved on failure. Use the real Chrome check below for release acceptance.
+
 ### Browser smoke test — Claude for Chrome
 
 > Drive the user's real Google Chrome: CDP on `127.0.0.1:9222`, or the Claude for Chrome extension.

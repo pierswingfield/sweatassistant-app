@@ -1,0 +1,47 @@
+const { expect, test } = require('@playwright/test');
+
+test('mock sign-in opens Home and Timetable filters classes by gym', async ({ page, baseURL }) => {
+  const errors = [];
+  const origin = new URL(baseURL).origin;
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('response', (response) => {
+    const url = new URL(response.url());
+    if (url.origin === origin && url.pathname.startsWith('/api/') && response.status() >= 400) {
+      errors.push(`${response.request().method()} ${url.pathname} returned ${response.status()}`);
+    }
+  });
+  await page.route('**/*', (route) => (
+    new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
+  ));
+
+  await test.step('Sign in and reach Home', async () => {
+    await page.goto('/');
+    await page.locator('button[data-auth-mode="login"]').click();
+    const loginForm = page.locator('#app-login-form');
+    await loginForm.getByLabel('Email Address').fill('dev@psycle.com');
+    await loginForm.getByLabel('Password', { exact: true }).fill('local-fixture');
+    await loginForm.getByRole('button', { name: 'Log In' }).click();
+    await page.getByRole('button', { name: 'Save and continue' }).click();
+    await page.locator('.app-onb-finish').click();
+    await expect(page.locator('#app-panel-home')).toBeVisible();
+  });
+
+  const gymFilter = page.locator('#app-ms-gym');
+  const classes = page.locator('#app-timetable-grid');
+  const psycleClasses = classes.locator('[data-gym="psycle-london"]').filter({ hasText: /Ride|Barre/i });
+  const jabClasses = classes.locator('[data-gym="jab-boxing"]').filter({ hasText: /Boxing|Train|Recovery/i });
+
+  await test.step('Render the Psycle fixture timetable', async () => {
+    await page.locator('button[data-tab="class-timetable"]:visible').click();
+    await expect(psycleClasses.first()).toBeVisible();
+  });
+
+  await test.step('Show JAB classes when the JAB filter is selected', async () => {
+    await gymFilter.getByRole('button', { name: 'All Gyms' }).click();
+    await gymFilter.getByRole('checkbox', { name: 'JAB Boxing Club' }).check();
+    await expect(jabClasses.first()).toBeVisible();
+    await expect(classes.locator('[data-gym="psycle-london"]')).toHaveCount(0);
+  });
+
+  expect(errors).toEqual([]);
+});

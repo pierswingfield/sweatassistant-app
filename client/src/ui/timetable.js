@@ -5,6 +5,7 @@ import { api } from '../api';
 import { invalidateApiCache } from '../cache.js';
 import { appConfig } from '../config.js';
 import { buildWorkoutOptions, stripVariantSuffix } from './workout-options.js';
+import { effectiveFilterState } from './effective-filters.js';
 import { COPY, appCopy, formatCopyText } from '../copy.js';
 import { getAvailableCreditsForEvent, hasUsableCredit, getIneligibleReason, isMetered, creditShortfall as missingCredits, creditsNeededFor } from './credit-allowance.js';
 import { autoBookTapAction, findScheduledEntry } from './autobook-tap.js';
@@ -66,7 +67,7 @@ import { openPage as openNavPage, closePage as closeNavPage, pushLayer, setDeskt
 import { applyBookingChrome, mountBookingContext, pinBookingFooter } from './booking-chrome.js';
 import { openSpotSetup, setupDeferred, spotSetupBookingOptions } from './spot-setup.js';
 import { applyStudioPreferenceMutation, hasStudioPreferences } from './studio-preferences-state.js';
-import { instructorToken, addInstructorSearchFilter, migrateInstructorSelection, hasLegacyInstructors, passesInstructorFilter, pruneInstructorSelection, findInstructor, parseInstructorToken } from './instructor-filter.js';
+import { instructorToken, addInstructorSearchFilter, migrateInstructorSelection, hasLegacyInstructors, passesInstructorFilter, findInstructor, parseInstructorToken } from './instructor-filter.js';
 import { bookCandidateSpots } from './booking-attempts.js';
 import { bookingQuantityOptions, maxAttendeesPerClass, normalizeGroupOptions, showTogetherOption, autoBookEditDirty, applyTogetherChange, applyCountChange, applyFallbackChange, scheduledGuestLimit, placeOptions, guestSlotCount, placesLabel, seedGuestDrafts, validateGuestDrafts, buildGuests } from './booking-limits.js';
 import { bookGuestAfterPrimary as bookGuestAfterPrimaryStep } from './quickbook-guest.js';
@@ -1710,20 +1711,34 @@ function discLabel(group, gymId) {
   return getDiscipline(gymId && !isRollingWeeklyGym(gymId) ? stripVariantSuffix(g) : g).label;
 }
 
+// The picks that can still apply under the other filters (ui/effective-filters.js). The stored
+// selected* arrays keep hidden picks, so a gym toggled back on restores them; rows, chips and
+// drawer summaries all read this, never the stored arrays.
+function effectiveFilters() {
+  return effectiveFilterState(currentFilterState(), {
+    gymIds: (getLinkedGyms() || []).map(g => String(g.gym_id || g.id)),
+    locations: metadata.locations,
+    workouts: buildWorkoutOptions({
+      eventTypes: metadata.eventTypes, events: timetableEvents, gymOk: () => true, labelOf: (g, gid) => discLabel(g, gid),
+    }),
+  });
+}
+
 function countMatchingEventsQuick() {
+  const eff = effectiveFilters();
   const now = new Date();
   let count = 0;
   for (let i = 0; i < timetableEvents.length; i++) {
     const e = timetableEvents[i];
     if (new Date(e.startAt) < now) continue;
-    if (selectedGyms.length > 0 && (!e.gymId || !selectedGyms.includes(String(e.gymId)))) continue;
-    if (!passesLocationFilter(selectedLocations, eventLocationId(e))) continue;
-    if (!passesInstructorFilter(selectedInstructors, e.gymId, (e.instructors || []).map(x => x.id))) continue;
-    if (selectedEventTypes.length > 0) {
+    if (eff.gyms.length > 0 && (!e.gymId || !eff.gyms.includes(String(e.gymId)))) continue;
+    if (!passesLocationFilter(eff.locations, eventLocationId(e))) continue;
+    if (!passesInstructorFilter(eff.instructors, e.gymId, (e.instructors || []).map(x => x.id))) continue;
+    if (eff.eventTypes.length > 0) {
       const et = metadata.eventTypes.find(t => sameId(t.id, e.classTypeId) && (!e.gymId || t.gymId === e.gymId));
       const rawGroup = e.discipline ?? (et?.group != null ? String(et.group) : null);
       const etGroupId = rawGroup != null ? discLabel(String(rawGroup), e.gymId) : null;
-      if (!passesDisciplineFilter(selectedEventTypes, etGroupId)) continue;
+      if (!passesDisciplineFilter(eff.eventTypes, etGroupId)) continue;
     }
     if (showBookmarksOnly && !isFavouriteEvent(e)) continue;
     count++;
@@ -1763,6 +1778,7 @@ function buildFilterRailCtx(eventsExcluding, resultCount, searchGymIds = null) {
     c.state.instructors = selectedInstructors;
     c.state.eventTypes = selectedEventTypes;
     c.state.bookmarks = showBookmarksOnly;
+    c.view = effectiveFilters();
     const gOk = (gid) => selectedGyms.length === 0 || selectedGyms.includes(String(gid));
     const gOrder = linked.map(g => g.gym_id || g.id);
     c.locations = metadata.locations.filter(l => gOk(l.gymId)).sort((a, b) =>
@@ -1778,19 +1794,16 @@ function buildFilterRailCtx(eventsExcluding, resultCount, searchGymIds = null) {
     scheduleDeferredFilterRender();
   };
 
-  // Drop location/instructor/workout picks that belong to a gym that is now filtered out.
-  const pruneToGyms = () => {
-    const gymOf = (list, i) => list.find(x => String(x.id) === i)?.gymId;
-    selectedLocations = selectedLocations.filter(i => gymOk(gymOf(metadata.locations, i)));
-    selectedInstructors = pruneInstructorSelection(selectedInstructors, gymOk);
-    selectedEventTypes = selectedEventTypes.filter(l => metadata.eventTypes.some(t => t.group && passesDisciplineFilter([discLabel(t.group, t.gymId)], l) && gymOk(t.gymId)));
-  };
+  // Picks of a gym that is filtered out are KEPT (they return when the gym is shown again); what
+  // shows and filters is the effective set (effectiveFilters), recomputed on every change.
 
   const ctx = {
     state: {
       gyms: selectedGyms, locations: selectedLocations, instructors: selectedInstructors,
       eventTypes: selectedEventTypes, bookmarks: showBookmarksOnly,
     },
+    // What the chips, badge and drawer summaries show: the effective picks (hidden ones excluded).
+    view: effectiveFilters(),
     gyms: linked.map(g => ({ id: g.gym_id || g.id, name: g.gym_name || g.name })),
     locations,
     resultCount,
@@ -1814,7 +1827,6 @@ function buildFilterRailCtx(eventsExcluding, resultCount, searchGymIds = null) {
       const cur = arrays[key]();
       const sid = String(id);   // instructors: the id IS a gymId:id token (see instructor-filter.js)
       assign(key, cur.includes(sid) ? cur.filter(x => x !== sid) : [...cur, sid]);
-      if (key === 'gyms' && selectedGyms.length) pruneToGyms();
       if (isFilterSheetOpen()) {
         syncQuick(ctx);
       } else {
@@ -1826,7 +1838,6 @@ function buildFilterRailCtx(eventsExcluding, resultCount, searchGymIds = null) {
     setGymQuick: (gymId) => {
       if (!gymOrder.includes(String(gymId))) return;
       selectedGyms = nextGymSelection(selectedGyms, gymOrder, gymId);
-      if (selectedGyms.length) pruneToGyms();
       if (isFilterSheetOpen()) {
         syncQuick(ctx);
       } else {
@@ -1952,22 +1963,24 @@ export async function renderTimetableGrid(reason = 'interaction') {
   }
   const now = new Date();
   const futureEvents = timetableEvents.filter(e => new Date(e.startAt) >= now);
+  // Rows filter by the EFFECTIVE picks, the same set the chips and drawer count.
+  const eff = effectiveFilters();
 
   function eventsExcluding(excludeFilter) {
     return futureEvents.filter(e => {
-      if (excludeFilter !== 'gym' && selectedGyms.length > 0) {
-        if (!e.gymId || !selectedGyms.includes(String(e.gymId))) return false;
+      if (excludeFilter !== 'gym' && eff.gyms.length > 0) {
+        if (!e.gymId || !eff.gyms.includes(String(e.gymId))) return false;
       }
-      if (excludeFilter !== 'location' && !passesLocationFilter(selectedLocations, eventLocationId(e))) return false;
-      if (excludeFilter !== 'instructor' && !passesInstructorFilter(selectedInstructors, e.gymId, (e.instructors || []).map(x => x.id))) return false;
-      if (excludeFilter !== 'class-type' && selectedEventTypes.length > 0) {
+      if (excludeFilter !== 'location' && !passesLocationFilter(eff.locations, eventLocationId(e))) return false;
+      if (excludeFilter !== 'instructor' && !passesInstructorFilter(eff.instructors, e.gymId, (e.instructors || []).map(x => x.id))) return false;
+      if (excludeFilter !== 'class-type' && eff.eventTypes.length > 0) {
         const et = metadata.eventTypes.find(t => sameId(t.id, e.classTypeId) && (!e.gymId || t.gymId === e.gymId));
         // Bucketed the same way the filter list itself is built (see
         // setupDropdownFilters) — a selected "Boxing" must match any event
         // whose specific class type buckets to Boxing, not just one literal
         // string.
         const etGroupId = (et?.group ?? e.discipline) != null ? discLabel(String(et?.group ?? e.discipline), e.gymId) : null;
-        if (!passesDisciplineFilter(selectedEventTypes, etGroupId)) return false;
+        if (!passesDisciplineFilter(eff.eventTypes, etGroupId)) return false;
       }
       return true;
     });
@@ -2035,15 +2048,15 @@ export async function renderTimetableGrid(reason = 'interaction') {
     if (new Date(e.startAt) < new Date()) return false;
 
     // Filter by Gym
-    if (selectedGyms.length > 0) {
-      if (!e.gymId || !selectedGyms.includes(String(e.gymId))) return false;
+    if (eff.gyms.length > 0) {
+      if (!e.gymId || !eff.gyms.includes(String(e.gymId))) return false;
     }
     // Filter by Location
-    if (!passesLocationFilter(selectedLocations, eventLocationId(e))) return false;
+    if (!passesLocationFilter(eff.locations, eventLocationId(e))) return false;
     // Filter by Instructor
-    if (!passesInstructorFilter(selectedInstructors, e.gymId, (e.instructors || []).map(x => x.id))) return false;
+    if (!passesInstructorFilter(eff.instructors, e.gymId, (e.instructors || []).map(x => x.id))) return false;
     // Filter by Class Type Group ID
-    if (selectedEventTypes.length > 0) {
+    if (eff.eventTypes.length > 0) {
       // `discipline` IS the normalized group. Fall back to the metadata lookup
       // for events whose discipline the provider didn't populate. Bucketed
       // the same way the filter list is built (setupDropdownFilters) — a
@@ -2052,7 +2065,7 @@ export async function renderTimetableGrid(reason = 'interaction') {
       const et = metadata.eventTypes.find(t => sameId(t.id, e.classTypeId) && (!e.gymId || t.gymId === e.gymId));
       const rawGroup = e.discipline ?? (et?.group != null ? String(et.group) : null);
       const etGroupId = rawGroup != null ? discLabel(String(rawGroup), e.gymId) : null;
-      if (!passesDisciplineFilter(selectedEventTypes, etGroupId)) return false;
+      if (!passesDisciplineFilter(eff.eventTypes, etGroupId)) return false;
     }
     // Filter by Bookmarked Only
     // F-12: every gym has favourites now (native or local); the row's OWN gym's list decides.

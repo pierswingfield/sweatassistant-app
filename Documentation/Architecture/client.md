@@ -53,3 +53,8 @@ Storage keys, IndexedDB, custom events, CSS classes/ids and service-worker cache
 IndexedDB database `app-cache` (v3) has two stores: `cache` (raw timetable events + metadata) and `api-responses` (all API GET response caching, per-user key prefix isolation).
 
 **Teams data is cached on the device** (WN-13, decision D4, `teams-api.js`). The Team list and Team page reads (`list`, `today`) are written to `api-responses`; `ui/teams.js` paints the cached copy at once, then always fetches fresh and repaints only if it differs. Any Teams write (`call` with a non-GET method) invalidates the `/api/teams` prefix, and logout clears the whole store. A failed refresh over cached data shows a quiet "Couldn't refresh" line; with nothing cached it shows the mascot, "Teams can't load right now" and Retry (never a card or the raw error). This reverses the earlier "uncached privacy projection" rule; the owner accepted the privacy trade-off.
+
+## Timetable filters: stored vs effective picks
+
+- `timetable.js` keeps every pick (stored), including picks a gym toggle hides, so they return when that gym is shown again; they are saved and put in the URL as they are.
+- Rows, the Filters badge, rail chips and drawer summaries all read the **effective** picks from `ui/effective-filters.js` (pure, tested): the picks that can still match under the other filters, judged per gym (gyms, then locations, then workouts, then instructors). Unknown ids are kept (unknown means permissive). Never count or filter on the stored arrays directly.

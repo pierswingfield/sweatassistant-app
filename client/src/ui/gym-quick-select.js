@@ -24,14 +24,27 @@ export function nextGymSelection(selected, allGymIds, tappedId) {
   return [id];
 }
 
+/** WP7 (WN-5): while a search is active a gym is ticked only if it has results. `resultGymIds` is the
+ *  set of gyms with matches (null/undefined = not searching, so the plain selection rules apply).
+ *  A gym the user tapped (explicit selection) stays ticked even when it has no results; an unticked
+ *  gym is still tappable. Nothing here is stored: clearing the search just stops passing the set,
+ *  so the prior selection reappears. */
+export function searchShownGyms(selected, allGymIds, resultGymIds) {
+  const base = shownGyms(selected, allGymIds);
+  if (resultGymIds == null) return base;
+  const hits = new Set(norm([...resultGymIds]));
+  const explicit = norm(selected).some(id => norm(allGymIds).includes(id));
+  return base.filter(id => explicit || hits.has(id));
+}
+
 /** Per-gym view model for every CONFIGURED gym, in order. `linkedIds` (default: all) are the gyms
  *  with data; an unlinked gym is never shown.
  *  U6-14: active (shown) gym logos sit leftmost and stacked on top (higher z-index),
  *  with blurred/excluded logos positioned behind and to the right. */
-export function quickSelectItems(selected, configuredIds, linkedIds = configuredIds) {
+export function quickSelectItems(selected, configuredIds, linkedIds = configuredIds, resultGymIds = null) {
   const linked = new Set(norm(linkedIds));
   const validIds = norm(configuredIds).filter(id => linked.has(id));
-  const shown = new Set(shownGyms(selected, validIds));
+  const shown = new Set(searchShownGyms(selected, validIds, resultGymIds));
   const items = validIds.map(gymId => ({ gymId, linked: true, shown: shown.has(gymId) }));
   return [
     ...items.filter(i => i.shown),

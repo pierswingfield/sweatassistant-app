@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { shownGyms, nextGymSelection, quickSelectItems } from './gym-quick-select.js';
+import { shownGyms, nextGymSelection, quickSelectItems, searchShownGyms } from './gym-quick-select.js';
 
 const ALL = ['a', 'b', 'c'];
 
@@ -40,4 +40,25 @@ describe('quickSelectItems', () => {
     expect(nextGymSelection(['a'], ['a', 'b'], 'c')).toEqual(['a']);
   });
   it('all shown when no filter', () => expect(quickSelectItems([], ALL).every(i => i.shown)).toBe(true));
+});
+
+describe('searchShownGyms / quickSelectItems during a search (WN-5)', () => {
+  it('not searching (null): plain selection rules', () => expect(searchShownGyms([], ALL, null)).toEqual(ALL));
+  it('no selection: only gyms with results are ticked', () => expect(searchShownGyms([], ALL, new Set(['b']))).toEqual(['b']));
+  it('a gym with results in a Set of numbers still matches (string compare)', () => expect(searchShownGyms([], ['1', '2'], new Set([2]))).toEqual(['2']));
+  it('no results anywhere: nothing ticked', () => expect(searchShownGyms([], ALL, new Set())).toEqual([]));
+  it('a gym the user tapped stays ticked even with no results', () => expect(searchShownGyms(['c'], ALL, new Set(['a']))).toEqual(['c']));
+  it('items: unticked gyms are still listed (tappable) after the ticked ones', () => {
+    expect(quickSelectItems([], ALL, ALL, new Set(['b']))).toEqual([
+      { gymId: 'b', linked: true, shown: true }, { gymId: 'a', linked: true, shown: false }, { gymId: 'c', linked: true, shown: false }]);
+  });
+  it('clearing the search (null) restores the prior selection', () => {
+    expect(quickSelectItems(['a'], ALL, ALL, null).filter(i => i.shown).map(i => i.gymId)).toEqual(['a']);
+    expect(quickSelectItems([], ALL, ALL, null).every(i => i.shown)).toBe(true);
+  });
+  it('tapping an unticked gym narrows to it (it then counts as explicit)', () => {
+    const next = nextGymSelection([], ALL, 'c');
+    expect(next).toEqual(['c']);
+    expect(searchShownGyms(next, ALL, new Set(['a']))).toEqual(['c']);
+  });
 });

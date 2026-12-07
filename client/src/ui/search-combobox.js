@@ -12,8 +12,9 @@ export function buildSearchCombobox({
   root.innerHTML = `<div class="app-search-box">
     <span class="ss-glass" aria-hidden="true">${icon('search', 16)}</span>
     <input class="app-search-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="${escapeHtml(placeholder)}" aria-label="${escapeHtml(label)}">
-    <button type="button" class="app-search-x" aria-label="${escapeHtml(COPY.search.clearInput)}" hidden>&#x2715;</button>
+    <button type="button" class="app-search-x" aria-label="${escapeHtml(COPY.search.clearInput)}" hidden><span class="app-search-x-disc" aria-hidden="true">${icon('close', 9)}</span></button>
     </div>${cancel ? `<button type="button" class="app-search-cancel">${escapeHtml(COPY.search.cancel)}</button>` : ''}
+    <div class="app-search-meta" role="status" aria-live="polite"></div>
     <div class="app-search-list" id="${id}-list" role="listbox" aria-label="${escapeHtml(suggestionLabel)}" hidden></div>`;
 
   const input = root.querySelector('input');
@@ -104,5 +105,5 @@ export function buildSearchCombobox({
     if (option) choose(Number(option.dataset.i));
   });
 
-  return { root, input, close, paint, syncClear };
+  return { root, input, close, paint, syncClear, meta: root.querySelector('.app-search-meta') };
 }

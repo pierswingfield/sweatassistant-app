@@ -162,7 +162,7 @@ export function renderFilterRail(ctx) {
   // Gym quick-selector: one small round logo per gym, beside Filters. Tap narrows to that gym.
   const linkedGyms = ctx.gyms || [];
   if (ctx.setGymQuick && linkedGyms.length > 1) {
-    const items = quickSelectItems(state.gyms, linkedGyms.map(g => g.id));
+    const items = quickSelectItems(state.gyms, linkedGyms.map(g => g.id), undefined, ctx.searchGymIds);
     parts.push(`<span class="fr-gymquick${gymStackOpen ? ' is-open' : ''}" style="--n:${items.length}" role="group" aria-label="${escapeHtml(COPY.filters.gymQuickGroup)}">${items.map(({ gymId, shown }, gi) => {
       const name = gymBrand(gymId).name;
       const label = formatCopyText(shown ? COPY.filters.gymQuickShown : COPY.filters.gymQuickHidden, { name });
@@ -176,7 +176,7 @@ export function renderFilterRail(ctx) {
     parts.push(`<button type="button" class="fr-trigger fr-search-btn${ctx.searchActive ? ' active' : ''}" data-fr-search="1" aria-label="${COPY.filters.search}">${icon('search', 16)}</button>`);
   }
 
-  groupParts.push(`<button type="button" class="fr-trigger${noFilters ? ' has-label' : ''}" data-fr-open="1" aria-label="${COPY.filters.filters}${selectedCount(state) ? `, ${formatCopyText(COPY.filters.activeFilters, { count: selectedCount(state) })}` : ''}">${icon('filter', 16)}${noFilters ? `<span class="fr-trigger-label">${COPY.filters.filters}</span>` : ''}</button>`);
+  groupParts.push(`<button type="button" class="fr-trigger has-label" data-fr-open="1" aria-label="${COPY.filters.filters}${selectedCount(state) ? `, ${formatCopyText(COPY.filters.activeFilters, { count: selectedCount(state) })}` : ''}">${icon('filter', 16)}<span class="fr-trigger-label">${COPY.filters.filters}</span>${noFilters ? '' : `<span class="fr-trigger-count" aria-hidden="true">${selectedCount(state)}</span>`}</button>`);
 
   if (state.gyms.length || state.locations.length) {
     const compact = compactLocationsLabel(state, ctx.locations);

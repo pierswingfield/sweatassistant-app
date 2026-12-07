@@ -49,7 +49,7 @@ import { nextGymSelection } from './gym-quick-select.js';
 import { resolveDefaultFilters } from './default-filters.js';
 import { buildSearchIndex, searchEvents, tokenize } from './timetable-search.js';
 import { getSearchQuery, setSearchQuery, onSearchChange, inSearchScope, enterSearchScope, leaveSearchScope, emptyFilters, filtersAreEmpty } from './timetable-search-state.js';
-import { ensureSearchUi, openSearch } from './timetable-search-ui.js';
+import { ensureSearchUi, openSearch, setSearchMeta } from './timetable-search-ui.js';
 import { renderTimetableSkeleton, renderFloorPlanSkeleton, renderPanelSkeleton } from './loading-skeleton.js';
 import { shouldShowPendingSkeleton } from './pending-gyms.js';
 import { markScrollBusy } from './scroll-state.js';
@@ -1756,7 +1756,7 @@ function countMatchingEventsQuick() {
 
 // U2-5: adapter between this module's filter state and ui/filter-rail.js.
 // The rail owns no state; every mutation goes through here, then re-renders.
-function buildFilterRailCtx(eventsExcluding, resultCount) {
+function buildFilterRailCtx(eventsExcluding, resultCount, searchGymIds = null) {
   const arrays = {
     gyms: () => selectedGyms, locations: () => selectedLocations,
     instructors: () => selectedInstructors, eventTypes: () => selectedEventTypes,
@@ -1825,6 +1825,7 @@ function buildFilterRailCtx(eventsExcluding, resultCount) {
       .map(i => ({ ...i, rawId: i.id, id: instructorToken(i.gymId, i.id) })),
     openSearch,
     searchActive: inSearchScope(),
+    searchGymIds,   // WN-5: gyms with results while searching, else null
     canBookmark: true, // F-12: gym-neutral favourites exist for every gym now
     flush: flushDeferredFilterRender,
     // The drawer closed (any way, incl. the back gesture): its edits stand; reflect them in the URL.
@@ -2123,7 +2124,9 @@ export async function renderTimetableGrid(reason = 'interaction') {
 
   // 5. Render Horizontal Date Carousel
   const carousel = document.getElementById('app-timetable-carousel');
-  if (carousel) carousel.hidden = searching;   // a day strip means nothing for a cross-day list
+  // WP7 (Option A): the strip stays under the search bar in typing and results states so the bar never
+  // moves; over a cross-day list it is inert and dimmed.
+  if (carousel) { carousel.hidden = false; carousel.classList.toggle('is-search-inert', searching); carousel.toggleAttribute('inert', searching); }
   if (carousel && searching) {
     // leave the strip as it was
   } else if (carousel && WEEK_STRIP_DATE_SELECTOR) {
@@ -2170,7 +2173,17 @@ export async function renderTimetableGrid(reason = 'interaction') {
   document.querySelectorAll('body > .app-mobile-menu').forEach(m => m.remove());
   if (window.matchMedia('(max-width: 768px)').matches) {
     document.getElementById('app-mobile-filter-trigger')?.remove();
-    renderFilterRail(buildFilterRailCtx(eventsExcluding, filteredEvents.length));
+    // WN-5: while searching, a gym is ticked only if it has matches (gym filter ignored so a tapped,
+    // empty gym still reads as 'no results' rather than hiding the others).
+    let searchGymIds = null;
+    if (searching) {
+      const pool = eventsExcluding('gym');
+      const hits = searchTokens.length
+        ? new Set(searchEvents(getSearchIndex(), searchText).map(e => `${e.gymId}:${e.id}`))
+        : null;
+      searchGymIds = new Set(pool.filter(e => !hits || hits.has(`${e.gymId}:${e.id}`)).map(e => String(e.gymId)));
+    }
+    renderFilterRail(buildFilterRailCtx(eventsExcluding, filteredEvents.length, searchGymIds));
   } else {
     removeFilterRail();
     // Found 2026-09-02: the trigger was only ever REMOVED at the top of
@@ -2186,8 +2199,9 @@ export async function renderTimetableGrid(reason = 'interaction') {
     getIndex: getSearchIndex,
     isLoading: () => isPrefetching && timetableEvents.length === 0,
     applyPick: applySearchPick,
+    exit: exitSearch,
   });
-  if (getSearchQuery()) openSearch({ focus: false, suggestions: false });
+  if (getSearchQuery() || searching) openSearch({ focus: false, suggestions: false, results: true });
 
   // 6. Render the Class Timetable Grid Table
   if (!selectedTimetableDate && !searching) {
@@ -2205,6 +2219,7 @@ export async function renderTimetableGrid(reason = 'interaction') {
   }
 
   const finalEvents = searching ? searchResults : sortedEvents.filter(e => dayKeyInZone(e.startAt, zoneFor(e)) === selectedTimetableDate);
+  setSearchMeta(searching ? (finalEvents.length === 1 ? COPY.search.resultsOne : formatCopyText(COPY.search.results, { count: finalEvents.length })) : '');
 
   // On mobile, #app-timetable-grid is the class-content scrollport. The date and
   // filter rails are its siblings, so native edge bounce cannot move those rails.

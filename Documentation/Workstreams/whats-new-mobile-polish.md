@@ -320,6 +320,8 @@ Acceptance:
   (`app-tt-compact`) still works.
 Depends on: D6, D7. Model: **opus** for the design step; sonnet can implement after the pick.
 
+Status 2026-12-07: design step done, **Owner chose Option A**. Implemented on the branch.
+
 ### WP8 - My Bookings card: title width, marquee, quieter edit (M-L)
 Items WN-16, WN-17. Files: `ui/bookings.js`, `ui/cards.js` (rail toggle), `styles.css`.
 Acceptance:
@@ -443,6 +445,7 @@ accepts the recommended default as written.
   excludes them). The owner picks between two prototypes before any build:
   [prototypes/timetable-search.html](prototypes/timetable-search.html) (Option A: filled field with
   Cancel; Option B: bar that morphs from the icon and replaces the rail, with result context).
+  **Owner chose Option A** (2026-12-07): filled 44px field with leading icon, round clear and Cancel, under the date strip; one-line result count on the results page.
 - **D8 Booking card actions. RESOLVED: default accepted.** Replace the visible edit button with a
   quiet 20px "more" glyph in `--text-tertiary` (as on the mobile timetable card, DESIGN.md 9). Show a
   12px peek of the rail on the first card only, once per install, as a hint that it slides.

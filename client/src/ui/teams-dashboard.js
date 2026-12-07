@@ -247,7 +247,6 @@ export function renderThisWeek(section, data, now) {
     const d = days[selected];
     const { rows, hidden } = d ? visibleWeekRows(d.classes, expanded) : { rows: [], hidden: 0 };
     section.innerHTML = `<div class="tm-card-head"><h3 class="tm-card-title">${escapeHtml(T.thisWeek)}</h3></div>
-      <p class="tm-week-hint"${d ? ' hidden' : ''}>Choose a day to see classes</p>
       <div class="tm-week" role="group" aria-label="${escapeHtml(T.thisWeek)}">${days.map(dayBtn).join('')}</div>
       <div id="tm-week-classes"${!d ? ' hidden' : ''}>${rows.length ? `<ul class="tm-workouts">${rows.map(rowHtml).join('')}</ul>` : d ? `<p class="tm-muted tm-sm tm-week-empty">${escapeHtml(T.noClassesDay)}</p>` : ''}</div>
       ${hidden ? `<button type="button" class="tm-btn tm-btn-block tm-mt-s" data-more>${escapeHtml(fmt(T.seeMore, { count: hidden }))}</button>` : ''}

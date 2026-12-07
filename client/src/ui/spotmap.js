@@ -93,6 +93,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
     hideEditHint = false,
     aboveMap = null,   // () => Node: mobile booking context (helper + class card) placed directly above the map
     mobileRotation = 0,
+    xStretch = 1,      // display-x multiplier for a rotated map (gym config), 1 = none
     front = null,      // side of the room that is the front, ORIGINAL orientation (gym config); drawn with the same rotation
     onSpotTap = null,  // called after a genuine spot tap, before selection rerenders
     selectionTone = null, // 'guest': selected spot uses the guest (info) colour so it matches the map key
@@ -130,7 +131,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
   // Rotate coordinates about the layout bounds, never the map or its labels.
   // Booking geometry remains provider-normalized; this is display-only.
   const frontSide = displayFrontSide(front, rotation);
-  const rotatePoint = makeDisplayRotator([...layoutSlots, ...layoutObjects], rotation);
+  const rotatePoint = makeDisplayRotator([...layoutSlots, ...layoutObjects], rotation, { xStretch });
   const viewSlots = layoutSlots.map(rotatePoint);
   const viewObjects = layoutObjects.map(rotatePoint);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;

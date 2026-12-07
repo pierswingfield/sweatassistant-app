@@ -87,7 +87,7 @@ App/
 │   │       ├── status-line.js # Polite aria-live status region for the Auto-Book SSE line (U2-3)
 │   │       ├── spotmap.js     # Shared studio floor-plan editor (reused by bookings/timetable/settings/autobook/upgrade)
 │   │       ├── tooltips.js    # Instructor + occupancy tooltips (hover + touch tap-to-toggle)
-│   │       ├── onboarding.js  # First-run 6-step guided flow (intro → install → login → notifs → calendar → spot maps)
+│   │       ├── onboarding.js  # First-run guided flow (intro → login → install (required in a mobile browser) → gyms → name → setup)
 │   │       ├── pulltorefresh.js # Reusable pull-to-refresh for scroll containers
 │   │       ├── credit-allowance.js # ★ The ONLY credit arithmetic — Infinity when unmetered
 │   │       ├── credit-allowance.test.js
@@ -262,6 +262,9 @@ GET    /api/privacy/sharing         # "Who can see my classes": every Team, its 
 
 # Send Feedback (server/feedback.js; UI: Settings > Send Feedback, client/src/ui/feedback.js)
 POST   /api/feedback                # { type: bug|gym|feature|general, title<=120, message<=5000, email?, build? } -> 201 { id }; 400 INVALID_FEEDBACK { errors }; 429 FEEDBACK_RATE_LIMITED (5/hour/account). Always stored; a GitHub issue is ALSO filed when GITHUB_FEEDBACK_TOKEN + GITHUB_FEEDBACK_REPO are set (title "[<Type>]: <title>", labels bug|gym-request|enhancement|question + feedback; body sections ### Type / Title / Message / Follow-up / Context, member text passed through `neutralise()` so @mentions, #123/GH-123 refs, headings, rules, fences and HTML cannot ping, link, close or break anything; template mirrored in `.github/ISSUE_TEMPLATE/feedback.md`). The issue NEVER carries the follow-up email, account email, user id or raw user agent (only "Email provided: yes/no (see admin feedback `#id`)" and an OS/browser summary); a GitHub failure/timeout (8 s) never fails the submission
+GET    /api/whats-new               # Latest published What's New post this account has not dismissed: { announcement | null } (server/announcements.js)
+POST   /api/whats-new/:id/dismiss   # Idempotent per-account dismissal (404 unknown/unpublished)
+GET|POST /api/admin/whats-new, PATCH /:id, POST /:id/publish|unpublish  # Admin JSON; see accounts-security.md "What's New"
 GET    /api/admin/feedback          # Admin: submissions newest first, incl. follow-up email (?limit<=500&offset)
 GET    /t/:token                    # (production) SPA shell with GENERIC Open Graph tags + Referrer-Policy: no-referrer
 ```
@@ -361,7 +364,7 @@ GET    /t/:token                    # (production) SPA shell with GENERIC Open G
 | **SSE Live Status** | ✅ Functional | Real-time auto-book execution updates via Server-Sent Events |
 | **Booking Cache Sync** | ✅ Functional | T-B: server refreshes every account's bookings + waitlists for every enabled gym in the background (see Architecture Constraints); the client may also push what it fetched |
 | **Calendar Feed** | ✅ Functional | Per-**account** .ics feed spanning every linked gym (webcal/Google), token auth, built from the background booking sync, VALARM, Europe/London VTIMEZONE |
-| **First-run Onboarding** | ✅ Functional | 6-step guided flow (intro → install → login → notifs → calendar → spot maps) |
+| **First-run Onboarding** | ✅ Functional | guided flow (intro → login → install (required in a mobile browser) → gyms → name → setup) |
 | **Offline Support** | ✅ Functional | SW network-first shell + cache-first assets, offline banner, button disabling |
 | **Pull-to-refresh** | ✅ Functional | Reusable pull-to-refresh on scroll containers (timetable, bookings, auto-book) |
 | **Theme Toggle** | ✅ Functional | Auto/Light/Dark segmented control, persisted to localStorage |

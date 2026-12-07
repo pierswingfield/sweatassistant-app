@@ -1824,8 +1824,6 @@ html, body, * {
     margin-top: calc(var(--app-header-h, 47px) + 8px);
   }
 
-  #app-helper-container #app-panel-home .home-widget + .home-widget { margin-top: 48px !important; }
-
   #app-helper-container #app-panel-home .home-favourites-strip {
     --home-rail-bleed: max(8px, var(--sa-l), var(--sa-r));
     width: calc(100% + (2 * var(--home-rail-bleed)));
@@ -2087,10 +2085,12 @@ html, body, * {
   #app-helper-container .app-body.app-home-active,
   #app-helper-container .app-main.app-home-active { padding-top: 0 !important; }
 
-  /* Keep app-body as the scrollport on the short Bookings and Auto-Book states;
+  /* Keep app-body as the scrollport on the short Bookings, Auto-Book and Teams states (WN-14: a
+     one-Team list or the empty/failure state is shorter than the viewport and did not bounce);
      a single extra pixel lets iOS enter native edge bounce without a blank screen of scroll. */
 
   #app-helper-container #app-panel-my-bookings,
+  #app-helper-container #app-panel-teams,
   #app-helper-container #app-panel-auto-book { min-height: calc(100% + 1px); }
 
   /* (Removed: padding-top used to snap here when the header hid, jumping the whole timetable.
@@ -2240,17 +2240,6 @@ html, body, * {
      heart after it can never be pushed out of a narrow row, e.g. a wide gym chip plus a zone suffix. */
 
   #app-helper-container .app-mobile-top-line .ab-disc-tag:has(+ .app-mobile-fav-indicator) { flex-shrink: 1 !important; min-width: 0 !important; overflow: hidden; text-overflow: ellipsis; }
-
-  #app-helper-container .app-mobile-main.instr-below .app-mobile-bottom-line .app-mobile-location {
-    flex: 0 1 auto; overflow: visible !important; text-overflow: clip; white-space: normal;
-    max-width: 100%;
-  }
-
-  #app-helper-container .app-mobile-main.instr-below .app-mobile-bottom-line .app-mobile-instructor {
-    flex: 0 1 auto; min-width: 0; max-width: 100%;
-  }
-
-  #app-helper-container .app-mobile-main.instr-below .app-mobile-bottom-line { flex-wrap: wrap !important; overflow: visible !important; row-gap: 0; }
 
   .home-favourites-strip::-webkit-scrollbar { display: none; }
 
@@ -6658,63 +6647,77 @@ html, body, * {
 @media (prefers-reduced-motion: reduce) {
   .ab-card-rail, .ab-card.is-rail-open > .ab-card-rail { transition: none; }
 }
-/* Deliberately NOT chip-like: a neutral ghost button with a rounded-RECT
-   (chips are tinted pills), a strong 1px neutral border, and a divider
-   separating it from the chip group. Open/pressed inverts to solid. */
+/* D8 (WN-17): a quiet "more" control, not a button. The mobile timetable card's 20px glyph in
+   --text-tertiary, no fill or border, flush with the card's right edge; the button itself is the
+   44px hit area, pulled into the footer's height by negative margins (set on the
+   #app-helper-container rule below, which outranks `#app-helper-container * { margin: 0 }`). */
 .ab-rail-toggle {
   position: relative;
   flex: 0 0 auto;
-  flex-shrink: 0;
-  margin-left: auto;
-  margin-block: -2px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  height: 28px;
-  padding: 0 9px 0 6px;
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--on-accent-button);
-  background: var(--accent-btn-bg);
-  border: 1px solid transparent;
-  box-shadow: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
-}
-.ab-chip-group + .ab-rail-toggle { margin-left: 14px; }
-.ab-rail-toggle::after {
-  content: '';
-  position: absolute;
-  left: -8px;
-  top: 2px;
-  bottom: 2px;
-  width: 1px;
-  background: var(--separator);
-}
-/* >=44px hit area without growing the footer */
-.ab-rail-toggle::before {
-  content: '';
-  position: absolute;
-  inset: -10px -4px;
-}
-.ab-rail-toggle .ab-rail-chevron { transition: transform var(--dur-base) var(--ease-out); }
-.ab-rail-toggle[aria-expanded="true"] .ab-rail-chevron { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .ab-rail-toggle .ab-rail-chevron { transition: none; } }
-.ab-rail-toggle:hover { filter: brightness(1.08); }
-/* Open/pressed: flat ghost (closed is the clay fill). */
-.ab-rail-toggle:active,
-.ab-rail-toggle[aria-expanded="true"] {
-  color: var(--text);
+  justify-content: flex-end;
+  width: 44px;
+  height: 44px;
+  padding: 0 4px 0 0;
+  color: var(--text-tertiary);
   background: transparent;
-  border-color: var(--border-strong);
+  border: 0;
   box-shadow: none;
-  filter: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
-.ab-rail-toggle:focus-visible { outline: 2px solid var(--auto); outline-offset: 2px; }
+/* Touch-safe states: hover only where a pointer really hovers (iOS keeps :hover after a tap), no
+   colour change for the open state (the chevron marks it), no focus ring for taps, and no sticky
+   :active colour; the press feedback is a short opacity dip that ends with the touch. */
+@media (hover: hover) { .ab-rail-toggle:hover { color: var(--text); } }
+.ab-rail-toggle { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ab-rail-toggle:active { opacity: 0.6; }
+.ab-rail-toggle:focus { outline: none; }
+.ab-rail-toggle:focus-visible { outline: 2px solid var(--auto); outline-offset: -2px; }
+.ab-rail-toggle-ico { display: inline-grid; width: 20px; height: 20px; }
+.ab-rail-toggle-ico > .ab-ico { grid-area: 1 / 1; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.ab-rail-toggle .ab-ico-chev { opacity: 0; transform: translateX(-4px); }
+.ab-rail-toggle[aria-expanded="true"] .ab-ico-menu { opacity: 0; transform: translateX(4px); }
+.ab-rail-toggle[aria-expanded="true"] .ab-ico-chev { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ab-rail-toggle-ico > .ab-ico { transition: none; } }
+
+/* Card swipe (card-swipe.js, My Bookings): in swipe mode the WHOLE card moves as one unit by ONE transform
+   (--swipe-x on .ab-card), partly off-screen to the left, and the action rail sits beside its right edge
+   (a child of the card, so it rides the same transform and can never drift from it). The card stops
+   clipping (overflow visible) so the rail can show; the gym rail and main carry the card's corner radii
+   instead. Past the open end the rail widens with the rubber-band so it stays pinned to the right. A drag,
+   the peek, the more glyph and a swiped-open card never reflow the card. */
+:root { --ab-swipe-gap: 6px; }
+#app-helper-container .app-autobook-card.ab-card.is-swipe-active {
+  position: relative;
+  overflow: visible;
+  transform: translate3d(var(--swipe-x, 0px), 0, 0);
+}
+#app-helper-container .ab-card.is-swipe-active > .ab-card-gym-rail { border-radius: calc(var(--radius-control) - 1px) 0 0 calc(var(--radius-control) - 1px); }
+#app-helper-container .ab-card.is-swipe-active > .ab-card-main { border-radius: 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0; }
+#app-helper-container .app-autobook-card.ab-card.is-swipe-dragging { will-change: transform; }
+#app-helper-container .app-autobook-card.ab-card.is-swipe-settling {
+  transition: transform 340ms cubic-bezier(.22, 1, .36, 1), border-color var(--dur-base) var(--ease-out);
+}
+#app-helper-container .ab-card.is-swipe-active > .ab-card-rail {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: calc(100% + 1px + var(--ab-swipe-gap));
+  width: max(var(--ab-rail-w), calc(-1 * var(--swipe-x, 0px) - var(--ab-swipe-gap)));
+  visibility: visible;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--text) 7%, var(--surface));
+  transition: none;
+}
+#app-helper-container .ab-card.is-swipe-active > .ab-card-rail .ab-rail-btn { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  #app-helper-container .app-autobook-card.ab-card.is-swipe-settling { transition: none; }
+}
 .ab-card-footer > .ab-chip-group { flex: 1 1 auto; justify-content: flex-end; }
 .ab-card-footer > .ab-chip-group:first-child { justify-content: flex-start; }
 .ab-rail-btn {
@@ -6736,8 +6739,8 @@ html, body, * {
   cursor: pointer;
   transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
-.ab-rail-btn:first-child { border-bottom: 1px solid var(--border); }
-.ab-rail-btn:only-child { border-bottom: none; }
+/* One separator between every pair of adjacent buttons (Edit/Guest/Cancel in any combination). */
+.ab-rail-btn + .ab-rail-btn { border-top: 1px solid var(--border); }
 .ab-rail-btn:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
 .ab-rail-btn.danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, transparent); }
 .ab-rail-btn.danger:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
@@ -8495,7 +8498,6 @@ html, body, * {
 /* ---- U4: My Bookings polish (appended last: source order + !important) ---- */
 /* Footer snug: was margin-top 3 + padding-top 12 with a 32px button (-4px margins). */
 .ab-card-footer { margin-top: 0 !important; padding-top: 8px; min-height: 0; line-height: 1.2; }
-.ab-rail-toggle { margin-block: -2px; }
 
 /* Sections on My Bookings lose the white card, matching Auto-Book. */
 #app-helper-container #app-panel-my-bookings .app-section {
@@ -8587,7 +8589,7 @@ html, body, * {
   border-color: color-mix(in srgb, var(--accent) 42%, transparent);
 }
 /* Rail open: "Opens in 3 days" -> "3 days" */
-.ab-card.is-rail-open .ab-cd-prefix { display: none; }
+.ab-card.is-rail-open:not(.is-rail-swiped) .ab-cd-prefix { display: none; }
 
 /* Paused: headline becomes the status; label + status line hidden. */
 #app-helper-container .ab-banner.is-paused .ab-banner-label,
@@ -9577,7 +9579,6 @@ body.app-scroll-locked { overflow: hidden; overscroll-behavior: none; }
 
   /* Primary action = sticky footer, above the iOS home indicator. */
 
-  .app-page #app-modal-controls-container,
   .app-page #app-edit-controls,
   .app-page .app-spotmap-actions,
   .app-ovl.app-page .app-ovl-body > .app-btn {
@@ -9848,8 +9849,6 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 
   .app-bk-class-release[hidden] { display: none; }
 
-  .app-modal .app-bk-banner .app-bk-banner-action { width: auto !important; flex: 0 0 auto; min-height: 44px; padding: 8px 12px; font-size: 14px; align-self: center; white-space: nowrap; }
-
   .app-modal.app-page .app-bk-notice {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
     padding: 10px 16px; font-size: 13px; color: var(--danger);
@@ -10004,7 +10003,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 
 /*  Mobile overrides (max-width: 768px): Timetable filter rail and sheet  */
 @media (max-width: 768px) {
-  #app-filter-rail .fr-gymquick { gap: 6px; }
+  #app-filter-rail .fr-gymquick { gap: var(--gq-gap, 4px); }
 }
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
   #app-filter-rail .fr-gymquick-btn { transition: none !important; }
@@ -10674,7 +10673,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   font-size: var(--text-xl); line-height: var(--lh-snug); letter-spacing: 0; margin: 0;
 }
 @media (max-width: 768px) {
-  #app-helper-container #app-panel-home .home-widget + .home-widget { margin-top: 48px !important; }
+  /* Mobile gap between Home widgets (D16: 48px -> 36px). The only mobile rule for this gap. */
+  #app-helper-container #app-panel-home .home-widget + .home-widget { margin-top: 36px !important; }
   #app-helper-container #app-panel-home .home-widget .home-widget-heading { margin-bottom: var(--space-3) !important; }
 }
 
@@ -11136,15 +11136,35 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
    Seat labels ("Bike 11") never wrap: the spot grows to its label instead of breaking it over two lines. */
 @media (max-width: 768px) {
   #app-booking-modal-body > .app-bk-helper { order: 2; }
-  /* The body's own 16px bottom padding made the sticky footer float 16px up, letting scrolled content show beneath it. */
-  #app-booking-modal-body > #app-modal-controls-container { order: 3; bottom: calc(-1 * var(--space-4)); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); }
-  .app-floor-plan-container:not(.is-preferred-summary) { min-height: min(52vh, 420px); }
+  /* WN-19: the controls are a card-level footer (booking-chrome.js pinBookingFooter), outside the scrolling body, so
+     the panel's bottom edge is the card's bottom edge at every scroll position; only the safe-area inset sits inside it.
+     A very tall footer (Auto-Book with guests) scrolls itself rather than squeezing the map off the page. */
+  .app-modal.app-page .app-bk-footer {
+    flex-shrink: 0; max-height: 60%; overflow-y: auto; overscroll-behavior: contain;
+    padding: 12px max(16px, var(--sa-r)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, var(--sa-l));
+    background: var(--surface-inset); border-top: 1px solid var(--border);
+  }
+  .app-bk-footer > .app-btn { width: 100%; min-height: 48px; }
+  /* Text-only Cancel under the primary action: no outline, no fill; closes the page like the header Back. */
+  .app-bk-footer .app-bk-cancel { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 0; background: none; color: var(--text-secondary); font: 600 14px/1.2 var(--font-sans); cursor: pointer; }
+  .app-bk-footer .app-bk-cancel:active { color: var(--text); }
+  .app-modal.app-page .app-bk-footer .app-spotmap-actions { position: static; margin: 0; padding: 0; background: transparent; box-shadow: none; }
+  #app-booking-modal .app-bk-footer #app-edit-controls { position: static !important; margin: 0 !important; padding: 0 !important; background: transparent; box-shadow: none; }
+  .app-bk-footer :is(.app-booking-controls, .app-inset-card, .bk-editor-panel) { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
+  .app-modal.app-page #app-booking-modal-body:has(+ .app-bk-footer) { padding-bottom: 16px !important; }
+  /* The class card above the map already shows the release countdown / "Booking is open"; say it once. */
+  .app-modal.app-page:has(.app-bk-class-release) .app-bk-footer .app-ab-release { display: none; }
+  /* No min-height on the map box: openBookingModal sizes it to the spots (WN-23), so a wide map has no blank bands. */
 }
 .app-spot:not(.app-spot--map):not(.is-chosen) { width: auto; min-width: 28px; padding: 0 3px; white-space: nowrap; }
 
 /* Cart / checkout modal card: 420px on desktop; on a phone it is the full-screen page like every other modal. */
 .app-purchase-card { width: 420px; max-width: 92vw; }
 @media (max-width: 768px) { .app-modal.app-page .app-purchase-card { width: 100%; max-width: none; } }
+
+/* Studio occupancy card (WN-2): 420px on desktop; the full-screen page on a phone (no inline width, which beat the page rule). */
+.app-occupancy-card { width: 420px; max-width: 95vw; }
+@media (max-width: 768px) { .app-modal.app-page .app-occupancy-card { width: 100%; max-width: none; } }
 
 
 /* ============================================================================
@@ -11672,10 +11692,14 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   #app-container.app-tt-compact #app-filter-rail .fr-tile-compact { max-width: var(--fr-cw, 120px); opacity: 1; }
   /* Gym logos consolidate into an overlapping horizontal stack (pitch 34px -> 8px): translateX per logo
      (--i) plus ONE margin on the group (--n logos) so the chips beside it close up. */
-  #app-filter-rail .fr-gymquick { transition: margin-right var(--tt-collapse-t); }
+  /* Expanded gap is --gq-gap (4px); the stack keeps its 8px pitch: shift = 28px button + gap - 8px. */
+  #app-filter-rail .fr-gymquick { --gq-gap: 4px; --gq-shift: calc(20px + var(--gq-gap)); transition: margin-right var(--tt-collapse-t); }
   #app-filter-rail .fr-gymquick-btn { transition: transform var(--tt-collapse-t); }
-  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) { margin-right: calc(6px - 26px * (var(--n, 1) - 1)); }
-  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn { transform: translateX(calc(-26px * var(--i, 0))); }
+  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) { margin-right: calc(6px - var(--gq-shift) * (var(--n, 1) - 1)); }
+  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn { transform: translateX(calc(var(--gq-shift) * var(--i, 0) * -1)); }
+  /* Collapsed stack: unselected logos are greyscale only, full opacity, no blur (same function list as the expanded
+     blur(1px) saturate(.5) so the filter transitions smoothly). */
+  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn.is-off .fr-gym-dot { filter: blur(0px) saturate(0) !important; opacity: 1 !important; }
   /* U6-10: the higher-z-index logo covers the one beneath; a masking ring would show a dark seam in iOS Safari. */
   #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn .fr-gym-dot { box-shadow: none; }
   /* Layer promotion only while moving (main.js adds .app-tt-moving for the duration of the transition). */
@@ -11820,6 +11844,36 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
   }
 }
+
+/* WN-16: My Bookings and Waitlist cards (`.has-title-chip`, also the Home "Booked classes" cards) on mobile.
+   The discipline chip sits BEFORE the class name on line 2; the time row carries only date and time. The title
+   group wraps: when chip + name do not fit one line, the name drops to its own line under the chip, so the chip
+   label is never clipped and the name only ellipsises (then marquees, card-marquee.js) when it is longer than a
+   whole line. The figure column shrinks to the 52px photo; the instructor name under it keeps its 84px box,
+   overhanging into the gap and the card's padding, so the location line keeps clear of it. */
+@media (max-width: 767px) {
+  .ab-card.has-title-chip .ab-card-line2 .ab-card-titlegroup { flex-wrap: wrap !important; flex: 1 1 100%; gap: 4px 6px; }
+  /* The chip never clips its label: on a line narrower than the chip itself (the Home widget at 375px with a
+     long gym label) the label wraps inside the chip, the icon staying centred on it. */
+  .ab-card.has-title-chip .ab-card-titlegroup > .ab-disc-tag {
+    flex: 0 1 auto; display: inline-flex; align-items: center; max-width: 100%;
+    height: auto; min-height: var(--tt-chip-h); padding-top: 2px; padding-bottom: 2px;
+    white-space: normal; overflow: visible; line-height: 1.2; overflow-wrap: anywhere;
+  }
+  .ab-card.has-title-chip .ab-card-titlegroup > .ab-disc-tag > svg { flex: none; display: block; }
+  .ab-card.has-title-chip .ab-card-titlegroup > .ab-card-class { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  .ab-card.has-title-chip .ab-card-line1 { flex-wrap: nowrap; }
+  .ab-card.has-title-chip .ab-card-line1 > :is(.ab-card-date, .ab-card-time) { flex-shrink: 0; }
+  .ab-card.has-title-chip .ab-card-body { gap: 8px; }
+  .ab-card.has-title-chip .ab-card-body > .ab-card-figure { width: 52px !important; max-width: 52px !important; flex: 0 0 52px !important; }
+  .ab-card.has-title-chip .ab-card-line2 .ab-card-location { padding-right: 10px; }
+  /* No photo: the name stands alone at the top right, so it must not overhang the title lines. */
+  .ab-card.has-title-chip .ab-card-body > .ab-card-figure:not(:has(.ab-card-avatar)) .ab-card-instructor { width: 68px; max-width: 68px; }
+}
+/* Marquee (card-marquee.js): at rest the name is plain inline text with an ellipsis; while it moves, the inner
+   span is an inline-block translated by the Web Animations API (transform only), with no ellipsis. */
+.ab-card-class.is-marquee { text-overflow: clip !important; }
+.ab-card-class.is-marquee > .ab-card-class-text { display: inline-block; will-change: transform; }
 @media (max-width: 768px) {
   #app-helper-container .app-tab-header { padding-bottom: 8px; }
   .home-greeting-lead { gap: 6px; }
@@ -12035,6 +12089,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 @media (prefers-reduced-motion: reduce) { #app-helper-container .tm-spinner { animation: none; } }
 #app-helper-container .tm-error { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 #app-helper-container .tm-error p { margin: 0; }
+#app-helper-container .tm-refresh-note { margin: 0 0 8px; text-align: center; }
 
 /* Team page (§5.3) */
 #app-helper-container .tm-dash-top { display: flex; align-items: center; gap: 4px; min-height: var(--tap-min); }
@@ -12379,26 +12434,42 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
    then the Team name and "+1". Tapping it expands one line per Team. No spot numbers. */
 #app-helper-container .tt-team-line { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 6px; min-width: 0; max-width: 100%; }
 #app-helper-container .tt-team-badge {
-  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 30px; padding: 0 10px 0 2px;
-  border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap;
-  font: 700 12px/1 var(--font-sans); letter-spacing: .02em;
+  display: flex; flex-direction: column; min-width: 0; max-width: 100%; border-radius: 15px; overflow: hidden;
   color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
-#app-helper-container .tt-team-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#app-helper-container .tt-team-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 30px; padding: 0 10px 0 2px;
+  border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap; background: none; color: inherit;
+  font: 700 12px/1 var(--font-sans); letter-spacing: .02em; text-align: left;
+}
+#app-helper-container .tt-team-badge.is-open .tt-team-toggle { padding-left: 10px; }
+#app-helper-container .tt-team-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* line-height 1.4 + block padding: overflow:hidden (for the ellipsis) clipped descenders at the badge's line-height:1 */
 #app-helper-container .tt-team-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; line-height: 1.4; padding-block: 3px; }
 #app-helper-container .tt-team-more { font-weight: 700; color: var(--text-secondary); margin-left: 2px; flex: 0 0 auto; }
 #app-helper-container .tt-stack { display: inline-flex; align-items: center; position: relative; isolation: isolate; flex: 0 0 auto; }
+#app-helper-container .tt-stack:empty { display: none; }
 #app-helper-container .tt-av {
   position: relative; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   color: #fff; font: 700 10px/1 var(--font-sans); box-shadow: none; flex: 0 0 auto;
 }
 #app-helper-container .tt-stack .tt-av + .tt-av { margin-left: -18px; color: transparent; }
-#app-helper-container .tt-team-detail {
-  padding: 8px 10px; border-radius: 12px; font-size: 12px; line-height: 1.5; color: var(--text-secondary);
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface-2)); white-space: normal; max-width: 100%;
+/* Expanded: member rows inside the same pill; the stack's avatar nodes are moved into the first rows. */
+#app-helper-container .tt-team-detail { display: flex; flex-direction: column; gap: 6px; padding: 2px 10px 10px 2px; font-size: 12px; line-height: 1.4; color: var(--text-secondary); white-space: normal; }
+#app-helper-container .tt-team-detail[hidden] { display: none; }
+#app-helper-container .tt-member { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#app-helper-container .tt-av-slot { display: inline-flex; flex: 0 0 26px; width: 26px; height: 26px; margin-left: 8px; }
+#app-helper-container .tt-av-slot .tt-av { margin-left: 0; color: #fff; }
+#app-helper-container .tt-member-name { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#app-helper-container .tt-member-spot { margin-left: auto; flex: 0 0 auto; }
+#app-helper-container .tt-team-sub { padding-left: 10px; }
+#app-helper-container .tt-team-sub strong { color: var(--text); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  #app-helper-container .tt-team-detail:not([hidden]) .tt-member-name,
+  #app-helper-container .tt-team-detail:not([hidden]) .tt-member-spot,
+  #app-helper-container .tt-team-detail:not([hidden]) .tt-team-sub { animation: tt-team-fade 220ms ease-out both; }
 }
-#app-helper-container .tt-team-detail strong { color: var(--text); font-weight: 700; }
+@keyframes tt-team-fade { from { opacity: 0; } to { opacity: 1; } }
 #app-helper-container .col-class .tt-team-line { margin-top: 4px; }
 
 /* T-5 Home "Your Teams today" widget: the top two Teams' today lines */
@@ -12904,11 +12975,10 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 }
 #app-helper-container .fade-left { --fade-left: transparent; }
 #app-helper-container .fade-right { --fade-right: transparent; }
-#app-helper-container :is(#app-bookings-list, #app-waitlists-list) .ab-rail-toggle::after { display: none; }
 #app-helper-container .fr-gymquick-btn.is-off { border: 1px solid var(--border-strong); }
-/* The Edit toggle keeps its full border (a dropped left border let the chip group's edge fade read as covering the button's left edge) and
-   sits at the footer's right even with no chip group beside it (studio-cancelled cards): `#app-helper-container *` margin:0 beat the base margin-left:auto. */
-#app-helper-container .ab-card-footer > .ab-rail-toggle { margin-left: auto; }
+/* The "more" toggle sits at the footer's right even with no chip group beside it (studio-cancelled cards), its 44px box
+   pulled into the footer's height and its glyph flush with the content edge: `#app-helper-container *` margin:0 beats class margins. */
+#app-helper-container .ab-card-footer > .ab-rail-toggle { margin: -8px -4px -8px auto; }
 #app-helper-container .ab-card-footer > .ab-chip-group { margin-right: 6px; }
 #app-helper-container #app-bookings-list .ab-chip-group, #app-helper-container #app-waitlists-list .ab-chip-group { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; padding-block: 2px; }
 #app-helper-container .bk-view-toolbar { margin-top: 0; margin-bottom: 5px; }
@@ -12984,7 +13054,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container :is(.tm-tw-time, .tm-workout-time) small { display: block; font-size: 9px; font-weight: 500; line-height: 1.4; }
 #app-helper-container .tm-workout-time { margin-right: 3px; }
 #app-helper-container .tm-spot-pill { border-radius: 5px; padding: 3px 5px; background: color-mix(in srgb, var(--text) 7%, var(--surface)); color: var(--text-secondary); font: 500 10px/1.2 var(--font-sans); }
-#app-helper-container .tm-week-hint { margin: -2px 0 10px; color: var(--text-secondary); font-size: 12px; }
 #app-helper-container .tm-wday:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 #app-helper-container .tm-trending { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 #app-helper-container .tm-trending-row { display: flex; align-items: center; gap: 10px; }
@@ -13427,6 +13496,10 @@ html:has(> body > .app-login-container:not([style*="display: none"])) body::afte
 }
 #app-helper-container #app-panel-home .home-greeting-name { font-size: var(--text-xl); }
 #app-helper-container #app-panel-home .home-greeting-avatar { height: 36px; }
+/* The greeting text lines up with the headers inside the Home cards (1px card border + 12px card
+   padding); the mascot moves after the text so it no longer pushes the text right. */
+#app-helper-container #app-panel-home > .app-tab-header.home-page-header { padding-left: 13px !important; }
+#app-helper-container #app-panel-home .home-greeting-copy { order: -1; }
 
 /* Home stat grids (Credits & passes, Your class history) on ~375px phones: two columns stay (three
    ~106px squares overlap the credit tile's detail lines), but the tiles stop being 163px squares of
@@ -13825,7 +13898,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .effort-3 { --effort: var(--effort-3); }
 .effort-4 { --effort: var(--effort-4); }
 .effort-5 { --effort: var(--effort-5); }
-.dibs-booking-actions { margin-inline-start: auto; display: flex; align-items: center; gap: 5px; }
+#app-helper-container .bk-view-toolbar > .dibs-booking-actions { margin-left: auto; margin-inline-start: auto; display: flex; align-items: center; gap: 5px; }
 /* View and History reuse Share's .app-share-btn look; Share is mobile-only by default, these two are not. */
 #app-helper-container .bk-view-toolbar #app-bookings-history-btn, #app-helper-container .bk-view-toolbar .bk-view-toggle:not([hidden]) { display: inline-flex; margin-left: 0; }
 #app-helper-container .bk-view-toolbar { gap: 5px; }
@@ -13863,6 +13936,8 @@ html { -webkit-tap-highlight-color: transparent; }
 .dibs-sticker-tray { flex: 1; min-width: 0; flex-wrap: wrap; }
 .dibs-sticker { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; gap: 2px; border: 0; padding: 4px; border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; }
 button.dibs-sticker { cursor: pointer; }
+/* Never truncated: one line when it fits, otherwise it wraps (balanced) onto a second line. */
+.dibs-sticker-name { display: block; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
 .dibs-sticker-img { display: block; width: 64px; height: 64px; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .dibs-sticker-sender { position: absolute; display: inline-flex; top: -5px; right: -4px; }
 .dibs-sticker-picker { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 180ms ease, opacity 180ms ease; }
@@ -13899,18 +13974,20 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .tm-hero:has([data-w-pokes]) {
   background: color-mix(in srgb, var(--surface) 93%, #d6a669);
 }
-[data-home-pokes] { padding-block: 16px 4px; padding-inline-start: 16px; }
-[data-w-pokes] .dibs-sticker-tray { justify-content: flex-end; padding: 6px 5px; }
+[data-home-pokes] { padding-block: 6px 4px; padding-inline-start: 16px; }
+[data-w-pokes] .dibs-sticker-tray { justify-content: flex-end; padding: 0 5px; }
 /* A received sticker is the die-cut character itself (no box): the art carries
    its own silhouette, a soft drop shadow lifts it off the card. */
 .dibs-sticker-tray > .dibs-sticker {
   --sticker-tilt: -5deg;
-  width: 76px; padding: 2px; transform: rotate(var(--sticker-tilt));
+  flex: 1 1 56px; width: auto; min-width: 56px; max-width: 84px; padding: 0 1px; transform: rotate(var(--sticker-tilt));
   animation: dibs-sticker-settle 240ms ease-out both;
 }
 .dibs-sticker-tray > .dibs-sticker:nth-child(2n) { --sticker-tilt: 4deg; }
 .dibs-sticker-tray > .dibs-sticker > .dibs-sticker-name { font-size: 11px; line-height: 1.15; color: var(--text-secondary); }
-.dibs-sticker-tray .dibs-sticker-img { width: 60px; height: 60px; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--text) 22%, transparent)); }
+.dibs-sticker-tray .dibs-sticker-img { width: 50px; height: 50px; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--text) 22%, transparent)); }
+/* WN-7: with received stickers on Home, the mascot steps back from the welcome line. */
+#app-helper-container .home-page-header:has([data-home-pokes]:not([hidden]) .dibs-sticker-tray > .dibs-sticker) .home-greeting-avatar { display: none; }
 .dibs-sticker-tray .dibs-sticker-sender { top: 0; right: 2px; }
 #app-helper-container .dibs-sticker-overflow { min-width: 40px; padding-inline: 6px; }
 @keyframes dibs-sticker-settle {
@@ -13923,8 +14000,7 @@ button.dibs-sticker { cursor: pointer; }
 
 
 /* Poke: a solid raised disc on the Home/Teams surface tokens (no glass, §3.5).
-   The droplet art has ~15% empty margin in its viewBox, so it is drawn at 40px
-   (optically ~34px) and the tick at 28px to sit at the same visual weight. */
+   The outline droplet icon is drawn at 32px. */
 #app-helper-container [data-poke] {
   display: inline-grid; place-items: center; flex: none;
   width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%;
@@ -13941,22 +14017,28 @@ button.dibs-sticker { cursor: pointer; }
   border-color: var(--accent);
   box-shadow: inset 0 1px 3px color-mix(in srgb, var(--text) 18%, transparent);
 }
+#app-helper-container [data-poke] { transition: color .4s ease, background-color .4s ease, border-color .4s ease; }
+/* Once-per-day: a small green tick confirms a send for 2s (team-pokes.js POKE_CONFIRM_MS), then the
+   button is hidden outright until the next day. The tick is 20px, centred by the disc's place-items. */
+#app-helper-container [data-poke][hidden] { display: none; }
+/* The droplet art has ~15% empty margin in its viewBox, so it is drawn at 34px (optically ~29px). */
+.dibs-poke-droplet {
+  display: block; width: 34px; height: 34px; flex: none; background: currentColor;
+  mask: url('./ui/droplet_react_v2.svg') center / contain no-repeat;
+}
+#app-helper-container [data-poke] > svg { width: 20px; height: 20px; flex: none; }
 #app-helper-container [data-poke].is-sent {
   color: var(--success); opacity: 1;
   background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));
   border-color: color-mix(in srgb, var(--success) 28%, var(--border));
 }
-#app-helper-container [data-poke] > svg { width: 28px; height: 28px; flex: none; }
-.dibs-poke-droplet {
-  display: block; width: 40px; height: 40px; flex: none; background: currentColor;
-  mask: url('./ui/droplet_react_v2.svg') center / contain no-repeat;
-}
+#app-helper-container [data-poke].is-sent > svg { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { #app-helper-container [data-poke]:active:not(:disabled) { transform: none; } }
 /* Picker tiles: solid raised surface with a faint per-sticker tint (no glass,
    no outline box; §3.5). The character is the content, drawn large. */
 .dibs-sticker-grid { gap: 10px; padding-inline: 2px; }
 .dibs-sticker-grid .dibs-sticker {
-  min-height: 108px; padding: 8px 4px 10px;
+  min-height: 100px; padding: 6px 4px 8px;
   background: color-mix(in srgb, var(--sticker-tint) 10%, var(--surface-raised));
   box-shadow: var(--shadow-card);
   transition: transform 120ms ease, background-color 120ms ease;
@@ -14180,3 +14262,215 @@ button.dibs-sticker { cursor: pointer; }
   #app-helper-container .app-feature-page .dibs-logged-exercises { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
 #app-helper-container .app-exercise-stats .personal-chart-period { font-size: var(--text-xs); }
+
+/* ==========================================================================
+   WP7 (Option A, owner-chosen): mobile search bar + filter chips to current standards.
+   One bar element serves the typing and results states, so it looks identical in both: a 44px filled
+   field (--surface-raised + --border-strong), leading glass, round clear, Cancel. The results state adds a
+   one-line count; the rail (gym ticks, chips) stays under the bar. Chips follow the .tm-chip language.
+   ========================================================================== */
+@media (max-width: 768px) {
+  .app-search.open { flex-wrap: wrap; row-gap: 0; padding-top: 4px; padding-bottom: 4px; padding-left: max(12px, var(--sa-l)); padding-right: max(4px, var(--sa-r)); }
+  .app-search.open .app-search-box, .fr-sheet .fr-search-box { height: 44px; padding: 0 12px; gap: 10px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-control); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent); color: var(--text-secondary); }
+  .app-search.open .app-search-box:focus-within, .fr-sheet .fr-search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .app-search .ss-glass, .fr-search-box .ss-glass { padding: 0; display: inline-flex; }
+  .app-search .ss-glass svg, .fr-search-box .ss-glass svg { width: 18px; height: 18px; }
+  .app-search-input { padding: 0; }
+  .app-search-x { position: relative; width: 20px; height: 20px; margin: 0; padding: 0; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+  .app-search-x::after { content: ''; position: absolute; inset: -12px; }   /* 44px hit area, 20px disc */
+  .app-search-x .app-search-x-disc { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--text) 32%, transparent); color: var(--surface-raised); }
+  .app-search-x .app-search-x-disc svg { width: 9px; height: 9px; stroke-width: 2.4; }
+  .app-search-x[hidden] { display: none !important; }
+  .app-search-cancel { padding: 0 10px; }
+  .app-search-meta { display: none; flex: 0 0 100%; padding: 6px 4px 2px 0; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.3; min-height: 20px; }
+  .app-search.is-results .app-search-meta { display: block; }
+
+  /* Results state: bar on top, rail below it with only gym ticks, Filters and chips (the bar is the search entry). */
+  #app-timetable-filters-container.app-search-results { display: flex; flex-direction: column; }
+  #app-timetable-filters-container.app-search-results .app-search { order: -1; }
+  #app-timetable-filters-container.app-search-results .fr-search-btn { display: none; }
+  #app-timetable-filters-container.app-search-results #app-filter-rail { padding-top: 0; }
+  #app-helper-container .app-tt-searchhead { display: none; }   /* replaced by the bar's count line */
+  #app-helper-container .app-tt-searchnone { margin-top: 12px; }
+  #app-timetable-carousel.is-search-inert { opacity: .45; pointer-events: none; }
+  #app-timetable-carousel { transition: opacity var(--dur-base) var(--ease-out); }
+
+  /* Rail chips: .tm-chip language (surface-raised, 1px border-strong, 999 radius, 13px/600), 32px tall, so the
+     rail stays 40px. Filters is a labelled pill with a count badge; the grouped capsule around the chips is gone. */
+  #app-filter-rail .fr-filtergroup { gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; }
+  #app-filter-rail .fr-trigger { background: var(--surface-raised); border-color: var(--border-strong); }
+  #app-filter-rail .fr-search-btn.active { background: var(--surface-raised); border-color: var(--accent); color: var(--accent); }
+  #app-filter-rail .fr-trigger.has-label { padding: 0 10px; gap: 6px; border-radius: 999px; height: 32px; }
+  #app-filter-rail .fr-trigger .fr-trigger-label { font: 600 var(--text-sm) var(--font-sans); }
+  #app-filter-rail .fr-trigger-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent-fill); color: var(--on-accent-fill); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  #app-filter-rail .fr-chip { height: 32px; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--border-strong); }
+  #app-filter-rail .fr-chip-body { font: 600 var(--text-sm) var(--font-sans); padding: 0 2px 0 10px; gap: 6px; }
+  #app-filter-rail .fr-initials { font-size: var(--text-xs); font-weight: 600; }
+  #app-filter-rail .fr-chip-x { width: 24px; height: 24px; margin: 0 3px 0 0; border-radius: 50%; background: var(--surface-2); color: var(--text-secondary); font-size: 10px; display: inline-flex; align-items: center; justify-content: center; align-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { #app-timetable-carousel { transition: none; } }
+
+/* WN-25 account menu (decision D12): anchored to the account nav item. The transparent scrim catches
+   the outside tap. Level 2 surface (popover). Rows are label then icon, right-aligned, so the icon
+   column sits over the nav item's icon (account-menu.js places it; icons in the bottom-nav style).
+   Above the bottom nav (.app-acct-up) it grows UP out of the nav icon: the surface first grows as the
+   icon column while the icons rise from the nav icon (nearest first), then it widens to the left as
+   the labels slide out leftwards. Below the desktop top nav it scales and fades down. */
+.app-acct-scrim { position: fixed; inset: 0; z-index: 9500; background: transparent; -webkit-tap-highlight-color: transparent; }
+/* Light page dim (no blur) behind the menu; the menu is a child so the dim is a pseudo-element. */
+.app-acct-scrim::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .2); opacity: 0; transition: opacity 160ms linear; pointer-events: none; }
+.app-acct-scrim.open::before { opacity: 1; }
+/* Glass material shared with the mobile bottom nav (--lg-* tokens), sized to its content. */
+.app-acct-menu {
+  position: fixed; padding: 5px; display: flex; flex-direction: column; gap: 1px; isolation: isolate;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lg-spec) 22%, transparent), transparent 55%), var(--lg-fill);
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  color: var(--nav-ink); border: 0; border-radius: 22px;
+  box-shadow: inset 0 1px 0 var(--lg-spec), inset 0 -1px 0 color-mix(in srgb, var(--lg-spec) 25%, transparent), 0 6px 22px rgba(0, 0, 0, .28), 0 1px 4px rgba(0, 0, 0, .18);
+  opacity: 0; transform: scale(.94) translateY(-4px);
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.app-acct-menu::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(150deg, var(--lg-ring-a), var(--lg-ring-b) 38%, var(--lg-ring-b) 62%, var(--lg-ring-a));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.app-acct-menu.open { opacity: 1; transform: none; }
+.app-acct-item {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 46px; padding: 0 8px 0 14px;
+  border: 0; border-radius: 17px; background: transparent; color: var(--nav-ink); font: 600 14px/1.1 var(--font-sans); letter-spacing: 0.1px;
+  text-align: right; white-space: nowrap; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.app-acct-item:hover { background: color-mix(in srgb, var(--lg-lens) 70%, transparent); }
+.app-acct-item:focus { outline: none; }
+.app-acct-item:focus-visible { outline: 2px solid var(--nav-ink-active); outline-offset: -2px; }
+.app-acct-item:active .app-acct-glyph { transform: scale(.86); opacity: .7; }
+/* Same box, stroke and weight as the bottom-nav icons (.app-bn-icon: 25px, 1.8 on a 24 grid). */
+.app-acct-ico { width: 25px; height: 25px; flex: none; display: inline-grid; place-items: center; color: inherit; }
+.app-acct-glyph { width: 25px; height: 25px; display: block; transition: transform var(--dur-fast) var(--ease-out); }
+.app-acct-item.is-current, .app-acct-item.is-current .app-acct-ico { color: var(--nav-ink-active); font-weight: 700; }
+
+/* Opening upwards: ONE fast rise (200ms) out of the nav icon (transform-origin is set to it), the
+   surface and its items fading in together, items staggered 20ms from the nearest (all done by 180ms).
+   Closing is the reverse and faster (120ms). */
+.app-acct-menu.app-acct-up { opacity: 0; transform: translate3d(0, 22px, 0) scale(.9); transition: opacity 110ms linear, transform 120ms cubic-bezier(.4, 0, 1, 1); }
+.app-acct-menu.app-acct-up.open { opacity: 1; transform: none; transition: opacity 160ms linear, transform 200ms var(--ease-out); }
+.app-acct-up .app-acct-item { opacity: 0; transition: opacity 90ms linear; }
+.app-acct-up.open .app-acct-item { opacity: 1; transition: opacity 140ms linear calc(var(--acct-i, 0) * 20ms); }
+/* The scrim dims the page but never swallows taps: only its catcher (above the nav) and the menu take them,
+   so a tap on another nav item reaches it and navigates. */
+.app-acct-scrim { pointer-events: none; }
+.app-acct-catch { position: absolute; left: 0; right: 0; top: 0; pointer-events: auto; }
+.app-acct-menu { pointer-events: auto; }
+@media (prefers-reduced-transparency: reduce) {
+  .app-acct-menu { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-acct-scrim::before { transition: opacity 100ms linear; }
+  .app-acct-menu, .app-acct-menu.app-acct-up, .app-acct-menu.app-acct-up.open { transform: none; transition: opacity 100ms linear; }
+  .app-acct-up .app-acct-item, .app-acct-up.open .app-acct-item { opacity: 1; transition: none; }
+}
+
+/* WN-25 account pages: Workout log and Favourites are app pages (bottom nav showing). */
+#app-helper-container .app-account-page { flex-direction: column; }
+#app-helper-container .app-account-page-body > * + * { margin-top: 12px; }
+#app-helper-container .app-workout-log-action { margin-bottom: var(--space-4); }
+#app-helper-container .app-tab-header + .app-account-page-body,
+#app-helper-container #app-panel-favourites > .app-tab-header + #app-favourites-section { margin-top: 4px; }
+@media (max-width: 768px) {
+  #app-helper-container #app-panel-workout-log,
+  #app-helper-container #app-panel-favourites { min-height: calc(100% + 1px); }
+}
+/* Desktop top nav: the same account item (initials + first name) opens the menu downwards. */
+#app-helper-container .app-nav-btn[data-tab="settings"]:not(.app-bottom-nav-btn) { display: inline-flex; align-items: center; gap: 6px; }
+#app-helper-container .app-nav-btn[data-tab="settings"]:not(.app-bottom-nav-btn) .app-account-initials { width: 20px; height: 20px; font-size: 9px; }
+#app-helper-container #app-panel-favourites .app-fav-empty-help { margin-left: auto !important; margin-right: auto !important; }
+
+/* WN-1 What's New card (WP11): first Home widget; collapsed title + summary, expands on tap. */
+#app-helper-container #app-panel-home .home-widget[data-widget-id="whats-new"] { overflow: hidden; }
+#app-helper-container #app-panel-home .home-widget[data-widget-id="whats-new"][hidden] + .home-widget { margin-top: 0 !important; }
+.home-widget[data-widget-id="whats-new"] .home-widget-heading { align-items: center; }
+.wn-dismiss { flex: 0 0 auto; width: 44px; height: 44px; margin: -8px -6px -8px 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+.wn-dismiss:hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+.wn-dismiss:focus-visible, .wn-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wn-card { padding: 0 4px; }
+.wn-toggle { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.wn-toggle-static { cursor: default; }
+.wn-post-title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.wn-summary { color: var(--text-secondary); line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.wn-card.is-expanded .wn-summary { display: block; -webkit-line-clamp: unset; }
+.wn-more { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-size: var(--text-sm); font-weight: 700; }
+.wn-chevron { display: inline-flex; transition: transform var(--dur-base) var(--ease-out); }
+.wn-card.is-expanded .wn-chevron { transform: rotate(180deg); }
+.wn-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .25s var(--ease-out), opacity .2s ease; }
+.wn-card.is-expanded .wn-panel { grid-template-rows: 1fr; opacity: 1; }
+.wn-panel-clip { min-height: 0; overflow: hidden; }
+.wn-body { padding: 0 0 4px; color: var(--text); line-height: 1.5; }
+#app-helper-container .wn-body p { margin: 0 0 10px; overflow-wrap: anywhere; }
+#app-helper-container .wn-body p:last-child { margin-bottom: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .wn-panel, .wn-chevron { transition: none; }
+}
+
+/* Regular booking flow: the bar prompt swaps between an instruction and the selected spots; reserve two lines so the bar never jumps. */
+.app-booking-controls .app-bk-prompt { min-height: calc(2 * 1.4em); line-height: 1.4; }
+.app-booking-controls .app-bk-prompt strong { color: var(--text-primary); }
+.app-bk-cancel { border: 0; background: none; color: var(--text-secondary); font: 600 14px/1.2 var(--font-sans); cursor: pointer; padding: 8px; }
+
+/* ==========================================================================
+   Timetable mobile polish (WP7 follow-up): full-width class name, chip spacing, bigger clear X.
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Row layout: the action rail floats over the card's right edge (kebab top, CTA bottom) instead of taking a
+     column, so the class name (row 2) runs the full width of the text block. Row 3 (studio, instructor) is
+     CTA-high and leaves room for the CTA; the card is taller, which pushes the CTA down below the name line. */
+  #app-helper-container .app-mobile-class-card { position: relative; }
+  #app-helper-container .app-mobile-class-card .app-mobile-rail {
+    position: absolute; top: 0; right: 0; bottom: 0; justify-content: space-between; pointer-events: none;
+  }
+  #app-helper-container .app-mobile-class-card .app-mobile-rail > * { pointer-events: auto; }
+  #app-helper-container .app-mobile-class-card .app-mobile-seg.ellipsis { flex: 0 0 44px; min-height: 0; height: 44px; }
+  #app-helper-container .app-mobile-class-card .app-mobile-content { padding-right: 12px !important; }
+  #app-helper-container .app-mobile-class-card .app-mobile-top-line { padding-right: 40px; }
+  #app-helper-container .app-mobile-line2 .app-mobile-class-name { flex: 0 1 auto; max-width: 100%; }
+  #app-helper-container .app-mobile-class-card .app-mobile-bottom-line {
+    min-height: 40px; align-items: flex-start; line-height: 18px;
+    padding-right: calc(var(--timetable-cta-w, 74px) + 12px);
+  }
+  #app-helper-container .app-mobile-bottom-line .app-mobile-instructor {
+    flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary);
+  }
+  /* Marquee (card-marquee.js) on the timetable name, same rules as My Bookings. */
+  .app-mobile-class-name.is-marquee { text-overflow: clip !important; }
+  .app-mobile-class-name.is-marquee > .ab-card-class-text { display: inline-block; will-change: transform; }
+
+  /* Light theme kept the old capsule fill on the chip group (the dark rule was overridden by WP7, this one was
+     not), which with its radius removed read as a square slab behind the chips. */
+  :root[data-theme="light"] #app-filter-rail .fr-filtergroup { background: none; }
+
+  /* Chip content spacing: +2px between a logo and its value, more air after a value before the next logo. */
+  #app-filter-rail .fr-tile-part { gap: 4.5px; }
+  #app-filter-rail .fr-tile-part + .fr-tile-part { margin-left: 7px; }
+  /* Instructor chip, several gyms with no instructor filter: logos overlapped like the gym selector. */
+  #app-filter-rail .fr-tile-stack { display: inline-flex; align-items: center; }
+  #app-filter-rail .fr-tile-stack > .fr-stack-item { position: relative; display: inline-flex; }
+  #app-filter-rail .fr-tile-stack > .fr-stack-item + .fr-stack-item { margin-left: -7px; }
+  #app-filter-rail .fr-tile-stack .fr-gym-dot { box-shadow: 0 0 0 1.5px var(--surface-raised); }
+
+  /* The clear X: a larger disc and a clearly bigger mark (was a 24px disc with a 10px glyph). */
+  #app-filter-rail .fr-chip-x { width: 26px; height: 26px; font-size: 17px; font-weight: 600; line-height: 1; }
+}
+
+/* Filter drawer, Instructors: the WP7 search field (shared rules above), and one 12px rhythm:
+   section header -> field (the body's 12px padding) = field -> results box (margin below). */
+.fr-sheet .fr-search-box { display: flex; align-items: center; width: 100%; box-sizing: border-box; }
+.fr-sheet .fr-search-box .fr-search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; }
+.fr-sheet .fr-search-box + .fr-list, #app-helper-container .fr-sheet .fr-search-box + .fr-list { margin-top: 12px; padding-top: 8px; }   /* the helper reset zeroes margins */
+
+/* Stickers (Teams hero and Home): labels sit close together and wrap to at most two lines (min-width 56px fits the
+   longest two-line split), never truncated; gap 3px keeps them near without touching. When the hero holds stickers
+   the mascot spans both grid rows so the tray rises beside it instead of sitting under an empty row. */
+.dibs-sticker-tray { gap: 3px; }
+#app-helper-container .tm-hero:has([data-poke-action]:not(:empty)):has(.dibs-sticker-picker[inert]):has(.dibs-sticker-tray:not(:empty)) > :first-child { grid-row: 1 / span 2; }
+#app-helper-container .tm-hero:has([data-poke-action]:not(:empty)):has(.dibs-sticker-picker[inert]):has(.dibs-sticker-tray:not(:empty)) [data-w-pokes] { grid-column: 2 / -1; }

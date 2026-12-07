@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { commitFilterChange, commitNow, replaceCurrent, safeReturnTo, stashReturnTo, takeReturnTo, BURST_MS, _resetRouterForTest } from './router.js';
+import { migrateLegacyPath, commitFilterChange, commitNow, replaceCurrent, safeReturnTo, stashReturnTo, takeReturnTo, BURST_MS, _resetRouterForTest } from './router.js';
 
 beforeEach(() => { vi.useFakeTimers(); _resetRouterForTest(); history.replaceState(null, '', '/timetable'); });
 afterEach(() => { vi.useRealTimers(); });
@@ -67,5 +67,20 @@ describe('safeReturnTo', () => {
   it('a tampered stored value is re-validated on read', () => {
     sessionStorage.setItem('appReturnTo', '//evil.com');
     expect(takeReturnTo()).toBeNull();
+  });
+});
+
+describe('migrateLegacyPath (WN-25)', () => {
+  it('rewrites the old Settings > Favourites link to /favourites without a new entry', () => {
+    history.replaceState(null, '', '/settings/favourites');
+    const len = history.length;
+    expect(migrateLegacyPath()).toBe(true);
+    expect(location.pathname).toBe('/favourites');
+    expect(history.length).toBe(len);
+  });
+  it('leaves every other path alone', () => {
+    history.replaceState(null, '', '/settings/general');
+    expect(migrateLegacyPath()).toBe(false);
+    expect(location.pathname).toBe('/settings/general');
   });
 });

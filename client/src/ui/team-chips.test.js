@@ -62,7 +62,7 @@ describe('timetable Team chips (T-5, §5.3)', () => {
     const html = teamChipHtml(idx.get('g:1'));
     const face = html.split('tt-team-detail')[0];
     expect(face).not.toContain('Bike 14');
-    expect(html).toContain('Ana · Bike 14');
+    expect(html).toContain('>Bike 14<'); // beside Ana's row
   });
 
   it('expansion survives a re-render (rebuilt rows) and tap-to-collapse still works', () => {
@@ -77,6 +77,40 @@ describe('timetable Team chips (T-5, §5.3)', () => {
     expect(row.querySelector('.tt-team-detail').hidden).toBe(false);
     row.querySelector('[data-tt-team-chip]').click(); // collapse
     expect(mount().querySelector('.tt-team-detail').hidden).toBe(true);
+  });
+
+  it('WP4: one chip, the first Team name once when expanded, the same avatar nodes move into the rows', () => {
+    resetTeamChips();
+    const teams = buildChipIndex(payload).get('psycle-london:101');
+    const d = document.createElement('div'); d.innerHTML = teamChipHtml(teams, 'g:9'); wireTeamChip(d);
+    const btn = d.querySelector('[data-tt-team-chip]');
+    const before = [...d.querySelectorAll('.tt-av')];
+    expect(before).toHaveLength(2);
+    expect(d.querySelectorAll('.tt-team-badge')).toHaveLength(1);
+    btn.click();
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect([...d.querySelectorAll('.tt-av')]).toEqual(before); // same nodes, no duplicate stack
+    expect(before.every((n) => n.parentElement.hasAttribute('data-tt-slot'))).toBe(true);
+    expect(d.querySelector('.tt-stack').children).toHaveLength(0);
+    expect((d.textContent.match(/Tuesday Riders/g) || [])).toHaveLength(1); // team name once
+    expect(d.querySelectorAll('.tt-member')).toHaveLength(2);
+    expect(d.querySelectorAll('.tt-team-sub')).toHaveLength(1); // second Team as a sub-row
+    expect(btn.getAttribute('aria-label')).not.toContain('Piers'); // names read once, from the rows
+    btn.click(); // collapse: the nodes return to the stack
+    expect(d.querySelector('.tt-stack').children).toHaveLength(2);
+    expect([...d.querySelectorAll('.tt-av')]).toEqual(before);
+    expect(btn.getAttribute('aria-label')).toContain('Piers');
+  });
+
+  it('WP4: re-rendered expanded chip puts the avatars straight into the rows', () => {
+    resetTeamChips();
+    const teams = buildChipIndex(payload).get('psycle-london:101');
+    const mount = () => { const d = document.createElement('div'); d.innerHTML = teamChipHtml(teams, 'g:9'); wireTeamChip(d); return d; };
+    mount().querySelector('[data-tt-team-chip]').click();
+    const row = mount();
+    expect(row.querySelectorAll('.tt-av')).toHaveLength(2);
+    expect(row.querySelectorAll('[data-tt-slot] .tt-av')).toHaveLength(2);
+    expect(row.querySelector('.tt-stack').children).toHaveLength(0);
   });
 
   describe('per-load index', () => {

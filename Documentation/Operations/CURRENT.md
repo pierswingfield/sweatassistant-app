@@ -1,5 +1,17 @@
 # Current Dibs operations
 
+## Experiment What's New polish release d276f0c — 7 December 2026
+
+Branch `feat/whats-new-mobile-polish` at `d276f0c` (working tree, not pushed) is deployed to `sweatassistant-experiment` only; dev and prod untouched. Adds since `fe6f675`: nav menu polish and Home greeting (fdc26f0), My Bookings whole-card swipe and chip placement (b58c047), aliases, Teams icon, stickers, booking Cancel (28c8726), timetable rows, marquee, filter chips (cc03ce5), filter drawer and effective counts (71af176), collapsed gym stack (169d760), collapsed unselected gym logos at opacity 1 greyscale (d276f0c). No schema change. Pre-deploy backup: `~/services/sweatassistant-experiment/data/pre-polish2-20261207.db` (integrity ok). `npm test` passed on Node 22.23.4 (156/156 server suites, 1290 client tests). Container Up, restart 0; public health 200; served bundle `index-BQxRjBjd.js` (was `index-BalKpS5t.js`); What's New post 1 still published. Rollback: restore the backup and redeploy `fe6f675`.
+
+## Experiment What's New mobile polish release fe6f675 — 7 December 2026
+
+Branch `feat/whats-new-mobile-polish` at `fe6f675` (working tree, not pushed) is deployed to `sweatassistant-experiment` only; dev and prod untouched. Adds since `eb4d47b`: nav menu (4ad6263), Teams poke tick/hide (af0dd39, fe6f675), booking bar 'Selected spots' copy (0ed9b4c), gym icons and EC1 Train spacing (322da0f), metadata refetch (6156bea), My Bookings swipe rail and peek (fe6f675). No schema change. Pre-deploy backup: `~/services/sweatassistant-experiment/data/pre-wn-polish-20261207.db` (integrity ok). `npm test` passed on Node 22.23.4 (156/156 server suites, 1274 client tests). Container Up, restart 0; public health 200; served bundle `index-BalKpS5t.js` (was `index-_NQnS455.js`); What's New post 1 still published. Rollback: restore the backup and redeploy `eb4d47b`.
+
+## Experiment What's New release eb4d47b — 7 December 2026
+
+Branch `feat/whats-new-mobile-polish` at `eb4d47b` (working tree, not pushed) is deployed to `sweatassistant-experiment` only; dev and prod untouched. Adds the What's New feature (Home card, `/api/whats-new`, admin form, `scripts/whats-new.js`) and the mobile install gate. Schema change is additive: `announcements` and `announcement_dismissals` tables. Pre-deploy backup: `~/services/sweatassistant-experiment/data/pre-whatsnew-20261207.db` (integrity ok). `npm test` passed on Node 22.23.4. Container Up, restart 0, Node v22.23.4; internal health HTTP 200, public health 200; `/api/whats-new` returns 401 unauthenticated (route present); served bundle `index-_NQnS455.js`. Rollback: restore the backup and redeploy `master`. No post is published on experiment yet.
+
 ## PROD release bfcc975 — 29 November 2026
 
 Master `bfcc975` (PR #29: My Bookings View/History match Share; View swaps in place for the Combined/Separate control) is deployed to `sweatassistant` (prod) only; no schema change. Pre-deploy backup: `~/services/sweatassistant/data/pre-bfcc975.db` (integrity ok). Internal and public health HTTP 200; served bundle `index-BBQqYrh5.js` (was `index-CCPWlLuM.js`). Rollback: redeploy `ad737d1`.

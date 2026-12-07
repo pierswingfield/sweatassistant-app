@@ -320,6 +320,28 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_feedback_user_created ON feedback(user_id, created_at);
 
+  -- What's New: manually published announcements. Written/read ONLY via server/announcements.js.
+  -- published_at NULL = draft/unpublished; only the newest published row is served to members.
+  CREATE TABLE IF NOT EXISTS announcements (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    body TEXT NOT NULL DEFAULT '',
+    published_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_announcements_published ON announcements(published_at);
+  -- Per-account dismissal (D2): hides one announcement on every device. Deleted with the account.
+  CREATE TABLE IF NOT EXISTS announcement_dismissals (
+    user_id INTEGER NOT NULL,
+    announcement_id INTEGER NOT NULL,
+    dismissed_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, announcement_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (announcement_id) REFERENCES announcements(id) ON DELETE CASCADE
+  );
+
   -- F-10-0: when each (user, gym) history was last pulled, and how it went.
   CREATE TABLE IF NOT EXISTS class_history_sync (
     user_id INTEGER NOT NULL,

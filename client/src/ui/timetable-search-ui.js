@@ -2,7 +2,7 @@
 // text and picks. Desktop keeps search inline, mobile opens it from the filter rail.
 import { COPY, formatCopyText } from '../copy.js';
 import { suggest } from './timetable-search.js';
-import { getSearchQuery, setSearchQuery, clearSearch, onSearchChange } from './timetable-search-state.js';
+import { getSearchQuery, setSearchQuery, clearSearch, onSearchChange, inSearchScope } from './timetable-search-state.js';
 import { buildSearchCombobox } from './search-combobox.js';
 
 const ID = 'app-search';
@@ -12,16 +12,28 @@ let hooks;
 let search;
 let unsub;
 
-function setHostState(open) {
-  document.getElementById('app-timetable-filters-container')?.classList.toggle('app-searching', open);
+// Two bar states share ONE element and look: 'typing' (rail hidden, suggestions) and 'results'
+// (committed text or filter-only search; the rail stays under the bar so gym ticks and chips work).
+function setHostState(open, results = false) {
+  const host = document.getElementById('app-timetable-filters-container');
+  host?.classList.toggle('app-searching', open && !results);
+  host?.classList.toggle('app-search-results', open && results);
+  search?.root.classList.toggle('is-results', open && results);
 }
 
-export function openSearch({ focus = true, suggestions = true } = {}) {
+const hasCommitted = () => !!getSearchQuery() || inSearchScope();
+
+/** One-line result count under the bar (mobile). */
+export function setSearchMeta(text) {
+  if (search) search.meta.textContent = text || '';
+}
+
+export function openSearch({ focus = true, suggestions = true, results = false } = {}) {
   if (!search) return;
   const { root, input, paint, close, syncClear } = search;
   root.classList.add('open');
-  setHostState(true);
-  input.value = getSearchQuery();
+  setHostState(true, results && !focus);
+  if (document.activeElement !== input) input.value = getSearchQuery();
   syncClear();
   if (focus) input.focus();
   if (suggestions) paint(); else close();
@@ -30,6 +42,12 @@ export function openSearch({ focus = true, suggestions = true } = {}) {
 function collapse(refocus = false) {
   if (!search) return;
   search.close();
+  // A committed search keeps its bar (results state); only a finished search folds back into the icon.
+  if (matchMobile() && hasCommitted()) {
+    search.root.classList.add('open');
+    setHostState(true, true);
+    return;
+  }
   search.root.classList.remove('open');
   setHostState(false);
   if (refocus) document.querySelector('#app-filter-rail [data-fr-search]')?.focus();
@@ -38,7 +56,7 @@ function collapse(refocus = false) {
 function commitText(text) {
   setSearchQuery(text);
   search.close();
-  if (matchMobile()) collapse(); else search.input.blur();
+  if (matchMobile()) { collapse(); search.input.blur(); } else search.input.blur();
 }
 
 function build() {
@@ -87,14 +105,14 @@ function build() {
       search.input.value = '';
       search.syncClear();
       search.close();
-      clear();
       if (matchMobile()) {
+        hooks.exit();   // restores the filters and gym selection from before the search
         collapse(true);
         // Clearing the query can replace the filter rail and its search toggle.
         requestAnimationFrame(() => {
           if (!search?.root.classList.contains('open')) document.querySelector('#app-filter-rail [data-fr-search]')?.focus();
         });
-      } else search.input.blur();
+      } else { clear(); search.input.blur(); }
     },
   });
 }
@@ -106,6 +124,7 @@ export function ensureSearchUi(renderHooks) {
   if (!host) return;
   search ||= build();
   const { root, input, syncClear } = search;
+  if (!input.dataset.wp7) { input.dataset.wp7 = '1'; input.addEventListener('focus', () => { if (root.classList.contains('open')) setHostState(true, false); }); }
   const mobile = matchMobile();
   const row = host.querySelector('.app-filters-row');
   const parent = mobile || !row ? host : row;

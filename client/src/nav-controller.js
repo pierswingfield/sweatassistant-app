@@ -219,7 +219,13 @@ export function createNav({ mode: forcedMode = null } = {}) {
 
   /** Rewrite the top level's URL without adding an entry. */
   function replaceUrl(url = null, extra = null) {
-    ensureBooted();
+    if (!booted) {
+      // A boot-time rewrite (legacy #hash, moved path): fix the address only. No depth is stamped, so
+      // boot() builds the full parent chain (Home below a tab) instead of trusting this one entry.
+      const { appNavDepth, appNavId, appNavKind, ...rest } = history.state || {};
+      try { history.replaceState({ ...rest, ...(extra || {}) }, '', url || curUrl()); } catch (_) { /* sandboxed */ }
+      return;
+    }
     const i = entries.length - 1;
     if (url && entries[i]) entries[i] = { ...entries[i], url };
     writeReplace(entries[i], i, extra, url);

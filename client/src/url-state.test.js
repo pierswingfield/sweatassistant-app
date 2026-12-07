@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  parseLocation, serializeState, isDeepLink, sameState, legacyHashToPath, splitScoped, MAX_LIST, buildTimetableUrl,
+  parseLocation, serializeState, isDeepLink, sameState, legacyHashToPath, redirectPath, ACCOUNT_TABS, splitScoped, MAX_LIST, buildTimetableUrl,
 } from './url-state.js';
 
 const TABS = ['home', 'class-timetable', 'my-bookings', 'auto-book', 'buy-credits', 'settings'];
@@ -130,8 +130,8 @@ describe('legacy hash migration', () => {
   it('maps old hashes', () => {
     expect(legacyHashToPath('#my-bookings')).toBe('/bookings');
     expect(legacyHashToPath('#home')).toBe('/');
-    expect(legacyHashToPath('#favourites')).toBe('/settings/favourites'); // F-12 Settings > Favourites pane
-    expect(parseLocation('/settings/favourites', '').section).toBe('favourites');
+    expect(legacyHashToPath('#favourites')).toBe('/favourites'); // WN-25: Favourites is its own page now
+    expect(parseLocation('/settings/favourites', '').tab).toBe('favourites'); // old pane links still land
     expect(legacyHashToPath('#class-timetable')).toBe('/timetable');
     expect(legacyHashToPath('#buy-credits')).toBe('/credits');
     expect(legacyHashToPath('#about')).toBe('/settings/about');
@@ -179,5 +179,24 @@ describe('T-1 Teams paths', () => {
     expect(serializeState({ tab: 'teams' })).toBe('/teams');
     expect(serializeState({ tab: 'teams', teams: { view: 'team', teamId: 'AbCd1234' } })).toBe('/teams/AbCd1234');
     expect(serializeState({ tab: 'teams', teams: { view: 'invite', token } })).toBe(`/t/${token}`);
+  });
+});
+
+describe('WN-25 account pages', () => {
+  it('/workout-log and /favourites are app routes that round-trip', () => {
+    for (const [tab, path] of [['workout-log', '/workout-log'], ['favourites', '/favourites']]) {
+      const r = parseLocation(path, '');
+      expect(r).toMatchObject({ tab, valid: true, section: null });
+      expect(serializeState({ tab })).toBe(path);
+      expect(parseLocation(`${path}/`, '').tab).toBe(tab);
+    }
+    expect(ACCOUNT_TABS).toEqual(['workout-log', 'favourites', 'settings']);
+  });
+  it('the old Settings > Favourites path redirects; other Settings sections do not', () => {
+    expect(redirectPath('/settings/favourites')).toBe('/favourites');
+    expect(redirectPath('/Settings/Favourites/', '?x=1')).toBe('/favourites?x=1');
+    expect(redirectPath('/settings/general')).toBeNull();
+    expect(redirectPath('/favourites')).toBeNull();
+    expect(parseLocation('/settings/general', '').section).toBe('general');
   });
 });

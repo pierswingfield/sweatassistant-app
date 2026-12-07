@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compactLocationsLabel, compactInstructorsLabel } from './filter-rail.js';
+import { compactLocationsLabel, compactInstructorsLabel, instructorTileHtml } from './filter-rail.js';
 
 const locs = [{ id: 1, gymId: 'a' }, { id: 2, gymId: 'a' }, { id: 3, gymId: 'b' }];
 
@@ -89,5 +89,21 @@ describe('gym stack z-order', () => {
     });
     const z = [...document.querySelectorAll('.fr-gymquick-btn')].map(b => +b.style.zIndex);
     expect(z).toEqual([4, 3, 2, 1]);
+  });
+});
+
+describe('instructorTileHtml (several gyms saying "all")', () => {
+  const count = (h, re) => (h.match(re) || []).length;
+  it('stacks every all-gym logo once, followed by a single "All"', () => {
+    const h = instructorTileHtml([{ gymId: 'a', count: 0 }, { gymId: 'b', count: 0 }, { gymId: 'c', count: 3 }]);
+    expect(count(h, /fr-stack-item/g)).toBe(2);
+    expect(count(h, /fr-all/g)).toBe(1);
+    expect(h).toContain('>All<');
+    expect(h).toContain('<b class="fr-num">3</b>');
+  });
+  it('keeps a lone all-gym as logo + "All"', () => {
+    const h = instructorTileHtml([{ gymId: 'a', count: 2 }, { gymId: 'b', count: 0 }]);
+    expect(count(h, /fr-stack-item/g)).toBe(1);
+    expect(h).toContain('>All<');
   });
 });

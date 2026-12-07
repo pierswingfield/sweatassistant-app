@@ -97,13 +97,15 @@ describe('getDiscipline & passesDisciplineFilter (Pilates vs Reformer)', () => {
 });
 
 describe('action rail state', () => {
-  it('keeps the toggle labelled Edit on a studio-cancelled card', async () => {
+  it('is a quiet glyph named by its aria-label, on a studio-cancelled card too (D8)', async () => {
     const { wireRailToggle } = await import('./cards.js');
     const c = document.createElement('div'); c.id = 'cancelled-test'; document.body.appendChild(c);
     c.innerHTML = '<div class="ab-card is-studio-cancelled" data-event-id="9" data-gym="g"><div class="ab-card-footer"></div><div class="ab-card-rail"><button class="ab-rail-btn"></button></div></div>';
     wireRailToggle(c);
     const t = c.querySelector('.ab-rail-toggle');
-    expect(t.textContent).toBe('Edit');
+    expect(t.textContent).toBe('');
+    expect(t.querySelector('svg[width="20"]')).not.toBeNull();
+    expect(t.getAttribute('aria-label')).toBe('Show actions (edit or cancel)');
     expect(t.getAttribute('aria-label')).not.toMatch(/remove/i);
     c.remove();
   });
@@ -128,5 +130,37 @@ describe('action rail state', () => {
     window.dispatchEvent(new Event('app-logout-triggered'));
     paint(); expect(container.querySelector('.is-rail-open')).toBeNull();
     container.remove();
+  });
+});
+
+describe('JAB discipline glyphs and Fundamentals (WN-24)', () => {
+  it('Train keeps its label and colour key but uses the dumbbell glyph', () => {
+    expect(getDiscipline('TRAIN')).toEqual({ key: 'conditioning', label: 'Train', icon: 'strength' });
+  });
+  it('Fundamentals is one label with the boxing glyph', () => {
+    expect(getDiscipline('Fundamentals')).toEqual({ key: 'boxing', label: 'Fundamentals', icon: 'boxing' });
+    expect(getDiscipline('Beginners Fundamentals').label).toBe('Fundamentals');
+  });
+});
+
+describe('concept aliases and glyphs', () => {
+  it('Movement & Wellness shows in sentence case with the leaf glyph, in any casing', () => {
+    for (const raw of ['MOVEMENT & WELLNESS', 'Movement & Wellness', 'Movement & wellness', 'Wellness']) {
+      expect(getDiscipline(raw)).toEqual({ key: 'yoga', label: 'Wellness', icon: 'wellness' });
+    }
+  });
+  it('JAB RESET reuses the yoga glyph', () => {
+    for (const raw of ['RESET', 'Reset']) expect(getDiscipline(raw)).toEqual({ key: 'yoga', label: 'Reset', icon: 'yoga' });
+  });
+  it('At Home, Barre, Base, Endurance and Speed each get their own glyph and label', () => {
+    expect(getDiscipline('At Home')).toEqual({ key: 'other', label: 'At Home', icon: 'home' });
+    expect(getDiscipline('BARRE')).toEqual({ key: 'barre', label: 'Barre', icon: 'barre' });
+    expect(getDiscipline('Base')).toEqual({ key: 'strength', label: 'Base', icon: 'strength' });
+    expect(getDiscipline('Endurance')).toEqual({ key: 'conditioning', label: 'Endurance', icon: 'conditioning' });
+    expect(getDiscipline('Speed')).toEqual({ key: 'conditioning', label: 'Speed', icon: 'speed' });
+  });
+  it('new glyphs exist, and a class name that merely contains the words is not aliased', () => {
+    ['wellness', 'home', 'speed'].forEach((g) => expect(SVG_PATHS[g]).toBeTruthy());
+    expect(getDiscipline('BOXING Drills & Endurance').label).toBe('Boxing');
   });
 });

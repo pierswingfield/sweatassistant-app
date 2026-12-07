@@ -23,4 +23,21 @@ const ev = makeEvent({ id: 1, gymId: 'homerun-london', name: 'Base (Upper Body)'
 assert.strictEqual(ev.name, 'Upper Body'); assert.strictEqual(ev.discipline, 'Base');
 const ev2 = makeEvent({ id: 2, gymId: 'jab-boxing', name: 'x', discipline: 'y', instructors: [{ id: 1, name: 'Luis Javier Pareja Muñoz' }] });
 assert.strictEqual(ev2.instructors[0].name, 'Luis Javier');
+
+// Psycle publishes "MOVEMENT & WELLNESS"; one sentence-case discipline everywhere. Other groups are untouched.
+assert.strictEqual(applyClassNameRules('psycle-london', 'Mobility Flow 40', 'MOVEMENT & WELLNESS').discipline, 'Wellness');
+assert.strictEqual(applyClassNameRules('psycle-london', 'Ride 45', 'Ride').discipline, 'Ride');
+assert.strictEqual(applyClassNameRules('homerun-london', 'x', 'MOVEMENT & WELLNESS').discipline, 'MOVEMENT & WELLNESS');
+const { studioXStretch } = require('./providers/spot-map');
+const { getGymConfig } = require('./gyms.config');
+const jab = getGymConfig('jab-boxing');
+assert.ok(studioXStretch(jab, { id: '6482' }) > 1 && studioXStretch(jab, { id: '6482' }) <= 1.5);
+assert.strictEqual(studioXStretch(jab, { id: '6481' }), 1);
+assert.strictEqual(studioXStretch(getGymConfig('aarmy'), { id: '6184' }), 1);
+// JAB Fundamentals levels: the chip says "Fundamentals", so the class name is just the level.
+assert.deepStrictEqual(applyClassNameRules('jab-boxing', 'Beginners Fundamentals', 'Beginners Fundamentals'), { name: 'Beginner', discipline: 'Fundamentals' });
+assert.deepStrictEqual(applyClassNameRules('jab-boxing', 'Advanced Fundamentals', 'Advanced Fundamentals'), { name: 'Advanced', discipline: 'Fundamentals' });
+assert.deepStrictEqual(applyClassNameRules('jab-boxing', 'BOXING Fundamentals', 'BOXING Fundamentals'), { name: 'BOXING Fundamentals', discipline: 'Fundamentals' });
+assert.strictEqual(makeEvent({ id: 3, gymId: 'jab-boxing', name: 'Advanced Fundamentals', discipline: 'Advanced Fundamentals', instructors: [] }).name, 'Advanced');
+assert.strictEqual(applyClassNameRules('psycle-london', 'Beginners Fundamentals', 'x').name, 'Beginners Fundamentals');
 console.log('display-rules: ok');

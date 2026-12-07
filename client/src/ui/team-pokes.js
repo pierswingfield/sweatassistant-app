@@ -6,12 +6,15 @@ import { attendeeAvatarHtml, switchHtml } from './teams-ui.js';
 
 import { showToast } from '../main.js';
 
+// The original filled smiling drop with a circled plus (droplet_react_v2.svg, drawn as a CSS mask in styles.css).
 const pokeIcon = '<span class="dibs-poke-droplet" aria-hidden="true"></span>';
+// The tick's path spans x 5-19, y 7-17, so it centres on the 24-unit box; drawn at 20px in the 48px disc.
+const sentIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>';
+export const POKE_CONFIRM_MS = 2000; // the green tick confirms a send this long, then the button hides until the next day
 function reportPokeError(announcement, message) {
   announcement.textContent = message;
   return showToast(message, 'error');
 }
-const sentIcon = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
 const retryKeys = new Map();
 const pathFor = (teamId) => teamId ? `teams/${encodeURIComponent(teamId)}/pokes` : 'teams/pokes/active';
 const active = (rows) => rows.filter(row => row.sticker && Date.parse(row.expiresAt) > Date.now());
@@ -83,6 +86,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
   const keyScope = JSON.stringify([localStorage.getItem('appUserId'), teamId]);
   let rows = [];
   let usedUntil = 0;
+  let confirmUntil = 0; // set only by a send in this session; a reload never shows the tick
   let timer;
   let sending = false;
   let revision = 0;
@@ -104,16 +108,21 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
     clearTimeout(timer);
     if (!host.isConnected) { listeners.abort(); return; }
     if (toggle) {
+      // Once per day: right after a send a green tick confirms it for POKE_CONFIRM_MS, then the button
+      // is gone entirely, and the timer below brings it back at usedUntil.
       const used = usedUntil > Date.now() && !retryKeys.has(keyScope);
+      const confirming = used && confirmUntil > Date.now();
+      toggle.hidden = used && !confirming;
       toggle.disabled = used;
-      toggle.classList.toggle('is-sent', used);
-      toggle.setAttribute('aria-label', used ? 'Poke sent to this Team today' : 'Send a poke');
-      toggle.title = used ? 'Poke sent to this Team today' : 'Send a poke';
-      toggle.innerHTML = used ? sentIcon : pokeIcon;
+      toggle.classList.toggle('is-sent', confirming);
+      toggle.setAttribute('aria-label', confirming ? COPY.memberFeatures.pokeSent : 'Send a poke');
+      toggle.title = confirming ? COPY.memberFeatures.pokeSent : 'Send a poke';
+      const icon = confirming ? sentIcon : pokeIcon;
+      if (toggle.dataset.icon !== (confirming ? 'sent' : 'poke')) { toggle.innerHTML = icon; toggle.dataset.icon = confirming ? 'sent' : 'poke'; }
       if (used) closePicker();
     }
     const unexpired = mountInbox(tray, rows, teamNames, onTeam);
-    const next = Math.min(...unexpired.map(row => Date.parse(row.expiresAt)), usedUntil > Date.now() ? usedUntil : Infinity);
+    const next = Math.min(...unexpired.map(row => Date.parse(row.expiresAt)), usedUntil > Date.now() ? usedUntil : Infinity, confirmUntil > Date.now() ? confirmUntil : Infinity);
     if (Number.isFinite(next)) timer = setTimeout(paint, Math.max(20, next - Date.now()));
     host.hidden = !toggle && !unexpired.length;
   };
@@ -164,6 +173,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
         if (!host.isConnected) return;
         rows = [result.poke, ...rows.filter(row => row.id !== result.poke.id)];
         usedUntil = Date.parse(result.nextAvailableAt) || 0;
+        confirmUntil = Date.now() + POKE_CONFIRM_MS;
         closePicker();
         paint();
         announcement.textContent = COPY.memberFeatures.pokeSent;

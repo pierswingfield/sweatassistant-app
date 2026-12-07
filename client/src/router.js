@@ -1,6 +1,6 @@
 // U4-19: thin impure layer over url-state.js (history + location). Phase 3 scope:
 // tab/section paths. Filter/day sync (commitFilterChange) arrives in phase 4.
-import { parseLocation, serializeState, legacyHashToPath } from './url-state.js';
+import { parseLocation, serializeState, legacyHashToPath, redirectPath } from './url-state.js';
 import { nav, isMobileViewport } from './nav-controller.js';
 
 export function currentRoute() {
@@ -33,6 +33,14 @@ export function migrateLegacyHash() {
   if (!p) return false;
   if (location.pathname !== '/') return false; // the old scheme only ever lived at the root
   nav.replaceUrl(p + location.search);
+  return true;
+}
+
+/** WN-25: an old path that moved (/settings/favourites -> /favourites) is rewritten in place at boot. */
+export function migrateLegacyPath() {
+  const p = redirectPath(location.pathname, location.search);
+  if (!p) return false;
+  nav.replaceUrl(p);
   return true;
 }
 

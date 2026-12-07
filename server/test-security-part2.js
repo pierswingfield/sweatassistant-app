@@ -45,7 +45,9 @@ assert.strictEqual(raw(uid, 'psycle-london'), null);
 const aad = db.sessionAad(uid, 'psycle-london');
 const ct = cryptoMod.encryptV2('{"accessToken":"x"}', aad);
 assert.throws(() => cryptoMod.decryptV2(ct, 'some-other-context'), 'wrong AAD fails authentication');
-assert.throws(() => cryptoMod.decryptV2(ct.slice(0, -2) + '00', aad), 'tampered ciphertext fails');
+// Flip the last byte (a fixed '00' left the ciphertext unchanged 1 run in 256, so this flaked).
+const lastByte = ct.slice(-2) === '00' ? 'ff' : '00';
+assert.throws(() => cryptoMod.decryptV2(ct.slice(0, -2) + lastByte, aad), 'tampered ciphertext fails');
 assert.strictEqual(cryptoMod.decrypt(cryptoMod.encrypt('legacy')), 'legacy', 'the old unversioned format still decrypts');
 
 // --- legacy plaintext rows: readable BEFORE migration, sealed by it, idempotent ----

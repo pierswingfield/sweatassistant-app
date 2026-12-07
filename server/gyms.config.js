@@ -31,6 +31,8 @@ const GYMS = {
     // instead of the live API; the dev login also seeds every enabled gym that
     // declares one. Core code never names a dev email: it asks the config / adapter.
     devMock: { email: 'dev@psycle.com' },
+    // Psycle publishes the concept as "MOVEMENT & WELLNESS"; show it as "Wellness" everywhere.
+    classNameRules: [{ match: '^movement\\s*&\\s*wellness$', discipline: 'Wellness' }],
     websiteUrl: 'https://psyclelondon.com/',
     // The gym's own public page for one class ({id} = the provider event id), for
     // the debug modal's "Open native booking page". Per gym because the path is
@@ -245,7 +247,25 @@ const GYMS = {
     // Which studios show the spot type in spot labels (providers/spot-map.js).
     // BOXING (classroom 6286) does; TRAIN (6282) and anything unlisted do not.
     // namePattern covers the dev mock, whose classroom ids are synthetic.
-    spotMap: { spotTypeStudios: { ids: ['6286'], namePattern: '^boxing$' } },
+    //
+    // EC1 (Moorgate) Train Studio (6482) is 18 units wide and 2.4 deep (40 spots), so on a phone it is drawn
+    // turned 90 degrees (like Aarmy Bootcamp), which makes it a compact vertical map instead of a wide scroll.
+    // The front side is not published by MarianaTek; 'top' (the original orientation's top edge, so the LEFT
+    // after the turn) is the same convention as Aarmy Bootcamp and is the one thing to confirm with the gym.
+    spotMap: {
+      spotTypeStudios: { ids: ['6286'], namePattern: '^boxing$' },
+      // xStretch: 1.1 opens the columns ~10% (a few px) because the staggered Train columns sat 1px apart.
+      mobileRotationStudios: { ids: ['6482'], degrees: 90, xStretch: 1.1 },
+      frontStudios: { ids: ['6482'], side: 'top' },
+    },
+    // JAB publishes "Advanced Fundamentals" and "Beginners Fundamentals" as separate class types. One filter
+    // and chip label ("Fundamentals"). The two levels are shortened to "Beginner" / "Advanced" because the chip already
+    // says "Fundamentals"; any other Fundamentals class keeps its own name.
+    classNameRules: [
+      { match: '^beginners?\\s+fundamentals$', discipline: 'Fundamentals', name: 'Beginner' },
+      { match: '^advanced\\s+fundamentals$', discipline: 'Fundamentals', name: 'Advanced' },
+      { match: '\\bfundamentals\\b', discipline: 'Fundamentals' },
+    ],
     // MarianaTek publishes a per-class release instant (`booking_start_datetime`),
     // already resolved server-side for the viewing account — MT supports both
     // interval (weekly) and rolling window configs and just tells us the answer.

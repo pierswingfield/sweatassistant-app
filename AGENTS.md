@@ -46,7 +46,7 @@ Each is enforced by a test or has bitten in production. Detail and history are i
 10. **Secrets at rest stay sealed.** `ENCRYPTION_KEY` is never rotated on a live DB; only `db.js` reads `user_gyms.session_json`.
 11. **The app name comes from `APP_NAME` via `config.js`.** Storage keys, CSS classes and caches use the neutral `app` prefix. Pinned by `test-no-hardcoded-app-name.js`.
 
-**Owner modules** are the only reader/writer of their data; go through them: `booking-sync.js` (`booking_cache`, `waitlist_cache`), `class-history.js`, `teams.js`, `email.js` (all mail), `account-email-tokens.js`, `feedback.js`, `landing-events.js`, `account-deletion-requests.js`, `rate-limit-backoff.js`, `ui/credit-allowance.js` (all credit arithmetic), `nav-controller.js` (history).
+**Owner modules** are the only reader/writer of their data; go through them: `booking-sync.js` (`booking_cache`, `waitlist_cache`), `class-history.js`, `teams.js`, `email.js` (all mail), `account-email-tokens.js`, `feedback.js`, `announcements.js` (What's New), `landing-events.js`, `account-deletion-requests.js`, `rate-limit-backoff.js`, `ui/credit-allowance.js` (all credit arithmetic), `nav-controller.js` (history).
 
 ## Keeping this file small
 

@@ -17,22 +17,33 @@ const efforts = ['Easy', 'Light', 'Moderate', 'Hard', 'Very hard', 'Max'];
 const effortText = (value) => `${value} · ${efforts[value]}`;
 const numberValue = (input) => input.value === '' ? null : Number(input.value);
 const REMOVE_ICON = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-export function openWorkoutLog() {
-  const page = featurePage('Workout log');
-  page.body.classList.add('dibs-workout-landing');
+// WN-25: Workout log is an app page (/workout-log, panel #app-panel-workout-log) with the bottom nav
+// showing, not an overlay. Each call repaints the page; an earlier paint's late responses are dropped.
+let workoutLogPaint = 0;
+export function renderWorkoutLog(host = document.getElementById('app-workout-log-root')) {
+  if (!host) return;
+  const paint = ++workoutLogPaint;
+  const isStale = () => paint !== workoutLogPaint || !host.isConnected;
+  host.replaceChildren();
+  host.classList.add('dibs-workout-landing');
+  const action = document.createElement('button');
+  action.type = 'button';
+  action.className = 'tm-btn tm-btn-primary tm-btn-block app-workout-log-action';
+  action.textContent = COPY.memberFeatures.chooseClass;
   const recent = document.createElement('section');
   recent.className = 'home-widget app-feature-section';
   const stats = document.createElement('section');
   stats.className = 'home-widget app-feature-section dibs-workout-stats';
   recent.innerHTML = homeCardMarkup('Recent workouts', '<div data-recent></div>');
-  page.body.append(stats, recent);
+  host.append(action, stats, recent);
   mountWorkoutStats(stats, openExerciseHistory)();
   const content = recent.querySelector('[data-recent]');
   const load = async () => {
+    if (isStale()) return;
     loadingState(content, 'Loading workouts');
     try {
       const { workouts } = await memberRequest('workouts');
-      if (page.isClosed()) return;
+      if (isStale()) return;
       if (!workouts.length) {
         emptyState(content, COPY.memberFeatures.noWorkouts, { label: 'Choose a class to log', onClick: chooseClass });
         return;
@@ -44,14 +55,11 @@ export function openWorkoutLog() {
       }
       content.replaceChildren(list);
     } catch (error) {
-      if (!page.isClosed()) statusMessage(content, error.message, load);
+      if (!isStale()) statusMessage(content, error.message, load);
     }
   };
   function chooseClass() { openClassHistory({ pickClass: true, onSaved: load }); }
-  setFooter(page, [{ label: 'Choose a class', kind: 'primary', onClick: () => {
-    chooseClass();
-    return cancelResult();
-  } }]);
+  action.addEventListener('click', chooseClass);
   load();
 }
 

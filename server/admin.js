@@ -451,6 +451,36 @@ router.get('/feedback', authenticateAdmin, (req, res) => {
   res.json(require('./feedback').list({ limit: req.query.limit, offset: req.query.offset }));
 });
 
+// What's New (server/announcements.js owns the tables). JSON in and out; the admin form and
+// scripts/whats-new.js call these same endpoints. Drafts are included in the list.
+const whatsNewReply = (res, out, status = 200) => {
+  if (out.notFound) return res.status(404).json({ message: 'Announcement not found.' });
+  if (out.errors) return res.status(400).json({ message: 'Please check the fields.', errors: out.errors });
+  return res.status(status).json({ announcement: out.announcement });
+};
+router.get('/whats-new', authenticateAdmin, (req, res) => {
+  res.json({ announcements: require('./announcements').list() });
+});
+router.post('/whats-new', authenticateAdmin, (req, res) => {
+  const out = require('./announcements').create(req.body || {});
+  if (out.announcement) audit(req, 'whats-new.create', null, { id: out.announcement.id });
+  whatsNewReply(res, out, 201);
+});
+router.patch('/whats-new/:id', authenticateAdmin, (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const out = Number.isInteger(id) ? require('./announcements').update(id, req.body || {}) : { notFound: true };
+  if (out.announcement) audit(req, 'whats-new.update', null, { id });
+  whatsNewReply(res, out);
+});
+for (const verb of ['publish', 'unpublish']) {
+  router.post(`/whats-new/:id/${verb}`, authenticateAdmin, (req, res) => {
+    const id = parseInt(req.params.id, 10);
+    const out = Number.isInteger(id) ? require('./announcements')[verb](id) : { notFound: true };
+    if (out.announcement) audit(req, `whats-new.${verb}`, null, { id });
+    whatsNewReply(res, out);
+  });
+}
+
 // "I did not create this account" requests (server/account-deletion-requests.js). Open ones first,
 // with the full address (admin only). Delete account reuses the audited user delete, then marks done.
 router.get('/deletion-requests', authenticateAdmin, (req, res) => {

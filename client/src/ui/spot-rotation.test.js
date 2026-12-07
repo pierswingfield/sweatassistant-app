@@ -88,3 +88,13 @@ describe('front marker in renderers', () => {
     expect(box2.querySelector('.app-front-marker')).toBeNull();
   });
 });
+
+describe('xStretch on a rotated map', () => {
+  const pts = [{ x: 0, y: 0 }, { x: 1.2, y: 0 }, { x: 0, y: 1.2 }, { x: 2.4, y: 1.2 }];
+  it('widens only the display x axis and only when rotated', () => {
+    const base = pts.map(makeDisplayRotator(pts, 90, { compact: false }));
+    const wide = pts.map(makeDisplayRotator(pts, 90, { compact: false, xStretch: 1.1 }));
+    wide.forEach((p, i) => { expect(p.x).toBeCloseTo(base[i].x * 1.1); expect(p.y).toBeCloseTo(base[i].y); });
+    expect(pts.map(makeDisplayRotator(pts, 0, { xStretch: 1.1 }))[1].x).toBe(1.2);
+  });
+});

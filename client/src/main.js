@@ -1,8 +1,8 @@
 import { gymLoginChoiceHtml, bindGymLoginChoice } from './ui/gym-login-choice.js';
 import { initPolicyLinks } from './ui/policies.js';
 import { observeEdgeFades } from './ui/edge-fades.js';
-import { parseLocation, legacyHashToPath } from './url-state.js';
-import { currentRoute, navigate, pathFor, migrateLegacyHash, initRouter, stashReturnTo, takeReturnTo } from './router.js';
+import { parseLocation, legacyHashToPath, ACCOUNT_TABS } from './url-state.js';
+import { currentRoute, navigate, pathFor, migrateLegacyHash, migrateLegacyPath, initRouter, stashReturnTo, takeReturnTo } from './router.js';
 import { api, setToken, isLoggedIn } from './api';
 import { setLinkedGyms, setGymCatalogue, getLinkedGyms, getAllLinkedGyms, getGymShortName, getDefaultGymId, getGymPresentation, canForGym } from './gym-context.js';
 import { initTooltips } from './ui/tooltips';
@@ -15,11 +15,11 @@ import { setCacheKeyPrefix, clearApiCache, invalidateApiCache } from './cache.js
 import { appConfig, initConfig } from './config';
 import { coldBootDestination, shouldOpenInviteImmediately } from './ui/onboarding-routing.js';
 import { restoreTeamInvite, pendingTeamInvite, prepareTeamInstall, finishTeamInviteHandoff, markTeamInviteSignup, syncTeamInviteSignup } from './team-invite-intent.js';
-import { shouldShowOnboarding, resumeOnboarding, getPostLoginDestination, isOnboardingActive, advanceAfterLogin, promoteInstallDismissal, offerInstallBeforeLogin } from './ui/onboarding';
+import { shouldShowOnboarding, resumeOnboarding, getPostLoginDestination, isOnboardingActive, advanceAfterLogin, maybeShowDailyInstallPrompt } from './ui/onboarding';
 import { noSept } from './lib';
 import { indexFavourites } from './favourites.js';
 import { canBookAtAll, getIneligibleReason, unmeteredBadgeLabel } from './ui/credit-allowance.js';
-import { escapeHtml, gymBrand } from './ui/cards';
+import { escapeHtml, gymBrand, closeAllRails } from './ui/cards';
 import { installBookingState } from './ui/booking-state.js';
 import { applyGymLoadState, onGymLoadChange } from './ui/gym-load-state.js';
 import { gymProblem, anyGymProblem, onGymProblemChange, syncLinkProblems } from './ui/gym-problem-state.js';
@@ -35,6 +35,7 @@ import { resetPasswordRequest, showResetPasswordPage } from './ui/reset-password
 import { parseTeamsPath, stashPendingInvite, consumePendingInvite, clearPendingInvite } from './ui/teams-model.js';
 import { initHeaderBars } from './ui/header-bar.js';
 import { nav } from './nav-controller.js';
+import { openAccountMenu, closeAccountMenu, isAccountMenuOpen } from './ui/account-menu.js';
 import { initEdgeSwipeBack } from './ui/edge-swipe-back.js';
 import { initSafeArea } from './safe-area.js';
 import { installPressFeedback } from './ui/async-button.js';
@@ -448,10 +449,11 @@ export function updateAccountNav() {
   const first = String(userSettings.firstName || '').trim().split(/\s+/)[0];
   const last = String(userSettings.lastName || '').trim();
   const initials = [first, last].filter(Boolean).map((n) => Array.from(n)[0]).join('').toLocaleUpperCase() || 'ME';
-  document.querySelectorAll('.app-bottom-nav-btn[data-tab="settings"]').forEach((button) => {
+  // WN-25: the same account item in the mobile bottom nav and the desktop top nav; it opens the account menu.
+  document.querySelectorAll('.app-nav-btn[data-tab="settings"]').forEach((button) => {
     button.removeAttribute('data-copy-text');
     button.removeAttribute('data-copy-aria-label');
-    button.setAttribute('aria-label', first ? `${first}, account and settings` : 'Account and settings');
+    button.setAttribute('aria-label', first ? `${first}, account menu` : 'Account menu');
     if (!button.querySelector('.app-account-initials')) button.innerHTML = '<span class="app-account-initials" aria-hidden="true"></span><span class="app-account-nav-name"></span>';
     button.querySelector('.app-account-initials').textContent = initials;
     button.querySelector('.app-account-nav-name').textContent = first || 'Account';
@@ -462,7 +464,7 @@ window.addEventListener('app-account-name-changed', updateAccountNav);
 // Phase 5 motion: a directional one-shot enter (opacity + 12px translate, CSS-owned) on the panel that
 // becomes visible. Direction follows the bottom-nav order. Not played on first paint or for the same tab;
 // the class is removed on animationend with a timeout fallback so a skipped event can never leave it on.
-const TAB_ORDER = ['home', 'class-timetable', 'my-bookings', 'auto-book', 'teams', 'buy-credits', 'settings', 'about'];
+const TAB_ORDER = ['home', 'class-timetable', 'my-bookings', 'auto-book', 'teams', 'buy-credits', 'workout-log', 'favourites', 'settings', 'about'];
 function playTabEnter(panel, fromId, toId) {
   if (!panel || !fromId || fromId === toId) return;
   const dir = TAB_ORDER.indexOf(toId) >= TAB_ORDER.indexOf(fromId) ? 'fwd' : 'back';
@@ -486,8 +488,10 @@ function switchTab(tabId, opts = {}) {
   // well as its classes so a later scroll can hide it again.
   resetHeaderAutoHide();
   cancelPullToRefresh();
+  closeAccountMenu({ focusAnchor: false }); // a route change (Back, a link) never leaves the menu floating
   // Search (text + picked suggestion filter) now survives leaving the tab; a re-tap of Timetable resets it.
   const prevTabId = currentTabId;
+  if (prevTabId !== tabId) closeAllRails(); // leaving a page closes any card left swiped open there
   // Remember where the Timetable was scrolled so coming back restores it (re-tapping resets instead).
   if (prevTabId === 'class-timetable' && tabId !== 'class-timetable') {
     savedTimetableScroll = { body: document.querySelector('main.app-body')?.scrollTop || 0, grid: document.querySelector('#app-timetable-grid')?.scrollTop || 0 };
@@ -582,6 +586,13 @@ async function triggerTabRender(tabId, { preserveTeams = false } = {}) {
     } else if (tabId === 'settings') {
       const { initSettings } = await import('./ui/settings');
       initSettings();
+    } else if (tabId === 'workout-log') {
+      const { renderWorkoutLog } = await import('./ui/workout-log-page.js');
+      renderWorkoutLog();
+    } else if (tabId === 'favourites') {
+      const { initFavouritesPane, renderFavouritesPane } = await import('./ui/favourites-pane.js');
+      initFavouritesPane();
+      renderFavouritesPane(); // painted from live caches each time it is shown
     }
   } catch (err) {
     console.error(`Error rendering tab ${tabId}:`, err);
@@ -593,22 +604,44 @@ async function triggerTabRender(tabId, { preserveTeams = false } = {}) {
 tabButtons.forEach(btn => {
   btn.addEventListener('click', () => {
     const tabId = btn.getAttribute('data-tab');
+    // An open account menu does not swallow nav taps: another tab closes the menu (its back-stack level
+    // pops first) and then navigates there, the glass lens moving straight to it.
+    if (tabId !== 'settings' && isAccountMenuOpen()) {
+      closeAccountMenu({ focusAnchor: false, then: () => btn.click() });
+      return;
+    }
     // Re-tapping Timetable while already on the Timetable tab restores default filters.
     if (tabId === 'class-timetable' && currentTabId === 'class-timetable') {
       import('./ui/timetable.js').then(m => m.resetToDefaultFilters?.());
       try { document.querySelector('main.app-body')?.scrollTo?.(0, 0); document.querySelector('#app-timetable-grid')?.scrollTo?.(0, 0); } catch (e) { /* jsdom */ }
       return;
     }
-    // Re-tapping Settings while already in the Settings area (mobile) returns to the settings menu.
-    const group = (btn.getAttribute('data-tab-group') || '').split(' ');
-    if ((tabId === 'settings' || group.includes('settings')) && (currentTabId === 'settings' || currentTabId === 'about')
-        && window.matchMedia('(max-width: 900px)').matches) {
-      const lay = document.querySelector('.app-settings-layout');
-      if (lay && lay.classList.contains('show-pane')) { navigate('/settings'); lay.classList.remove('show-pane'); return; }
+    // WN-25 (D12): the account item opens the account menu on every tap.
+    if (tabId === 'settings') {
+      const current = currentTabId === 'about' ? 'settings' : (ACCOUNT_TABS.includes(currentTabId) ? currentTabId : null);
+      openAccountMenu(btn, { current, onChoose: openAccountTab });
+      return;
     }
     switchTab(tabId, tabId === 'teams' && currentTabId === 'teams' ? { teams: { view: 'list' } } : {});
   });
 });
+
+// WN-25: a choice from the account menu. Workout log, Favourites and Settings are ROOT pages, like
+// the other bottom-nav tabs: choosing one re-bases the back stack to Home > page (flat mode: just the
+// page), so Back never lands on whatever screen the menu was opened from (that used to be Settings
+// when the account item was already active). On mobile, choosing Settings inside a Settings pane
+// returns to the Settings list.
+function openAccountTab(tab) {
+  if (tab === 'settings') {
+    if ((currentTabId === 'settings' || currentTabId === 'about') && window.matchMedia('(max-width: 900px)').matches) {
+      const lay = document.querySelector('.app-settings-layout');
+      if (lay && lay.classList.contains('show-pane')) { navigate('/settings'); lay.classList.remove('show-pane'); return; }
+    }
+    switchTab('settings');
+    return;
+  }
+  switchTab(tab, currentTabId === tab ? { history: 'none' } : {}); // same page: repaint, no new level
+}
 
 initHeaderBars();
 // T8: mobile Bookings -> Auto-Book bar, and the Auto-Book page's Back button.
@@ -704,6 +737,14 @@ async function refreshActiveTab() {
       }
       const { initSettings } = await import('./ui/settings');
       await initSettings();
+    } else if (currentTabId === 'workout-log') {
+      const { renderWorkoutLog } = await import('./ui/workout-log-page.js');
+      renderWorkoutLog();
+    } else if (currentTabId === 'favourites') {
+      await invalidateApiCache('/api/favourites').catch(() => {});
+      await refreshUserData(true);
+      const { renderFavouritesPane } = await import('./ui/favourites-pane.js');
+      renderFavouritesPane();
     }
   } catch (err) {
     console.error('[PullToRefresh] refreshActiveTab failed:', err);
@@ -1542,6 +1583,9 @@ export async function refreshUserData(force = false) {
 }
 
 export async function initApp() {
+  // WN-22: an existing account in a mobile browser tab sees the install page (at most once a day) before
+  // the app shell paints, so no app content flashes behind it.
+  await maybeShowDailyInstallPrompt().catch(() => {});
   // U1-15: any booking/cancel/swap/waitlist mutation updates the shared booked
   // state at once and repaints the timetable (idempotent).
   installBookingState(() => { repaintTimetableIfVisible(); import('./ui/bookings.js').then((m) => m.repaintBookingsFromCache()).catch(() => {}); });
@@ -1612,6 +1656,7 @@ export async function initApp() {
   // A valid hash (deep link / push click / refresh) wins; a fresh session lands on Home.
   // U4-19: legacy #hash (old bookmarks / push payloads) -> clean path first, permanently.
   migrateLegacyHash();
+  migrateLegacyPath(); // WN-25: /settings/favourites -> /favourites
   // U4-19 phase 7: a validated returnTo (stashed when the login screen showed) restores the page the
   // member was on if the URL was reset to the bare root in between. A URL that already names a page wins.
   {
@@ -1744,8 +1789,8 @@ async function checkAuth() {
     // install relaunch.
     resumeOnboarding();
   } else {
-    // Existing, logged-out user: on a mobile browser tab offer the install step once, then the login screen.
-    offerInstallBeforeLogin().catch(() => {}).finally(showLogin);
+    // Existing, logged-out user: in a mobile browser tab the daily install page first, then the login screen.
+    maybeShowDailyInstallPrompt().catch(() => {}).finally(showLogin);
   }
 }
 
@@ -1786,7 +1831,6 @@ function showLogin() {
 // Shared post-login routing. During onboarding we hand control back to the flow
 // (which calls initApp() at its finish step); otherwise we boot the app directly.
 async function onLoginSuccess({ newSignup = false } = {}) {
-  promoteInstallDismissal();
   if (newSignup) markTeamInviteSignup(currentUser?.id);
   const accountId = currentUser?.id;
   const loginToken = localStorage.getItem('appLocalToken');

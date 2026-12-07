@@ -1,5 +1,7 @@
 // U4-19: pure URL <-> app-state mapping (no DOM, no history). Clean paths:
-//   /  /timetable  /bookings  /auto-book  /credits  /settings[/:section]
+//   /  /timetable  /bookings  /auto-book  /credits  /settings[/:section]  /workout-log  /favourites
+// WN-25: Workout log and Favourites are app pages of their own (the account menu opens them);
+// the old /settings/favourites path still parses, as /favourites.
 // Lenient on input (never throws, drops malformed tokens), stable on output.
 // T-1 Teams: /teams, /teams/<id> and the invite link /t/<token> (case-sensitive ids,
 // parsed by ui/teams-model.js before the path is lower-cased).
@@ -13,7 +15,12 @@ export const TAB_TO_PATH = {
   'teams': '/teams',
   'buy-credits': '/credits',
   'settings': '/settings',
+  'workout-log': '/workout-log',
+  'favourites': '/favourites',
 };
+
+/** WN-25: the pages the account nav item stands for (its menu opens each; it is active on all of them). */
+export const ACCOUNT_TABS = ['workout-log', 'favourites', 'settings'];
 const PATH_TO_TAB = Object.fromEntries(Object.entries(TAB_TO_PATH).map(([t, p]) => [p, t]));
 
 export const MAX_LIST = 50;
@@ -87,6 +94,8 @@ export function parseLocation(pathname, search = '') {
   if (p.length > 1) p = p.replace(/\/+$/, '');
   p = p.toLowerCase();
 
+  // WN-25: Favourites left Settings. The old section path lands on the page (redirectPath() rewrites the URL).
+  if (p === '/settings/favourites') { out.tab = 'favourites'; return out; }
   const sm = /^\/settings(?:\/([^/]+))?$/.exec(p);
   if (sm) {
     out.tab = 'settings';
@@ -166,7 +175,7 @@ export function sameState(a, b) {
 }
 
 const LEGACY_SECTIONS = { booking: 'gyms', experience: 'account', advanced: 'account' };
-const SETTINGS_SECTIONS = ['general', 'about', 'calendar', 'notifications', 'favourites', 'gyms', 'account'];
+const SETTINGS_SECTIONS = ['general', 'about', 'calendar', 'notifications', 'gyms', 'account'];
 
 /** '#my-bookings' -> '/bookings'. Returns null for anything unrecognised (never invents a route). */
 export function legacyHashToPath(hash) {
@@ -175,6 +184,18 @@ export function legacyHashToPath(hash) {
   if (Object.prototype.hasOwnProperty.call(TAB_TO_PATH, h)) return TAB_TO_PATH[h];
   if (SETTINGS_SECTIONS.includes(h)) return `/settings/${h}`;
   if (Object.prototype.hasOwnProperty.call(LEGACY_SECTIONS, h)) return `/settings/${LEGACY_SECTIONS[h]}`;
+  return null;
+}
+
+/**
+ * WN-25: an old path that now lives elsewhere -> its canonical path (query kept), else null.
+ * '/settings/favourites' (Favourites was a Settings pane) -> '/favourites'.
+ */
+export function redirectPath(pathname, search = '') {
+  let p = String(pathname || '');
+  try { p = decodeURI(p); } catch { /* keep raw */ }
+  p = p.replace(/\/{2,}/g, '/').replace(/(.)\/+$/, '$1').toLowerCase();
+  if (p === '/settings/favourites') return `/favourites${search || ''}`;
   return null;
 }
 

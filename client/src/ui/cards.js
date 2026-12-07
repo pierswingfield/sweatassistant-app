@@ -32,6 +32,7 @@ export const SVG_PATHS = {
   bolt: '<path d="M8.5 1.5 3.5 9h3.5l-1 5.5L13 6.5H9z"/>',
   warning: '<path d="M8 2 14.5 13.5h-13L8 2Z"/><path d="M8 6.5v3M8 11.8h.01"/>',
   menu: '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>',
+  chevronRight: '<path d="M6 3.5 10.5 8 6 12.5"/>',
   star: '<path d="M8 1.5l2.12 4.3 4.75.69-3.44 3.35.81 4.73L8 12.33l-4.24 2.24.81-4.73L1.13 6.49l4.75-.69L8 1.5z"/>',
   // Row overflow-menu glyphs.
   cog: '<circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.8M8 12.6v1.8M14.4 8h-1.8M3.4 8H1.6M12.5 3.5l-1.3 1.3M4.8 11.2l-1.3 1.3M12.5 12.5l-1.3-1.3M4.8 4.8 3.5 3.5"/>',
@@ -52,7 +53,8 @@ export const SVG_PATHS = {
   bug: '<path d="M5.5 5.5a2.5 2.5 0 0 1 5 0v3a2.5 2.5 0 0 1-5 0Z"/><path d="M3 6.5h2.5M10.5 6.5H13M3 10h2.5M10.5 10H13M6 3.5l1-1M10 3.5l-1-1"/>',
   // discipline glyphs
   ride: '<circle cx="4.3" cy="11" r="2.5"/><circle cx="11.7" cy="11" r="2.5"/><path d="M4.3 11 7 5.5h2.5l2.2 5.5M7 5.5 6.2 4H4.5"/>',
-  barre: '<path d="M2 8h12M3.5 6v4M12.5 6v4"/>',
+  // A ballet barre: the rail on two posts with feet. Not a bar with end plates, which would read as the strength dumbbell.
+  barre: '<path d="M2 5.5h12M4 5.5v8M12 5.5v8M2.5 13.5h3M10.5 13.5h3"/>',
   strength: '<path d="M2.5 6v4M4.2 5v6M11.8 5v6M13.5 6v4M4.2 8h7.6"/>',
   infrared: '<path d="M8 2c1.8 2.2 3 3.7 3 6a3 3 0 1 1-6 0c0-1 .4-1.8 1-2.5.2 1 .8 1.5 1.3 1.5-.5-1.7.7-4 .7-5Z"/>',
   reformer: '<path d="M2 5h12M2 11h12M5 5v6M11 5v6"/>',
@@ -61,6 +63,10 @@ export const SVG_PATHS = {
   boxing: '<path d="M5 6.5a3 3 0 0 1 3-3h1.5a3 3 0 0 1 3 3V9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z"/><path d="M5 7.5H3.8A1.3 1.3 0 0 0 2.5 8.8v.9A1.3 1.3 0 0 0 3.8 11H5"/><path d="M5.5 12.5h6.5v1.2a.8.8 0 0 1-.8.8H6.3a.8.8 0 0 1-.8-.8Z"/>',
   recovery: '<path d="M2.5 11h11a2.5 2.5 0 0 1 2.5 2.5v.5H0v-.5A2.5 2.5 0 0 1 2.5 11Z"/><path d="M2.5 14v1.5M13.5 14v1.5"/><path d="M5 3.5c0 1.2-1 1.6-1 2.5s1 1.2 1 2.5M8 2.5c0 1.2-1 1.6-1 2.5s1 1.2 1 2.5M11 3.5c0 1.2-1 1.6-1 2.5s1 1.2 1 2.5"/>',
   conditioning: '<path d="M2 8h2.5l1.8-4 2.4 8 1.8-4H14"/>',
+  // Movement & wellness: a leaf. At home: a house with its door. Speed: forward chevrons (outline, unlike the filled bolt).
+  wellness: '<path d="M3 13C3 7.2 7 3 13 3c0 5.8-4 10-10 10Z"/><path d="M3 13 9 7"/>',
+  home: '<path d="M2 7.8 8 2.5l6 5.3"/><path d="M3.8 6.8v6.7h8.4V6.8"/><path d="M6.5 13.5v-4h3v4"/>',
+  speed: '<path d="M3 4l4 4-4 4M8.5 4l4 4-4 4"/>',
   other: '<circle cx="8" cy="8" r="2.6"/>',
 };
 const FILLED_ICONS = new Set(['play', 'heart', 'bolt', 'star']);
@@ -90,24 +96,37 @@ export function getDiscipline(name = '') {
   const raw = String(name || '').trim();
   const s = raw.toLowerCase();
   const D = (key, label) => ({ key, label, icon: SVG_PATHS[key] ? key : 'other' });
+  // Display aliases for concepts a gym publishes in its own casing (Psycle's "MOVEMENT & WELLNESS"): one sentence-case
+  // label for chip, card and filter, with its own glyph. Anchored to the whole discipline so a class NAME never trips them.
+  if (/^(movement\s*(&|and)\s*)?wellness$/.test(s)) return { key: 'yoga', label: COPY.disciplines.movementWellness, icon: 'wellness' };
+  // JAB's RESET (a recovery-style mobility class) borrows the yoga glyph and colour; its own label.
+  if (/^reset\b/.test(s)) return { key: 'yoga', label: COPY.disciplines.reset, icon: 'yoga' };
+  if (/^at[\s-]home$/.test(s)) return { key: 'other', label: COPY.disciplines.atHome, icon: 'home' };
+  // Homerun's three concepts (Base arrives from its classNameRules; Speed and Endurance are published as is).
+  if (/^base$/.test(s)) return { key: 'strength', label: COPY.disciplines.base, icon: 'strength' };
+  if (/^endurance$/.test(s)) return { key: 'conditioning', label: COPY.disciplines.endurance, icon: 'conditioning' };
+  if (/^speed$/.test(s)) return { key: 'conditioning', label: COPY.disciplines.speed, icon: 'speed' };
   if (/ride|cycle|spin/.test(s)) return D('ride', COPY.disciplines.ride);
+  if (/barre/.test(s)) return D('barre', COPY.disciplines.barre);
   if (/reformer/.test(s)) return D('reformer', COPY.disciplines.reformer);
   if (/pilates/.test(s)) return { key: 'reformer', label: COPY.disciplines.pilates, icon: 'reformer' };
   if (/lagree/.test(s)) return { key: 'reformer', label: COPY.disciplines.lagree, icon: 'reformer' };
   if (/infrared|hot|sweat/.test(s)) return D('infrared', COPY.disciplines.infrared);
   if (/yoga|flow|mind|meditat/.test(s)) return D('yoga', COPY.disciplines.yoga);
   if (/recovery/.test(s)) return D('recovery', COPY.disciplines.recovery);
+  // "Fundamentals" is a boxing class level (JAB's Beginners/Advanced Fundamentals, unified to one filter label by
+  // the gym's classNameRules): own label, boxing icon and colour. Checked before the generic boxing keywords.
+  if (/\bfundamentals\b/.test(s)) return { key: 'boxing', label: COPY.disciplines.fundamentals, icon: 'boxing' };
   if (/box|punch|bag|spar/.test(s)) return D('boxing', COPY.disciplines.boxing);
   // "Train" is JAB's own first-class discipline (its `discipline` field is
   // literally "TRAIN"), not a synonym for Psycle's "Conditioning" keyword
   // bucket below — regression found 2026-09-02: mapping it into that bucket
   // gave it an icon but relabelled every JAB Train booking as "Conditioning".
-  // Reuses the conditioning icon (both read as circuit/functional training)
-  // but keeps its own label. "Throwdown" is JAB's monthly themed TRAIN-room
+  // Uses the dumbbell (strength) glyph but keeps the conditioning colour key and its own label. "Throwdown" is JAB's monthly themed TRAIN-room
   // event ("THURSDAY THROWDOWN") — its class_type.name carries no discipline
   // word at all, so without this it fell to its own one-off bucket instead of
   // grouping with the room it's actually held in.
-  if (/\btrain|throwdown/.test(s)) return { key: 'conditioning', label: COPY.disciplines.train, icon: 'conditioning' };
+  if (/\btrain|throwdown/.test(s)) return { key: 'conditioning', label: COPY.disciplines.train, icon: 'strength' };
   if (/condition|circuit|metcon|cardio/.test(s)) return D('conditioning', COPY.disciplines.conditioning);
   // Bootcamp (Aarmy): own label, dumbbell glyph + strength colour token (SVG_PATHS.strength is a dumbbell).
   if (/boot\s*camp/.test(s)) return { key: 'strength', label: COPY.disciplines.bootcamp, icon: 'strength' };
@@ -138,9 +157,9 @@ export function passesDisciplineFilter(selected, groupLabel) {
 }
 
 // Render a discipline tag chip (coloured pastel pill with glyph).
-export function disciplineTag(name) {
+export function disciplineTag(name, extraClass = '') {
   const d = getDiscipline(name);
-  return `<span class="ab-disc-tag" data-disc="${escapeHtml(d.key)}">${icon(d.icon, 11)}${escapeHtml(d.label)}</span>`;
+  return `<span class="ab-disc-tag${extraClass ? ` ${escapeHtml(extraClass)}` : ''}" data-disc="${escapeHtml(d.key)}">${icon(d.icon, 11)}${escapeHtml(d.label)}</span>`;
 }
 
 // Make every `.ab-disc-tag` within `container` the same width — the widest
@@ -484,17 +503,64 @@ export function observeLocationWrap(container) {
 // Action rail toggle (shared by My Bookings, Waitlists, Auto-Book, Auto-Upgrade).
 // The rail is collapsed by default; a "more" button at the end of the footer
 // slides it in. Remember the open card across a background re-render; opening a
-// modal or signing out clears it (closeAllRails).
+// modal, leaving the page or signing out clears it (closeAllRails).
+//
+// In a swipe list (card-swipe.js marks it `ab-swipe-list`: My Bookings) on a
+// phone, open is drawn as a reveal instead: the WHOLE card is translated left
+// by one transform (--swipe-x on the card), partly off-screen, and the rail
+// sits beside its right edge (`is-swipe-active` + `is-rail-swiped`). The swipe
+// and the more glyph open that same state. Every close path (the more glyph,
+// closeAllRails, a tap outside, a swipe right) goes through the card's
+// _closeRail, which slides a swiped card back first.
 let railSeq = 0;
 let openRailKey = null;
-if (typeof window !== 'undefined') window.addEventListener('app-logout-triggered', () => { openRailKey = null; });
+let openRailSwiped = false;
+if (typeof window !== 'undefined') window.addEventListener('app-logout-triggered', () => { openRailKey = null; openRailSwiped = false; });
+
+const cssPx = (card, name, fallback) => { const v = parseFloat(getComputedStyle(card).getPropertyValue(name)); return Number.isFinite(v) ? v : fallback; };
+/** How far a swiped-open card travels left: the action rail plus the gap between card and rail. */
+export function swipeOpenDistance(card) { return cssPx(card, '--ab-rail-w', 58) + cssPx(card, '--ab-swipe-gap', 6); }
+/** Whether the more glyph should open `card` with the swipe reveal (a swipe list, phone layout). */
+export function usesSwipeReveal(card) {
+  if (!card?.parentElement?.classList.contains('ab-swipe-list')) return false;
+  try { return !window.matchMedia || window.matchMedia('(max-width: 767px)').matches; } catch { return true; }
+}
+const reducedMotionNow = () => { try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; } catch { return false; } };
+
+/** Leave swipe drawing (card translated, rail placed beside it) without the in-flow rail animating its width. */
+export function endSwipeMode(card) {
+  card.classList.add('is-rail-restoring');
+  card.classList.remove('is-swipe-active', 'is-swipe-settling', 'is-rail-swiped');
+  card.style.removeProperty('--swipe-x');
+  void card.offsetWidth;
+  requestAnimationFrame(() => card.classList.remove('is-rail-restoring'));
+}
+
+/** Animate a card in swipe drawing to `x` px (0 = closed, -swipeOpenDistance = open); `done` runs once settled. */
+export function settleSwipe(card, x, done) {
+  clearTimeout(card._swipeSettleTimer);
+  const finish = () => { clearTimeout(card._swipeSettleTimer); card.classList.remove('is-swipe-settling'); done?.(); };
+  if (reducedMotionNow()) { card.style.setProperty('--swipe-x', `${x}px`); finish(); return; }
+  card.classList.add('is-swipe-settling');
+  void card.offsetWidth; // the settling transition applies to this change
+  card.style.setProperty('--swipe-x', `${x}px`);
+  card._swipeSettleTimer = setTimeout(finish, 380);
+}
 
 export function closeAllRails(root = typeof document !== 'undefined' ? document : null) {
   openRailKey = null;
+  openRailSwiped = false;
   if (!root) return 0;
   const open = Array.from(root.querySelectorAll('.ab-card.is-rail-open'));
   open.forEach(card => { if (card._closeRail) card._closeRail(); else card.classList.remove('is-rail-open'); });
   return open.length;
+}
+function closeOtherRails(card) {
+  // Only one card's edit options may be expanded at a time, across every
+  // list (bookings, waitlists, auto-book, auto-upgrade).
+  document.querySelectorAll('.ab-card.is-rail-open').forEach(other => {
+    if (other !== card && other._closeRail) other._closeRail();
+  });
 }
 export function wireRailToggle(container) {
   container.querySelectorAll('.ab-card').forEach(card => {
@@ -507,33 +573,40 @@ export function wireRailToggle(container) {
     btn.type = 'button';
     btn.className = 'ab-rail-toggle';
     btn.setAttribute('aria-controls', rail.id);
-    btn.innerHTML = `<svg class="ab-ico ab-rail-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="10 3 5 8 10 13"/></svg><span>${COPY.accessibility.editCard}</span>`;
-    const apply = (open) => {
-      if (open) openRailKey = railKey;
-      else if (openRailKey === railKey) openRailKey = null;
+    // D8: a quiet 20px "more" glyph (the mobile timetable card's), named by aria-label.
+    // Open swaps it for a right-pointing chevron (same 20px box and stroke); the two cross-fade in CSS.
+    btn.innerHTML = `<span class="ab-rail-toggle-ico">${icon('menu', 20).replace('class="ab-ico"', 'class="ab-ico ab-ico-menu"')}${icon('chevronRight', 20).replace('class="ab-ico"', 'class="ab-ico ab-ico-chev"')}</span>`;
+    const apply = (open, swiped = false) => {
+      if (open) { openRailKey = railKey; openRailSwiped = swiped; }
+      else if (openRailKey === railKey) { openRailKey = null; openRailSwiped = false; }
       card.classList.toggle('is-rail-open', open);
       btn.setAttribute('aria-expanded', String(open));
       btn.setAttribute('aria-label', open ? COPY.accessibility.hideCardActions : COPY.accessibility.showCardActions);
       if (open) rail.removeAttribute('inert'); else rail.setAttribute('inert', '');
+      if (open && swiped) {
+        card.classList.add('is-swipe-active', 'is-rail-swiped');
+      } else if (!open && card.classList.contains('is-swipe-active')) {
+        settleSwipe(card, 0, () => { if (!card.classList.contains('is-rail-open')) endSwipeMode(card); });
+      }
     };
     btn.addEventListener('click', () => {
       const open = !card.classList.contains('is-rail-open');
-      if (open) {
-        // Only one card's edit options may be expanded at a time, across every
-        // list (bookings, waitlists, auto-book, auto-upgrade).
-        document.querySelectorAll('.ab-card.is-rail-open').forEach(other => {
-          if (other !== card && other._closeRail) other._closeRail();
-        });
-      }
-      apply(open);
+      if (!open) { apply(false); return; }
+      closeOtherRails(card);
+      if (usesSwipeReveal(card)) { card._openRailSwiped(); settleSwipe(card, -swipeOpenDistance(card)); }
+      else apply(true);
     });
     card._closeRail = () => apply(false);
+    /** The swipe-reveal open state (card-swipe.js and the more glyph); the caller moves the card to -swipeOpenDistance. */
+    card._openRailSwiped = () => { closeOtherRails(card); apply(true, true); };
     footer.appendChild(btn);
     const restoreOpen = openRailKey === railKey;
+    const restoreSwiped = restoreOpen && openRailSwiped;
     // A re-rendered card that was open must come back already open, not
     // animate 0 -> open again (the choppy replay on every gym's arrival).
     if (restoreOpen) card.classList.add('is-rail-restoring');
-    apply(restoreOpen);
+    if (restoreSwiped) card.style.setProperty('--swipe-x', `${-swipeOpenDistance(card)}px`);
+    apply(restoreOpen, restoreSwiped);
     if (restoreOpen) {
       void rail.offsetWidth; // commit the open state with transitions off
       requestAnimationFrame(() => card.classList.remove('is-rail-restoring'));

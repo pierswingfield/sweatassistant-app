@@ -5,6 +5,7 @@ import { api } from '../api';
 import { invalidateApiCache } from '../cache.js';
 import { appConfig } from '../config.js';
 import { buildWorkoutOptions, stripVariantSuffix } from './workout-options.js';
+import { effectiveFilterState } from './effective-filters.js';
 import { COPY, appCopy, formatCopyText } from '../copy.js';
 import { getAvailableCreditsForEvent, hasUsableCredit, getIneligibleReason, isMetered, creditShortfall as missingCredits, creditsNeededFor } from './credit-allowance.js';
 import { autoBookTapAction, findScheduledEntry } from './autobook-tap.js';
@@ -40,6 +41,7 @@ import { claimAutoUpgradeTipOnce, hasDisabledAutoUpgradeGym } from './autoupgrad
 import { decideRefresh } from './refresh-policy.js';
 import { bookingNotifyPayload } from './booking-notify.js';
 import { spotSelectionRule } from './spot-selection.js';
+import { scheduleCardMarquees, classNameHtml } from './card-marquee';
 import { disciplineTag, seatNoun, sparklesIcon, trendingUpIcon, icon, pulseIcon, trimLocation, displayStudioName, equalizeDiscTagWidths , gymChip , cleanClassName, getDiscipline, passesDisciplineFilter, escapeHtml } from './cards';
 import { openEditBookingModal, openGroupedCancellationModal, syncBookingCache } from './bookings';
 import { openStudioFloorPlanEditor } from './settings';
@@ -49,7 +51,7 @@ import { nextGymSelection } from './gym-quick-select.js';
 import { resolveDefaultFilters } from './default-filters.js';
 import { buildSearchIndex, searchEvents, tokenize } from './timetable-search.js';
 import { getSearchQuery, setSearchQuery, onSearchChange, inSearchScope, enterSearchScope, leaveSearchScope, emptyFilters, filtersAreEmpty } from './timetable-search-state.js';
-import { ensureSearchUi, openSearch } from './timetable-search-ui.js';
+import { ensureSearchUi, openSearch, setSearchMeta } from './timetable-search-ui.js';
 import { renderTimetableSkeleton, renderFloorPlanSkeleton, renderPanelSkeleton } from './loading-skeleton.js';
 import { shouldShowPendingSkeleton } from './pending-gyms.js';
 import { markScrollBusy } from './scroll-state.js';
@@ -62,10 +64,10 @@ import { haptic } from './haptics.js';
 import { runButton, waitUntilSettled, asyncHandler, okResult, failResult, cancelResult, isCancelled } from './async-button.js';
 import { keepOriginalForAutoCreate } from './autoupgrade-setup.js';
 import { openPage as openNavPage, closePage as closeNavPage, pushLayer, setDesktopBack, isMobile } from './modal-nav.js';
-import { applyBookingChrome, mountBookingContext, bannerEl } from './booking-chrome.js';
+import { applyBookingChrome, mountBookingContext, pinBookingFooter } from './booking-chrome.js';
 import { openSpotSetup, setupDeferred, spotSetupBookingOptions } from './spot-setup.js';
 import { applyStudioPreferenceMutation, hasStudioPreferences } from './studio-preferences-state.js';
-import { instructorToken, addInstructorSearchFilter, migrateInstructorSelection, hasLegacyInstructors, passesInstructorFilter, pruneInstructorSelection, findInstructor, parseInstructorToken } from './instructor-filter.js';
+import { instructorToken, addInstructorSearchFilter, migrateInstructorSelection, hasLegacyInstructors, passesInstructorFilter, findInstructor, parseInstructorToken } from './instructor-filter.js';
 import { bookCandidateSpots } from './booking-attempts.js';
 import { bookingQuantityOptions, maxAttendeesPerClass, normalizeGroupOptions, showTogetherOption, autoBookEditDirty, applyTogetherChange, applyCountChange, applyFallbackChange, scheduledGuestLimit, placeOptions, guestSlotCount, placesLabel, seedGuestDrafts, validateGuestDrafts, buildGuests } from './booking-limits.js';
 import { bookGuestAfterPrimary as bookGuestAfterPrimaryStep } from './quickbook-guest.js';
@@ -247,6 +249,14 @@ export function mobileRotationForStudio(studioId, gymId) {
   return [0, 90, 180, 270].includes(rotation) ? rotation : 0;
 }
 
+/** Display-x multiplier for a rotated studio map (gym config spotMap.mobileRotationStudios.xStretch), 1 when unset. */
+export function xStretchForStudio(studioId, gymId) {
+  const studio = gymScopedGet(studioObjMap, studioId, gymId)
+    || metadata.studios.find(s => sameId(s.id, studioId) && (!gymId || s.gymId === gymId));
+  const k = Number(studio?.xStretch);
+  return Number.isFinite(k) && k > 1 && k <= 1.5 ? k : 1;
+}
+
 /** Which side of the room is the front in the ORIGINAL orientation (gym config), or null. */
 export function frontForStudio(studioId, gymId) {
   const studio = gymScopedGet(studioObjMap, studioId, gymId)
@@ -254,11 +264,21 @@ export function frontForStudio(studioId, gymId) {
   return ['top', 'right', 'bottom', 'left'].includes(studio?.front) ? studio.front : null;
 }
 
+/**
+ * True while any studio is an event-harvested stub (or a persisted pre-rotation copy): the server's
+ * makeStudio always stamps mobileRotation, so a studio without it never came from /api/metadata and
+ * carries no rotation / front / xStretch / hasLayout. loadMetadata refetches while this holds.
+ */
+export function metadataHasStudioStubs() {
+  return metadata.studios.some(s => s && s.mobileRotation === undefined);
+}
+
 export function mergeMetadataFromEvents(events) {
   if (!Array.isArray(events) || events.length === 0) return;
   const knownInstructorIds = new Set(metadata.instructors.map(i => String(i.id)));
   const knownLocationIds = new Set(metadata.locations.map(l => String(l.id)));
-  const knownStudioIds = new Set(metadata.studios.map(s => String(s.id)));
+  // Provider ids collide across gyms (invariant 3): key studios by gym + id.
+  const knownStudioIds = new Set(metadata.studios.map(s => `${s.gymId || ''}:${s.id}`));
   const knownTypeIds = new Set(metadata.eventTypes.map(t => String(t.id)));
 
   let added = false;
@@ -281,8 +301,8 @@ export function mergeMetadataFromEvents(events) {
       metadata.locations.push({ id: String(ev.locationId), name: ev.locationName || 'Location', address: ev.locationAddress, gymId: ev.gymId });
       added = true;
     }
-    if (ev.studioId && !knownStudioIds.has(String(ev.studioId))) {
-      knownStudioIds.add(String(ev.studioId));
+    if (ev.studioId && !knownStudioIds.has(`${ev.gymId || ''}:${ev.studioId}`)) {
+      knownStudioIds.add(`${ev.gymId || ''}:${ev.studioId}`);
       metadata.studios.push({ id: String(ev.studioId), name: ev.studioName || 'Studio', locationId: ev.locationId ? String(ev.locationId) : null, gymId: ev.gymId });
       added = true;
     }
@@ -611,49 +631,6 @@ function wireTimetableSwipe() {
   grid.addEventListener('touchcancel', () => { tracking = false; locked = false; grid.style.transform = ''; }, { passive: true });
 }
 
-// Row 2 shows "class name · instructor". ONLY when the class name would be truncated does the instructor move (the
-// same node, so its tooltip handlers survive) to row 3 after the studio ("Studio · Instructor"), giving row 2 the
-// full class name. One batched pass per render / width change: reset all -> read all -> move flagged.
-let instrFitObserver = null;
-let instrFitWidth = 0;
-function fitInstructorRows() {
-  const rows = [...document.querySelectorAll('#app-timetable-grid .app-mobile-main')];
-  if (!rows.length) return;
-  rows.forEach((main) => {
-    const line2 = main.querySelector('.app-mobile-line2');
-    const bottom = main.querySelector('.app-mobile-bottom-line');
-    const moved = bottom.querySelectorAll('.app-mobile-dot, .app-mobile-instructor');
-    moved.forEach((n) => line2.appendChild(n));   // back to row 2 (dot then instructor keeps DOM order)
-  });
-  const flagged = rows.filter((main) => {
-    const cls = main.querySelector('.app-mobile-class-name');
-    return main.querySelector('.app-mobile-instructor') && cls.scrollWidth > cls.clientWidth;
-  });
-  flagged.forEach((main) => {
-    const bottom = main.querySelector('.app-mobile-bottom-line');
-    const dot = main.querySelector('.app-mobile-line2 .app-mobile-dot');
-    const ins = main.querySelector('.app-mobile-line2 .app-mobile-instructor');
-    if (dot) bottom.appendChild(dot);
-    if (ins) bottom.appendChild(ins);
-    main.classList.add('instr-below');
-  });
-  rows.filter((m) => !flagged.includes(m)).forEach((m) => m.classList.remove('instr-below'));
-}
-function scheduleInstructorFit() {
-  if (!window.matchMedia('(max-width: 768px)').matches) return;
-  requestAnimationFrame(fitInstructorRows);
-  const grid = document.getElementById('app-timetable-grid');
-  if (grid && typeof ResizeObserver !== 'undefined' && !instrFitObserver) {
-    instrFitObserver = new ResizeObserver(() => {
-      const w = grid.clientWidth;
-      if (w !== instrFitWidth) { instrFitWidth = w; requestAnimationFrame(fitInstructorRows); }
-    });
-    instrFitObserver.observe(grid);
-    document.fonts?.ready?.then(() => requestAnimationFrame(fitInstructorRows));
-  }
-}
-
-
 // ── U4-19 phases 4-5: URL <-> timetable state ─────────────────────────────────────────────
 // The URL carries day + the filter set when it differs from the SAVED defaults. Filters that
 // arrive from a link are an OVERLAY: in memory only, shown with a banner, never persisted.
@@ -885,7 +862,7 @@ function loadStoredFilters() {
 export async function loadMetadata(force = false, { quiet = false } = {}) {
   try {
     if (force || !metadata.locations.length || !metadata.instructors.length
-        || !metadata.eventTypes.length || !metadata.studios.length) {
+        || !metadata.eventTypes.length || !metadata.studios.length || metadataHasStudioStubs()) {
       // Reuse the same per-gym SWR keys as Home. Explicit refreshes invalidate
       // first; normal timetable bootstrap reads fresh metadata without network.
       if (force) await invalidateApiCache('/api/metadata');
@@ -894,6 +871,7 @@ export async function loadMetadata(force = false, { quiet = false } = {}) {
       metadata.instructors = m.instructors || [];
       metadata.studios = m.studios || [];
       metadata.eventTypes = m.eventTypes || m.classTypes || [];
+      buildMetaMaps();   // studioObjMap must stop pointing at the stub objects this replaced
     }
   } catch (err) {
     console.error('[Timetable] Metadata load failed:', err);
@@ -1733,20 +1711,34 @@ function discLabel(group, gymId) {
   return getDiscipline(gymId && !isRollingWeeklyGym(gymId) ? stripVariantSuffix(g) : g).label;
 }
 
+// The picks that can still apply under the other filters (ui/effective-filters.js). The stored
+// selected* arrays keep hidden picks, so a gym toggled back on restores them; rows, chips and
+// drawer summaries all read this, never the stored arrays.
+function effectiveFilters() {
+  return effectiveFilterState(currentFilterState(), {
+    gymIds: (getLinkedGyms() || []).map(g => String(g.gym_id || g.id)),
+    locations: metadata.locations,
+    workouts: buildWorkoutOptions({
+      eventTypes: metadata.eventTypes, events: timetableEvents, gymOk: () => true, labelOf: (g, gid) => discLabel(g, gid),
+    }),
+  });
+}
+
 function countMatchingEventsQuick() {
+  const eff = effectiveFilters();
   const now = new Date();
   let count = 0;
   for (let i = 0; i < timetableEvents.length; i++) {
     const e = timetableEvents[i];
     if (new Date(e.startAt) < now) continue;
-    if (selectedGyms.length > 0 && (!e.gymId || !selectedGyms.includes(String(e.gymId)))) continue;
-    if (!passesLocationFilter(selectedLocations, eventLocationId(e))) continue;
-    if (!passesInstructorFilter(selectedInstructors, e.gymId, (e.instructors || []).map(x => x.id))) continue;
-    if (selectedEventTypes.length > 0) {
+    if (eff.gyms.length > 0 && (!e.gymId || !eff.gyms.includes(String(e.gymId)))) continue;
+    if (!passesLocationFilter(eff.locations, eventLocationId(e))) continue;
+    if (!passesInstructorFilter(eff.instructors, e.gymId, (e.instructors || []).map(x => x.id))) continue;
+    if (eff.eventTypes.length > 0) {
       const et = metadata.eventTypes.find(t => sameId(t.id, e.classTypeId) && (!e.gymId || t.gymId === e.gymId));
       const rawGroup = e.discipline ?? (et?.group != null ? String(et.group) : null);
       const etGroupId = rawGroup != null ? discLabel(String(rawGroup), e.gymId) : null;
-      if (!passesDisciplineFilter(selectedEventTypes, etGroupId)) continue;
+      if (!passesDisciplineFilter(eff.eventTypes, etGroupId)) continue;
     }
     if (showBookmarksOnly && !isFavouriteEvent(e)) continue;
     count++;
@@ -1756,7 +1748,7 @@ function countMatchingEventsQuick() {
 
 // U2-5: adapter between this module's filter state and ui/filter-rail.js.
 // The rail owns no state; every mutation goes through here, then re-renders.
-function buildFilterRailCtx(eventsExcluding, resultCount) {
+function buildFilterRailCtx(eventsExcluding, resultCount, searchGymIds = null) {
   const arrays = {
     gyms: () => selectedGyms, locations: () => selectedLocations,
     instructors: () => selectedInstructors, eventTypes: () => selectedEventTypes,
@@ -1786,6 +1778,7 @@ function buildFilterRailCtx(eventsExcluding, resultCount) {
     c.state.instructors = selectedInstructors;
     c.state.eventTypes = selectedEventTypes;
     c.state.bookmarks = showBookmarksOnly;
+    c.view = effectiveFilters();
     const gOk = (gid) => selectedGyms.length === 0 || selectedGyms.includes(String(gid));
     const gOrder = linked.map(g => g.gym_id || g.id);
     c.locations = metadata.locations.filter(l => gOk(l.gymId)).sort((a, b) =>
@@ -1801,19 +1794,16 @@ function buildFilterRailCtx(eventsExcluding, resultCount) {
     scheduleDeferredFilterRender();
   };
 
-  // Drop location/instructor/workout picks that belong to a gym that is now filtered out.
-  const pruneToGyms = () => {
-    const gymOf = (list, i) => list.find(x => String(x.id) === i)?.gymId;
-    selectedLocations = selectedLocations.filter(i => gymOk(gymOf(metadata.locations, i)));
-    selectedInstructors = pruneInstructorSelection(selectedInstructors, gymOk);
-    selectedEventTypes = selectedEventTypes.filter(l => metadata.eventTypes.some(t => t.group && passesDisciplineFilter([discLabel(t.group, t.gymId)], l) && gymOk(t.gymId)));
-  };
+  // Picks of a gym that is filtered out are KEPT (they return when the gym is shown again); what
+  // shows and filters is the effective set (effectiveFilters), recomputed on every change.
 
   const ctx = {
     state: {
       gyms: selectedGyms, locations: selectedLocations, instructors: selectedInstructors,
       eventTypes: selectedEventTypes, bookmarks: showBookmarksOnly,
     },
+    // What the chips, badge and drawer summaries show: the effective picks (hidden ones excluded).
+    view: effectiveFilters(),
     gyms: linked.map(g => ({ id: g.gym_id || g.id, name: g.gym_name || g.name })),
     locations,
     resultCount,
@@ -1825,6 +1815,7 @@ function buildFilterRailCtx(eventsExcluding, resultCount) {
       .map(i => ({ ...i, rawId: i.id, id: instructorToken(i.gymId, i.id) })),
     openSearch,
     searchActive: inSearchScope(),
+    searchGymIds,   // WN-5: gyms with results while searching, else null
     canBookmark: true, // F-12: gym-neutral favourites exist for every gym now
     flush: flushDeferredFilterRender,
     // The drawer closed (any way, incl. the back gesture): its edits stand; reflect them in the URL.
@@ -1836,7 +1827,6 @@ function buildFilterRailCtx(eventsExcluding, resultCount) {
       const cur = arrays[key]();
       const sid = String(id);   // instructors: the id IS a gymId:id token (see instructor-filter.js)
       assign(key, cur.includes(sid) ? cur.filter(x => x !== sid) : [...cur, sid]);
-      if (key === 'gyms' && selectedGyms.length) pruneToGyms();
       if (isFilterSheetOpen()) {
         syncQuick(ctx);
       } else {
@@ -1848,7 +1838,6 @@ function buildFilterRailCtx(eventsExcluding, resultCount) {
     setGymQuick: (gymId) => {
       if (!gymOrder.includes(String(gymId))) return;
       selectedGyms = nextGymSelection(selectedGyms, gymOrder, gymId);
-      if (selectedGyms.length) pruneToGyms();
       if (isFilterSheetOpen()) {
         syncQuick(ctx);
       } else {
@@ -1974,22 +1963,24 @@ export async function renderTimetableGrid(reason = 'interaction') {
   }
   const now = new Date();
   const futureEvents = timetableEvents.filter(e => new Date(e.startAt) >= now);
+  // Rows filter by the EFFECTIVE picks, the same set the chips and drawer count.
+  const eff = effectiveFilters();
 
   function eventsExcluding(excludeFilter) {
     return futureEvents.filter(e => {
-      if (excludeFilter !== 'gym' && selectedGyms.length > 0) {
-        if (!e.gymId || !selectedGyms.includes(String(e.gymId))) return false;
+      if (excludeFilter !== 'gym' && eff.gyms.length > 0) {
+        if (!e.gymId || !eff.gyms.includes(String(e.gymId))) return false;
       }
-      if (excludeFilter !== 'location' && !passesLocationFilter(selectedLocations, eventLocationId(e))) return false;
-      if (excludeFilter !== 'instructor' && !passesInstructorFilter(selectedInstructors, e.gymId, (e.instructors || []).map(x => x.id))) return false;
-      if (excludeFilter !== 'class-type' && selectedEventTypes.length > 0) {
+      if (excludeFilter !== 'location' && !passesLocationFilter(eff.locations, eventLocationId(e))) return false;
+      if (excludeFilter !== 'instructor' && !passesInstructorFilter(eff.instructors, e.gymId, (e.instructors || []).map(x => x.id))) return false;
+      if (excludeFilter !== 'class-type' && eff.eventTypes.length > 0) {
         const et = metadata.eventTypes.find(t => sameId(t.id, e.classTypeId) && (!e.gymId || t.gymId === e.gymId));
         // Bucketed the same way the filter list itself is built (see
         // setupDropdownFilters) — a selected "Boxing" must match any event
         // whose specific class type buckets to Boxing, not just one literal
         // string.
         const etGroupId = (et?.group ?? e.discipline) != null ? discLabel(String(et?.group ?? e.discipline), e.gymId) : null;
-        if (!passesDisciplineFilter(selectedEventTypes, etGroupId)) return false;
+        if (!passesDisciplineFilter(eff.eventTypes, etGroupId)) return false;
       }
       return true;
     });
@@ -2057,15 +2048,15 @@ export async function renderTimetableGrid(reason = 'interaction') {
     if (new Date(e.startAt) < new Date()) return false;
 
     // Filter by Gym
-    if (selectedGyms.length > 0) {
-      if (!e.gymId || !selectedGyms.includes(String(e.gymId))) return false;
+    if (eff.gyms.length > 0) {
+      if (!e.gymId || !eff.gyms.includes(String(e.gymId))) return false;
     }
     // Filter by Location
-    if (!passesLocationFilter(selectedLocations, eventLocationId(e))) return false;
+    if (!passesLocationFilter(eff.locations, eventLocationId(e))) return false;
     // Filter by Instructor
-    if (!passesInstructorFilter(selectedInstructors, e.gymId, (e.instructors || []).map(x => x.id))) return false;
+    if (!passesInstructorFilter(eff.instructors, e.gymId, (e.instructors || []).map(x => x.id))) return false;
     // Filter by Class Type Group ID
-    if (selectedEventTypes.length > 0) {
+    if (eff.eventTypes.length > 0) {
       // `discipline` IS the normalized group. Fall back to the metadata lookup
       // for events whose discipline the provider didn't populate. Bucketed
       // the same way the filter list is built (setupDropdownFilters) — a
@@ -2074,7 +2065,7 @@ export async function renderTimetableGrid(reason = 'interaction') {
       const et = metadata.eventTypes.find(t => sameId(t.id, e.classTypeId) && (!e.gymId || t.gymId === e.gymId));
       const rawGroup = e.discipline ?? (et?.group != null ? String(et.group) : null);
       const etGroupId = rawGroup != null ? discLabel(String(rawGroup), e.gymId) : null;
-      if (!passesDisciplineFilter(selectedEventTypes, etGroupId)) return false;
+      if (!passesDisciplineFilter(eff.eventTypes, etGroupId)) return false;
     }
     // Filter by Bookmarked Only
     // F-12: every gym has favourites now (native or local); the row's OWN gym's list decides.
@@ -2123,7 +2114,9 @@ export async function renderTimetableGrid(reason = 'interaction') {
 
   // 5. Render Horizontal Date Carousel
   const carousel = document.getElementById('app-timetable-carousel');
-  if (carousel) carousel.hidden = searching;   // a day strip means nothing for a cross-day list
+  // WP7 (Option A): the strip stays under the search bar in typing and results states so the bar never
+  // moves; over a cross-day list it is inert and dimmed.
+  if (carousel) { carousel.hidden = false; carousel.classList.toggle('is-search-inert', searching); carousel.toggleAttribute('inert', searching); }
   if (carousel && searching) {
     // leave the strip as it was
   } else if (carousel && WEEK_STRIP_DATE_SELECTOR) {
@@ -2170,7 +2163,17 @@ export async function renderTimetableGrid(reason = 'interaction') {
   document.querySelectorAll('body > .app-mobile-menu').forEach(m => m.remove());
   if (window.matchMedia('(max-width: 768px)').matches) {
     document.getElementById('app-mobile-filter-trigger')?.remove();
-    renderFilterRail(buildFilterRailCtx(eventsExcluding, filteredEvents.length));
+    // WN-5: while searching, a gym is ticked only if it has matches (gym filter ignored so a tapped,
+    // empty gym still reads as 'no results' rather than hiding the others).
+    let searchGymIds = null;
+    if (searching) {
+      const pool = eventsExcluding('gym');
+      const hits = searchTokens.length
+        ? new Set(searchEvents(getSearchIndex(), searchText).map(e => `${e.gymId}:${e.id}`))
+        : null;
+      searchGymIds = new Set(pool.filter(e => !hits || hits.has(`${e.gymId}:${e.id}`)).map(e => String(e.gymId)));
+    }
+    renderFilterRail(buildFilterRailCtx(eventsExcluding, filteredEvents.length, searchGymIds));
   } else {
     removeFilterRail();
     // Found 2026-09-02: the trigger was only ever REMOVED at the top of
@@ -2186,8 +2189,9 @@ export async function renderTimetableGrid(reason = 'interaction') {
     getIndex: getSearchIndex,
     isLoading: () => isPrefetching && timetableEvents.length === 0,
     applyPick: applySearchPick,
+    exit: exitSearch,
   });
-  if (getSearchQuery()) openSearch({ focus: false, suggestions: false });
+  if (getSearchQuery() || searching) openSearch({ focus: false, suggestions: false, results: true });
 
   // 6. Render the Class Timetable Grid Table
   if (!selectedTimetableDate && !searching) {
@@ -2205,6 +2209,7 @@ export async function renderTimetableGrid(reason = 'interaction') {
   }
 
   const finalEvents = searching ? searchResults : sortedEvents.filter(e => dayKeyInZone(e.startAt, zoneFor(e)) === selectedTimetableDate);
+  setSearchMeta(searching ? (finalEvents.length === 1 ? COPY.search.resultsOne : formatCopyText(COPY.search.results, { count: finalEvents.length })) : '');
 
   // On mobile, #app-timetable-grid is the class-content scrollport. The date and
   // filter rails are its siblings, so native edge bounce cannot move those rails.
@@ -2267,7 +2272,7 @@ export async function renderTimetableGrid(reason = 'interaction') {
   equalizeDiscTagWidths(ttGrid);
   equalizePrimaryCTAWidths(ttGrid);
   wireTimetableSwipe();
-  scheduleInstructorFit();
+  scheduleCardMarquees(ttGrid);
   recordTimetableTiming('render-dom', domStartedAt, {
     reason,
     eventCount: sortedEvents.length,
@@ -3477,11 +3482,11 @@ function buildMobileClassRow(event, ctx, model) {
           ${favIndicator}
         </div>
         <div class="app-mobile-line2">
-          <span class="app-mobile-class-name">${escapeHtml(strippedClassName)}</span>
-          ${instrName ? `<span class="app-mobile-dot">&middot;</span><span class="app-mobile-instructor app-instructor-hover" ${instructorHoverAttrs(event.instructors?.[0], event.gymId, instrName)}>${escapeHtml(instrName)}</span>` : ''}
+          <span class="app-mobile-class-name">${classNameHtml(strippedClassName)}</span>
         </div>
         <div class="app-mobile-bottom-line">
           <span class="app-mobile-location">${escapeHtml(displayLoc)}</span>
+          ${instrName ? `<span class="app-mobile-dot">&middot;</span><span class="app-mobile-instructor app-instructor-hover" ${instructorHoverAttrs(event.instructors?.[0], event.gymId, instrName)}>${escapeHtml(instrName)}</span>` : ''}
         </div>
         ${teamChip}
       </div>
@@ -3591,9 +3596,7 @@ async function openOccupancyModal(event) {
   modalOverlay.className = 'app-modal-overlay';
 
   const card = document.createElement('div');
-  card.className = 'app-modal-card';
-  card.style.width = '420px';
-  card.style.maxWidth = '95vw';
+  card.className = 'app-modal-card app-occupancy-card';
 
   const header = document.createElement('div');
   header.className = 'app-modal-header';
@@ -3981,7 +3984,7 @@ export async function openGuestBookingModal(c) {
         hideSummary: true,
         hideActions: true,
         hideEditHint: true,
-        mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId),
+        mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId), xStretch: xStretchForStudio(c.studioId, c.gymId),
         onSelectionChange: (selected) => {
           selectedSlotId = selected.length ? String(selected[0]) : null;
           submit.disabled = !selectedSlotId;
@@ -4038,7 +4041,7 @@ export async function openBookingModal(c, mode, opts = {}) {
       if (hasMap && !hasPrefs && !setupDeferred(c.gymId, c.studioId)) {
         const next = (extra) => (pageEl, saved) => openBookingModal(c, mode, { ...opts, overlapChecked: true, setupDone: true, replaceEl: pageEl, savedPrefs: saved || null, ...extra });
         openSpotSetup({
-          event: c, className: c.discipline || c.name, rowGroups: rowGroupsForStudio(c.studioId, c.gymId), mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId),
+          event: c, className: c.discipline || c.name, rowGroups: rowGroupsForStudio(c.studioId, c.gymId), mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId), xStretch: xStretchForStudio(c.studioId, c.gymId),
           // Keep this class flow's selections private until its final action.
           // Auto-Book commits them atomically with the queue; Quick-Book saves
           // only after the immediate booking succeeds.
@@ -4209,7 +4212,9 @@ export async function openBookingModal(c, mode, opts = {}) {
     const classCtx = {
       className: groupName === c.name || !c.name ? groupName : c.name, instructorName: instrName || c.instructors?.[0]?.name || '',
       instructorPhoto: c.instructors?.[0]?.thumbUrl || c.instructors?.[0]?.imageUrl, startAt: c.startAt,
-      spotsLeft: Array.isArray(availableSlots) ? availableSlots.length : undefined, gymId: c.gymId, timeZone: c.timeZone,
+      // A first-come-first-served class has no slots, so its count comes from the event, never "0 spots left".
+      spotsLeft: layoutSlots.length ? availableSlots.length : (c.availableCount != null && Number.isFinite(Number(c.availableCount)) ? Number(c.availableCount) : undefined),
+      gymId: c.gymId, timeZone: c.timeZone,
     };
     // Auto-Book: the map is for preferences, picked when booking OPENS (release instant), not live occupancy.
     const releaseDT = isAutoBookMode ? getClassReleaseTime(c) : null;
@@ -4219,9 +4224,14 @@ export async function openBookingModal(c, mode, opts = {}) {
       helperId: 'spotmap-live',
           helperText: opts.oneOffSpots
         ? COPY.bookingFlow.oneOffSpots
+        // Once booking is open, "picked the moment booking opens at <past time>" is untrue: no helper.
+        : isAutoBookMode && isLive ? null
         : isAutoBookMode
         ? (releaseWhen ? formatCopyText(COPY.bookingFlow.helperAutoBookAt, { time: `${releaseWhen.date}, ${releaseWhen.timeLabel}` }) : COPY.bookingFlow.helperAutoBook)
-        : COPY.bookingFlow.helperLive,
+        // WN-20: Book and Quick-Book have no helper. Book never shows saved spots (its numbers are the live
+        // pick order) and its footer says what to tap; Quick-Book's map is read-only and its banner already
+        // explains the preferred map, so "tap any free spot" was both repeated and untrue there.
+        : null,
     };
 
     if (layoutSlots.length === 0) {
@@ -4229,13 +4239,13 @@ export async function openBookingModal(c, mode, opts = {}) {
       const compactAuto = isAutoBookMode;
       body.innerHTML = compactAuto ? `
         <div class="app-bk-compact">
-          <p>${COPY.bookingFlow.fcfsAutoBook}</p>
+          <p>${isLive ? COPY.bookingFlow.fcfsAutoBookOpen : COPY.bookingFlow.fcfsAutoBook}</p>
           ${showAttendeeSelector ? `<label class="app-bk-compact-qty"><span>${COPY.bookingFlow.spotsToBook}</span>
             <select id="compact-autobook-qty" class="app-select">${attendeeOptions.map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>` : ''}
           <button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent); display:flex; align-items:center; justify-content:center; gap:6px;">${COPY.bookingFlow.titleAutoBook}</button>
         </div>` : `
         <div style="padding: 24px; text-align: center; color: var(--text-secondary);">
-          <p style="margin-bottom: 16px;">${COPY.timetable.noFloorMap}</p>
+          <p style="margin-bottom: 16px;">${isAutoBookMode ? COPY.timetable.noFloorMap : COPY.bookingFlow.fcfsBook}</p>
           ${isAutoBookMode
             ? `<button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${COPY.timetable.scheduleAnySeat}</button>`
             : `<button class="app-btn" id="btn-book-any" style="background:var(--accent-fill);color:var(--on-accent-fill);">${formatCopyText(COPY.timetable.bookAnyAvailable, { noun: nounCap })}</button>`
@@ -4244,6 +4254,8 @@ export async function openBookingModal(c, mode, opts = {}) {
       `;
 
       mountBookingContext(body, null, classCtx, { helperId: 'spotmap-live' });
+      // WN-19: the one action sits on the card's bottom edge on a phone, as on the map pages.
+      pinBookingFooter(modal, body.querySelector('#btn-save-simple-autobook, #btn-book-any'));
       if (isAutoBookMode) {
         document.getElementById('btn-save-simple-autobook').onclick = asyncHandler(() => {
           const qtyEl = document.getElementById('compact-autobook-qty');
@@ -4262,7 +4274,7 @@ export async function openBookingModal(c, mode, opts = {}) {
     // booking candidates and provider layout coordinates remain unrotated.
     const mobileRotation = isMobile() ? mobileRotationForStudio(c.studioId, c.gymId) : 0;
     const frontSide = displayFrontSide(frontForStudio(c.studioId, c.gymId), mobileRotation);
-    const rotateForDisplay = makeDisplayRotator(layoutSlots, mobileRotation);
+    const rotateForDisplay = makeDisplayRotator(layoutSlots, mobileRotation, { xStretch: xStretchForStudio(c.studioId, c.gymId) });
     const displaySlots = layoutSlots.map(rotateForDisplay);
     const displayObjects = layoutObjects.map(rotateForDisplay);
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -4288,8 +4300,15 @@ export async function openBookingModal(c, mode, opts = {}) {
     let initialMapHeight = isPreferredSummaryFlow ? Math.min(200, minMapHeight) : minMapHeight;
     // One uniform scale for both axes (relative geometry kept); grow the box when a tall rotated room needs it.
     const fitBoxW = Math.max(240, (body.clientWidth || 340) - 2);
-    const fit = makeUniformFit(displaySlots, { boxW: fitBoxW, boxH: initialMapHeight, pad: frontSide ? 10 + FRONT_BAR_PX : 10, padRight: rowGroupsForStudio(c.studioId, c.gymId) ? 36 : (frontSide ? 10 + FRONT_BAR_PX : 10), lockWidth: mobileRotation !== 0 || isPreferredSummaryFlow, rotated: mobileRotation !== 0, minGapPx: mobileRotation !== 0 ? ROTATED_MIN_GAP_PX : undefined });
-    initialMapHeight = Math.max(initialMapHeight, fit.neededH);
+    // Vertical padding is 6px (spot edge to map edge) unless the front bar sits on the top or bottom edge.
+    const padY = frontSide === 'top' || frontSide === 'bottom' ? 10 + FRONT_BAR_PX : 6;
+    const fitOpts = { boxW: fitBoxW, pad: frontSide ? 10 + FRONT_BAR_PX : 10, padY, padRight: rowGroupsForStudio(c.studioId, c.gymId) ? 36 : (frontSide ? 10 + FRONT_BAR_PX : 10), lockWidth: mobileRotation !== 0 || isPreferredSummaryFlow, rotated: mobileRotation !== 0, minGapPx: mobileRotation !== 0 ? ROTATED_MIN_GAP_PX : undefined };
+    let fit = makeUniformFit(displaySlots, { ...fitOpts, boxH: initialMapHeight });
+    // Fit the box to the spots: the row-count floor above only guards against overlap, which the uniform scale
+    // already guarantees, and it left tall blank bands above and below a wide map. Refit at the needed height so
+    // the scale is unchanged (the preferred-summary preview keeps its fixed height).
+    if (!isPreferredSummaryFlow) fit = makeUniformFit(displaySlots, { ...fitOpts, boxH: fit.neededH });
+    initialMapHeight = isPreferredSummaryFlow ? Math.max(initialMapHeight, fit.neededH) : fit.neededH;
     if (isPreferredSummaryFlow) title.textContent = isAutoBookMode ? COPY.bookingFlow.titleAutoBook : COPY.bookingFlow.titleFinishQuickBook;
     const preferredSummaryIdentity = isPreferredSummaryFlow
       ? `<div class="app-preferred-summary-identity"><strong>${escapeHtml(classCtx.className)}</strong>${classCtx.instructorName ? `<span>${escapeHtml(formatCopyText(COPY.bookingFlow.withInstructor, { instructor: classCtx.instructorName }))}</span>` : ''}</div>${isAutoBookMode && !opts.autoBookEdit ? '<p class="app-preferred-summary-impact">Changing these studio preferences also affects your other Auto-Books here.</p>' : ''}`
@@ -4307,6 +4326,9 @@ export async function openBookingModal(c, mode, opts = {}) {
 
     const floorGrid = body.querySelector('#app-floor-plan-grid');
     const floorContainer = body.querySelector('#app-floor-plan-container');
+    // WN-19: on a phone the controls leave the scrolling body for a footer on the card's bottom edge.
+    const controls = body.querySelector('#app-modal-controls-container');
+    pinBookingFooter(modal, controls);
     // Unrotated maps keep a minimum spot size: wider than the box = pan sideways (rotated maps and the
     // blurred summary preview are width-locked and never scroll).
     if (fit.scrolls) {
@@ -4440,7 +4462,7 @@ export async function openBookingModal(c, mode, opts = {}) {
       };
       openSpotSetup({
         event: c, className: c.discipline || c.name, rowGroups: rowGroupsForStudio(c.studioId, c.gymId),
-        mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId),
+        mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId), xStretch: xStretchForStudio(c.studioId, c.gymId),
         initialStep: 'editor', deferPersist: true, skipSavedConfirm: true, replaceEl: modal,
         initialPrefs: { preferredSlots: [...state.selectedSlots], preferredRows: [...state.selectedRows] },
         stepBookLabel: bookStepLabel(isAutoBookMode ? 'autobook' : 'other'),
@@ -4508,6 +4530,7 @@ export async function openBookingModal(c, mode, opts = {}) {
 
     // Hoisted so the read-only map's edit toggle can refresh banners/controls
     let updateSimpleBookControls = null;
+    let simpleSelectedHtml = ''; // regular flow: the chosen spots, shown in the footer bar instead of the body
     // Auto-Upgrade without saved spots: a visible, tappable way to fix it (never a silently greyed box).
     const upgradeNeedsRowHtml = () => `<div class="app-au-needs"><span class="t">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.spotSetup.needsSpots}</span><button type="button" class="app-btn app-au-setup" data-au-setup>${COPY.spotSetup.setUpSpots}</button></div>`;
     let openSetupChild = () => {};
@@ -4700,7 +4723,20 @@ export async function openBookingModal(c, mode, opts = {}) {
       }
 
       // Update summary
-      if (summaryEl) {
+      if (summaryEl && isSimpleBookMode) {
+        // Regular choose-a-spot flow: the choice is "Selected spots" in the pinned bar, never in the body
+        // ("Preferred" belongs to the spot-map editor and Auto-Upgrade).
+        summaryEl.style.display = 'none';
+        const { labels: pickedLabels, unresolved: pickedUnresolved } = resolveSpotLabels(state.selectedSlots, layoutSlots, {
+          format: (slot) => formatSpotLabel(c.gymId, slot),
+        });
+        const shown = pickedLabels.slice(0, 3).map(escapeHtml).join(', ');
+        const more = pickedLabels.length > 3 ? ` ${formatCopyText(COPY.timetable.moreCount, { count: pickedLabels.length - 3 })}` : '';
+        const unresolvedText = pickedUnresolved > 0 ? `${pickedLabels.length ? ', ' : ''}${pickedUnresolved} ${pickedLabels.length ? 'more' : ''}`.trim() : '';
+        simpleSelectedHtml = (pickedLabels.length || pickedUnresolved)
+          ? `${formatCopyText(COPY.timetable.selectedSpotsLabel, { noun: seatNoun(groupName) })}: <strong class="u-strong">${shown}${more}${unresolvedText ? escapeHtml(unresolvedText) : ''}</strong>.`
+          : '';
+      } else if (summaryEl) {
         const { labels: spotLabels, unresolved: unresolvedSpots } = resolveSpotLabels(state.selectedSlots, layoutSlots, {
           format: (slot) => formatSpotLabel(c.gymId, slot),
         });
@@ -4726,7 +4762,7 @@ export async function openBookingModal(c, mode, opts = {}) {
       if (isAutoBookMode) {
         const layoutSlotIds = new Set(layoutSlots.map(s => String(s.id)));
         const unmappedSlots = availableSlots.filter(id => !layoutSlotIds.has(id));
-        const unmappedEl = body.querySelector('#app-unmapped-warning');
+        const unmappedEl = controls.querySelector('#app-unmapped-warning');
         if (unmappedEl) {
           unmappedEl.style.display = unmappedSlots.length > 0 ? 'block' : 'none';
           if (unmappedSlots.length > 0) {
@@ -4743,7 +4779,6 @@ export async function openBookingModal(c, mode, opts = {}) {
 
     // ── Auto-Book controls ─────────────────────────────────────────────
     if (isAutoBookMode) {
-      const controls = body.querySelector('#app-modal-controls-container');
       const layoutSlotIds = new Set(layoutSlots.map(s => String(s.id)));
       const unmappedSlots = availableSlots.filter(id => !layoutSlotIds.has(id));
       const releaseStr = isLive || !classReleaseTime ? '' : classReleaseTime.setZone(zoneFor(c)).toFormat('EEE d MMM, HH:mm');
@@ -4819,13 +4854,15 @@ export async function openBookingModal(c, mode, opts = {}) {
             })()}
             <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--feat-autoupgrade);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
             ${opts.autoBookEdit?.onRemove ? `<button type="button" class="app-btn" id="btn-remove-autobook" style="width:100%;background:transparent;border:1px solid var(--danger);color:var(--danger);">${COPY.timetable.removeAutoBook}</button>` : ''}
-            <div style="font-size:12px;text-align:center;color:${isLive ? 'var(--success)' : 'var(--text-tertiary)'};">
+            <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
+            <div class="app-ab-release" style="font-size:12px;text-align:center;color:${isLive ? 'var(--success)' : 'var(--text-tertiary)'};">
               ${isLive ? COPY.timetable.bookingWindowIsOpen : !releaseStr ? COPY.autoBook.releaseUnknown : `${formatCopyText(COPY.timetable.bookingOpens, { date: `<span class="u-text-2">${escapeHtml(releaseStr)}</span>` })}`}
             </div>
           </div>
         `;
 
         controls.querySelector('[data-au-setup]')?.addEventListener('click', () => openSetupChild());
+        controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
         const qtySelector = controls.querySelector('#autobook-qty');
         if (qtySelector) qtySelector.onchange = () => {
           Object.assign(state, applyCountChange(state, parseInt(qtySelector.value) || 1));
@@ -4913,19 +4950,13 @@ export async function openBookingModal(c, mode, opts = {}) {
       updateAutoBookControls();
     } else if (isSimpleBookMode) {
       // ── Simple Book controls (just pick slots, no preferences) ────────────────────
-      const controls = body.querySelector('#app-modal-controls-container');
 
       // Mobile: set up preferred spots as a Back-arrow child; the live selection on this page survives.
       const openSimpleSetup = () => openStudioFloorPlanEditor(c.studioId, studioName, (slots = [], rows = []) => {
         hasExistingPrefs = slots.length > 0 || rows.length > 0;     // from the saved payload, not a racing refetch
         cache.studioPreferences = { ...(cache.studioPreferences || {}), [`${c.gymId}:${c.studioId}`]: { preferredSlots: slots, preferredRows: rows } };
-        body.querySelector('.app-bk-banner')?.remove();
         updateSimpleBookControls();
       }, { gymId: c.gymId });
-      if (isMobile() && !hasExistingPrefs && layoutSlots.length > 0) {
-        const banner = bannerEl('spotmap-simple-setup', COPY.bookingFlow.simpleSetupBanner, COPY.spotSetup.setUpSpots, openSimpleSetup);
-        if (banner) body.prepend(banner);
-      }
 
       updateSimpleBookControls = () => {
         const slotsSelected = state.selectedSlots.length || 0;
@@ -4938,7 +4969,9 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         controls.innerHTML = `
           <div class="app-booking-controls${isSpotFlowStep ? ' is-spot-flow' : ''}" style="display:flex;flex-direction:column;gap:12px;background:var(--surface-inset);padding:14px;border-radius:12px;border:1px solid var(--border);">
-            <div style="font-size:12px;color:var(--text-secondary);font-style:italic;">${formatCopyText(COPY.timetable.simpleBookPrompt, { noun: seatNoun(groupName), count: `<strong>${isDataLoaded ? availableCredits : '?'}</strong>`, plural: availableCredits !== 1 ? 's' : '' })}</div>
+            <div class="app-bk-prompt" style="font-size:12px;color:var(--text-secondary);${simpleSelectedHtml ? '' : 'font-style:italic;'}">${simpleSelectedHtml || formatCopyText(COPY.timetable.simpleBookPrompt, { noun: state.qty > 1 ? `${seatNoun(groupName)}(s)` : seatNoun(groupName) })}${
+              // A membership, free or not-yet-known balance is Infinity: say nothing rather than "Infinity credits".
+              !isDataLoaded || Number.isFinite(availableCredits) ? formatCopyText(COPY.timetable.simpleBookCredits, { count: `<strong>${isDataLoaded ? availableCredits : '?'}</strong>`, plural: availableCredits !== 1 ? 's' : '' }) : ''}</div>
             ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}
             ${(() => {
               const hasLayout = layoutSlots.length > 0;
@@ -4959,10 +4992,12 @@ export async function openBookingModal(c, mode, opts = {}) {
             <div style="display:flex;gap:8px;">
               <button class="app-btn" id="btn-book-simple" style="flex:1;background:var(--accent-fill);color:var(--on-accent-fill);" ${!isDataLoaded || !hasEnoughCredits ? 'disabled' : ''}>${formatCopyText(COPY.timetable.bookSelectedPlain, { noun: nounCap })}</button>
             </div>
+            <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
           </div>
         `;
 
         controls.querySelector('[data-au-setup]')?.addEventListener('click', () => openSimpleSetup());
+        controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
         const configLink = controls.querySelector('#simplebook-configure-link');
         if (configLink) {
           configLink.onclick = (e) => {
@@ -5058,7 +5093,6 @@ export async function openBookingModal(c, mode, opts = {}) {
       updateSimpleBookControls();
     } else if (isQuickBookMode) {
       // ── Quick-Book controls (preference setter) ────────────────────────────────────────
-      const controls = body.querySelector('#app-modal-controls-container');
 
       updateQuickBookControls = () => {
         const selectedQty = state.qty;
@@ -5127,10 +5161,12 @@ export async function openBookingModal(c, mode, opts = {}) {
                 </label>${groupUpgradeNote(selectedQty, c.gymId)}`;
             })()}
             <button class="app-btn" id="btn-submit-quickbook" style="width:100%;background:var(--accent-fill);color:var(--on-accent-fill);">${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.quickBook}</button>
+            <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
           </div>
         `;
 
         controls.querySelector('[data-au-setup]')?.addEventListener('click', () => openSetupChild());
+        controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
         wireGuestFields(controls, { state, count: guestPlacesFor(selectedQty), cta: controls.querySelector('#btn-submit-quickbook') })();
         controls.querySelector('#btn-submit-quickbook').onclick = asyncHandler(async () => {
           if (state.selectedSlots.length === 0 && state.selectedRows.size === 0) {
@@ -5234,7 +5270,7 @@ export async function openBookingModal(c, mode, opts = {}) {
     // controls re-render with Auto-Upgrade enabled (qty / fallback live in `state`, so they are untouched).
     openSetupChild = () => openStudioFloorPlanEditor(c.studioId, studioName, (slots = [], rows = []) => {
       // The fallback box is only read from the DOM at submit time; capture it before the controls re-render.
-      const fb = body.querySelector('#autobook-fallback-any, #quickbook-fallback-any');
+      const fb = controls.querySelector('#autobook-fallback-any, #quickbook-fallback-any');
       if (fb) state.bookAny = fb.checked;
       state.selectedSlots.length = 0;
       slots.forEach(s => state.selectedSlots.push(String(s)));

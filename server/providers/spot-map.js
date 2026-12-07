@@ -61,4 +61,17 @@ function studioFrontSide(gym, studio) {
   return ['top', 'right', 'bottom', 'left'].includes(cfg.side) ? cfg.side : null;
 }
 
-module.exports = { studioHasRowGroups, studioShowsSpotType, studioMobileRotation, studioFrontSide };
+/**
+ * Extra horizontal air between spots on a rotated mobile map, as a multiplier on the display x axis
+ * (e.g. 1.1 = columns 10% further apart):
+ *   spotMap: { mobileRotationStudios: { ids: ['6482'], degrees: 90, xStretch: 1.1 } }
+ * Presentation only. 1 (no change) unless the rotation entry names the studio and a sane value (1 to 1.5).
+ */
+function studioXStretch(gym, studio) {
+  const cfg = gym && gym.spotMap && gym.spotMap.mobileRotationStudios;
+  if (!cfg || !studioMatches(cfg, studio)) return 1;
+  const k = Number(cfg.xStretch);
+  return Number.isFinite(k) && k >= 1 && k <= 1.5 ? k : 1;
+}
+
+module.exports = { studioHasRowGroups, studioShowsSpotType, studioMobileRotation, studioFrontSide, studioXStretch };

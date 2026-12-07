@@ -95,7 +95,10 @@ const eventTypes = [
   { id: 26, name: "Infrared Sculpt 45", group: { id: 6, name: "Infrared" } },
   { id: 27, name: "Recovery 30", group: { id: 7, name: "Recovery" } },
   { id: 28, name: "Rhythm Ride 45", group: { id: 1, name: "Ride" } },
-  { id: 29, name: "Barre Express 30", group: { id: 2, name: "Barre" } }
+  { id: 29, name: "Barre Express 30", group: { id: 2, name: "Barre" } },
+  // The live group is published in capitals; the app shows it in sentence case.
+  { id: 30, name: "Mobility Flow 40", group: { id: 8, name: "MOVEMENT & WELLNESS" } },
+  { id: 31, name: "At Home Pilates 30", group: { id: 9, name: "At Home" } }
 ];
 
 // A weekly template, so the generated timetable looks like a real one: busier
@@ -105,12 +108,13 @@ const WEEKDAY_SCHEDULE = [
   ['06:30', 20, 138, 40], ['07:30', 26, 139, 20], ['08:30', 20, 138, 40],
   ['09:30', 21, 139, 25], ['10:30', 24, 142, 12], ['12:15', 29, 139, 25],
   ['17:30', 28, 138, 40], ['18:30', 21, 139, 25], ['18:30', 22, 141, 18],
-  ['19:30', 23, 145, 40], ['19:45', 25, 143, 30], ['20:30', 27, 143, 30]
+  ['19:30', 23, 145, 40], ['19:45', 25, 143, 30], ['20:30', 27, 143, 30],
+  ['13:00', 30, 143, 30], ['14:00', 31, 143, 30]
 ];
 const WEEKEND_SCHEDULE = [
   ['09:00', 23, 138, 40], ['09:30', 25, 143, 30], ['10:30', 21, 146, 25],
   ['11:00', 20, 145, 40], ['11:30', 24, 142, 12], ['12:30', 22, 144, 18],
-  ['17:00', 27, 143, 30]
+  ['17:00', 27, 143, 30], ['13:00', 30, 143, 30], ['14:00', 31, 143, 30]
 ];
 
 // Mirrors the live `relations.credit_types` bag (confirmed 2026-09-14): 46

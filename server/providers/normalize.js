@@ -317,6 +317,7 @@ function makeStudio(s) {
     mobileRotation: [0, 90, 180, 270].includes(Number(s.mobileRotation)) ? Number(s.mobileRotation) : 0,
     // Side of the room that is the front, in the original orientation (gym config); null = no marker.
     front: ['top', 'right', 'bottom', 'left'].includes(s.front) ? s.front : null,
+    xStretch: Number(s.xStretch) > 1 && Number(s.xStretch) <= 1.5 ? Number(s.xStretch) : 1,
     raw: s.raw,
   });
 }

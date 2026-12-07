@@ -64,7 +64,7 @@ async function run() {
 
   // App paths -> shell (including deep settings sections, trailing slash, query).
   for (const p of ['/', '/index.html', '/timetable', '/timetable?day=2026-10-07&gym=jab', '/bookings', '/auto-book',
-    '/credits', '/settings', '/settings/about', '/settings/gym-jab-boxing', '/settings/', '/Timetable']) {
+    '/credits', '/workout-log', '/favourites', '/settings/favourites', '/settings', '/settings/about', '/settings/gym-jab-boxing', '/settings/', '/Timetable']) {
     assert.ok(isShell(await get(p)), `${p} should serve the SPA shell`);
   }
   console.log('PASS app paths serve the shell');

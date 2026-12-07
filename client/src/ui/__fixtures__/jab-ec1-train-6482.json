@@ -1,0 +1,327 @@
+{
+ "_note": "Sanitized live JAB EC1 Train Studio layout (public GET /classes/{id}, 2026-12-06): ids/labels/coordinates/spot types only.",
+ "studioId": "6482",
+ "gymId": "jab-boxing",
+ "slots": [
+  {
+   "id": "36927",
+   "label": "1",
+   "x": 0,
+   "y": 1,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36928",
+   "label": "2",
+   "x": 1.2,
+   "y": 0.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36929",
+   "label": "3",
+   "x": 2.4,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36930",
+   "label": "4",
+   "x": 3.6,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36931",
+   "label": "5",
+   "x": 4.8,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36932",
+   "label": "6",
+   "x": 6,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36933",
+   "label": "7",
+   "x": 2.4,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36934",
+   "label": "8",
+   "x": 3.6,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36935",
+   "label": "9",
+   "x": 4.8,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36936",
+   "label": "10",
+   "x": 6,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36937",
+   "label": "11",
+   "x": 0,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36938",
+   "label": "12",
+   "x": 2.4,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36939",
+   "label": "13",
+   "x": 3.6,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36940",
+   "label": "14",
+   "x": 4.8,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36941",
+   "label": "15",
+   "x": 7.2,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36942",
+   "label": "16",
+   "x": 8.4,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36943",
+   "label": "17",
+   "x": 9.6,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36944",
+   "label": "18",
+   "x": 10.8,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36945",
+   "label": "19",
+   "x": 7.2,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36946",
+   "label": "20",
+   "x": 8.4,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36947",
+   "label": "21",
+   "x": 9.6,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36948",
+   "label": "22",
+   "x": 10.8,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36949",
+   "label": "23",
+   "x": 7.2,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36950",
+   "label": "24",
+   "x": 8.4,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36951",
+   "label": "25",
+   "x": 9.6,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36952",
+   "label": "26",
+   "x": 10.8,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36953",
+   "label": "27",
+   "x": 12,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36954",
+   "label": "28",
+   "x": 13.2,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36955",
+   "label": "29",
+   "x": 14.4,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36956",
+   "label": "30",
+   "x": 15.6,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36957",
+   "label": "31",
+   "x": 16.8,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36958",
+   "label": "32",
+   "x": 18,
+   "y": 0,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36959",
+   "label": "33",
+   "x": 12,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36960",
+   "label": "34",
+   "x": 13.2,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36961",
+   "label": "35",
+   "x": 14.4,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36962",
+   "label": "36",
+   "x": 15.6,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36963",
+   "label": "37",
+   "x": 16.8,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36964",
+   "label": "38",
+   "x": 18,
+   "y": 1.2,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36965",
+   "label": "39",
+   "x": 12,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  },
+  {
+   "id": "36966",
+   "label": "40",
+   "x": 13.2,
+   "y": 2.4,
+   "spotType": "Ground",
+   "isAvailable": true
+  }
+ ]
+}

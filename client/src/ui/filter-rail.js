@@ -31,6 +31,10 @@ let sheetEl = null;
 let sheetLayer = null;
 let lastCtx = null;
 
+// What a chip, badge or summary shows: the EFFECTIVE picks (ui/effective-filters.js), falling back
+// to the stored state when the caller has none. Stored state still drives toggles and Reset.
+const viewOf = (ctx) => ctx.view || ctx.state;
+
 const selectedCount = (s) =>
   s.gyms.length + s.locations.length + s.eventTypes.length + s.instructors.length + (s.bookmarks ? 1 : 0);
 
@@ -52,6 +56,21 @@ function avatar(instr) {
   return `<span class="fr-avatar fr-avatar-fallback">${initial}</span>`;
 }
 
+// Instructor chip face: a gym with picks shows its logo and the count. Gyms with no instructor filter
+// (every one of them says "all") share ONE stacked-logo group (same overlap as the gym selector, leftmost
+// on top) followed by a single "All", placed where the first such gym falls.
+export function instructorTileHtml(byGym) {
+  const allGyms = byGym.filter(g => !g.count);
+  let allDone = false;
+  return byGym.map(({ gymId, count }) => {
+    if (count) return `<span class="fr-tile-part">${gymDot(gymId)}<span class="fr-initials"><b class="fr-num">${count}</b></span></span>`;
+    if (allDone) return '';
+    allDone = true;
+    const stack = allGyms.map((g, i) => `<span class="fr-stack-item" style="z-index:${gymStackZ(allGyms.length, i)}">${gymDot(g.gymId)}</span>`).join('');
+    return `<span class="fr-tile-part"><span class="fr-tile-stack">${stack}</span><span class="fr-initials fr-all">${escapeHtml(COPY.filters.all)}</span></span>`;
+  }).join('');
+}
+
 // Which sheet section each chip's filter lives in (gym chips carry locations).
 const CHIP_SECTION = { gyms: 'locations', eventTypes: 'workouts', instructors: 'instructors' };
 
@@ -65,7 +84,8 @@ function chip(html, clearKey, label, extraClass = '') {
 // Locations selected, per gym, as initials — or a count once 3+ (keeps the tile
 // under ~100px, brief 4.3).
 function gymTileHtml(ctx) {
-  const { state, locations } = ctx;
+  const state = viewOf(ctx);
+  const { locations } = ctx;
   const gymIds = [...new Set([
     ...state.gyms,
     ...state.locations.map(id => locations.find(l => String(l.id) === id)?.gymId).filter(Boolean),
@@ -153,16 +173,17 @@ export function renderFilterRail(ctx) {
     host.prepend(rail);
   }
   const { state } = ctx;
+  const view = viewOf(ctx);
   const parts = [];      // gym logos, search
   const groupParts = []; // filter button + chips (visually grouped)
 
   // No filters applied: the button also says "Filters"; once any chip exists it is icon-only. The rail is
   // re-rendered on every filter change, so this re-evaluates for free.
-  const noFilters = selectedCount(state) === 0;
+  const noFilters = selectedCount(view) === 0;
   // Gym quick-selector: one small round logo per gym, beside Filters. Tap narrows to that gym.
   const linkedGyms = ctx.gyms || [];
   if (ctx.setGymQuick && linkedGyms.length > 1) {
-    const items = quickSelectItems(state.gyms, linkedGyms.map(g => g.id));
+    const items = quickSelectItems(state.gyms, linkedGyms.map(g => g.id), undefined, ctx.searchGymIds);
     parts.push(`<span class="fr-gymquick${gymStackOpen ? ' is-open' : ''}" style="--n:${items.length}" role="group" aria-label="${escapeHtml(COPY.filters.gymQuickGroup)}">${items.map(({ gymId, shown }, gi) => {
       const name = gymBrand(gymId).name;
       const label = formatCopyText(shown ? COPY.filters.gymQuickShown : COPY.filters.gymQuickHidden, { name });
@@ -176,36 +197,36 @@ export function renderFilterRail(ctx) {
     parts.push(`<button type="button" class="fr-trigger fr-search-btn${ctx.searchActive ? ' active' : ''}" data-fr-search="1" aria-label="${COPY.filters.search}">${icon('search', 16)}</button>`);
   }
 
-  groupParts.push(`<button type="button" class="fr-trigger${noFilters ? ' has-label' : ''}" data-fr-open="1" aria-label="${COPY.filters.filters}${selectedCount(state) ? `, ${formatCopyText(COPY.filters.activeFilters, { count: selectedCount(state) })}` : ''}">${icon('filter', 16)}${noFilters ? `<span class="fr-trigger-label">${COPY.filters.filters}</span>` : ''}</button>`);
+  groupParts.push(`<button type="button" class="fr-trigger has-label" data-fr-open="1" aria-label="${COPY.filters.filters}${selectedCount(view) ? `, ${formatCopyText(COPY.filters.activeFilters, { count: selectedCount(view) })}` : ''}">${icon('filter', 16)}<span class="fr-trigger-label">${COPY.filters.filters}</span>${noFilters ? '' : `<span class="fr-trigger-count" aria-hidden="true">${selectedCount(view)}</span>`}</button>`);
 
-  if (state.gyms.length || state.locations.length) {
-    const compact = compactLocationsLabel(state, ctx.locations);
+  if (view.gyms.length || view.locations.length) {
+    const compact = compactLocationsLabel(view, ctx.locations);
     // Both faces stay in the DOM; CSS cross-fades them while the page is scrolled down (app-tt-compact).
     const tile = compact
-      ? `<span class="fr-tile-full">${gymTileHtml(ctx)}</span><span class="fr-tile-compact" aria-hidden="true">${countLabelHtml(compactLocationsCount(state, ctx.locations), formatCopyText(COPY.filters.locationWord, { plural: compactLocationsCount(state, ctx.locations) === 1 ? '' : 's' }))}</span>`
+      ? `<span class="fr-tile-full">${gymTileHtml(ctx)}</span><span class="fr-tile-compact" aria-hidden="true">${countLabelHtml(compactLocationsCount(view, ctx.locations), formatCopyText(COPY.filters.locationWord, { plural: compactLocationsCount(view, ctx.locations) === 1 ? '' : 's' }))}</span>`
       : gymTileHtml(ctx);
     groupParts.push(chip(chipBodyHtml(icon('pin', 13), tile), 'gyms', COPY.filters.clearFilterChip, compact ? 'has-compact' : ''));
   }
-  if (state.eventTypes.length) {
+  if (view.eventTypes.length) {
     // One generic workout glyph (the same one JAB's TRAIN uses), not the first
     // pick's own icon, so the chip reads the same whatever is selected.
-    groupParts.push(chip(chipBodyHtml(icon(getDiscipline('train').icon, 13), workoutLabel(state)), 'eventTypes', COPY.filters.workoutFilterChip));
+    groupParts.push(chip(chipBodyHtml(icon(getDiscipline('train').icon, 13), workoutLabel(view)), 'eventTypes', COPY.filters.workoutFilterChip));
   }
-  if (state.instructors.length) {
-    const first = ctx.instructors.find(i => String(i.id) === state.instructors[0]);
-    const targetGymIds = (ctx.gyms || []).map(g => g.id);
+  if (view.instructors.length) {
+    const first = ctx.instructors.find(i => String(i.id) === view.instructors[0]);
+    // Only gyms that can show rows get a part ("all" or a count); a gym filtered out has neither.
+    const targetGymIds = view.reachableGymIds || (ctx.gyms || []).map(g => g.id);
 
     // U6-15: Several gyms: tile folds into grand total count on scroll (e.g. "8 Instructors" or "8+ Instructors" if any configured gym has no instructor filter).
     if (targetGymIds.length > 1) {
-      const fullTile = summariseInstructorsByGym(state.instructors, targetGymIds).map(({ gymId, count }) =>
-        `<span class="fr-tile-part">${gymDot(gymId)}<span class="fr-initials">${count ? `<b class="fr-num">${count}</b>` : COPY.filters.all}</span></span>`).join('');
-      const compactTile = `<span class="fr-tile-compact" aria-hidden="true">${compactInstructorsLabel(state, targetGymIds)}</span>`;
+      const fullTile = instructorTileHtml(summariseInstructorsByGym(view.instructors, targetGymIds));
+      const compactTile = `<span class="fr-tile-compact" aria-hidden="true">${compactInstructorsLabel(view, targetGymIds)}</span>`;
       const tile = `<span class="fr-tile-full">${fullTile}</span>${compactTile}`;
       groupParts.push(chip(chipBodyHtml(icon('user', 13), tile), 'instructors', COPY.filters.instructorFilterChip, 'has-compact'));
     } else {
-      const body = state.instructors.length === 1
+      const body = view.instructors.length === 1
         ? chipBodyHtml(icon('user', 13), escapeHtml(((first && first.name) || COPY.filters.instructorFallback).split(' ')[0]))
-        : chipBodyHtml(icon('user', 13), countLabelHtml(state.instructors.length, COPY.filters.instructors));
+        : chipBodyHtml(icon('user', 13), countLabelHtml(view.instructors.length, COPY.filters.instructors));
       groupParts.push(chip(body, 'instructors', COPY.filters.instructorFilterChip));
     }
   }
@@ -388,6 +409,33 @@ function instructorRow(ctx, i, withLogo) {
   return `<button type="button" class="fr-opt fr-opt-instructor${on ? ' on' : ''}" data-fr-toggle="instructors" data-id="${escapeHtml(i.id)}" aria-pressed="${on}">${avatar(i)}<span class="fr-opt-name">${escapeHtml(i.name || '')}</span>${withLogo ? gymDot(i.gymId, 'sm') : ''}</button>`;
 }
 
+// Effective picks in one gym's instructor group. 0 = the gym is unrestricted ("all").
+function instructorGroupPicked(ctx, gymId) {
+  const picks = viewOf(ctx).instructors;
+  return ctx.instructors.filter(i => (i.gymId || '') === gymId && picks.includes(String(i.id))).length;
+}
+// Same pill either way: the count, or an "All" (the rail chip's wording). A gym that
+// cannot show rows under the other filters (e.g. every picked location is another gym's) gets no pill.
+export function igroupCountHtml(picked, reachable = true) {
+  if (!reachable) return '';
+  return picked
+    ? `<span class="fr-count">${picked}</span>`
+    : `<span class="fr-count fr-count-all">${escapeHtml(COPY.filters.all)}</span>`;
+}
+const gymReachable = (ctx, gymId) => { const r = viewOf(ctx).reachableGymIds; return !r || r.includes(String(gymId)); };
+
+// Section summaries ("4 selected", "Ride, Reformer"): effective picks only.
+function sectionSummaries(ctx) {
+  const v = viewOf(ctx);
+  const locNames = v.locations.map(id => { const l = ctx.locations.find(x => String(x.id) === id); return l ? ctx.locationLabel(l) : id; });
+  const instNames = v.instructors.map(id => ctx.instructors.find(x => String(x.id) === id)?.name || id);
+  return {
+    locations: [summarise(locNames), v.locations.length],
+    workouts: [summarise(v.eventTypes), v.eventTypes.length],
+    instructors: [summarise(instNames), v.instructors.length],
+  };
+}
+
 function instructorListHtml(ctx) {
   const q = instSearching ? instQuery.trim().toLowerCase() : '';
   if (q) {
@@ -402,11 +450,10 @@ function instructorListHtml(ctx) {
   if (byGym.size === 1) return `<div class="fr-grid">${[...byGym.values()][0].map(i => instructorRow(ctx, i, false)).join('')}</div>`;
   return [...byGym.entries()].map(([gymId, list]) => {
     const open = openInstGyms.has(gymId);
-    const picked = list.filter(i => ctx.state.instructors.includes(String(i.id))).length;
     return `<div class="fr-igroup${open ? ' open' : ''}">
       <button type="button" class="fr-igroup-head" data-fr-igroup="${escapeHtml(gymId)}" aria-expanded="${open}">
         ${gymDot(gymId)}<span class="fr-opt-name">${escapeHtml(gymBrand(gymId).name)}</span>
-        ${picked ? `<span class="fr-count">${picked}</span>` : ''}<span class="fr-chev" aria-hidden="true">&#x25BE;</span>
+        ${igroupCountHtml(instructorGroupPicked(ctx, gymId), gymReachable(ctx, gymId))}<span class="fr-chev" aria-hidden="true">&#x25BE;</span>
       </button>${open ? `<div class="fr-igroup-body fr-grid">${list.map(i => instructorRow(ctx, i, false)).join('')}</div>` : ''}
     </div>`;
   }).join('') || `<p class="fr-hint">${COPY.filters.noInstructorsForGyms}</p>`;
@@ -441,7 +488,7 @@ function paintSheet(ctx) {
     return `<button type="button" class="fr-gymrow${on ? ' on' : ''}" data-fr-toggle="gyms" data-id="${escapeHtml(g.id)}" aria-pressed="${on}" aria-label="${escapeHtml(gymBrand(g.id).name)}">${gymPlate(g.id)}</button>`;
   }).join('')}</div>`;
   const gymBlock = !showGyms ? '' : ctx.gyms.length > 4
-    ? section('gyms', COPY.static.gyms, summarise(state.gyms.map(gymName)), state.gyms.length, gymInner, 'gyms')
+    ? section('gyms', COPY.filters.gyms, summarise(viewOf(ctx).gyms.map(gymName)), viewOf(ctx).gyms.length, gymInner, 'gyms')
     : `<div class="fr-sec fr-sec-plain">${gymInner}</div>`;
 
   // Keep small lists compact; larger lists use the same gym headings as workouts.
@@ -470,13 +517,11 @@ function paintSheet(ctx) {
         return `<button type="button" class="fr-opt fr-opt-stack${on ? ' on' : ''}" data-fr-toggle="eventTypes" data-id="${escapeHtml(w.id)}" aria-pressed="${on}">${icon(getDiscipline(w.name).icon, 20)}<span class="fr-opt-name">${escapeHtml(w.name)}</span></button>`;
       }).join('')}</div></div>`).join('');
 
-  const instInner = `<input type="search" class="fr-search" placeholder="${COPY.filters.searchInstructors}" value="${escapeHtml(instQuery)}" aria-label="${COPY.filters.searchInstructorsAria}" autocomplete="off">
+  // The WP7 (Option A) search field: filled rounded box, leading glass, round clear that shows with text.
+  const instInner = `<div class="fr-search-box app-search-box"><span class="ss-glass" aria-hidden="true">${icon('search', 18)}</span><input type="text" class="fr-search app-search-input" placeholder="${COPY.filters.searchInstructors}" value="${escapeHtml(instQuery)}" aria-label="${COPY.filters.searchInstructorsAria}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="app-search-x" data-fr-search-x="1" aria-label="${escapeHtml(COPY.search.clearInput)}"${instQuery ? '' : ' hidden'}><span class="app-search-x-disc" aria-hidden="true">${icon('close', 9)}</span></button></div>
     <div class="fr-list">${instructorListHtml(ctx)}</div>`;
 
-  const nameOf = {
-    locations: state.locations.map(id => { const l = ctx.locations.find(x => String(x.id) === id); return l ? ctx.locationLabel(l) : id; }),
-    instructors: state.instructors.map(id => ctx.instructors.find(x => String(x.id) === id)?.name || id),
-  };
+  const sums = sectionSummaries(ctx);
 
   // F-12: Favourites only lives in the drawer on mobile (every gym has favourites now).
   const favOn = !!state.bookmarks;
@@ -492,9 +537,9 @@ function paintSheet(ctx) {
     <div class="fr-body">
       ${favRow}
       ${gymBlock}
-      ${section('locations', COPY.filters.locations, summarise(nameOf.locations), state.locations.length, locInner, 'locations')}
-      ${section('workouts', COPY.filters.workouts, summarise(state.eventTypes), state.eventTypes.length, workInner, 'eventTypes')}
-      ${section('instructors', COPY.filters.instructors, summarise(nameOf.instructors), state.instructors.length, instInner, 'instructors')}
+      ${section('locations', COPY.filters.locations, ...sums.locations, locInner, 'locations')}
+      ${section('workouts', COPY.filters.workouts, ...sums.workouts, workInner, 'eventTypes')}
+      ${section('instructors', COPY.filters.instructors, ...sums.instructors, instInner, 'instructors')}
     </div>
     <div class="fr-foot"><button type="button" class="fr-save" data-fr-save="1">${COPY.filters.saveAsDefault}</button><button type="button" class="fr-done" data-fr-close="1">${ctx.resultCount === 0 ? COPY.filters.noClassesAdjust : COPY.filters.showClasses}</button></div>`;
 
@@ -507,15 +552,24 @@ function paintSheet(ctx) {
   // Typing repaints only the list, so the input keeps focus and the keyboard.
   const search = sheet.querySelector('.fr-search');
   if (search) {
-    const refresh = () => { sheet.querySelector('.fr-list').innerHTML = instructorListHtml(ctx); };
+    const clearBtn = sheet.querySelector('[data-fr-search-x]');
+    const refresh = () => {
+      sheet.querySelector('.fr-list').innerHTML = instructorListHtml(ctx);
+      if (clearBtn) clearBtn.hidden = !search.value;
+    };
     search.oninput = () => { instQuery = search.value; instSearching = true; refresh(); };
+    // Clear empties the box and keeps it focused, so the keyboard stays up for the next name.
+    if (clearBtn) {
+      clearBtn.onpointerdown = (e) => e.preventDefault();
+      clearBtn.onclick = (e) => { e.stopPropagation(); search.value = ''; instQuery = ''; instSearching = true; refresh(); search.focus(); };
+    }
     search.onfocus = () => { if (!instSearching) { instSearching = true; refresh(); } };
   }
 
   sheet.onclick = (e) => {
     // Any tap outside the search box and its results puts the results away; the
     // typed query stays, and focusing the box brings them back.
-    if (instSearching && !e.target.closest('.fr-search, .fr-list')) {
+    if (instSearching && !e.target.closest('.fr-search-box, .fr-list')) {
       instSearching = false;
       if (!e.target.closest('button')) return paintSheet(ctx);
     }
@@ -580,10 +634,7 @@ function updateSheetState(sheet, ctx) {
     btn.setAttribute('aria-pressed', String(on));
   });
 
-  const nameOf = {
-    locations: state.locations.map(id => { const l = ctx.locations.find(x => String(x.id) === id); return l ? ctx.locationLabel(l) : id; }),
-    instructors: state.instructors.map(id => ctx.instructors.find(x => String(x.id) === id)?.name || id),
-  };
+  const sums = sectionSummaries(ctx);
 
   const updateSec = (key, summary, count, clearKey) => {
     const secEl = sheet.querySelector(`#fr-sec-${key}`);
@@ -607,27 +658,16 @@ function updateSheetState(sheet, ctx) {
     }
   };
 
-  updateSec('locations', summarise(nameOf.locations), state.locations.length, 'locations');
-  updateSec('workouts', summarise(state.eventTypes), state.eventTypes.length, 'eventTypes');
-  updateSec('instructors', summarise(nameOf.instructors), state.instructors.length, 'instructors');
+  updateSec('locations', ...sums.locations, 'locations');
+  updateSec('workouts', ...sums.workouts, 'eventTypes');
+  updateSec('instructors', ...sums.instructors, 'instructors');
 
   sheet.querySelectorAll('.fr-igroup').forEach((ig) => {
     const head = ig.querySelector('.fr-igroup-head');
     const gid = head?.dataset.frIgroup;
     if (!gid) return;
-    const list = ctx.instructors.filter(i => (i.gymId || '') === gid);
-    const picked = list.filter(i => state.instructors.includes(String(i.id))).length;
-    let countEl = head.querySelector('.fr-count');
-    if (picked > 0) {
-      if (!countEl) {
-        countEl = document.createElement('span');
-        countEl.className = 'fr-count';
-        head.insertBefore(countEl, head.querySelector('.fr-chev'));
-      }
-      countEl.textContent = String(picked);
-    } else if (countEl) {
-      countEl.remove();
-    }
+    head.querySelector('.fr-count')?.remove();
+    head.querySelector('.fr-chev')?.insertAdjacentHTML('beforebegin', igroupCountHtml(instructorGroupPicked(ctx, gid), gymReachable(ctx, gid)));
   });
 }
 

@@ -8,14 +8,15 @@ import { isInGracePeriod, GRACE_PERIOD_MS, startGraceCountdown, noSept, zoneFor,
 import { invalidateApiCache } from '../cache';
 import { renderCardSkeletons, renderFloorPlanSkeleton } from './loading-skeleton.js';
 import { instructorAvatar } from './tooltips.js';
-import { metadata, loadMetadata, getStudioMapInfo, pickStudioPrefs, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, openGuestBookingModal } from './timetable';
+import { classNameHtml, newMarqueeVisit, scheduleCardMarquees } from './card-marquee.js';
+import { metadata, loadMetadata, getStudioMapInfo, pickStudioPrefs, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, xStretchForStudio, openGuestBookingModal } from './timetable';
 import { findActiveUpgradeForBooking, findUpgradeForSeat } from './gym-isolation.js';
 import { haptic } from './haptics.js';
 import { asyncHandler, okResult, failResult, cancelResult } from './async-button.js';
 import { COPY, formatCopyText } from '../copy.js';
 import { countPendingAutoBooks } from './autobook-nav.js';
 import { openPage as openNavPage, closePage as closeNavPage } from './modal-nav.js';
-import { applyBookingChrome, bookingContextEl, mountBookingContext } from './booking-chrome.js';
+import { applyBookingChrome, bookingContextEl, mountBookingContext, pinBookingFooter, clearBookingFooter } from './booking-chrome.js';
 import {
   applyGroupedCancellationResult,
   createGroupedCancellationState,
@@ -35,6 +36,7 @@ import { currentRoute } from '../router.js';
 import { HOLD_MS } from './header-gyms-state.js';
 import { BOOKINGS_VIEW_KEY, normalizeBookingsView, resolveBookingsView, mergeBookingsTimeline } from './bookings-view.js';
 import { DateTime } from 'luxon';
+import { wireCardSwipe, peekFirstCardOnce } from './card-swipe.js';
 
 // Class starts within the free-cancel cutoff (12h). Edit is hidden inside this
 // window; Cancel stays available but warns about the penalty.
@@ -105,6 +107,7 @@ async function refreshAutoBookBar() {
 
 export async function renderBookings(day = currentRoute().bookings?.day) {
   refreshAutoBookBar();
+  newMarqueeVisit(); // WN-16: each visit (tab, refresh, push) may scroll long names once more
   const bookingsList = document.getElementById('app-bookings-list');
   const waitlistsList = document.getElementById('app-waitlists-list');
 
@@ -489,6 +492,9 @@ function renderCombinedCards(bookings, upgrades, waitlists) {
   equalizeDiscTagWidths(container);
   observeLocationWrap(container);
   wireRailToggle(container);
+  wireCardSwipe(container);
+  peekFirstCardOnce(container);
+  scheduleCardMarquees(container);
   updateWaitlistAffordances();
 }
 
@@ -510,6 +516,9 @@ function renderBookingsCards(bookings, upgrades) {
   equalizeDiscTagWidths(container);
   observeLocationWrap(container);
   wireRailToggle(container);
+  wireCardSwipe(container);
+  peekFirstCardOnce(container);
+  scheduleCardMarquees(container);
   updateWaitlistAffordances();
 }
 
@@ -616,7 +625,7 @@ function buildBookingCard(group, upgrades) {
     `<button class="ab-rail-btn bk-edit-btn" aria-label="${COPY.bookings.editSpots}">${icon('edit', 17)}<span>${COPY.accessibility.editCard}</span></button>`;
 
   const card = document.createElement('div');
-  card.className = 'app-autobook-card ab-card';
+  card.className = 'app-autobook-card ab-card has-title-chip';
   card.setAttribute('data-event-id', group.eventId);
   card.setAttribute('data-gym', event.gymId || getDefaultGymId());
   const bookingDay = DateTime.fromISO(String(startAt), { setZone: true }).setZone(zoneFor(event, group.gymId || group.gym_id)).toFormat('yyyy-MM-dd');
@@ -642,7 +651,7 @@ function buildBookingCard(group, upgrades) {
             ${cancelledByStudio
               ? `<span class="ab-card-titlegroup"><span class="ab-card-class">${escapeHtml(COPY.bookings.cancelledClass)}</span></span>`
               : `<span class="ab-card-titlegroup">${disciplineTag(groupName)}
-            <span class="ab-card-class">${escapeHtml(className)}</span></span>
+            <span class="ab-card-class">${classNameHtml(className)}</span></span>
             ${instructorInlineHtml(instructorName)}
             ${locationLine ? `<span class="ab-meta-dot">·</span><span class="ab-card-location">${escapeHtml(locationLine)}</span>` : ''}`}
           </div>
@@ -895,7 +904,7 @@ function wireCancelBooking(btn, card, group, within12h) {
       confirmState = true;
       labelSpan.textContent = within12h ? COPY.bookings.penaltyQuestion : COPY.bookings.confirm;
       const primaryBooking = group.bookings.find((booking) => !booking.isGuest) || group.bookings[0];
-      loadCancelInfo(api, bookingIdOf(primaryBooking), primaryBooking.gymId || group.event?.gymId).then((info) => showToast(info.text, info.kind === 'free' ? 'info' : 'warning'));
+      loadCancelInfo(api, bookingIdOf(primaryBooking), primaryBooking.gymId || group.event?.gymId).then((info) => { if (info.kind !== 'free') showToast(info.text, 'warning'); }); // free cancels say nothing; penalty and unknown still warn
       btn.classList.add('confirming');
       setTimeout(() => {
         confirmState = false;
@@ -986,7 +995,7 @@ export function openGroupedCancellationModal(group, onChange = renderBookings) {
         <div class="bk-cancel-info">
           <span class="bk-role-container"><small class="bk-role-label">${escapeHtml(role)}</small><span class="ab-spot-upgrade-chip${isGuest ? ' is-guest' : ''} bk-upgrade-chip">${escapeHtml(labelFor(booking))}</span></span>
           ${blocked ? '<span class="bk-guest-warning">Cancel guest spots first</span>' : ''}
-          ${(() => { const info = cancelInfo.get(String(bookingId)); return info ? `<span class="cancel-info is-${info.kind}" style="font-size:12px;color:${info.kind === 'free' ? 'var(--text-secondary)' : 'var(--warning)'};">${escapeHtml(info.text)}</span>` : '<span class="bk-cancel-meta">Checking cancellation policy…</span>'; })()}
+          ${(() => { const info = cancelInfo.get(String(bookingId)); if (info && info.kind === 'free') return ''; return info ? `<span class="cancel-info is-${info.kind}" style="font-size:12px;color:${info.kind === 'free' ? 'var(--text-secondary)' : 'var(--warning)'};">${escapeHtml(info.text)}</span>` : '<span class="bk-cancel-meta">Checking cancellation policy…</span>'; })()}
         </div>
         <button class="app-btn cancel-confirm grouped-cancel-one bk-cancel-action" data-booking-id="${escapeHtml(bookingId)}" ${disabled ? 'disabled' : ''}>${action}</button>
       </div>`;
@@ -1185,9 +1194,10 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
       className, instructorName: event.instructors?.[0]?.name || '', instructorPhoto: event.instructors?.[0]?.thumbUrl || event.instructors?.[0]?.imageUrl,
       startAt: event.startAt, gymId: event.gymId, timeZone: event.timeZone,
       spotsLeft: layoutSlots.filter(s => s.isAvailable).length,
-    }, { helperId: 'spotmap-live', helperText: COPY.bookingFlow.helperLive });
+    }, { helperId: 'spotmap-live' }); // WN-20: the edit note above already explains the map; no second helper.
     const summaryEl = body.querySelector('#app-edit-summary');
     const controls = body.querySelector('#app-edit-controls');
+    pinBookingFooter(modal, controls); // WN-19: Close / Save sit on the card's bottom edge on a phone
 
     // Stage marker(s) — NormalizedLayoutObject[]; empty for providers with none.
     layoutObjects.forEach(obj => {
@@ -1320,7 +1330,7 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
         renderControls();
         return failResult('too many spots');
       }
-      const saveBtn = body.querySelector('#bk-edit-save');
+      const saveBtn = controls.querySelector('#bk-edit-save');
       if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = COPY.static.saving; }
       try {
         const gymId = group.event?.gymId || null;
@@ -1420,6 +1430,7 @@ function renderWaitlistsCards(waitlists) {
   equalizeDiscTagWidths(container);
   observeLocationWrap(container);
   wireRailToggle(container);
+  scheduleCardMarquees(container);
   updateWaitlistAffordances();
 }
 
@@ -1437,7 +1448,7 @@ function buildWaitlistCard(w) {
   const locationLine = [event.studioName || event.studio?.name, trimLocation(event.locationName || event.studio?.location?.name, getGymShortName(event.gymId))].filter(Boolean).join(', ');
 
   const card = document.createElement('div');
-  card.className = 'app-autobook-card ab-card is-waitlist';
+  card.className = 'app-autobook-card ab-card has-title-chip is-waitlist';
   card.setAttribute('data-event-id', event.id);
   card.setAttribute('data-gym', event.gymId || getDefaultGymId());
   card.innerHTML = `
@@ -1458,7 +1469,7 @@ function buildWaitlistCard(w) {
           </div>
           <div class="ab-card-line2">
             <span class="ab-card-titlegroup">${disciplineTag(groupName)}
-            <span class="ab-card-class">${escapeHtml(className)}</span></span>
+            <span class="ab-card-class">${classNameHtml(className)}</span></span>
             ${instructorInlineHtml(instructorName)}
             ${locationLine ? `<span class="ab-meta-dot">·</span><span class="ab-card-location">${escapeHtml(locationLine)}</span>` : ''}
           </div>
@@ -1761,9 +1772,12 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
           return failResult(err);
         }
       });
+      // WN-19: Save / Disable on the card's bottom edge on a phone (moved after wiring, so the handlers go with them).
+      pinBookingFooter(modal, body.querySelector('.app-upgrade-actions'));
     };
 
     const showMap = () => {
+      clearBookingFooter(modal); // the map editor has its own actions
       body.innerHTML = `<div id="app-upgrade-editor"></div>`;
       const editorContainer = body.querySelector('#app-upgrade-editor');
       const bannerHtml = `
@@ -1787,13 +1801,14 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
         saveLabel: COPY.spotMapEditor.saveDefaults,
         layoutObjects,
         rowGroups: rowGroupsForStudio(resolvedStudioId, gymId),
-        mobileRotation: mobileRotationForStudio(resolvedStudioId, gymId), front: frontForStudio(resolvedStudioId, gymId),
+        mobileRotation: mobileRotationForStudio(resolvedStudioId, gymId), front: frontForStudio(resolvedStudioId, gymId), xStretch: xStretchForStudio(resolvedStudioId, gymId),
         bannerHtml,
         hideClear: true,
         // Deliberately no availability filter: this edits the studio-wide shared map, so occupied
         // spots in this class must stay selectable.
         currentSlotId,
-        aboveMap: () => bookingContextEl(contextInfo, { helperId: 'spotmap-setup', helperText: COPY.bookingFlow.helperSetup })
+        // WN-20: the editor prints the same "tap spots in order" instruction under the map; say it once.
+        aboveMap: () => bookingContextEl(contextInfo)
       });
       const back = document.createElement('button');
       back.type = 'button';

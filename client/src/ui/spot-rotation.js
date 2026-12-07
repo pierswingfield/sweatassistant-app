@@ -61,12 +61,12 @@ export function minSeparation(points) {
 /**
  * @param {{x:number,y:number}[]} boundsPoints  points that define the rotation bounds
  * @param {number} rotation  0 | 90 | 180 | 270 (already gated for width)
- * @param {{compact?:boolean}} [opts] compact (default: when rotated) collapses empty gaps along each display
+ * @param {{compact?:boolean, xStretch?:number}} [opts] xStretch multiplies the display x axis of a rotated map. compact (default: when rotated) collapses empty gaps along each display
  *   axis to AISLE_STEPS x the normal spot step, so a rotated room keeps its spot spacing instead of being
  *   stretched. Order is preserved and no gap shrinks below the spot step. Unrotated maps are untouched.
  * @returns {(point) => point} adds `sourceY` (the original row y) to every point
  */
-export function makeDisplayRotator(boundsPoints, rotation, { compact = rotation !== 0 } = {}) {
+export function makeDisplayRotator(boundsPoints, rotation, { compact = rotation !== 0, xStretch = 1 } = {}) {
   const xs = boundsPoints.map((p) => p.x);
   const ys = boundsPoints.map((p) => p.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
@@ -76,12 +76,14 @@ export function makeDisplayRotator(boundsPoints, rotation, { compact = rotation 
     if (rotation === 270) return { ...point, x: maxY - point.y, y: point.x - minX, sourceY: point.y };
     return { ...point, sourceY: point.y };
   };
-  if (!compact || !boundsPoints.length) return turn;
+  // xStretch (>1) spreads the display columns apart without touching the row spacing (gym config, per studio).
+  const kx = rotation !== 0 && xStretch > 1 ? xStretch : 1;
+  if (!compact || !boundsPoints.length) return kx === 1 ? turn : (point) => { const t = turn(point); return { ...t, x: t.x * kx }; };
   const cap = typicalStep(boundsPoints) * AISLE_STEPS;
   const turned = boundsPoints.map(turn);
   const cx = makeAxisCollapser(turned.map((p) => p.x), cap);
   const cy = makeAxisCollapser(turned.map((p) => p.y), cap);
-  return (point) => { const t = turn(point); return { ...t, x: cx(t.x), y: cy(t.y) }; };
+  return (point) => { const t = turn(point); return { ...t, x: cx(t.x) * kx, y: cy(t.y) }; };
 }
 
 /**
@@ -107,7 +109,7 @@ export function chooseMapScale({ rotated = false, fillScale, minGapScale }) {
   return { scale, scrolls: minGapScale > fillScale };
 }
 
-export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, itemPx = 28, minGapPx = 32, lockWidth = true, rotated = false } = {}) {
+export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, padY = pad, itemPx = 28, minGapPx = 32, lockWidth = true, rotated = false } = {}) {
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
   const w = maxX - minX, h = maxY - minY;
@@ -118,7 +120,7 @@ export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, i
     if (d > 0 && d < minDist) minDist = d;
   }
   const minGapScale = Number.isFinite(minDist) ? minGapPx / minDist : Infinity;
-  const availW = Math.max(1, boxW - pad - padRight - itemPx), availH = Math.max(1, boxH - 2 * pad - itemPx);
+  const availW = Math.max(1, boxW - pad - padRight - itemPx), availH = Math.max(1, boxH - 2 * padY - itemPx);
   const fitW = w > 0 ? availW / w : Infinity, fitH = h > 0 ? availH / h : Infinity;
   const heightFit = Math.min(fitW, Math.max(fitH, minGapScale));
   // lockWidth (rotated maps, non-scrolling previews): width-limited. Otherwise the minimum spot size wins
@@ -126,7 +128,7 @@ export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, i
   let scale = rotated ? Math.min(fitW, minGapScale) : lockWidth ? heightFit : chooseMapScale({ rotated: false, fillScale: heightFit, minGapScale }).scale;
   if (!Number.isFinite(scale)) scale = 1;
   const contentW = w * scale + itemPx, contentH = h * scale + itemPx;
-  const neededH = Math.ceil(contentH + 2 * pad);
+  const neededH = Math.ceil(contentH + 2 * padY);
   const neededW = Math.ceil(contentW + pad + padRight);
   const boxHUsed = Math.max(boxH, neededH);
   const boxWUsed = lockWidth ? boxW : Math.max(boxW, neededW);

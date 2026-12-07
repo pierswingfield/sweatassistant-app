@@ -13484,6 +13484,10 @@ html:has(> body > .app-login-container:not([style*="display: none"])) body::afte
 }
 #app-helper-container #app-panel-home .home-greeting-name { font-size: var(--text-xl); }
 #app-helper-container #app-panel-home .home-greeting-avatar { height: 36px; }
+/* The greeting text lines up with the headers inside the Home cards (1px card border + 12px card
+   padding); the mascot moves after the text so it no longer pushes the text right. */
+#app-helper-container #app-panel-home > .app-tab-header.home-page-header { padding-left: 13px !important; }
+#app-helper-container #app-panel-home .home-greeting-copy { order: -1; }
 
 /* Home stat grids (Credits & passes, Your class history) on ~375px phones: two columns stay (three
    ~106px squares overlap the credit tile's detail lines), but the tiles stop being 163px squares of
@@ -14295,48 +14299,66 @@ button.dibs-sticker { cursor: pointer; }
    icon column while the icons rise from the nav icon (nearest first), then it widens to the left as
    the labels slide out leftwards. Below the desktop top nav it scales and fades down. */
 .app-acct-scrim { position: fixed; inset: 0; z-index: 9500; background: transparent; -webkit-tap-highlight-color: transparent; }
+/* Light page dim (no blur) behind the menu; the menu is a child so the dim is a pseudo-element. */
+.app-acct-scrim::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .2); opacity: 0; transition: opacity 160ms linear; pointer-events: none; }
+.app-acct-scrim.open::before { opacity: 1; }
+/* Glass material shared with the mobile bottom nav (--lg-* tokens), sized to its content. */
 .app-acct-menu {
-  position: fixed; min-width: 200px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
-  background: var(--surface-raised); color: var(--text); border: 1px solid var(--border); border-radius: 16px;
-  box-shadow: var(--shadow-sheet, 0 18px 48px rgba(31, 27, 22, .12));
-  opacity: 0; transform: scale(.9) translateY(-6px);
-  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+  position: fixed; padding: 5px; display: flex; flex-direction: column; gap: 1px; isolation: isolate;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lg-spec) 22%, transparent), transparent 55%), var(--lg-fill);
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  color: var(--nav-ink); border: 0; border-radius: 22px;
+  box-shadow: inset 0 1px 0 var(--lg-spec), inset 0 -1px 0 color-mix(in srgb, var(--lg-spec) 25%, transparent), 0 6px 22px rgba(0, 0, 0, .28), 0 1px 4px rgba(0, 0, 0, .18);
+  opacity: 0; transform: scale(.94) translateY(-4px);
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.app-acct-menu::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(150deg, var(--lg-ring-a), var(--lg-ring-b) 38%, var(--lg-ring-b) 62%, var(--lg-ring-a));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
 }
 .app-acct-menu.open { opacity: 1; transform: none; }
 .app-acct-item {
-  display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 48px; padding: 0 10px 0 16px;
-  border: 0; border-radius: 11px; background: transparent; color: inherit; font: 500 16px/1.2 var(--font-sans);
-  text-align: right; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 46px; padding: 0 8px 0 14px;
+  border: 0; border-radius: 17px; background: transparent; color: var(--nav-ink); font: 600 14px/1.1 var(--font-sans); letter-spacing: 0.1px;
+  text-align: right; white-space: nowrap; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
-.app-acct-item:hover { background: var(--surface-2); }
+.app-acct-item:hover { background: color-mix(in srgb, var(--lg-lens) 70%, transparent); }
 .app-acct-item:focus { outline: none; }
-.app-acct-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.app-acct-item:focus-visible { outline: 2px solid var(--nav-ink-active); outline-offset: -2px; }
 .app-acct-item:active .app-acct-glyph { transform: scale(.86); opacity: .7; }
 /* Same box, stroke and weight as the bottom-nav icons (.app-bn-icon: 25px, 1.8 on a 24 grid). */
-.app-acct-ico { width: 25px; height: 25px; flex: none; display: inline-grid; place-items: center; color: var(--text-secondary); }
+.app-acct-ico { width: 25px; height: 25px; flex: none; display: inline-grid; place-items: center; color: inherit; }
 .app-acct-glyph { width: 25px; height: 25px; display: block; transition: transform var(--dur-fast) var(--ease-out); }
-.app-acct-item.is-current, .app-acct-item.is-current .app-acct-ico { color: var(--accent); font-weight: 600; }
+.app-acct-item.is-current, .app-acct-item.is-current .app-acct-ico { color: var(--nav-ink-active); font-weight: 700; }
 
-.app-acct-menu.app-acct-up { transform: none; transition: opacity var(--dur-fast) var(--ease-out); }
-.app-acct-menu.app-acct-up.open { transition: none; animation: app-acct-grow 340ms var(--ease-out) both; }
+/* Opening upwards: the surface grows from the nav icon while the icons rise and the labels slide
+   left, all overlapping; the whole sequence is about 230ms. */
+.app-acct-menu.app-acct-up { transform: none; transition: opacity 120ms linear; }
+.app-acct-menu.app-acct-up.open { transition: none; animation: app-acct-grow 200ms var(--ease-out) both; }
 .app-acct-up .app-acct-ico { opacity: 0; transform: translate3d(0, var(--acct-rise, 24px), 0) scale(.6); }
 .app-acct-up .app-acct-label { opacity: 0; transform: translate3d(14px, 0, 0); }
 .app-acct-up.open .app-acct-ico {
   opacity: 1; transform: none;
-  transition: transform 220ms var(--ease-out) calc(var(--acct-i, 0) * 35ms), opacity 140ms linear calc(var(--acct-i, 0) * 35ms);
+  transition: transform 160ms var(--ease-out) calc(var(--acct-i, 0) * 25ms), opacity 100ms linear calc(var(--acct-i, 0) * 25ms);
 }
 .app-acct-up.open .app-acct-label {
   opacity: 1; transform: none;
-  transition: transform 200ms var(--ease-out) calc(150ms + var(--acct-i, 0) * 25ms), opacity 160ms linear calc(150ms + var(--acct-i, 0) * 25ms);
+  transition: transform 160ms var(--ease-out) calc(30ms + var(--acct-i, 0) * 20ms), opacity 120ms linear calc(30ms + var(--acct-i, 0) * 20ms);
 }
 @keyframes app-acct-grow {
-  0% { clip-path: inset(calc(100% - 6px) 0 0 var(--acct-col, 0) round 16px); }
-  45% { clip-path: inset(0 0 0 var(--acct-col, 0) round 16px); }
-  100% { clip-path: inset(0 0 0 0 round 16px); }
+  0% { clip-path: inset(calc(100% - 6px) 0 0 var(--acct-col, 0) round 22px); }
+  50% { clip-path: inset(0 0 0 var(--acct-col, 0) round 22px); }
+  100% { clip-path: inset(0 0 0 0 round 22px); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-acct-menu { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-acct-menu, .app-acct-menu.app-acct-up { transform: none; transition: opacity var(--dur-fast) linear; }
-  .app-acct-menu.app-acct-up.open { animation: none; transition: opacity var(--dur-fast) linear; }
+  .app-acct-scrim::before { transition: opacity 100ms linear; }
+  .app-acct-menu, .app-acct-menu.app-acct-up { transform: none; transition: opacity 100ms linear; }
+  .app-acct-menu.app-acct-up.open { animation: none; transition: opacity 100ms linear; }
   .app-acct-up .app-acct-ico, .app-acct-up .app-acct-label,
   .app-acct-up.open .app-acct-ico, .app-acct-up.open .app-acct-label { opacity: 1; transform: none; transition: none; }
 }

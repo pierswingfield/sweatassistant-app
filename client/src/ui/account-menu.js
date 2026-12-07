@@ -13,8 +13,8 @@ export const ACCOUNT_MENU_ID = 'app-account-menu';
 const GLYPHS = {
   'workout-log': '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
   favourites: '<path d="M12 19.5s-7.5-4.4-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.6-7.5 10-7.5 10Z"/>',
-  // A gear: eight teeth round a hub, drawn as one closed outline plus the hub circle.
-  settings: '<path d="M10.3 3h3.4l.5 2.4 1.7.7 2-1.4 2.4 2.4-1.4 2 .7 1.7 2.4.5v3.4l-2.4.5-.7 1.7 1.4 2-2.4 2.4-2-1.4-1.7.7-.5 2.4h-3.4l-.5-2.4-1.7-.7-2 1.4-2.4-2.4 1.4-2-.7-1.7L3 13.7v-3.4l2.4-.5.7-1.7-1.4-2 2.4-2.4 2 1.4 1.7-.7Z"/><circle cx="12" cy="12" r="3"/>',
+  // Lucide/Feather-style gear: one closed outline of six rounded teeth plus the hub circle.
+  settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
 };
 export function navGlyph(name) {
   return `<svg class="app-acct-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[name] || ''}</svg>`;
@@ -26,7 +26,7 @@ const ITEMS = [
 ];
 const GAP = 8;
 const EDGE = 8;
-const LEAVE_MS = 220;
+const LEAVE_MS = 160;
 
 let state = null; // { anchor, scrim, menu, layer, then, focusAnchor, onKey, onResize }
 
@@ -134,7 +134,7 @@ export function openAccountMenu(anchor, { current = null, onChoose } = {}) {
   // Mobile: a back-stack layer, so hardware/browser Back and the edge swipe close the menu.
   if (isMobile()) s.layer = pushLayer({ id: 'account-menu', onBack: () => finish(s) });
 
-  requestAnimationFrame(() => { if (state === s) menu.classList.add('open'); });
+  requestAnimationFrame(() => { if (state === s) { scrim.classList.add('open'); menu.classList.add('open'); } });
   focusItem(menu, 0);
 }
 
@@ -161,6 +161,7 @@ function finish(s) {
   document.removeEventListener('keydown', s.onKey, true);
   window.removeEventListener('resize', s.onResize);
   s.menu.classList.remove('open');
+  s.scrim.classList.remove('open');
   s.scrim.style.pointerEvents = 'none';
   setTimeout(() => s.scrim.remove(), LEAVE_MS);
   if (s.focusAnchor) { try { s.anchor.focus({ preventScroll: true }); } catch (_) { /* gone */ } }

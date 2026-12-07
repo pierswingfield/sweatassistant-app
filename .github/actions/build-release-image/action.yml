@@ -1,0 +1,40 @@
+name: Build and check the Dibs release image
+description: Build the checked-out commit for native ARM64 and verify its running image.
+runs:
+  using: composite
+  steps:
+    - name: Prepare tracked build context
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/dibs-build-source"
+        git archive HEAD Dockerfile server client | tar -x -C "$RUNNER_TEMP/dibs-build-source"
+    - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+    - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+      with:
+        context: ${{ runner.temp }}/dibs-build-source
+        platforms: linux/arm64
+        load: true
+        tags: dibs-release:${{ github.sha }}
+        labels: |
+          org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          org.opencontainers.image.revision=${{ github.sha }}
+        cache-from: type=gha,scope=dibs-arm64
+        cache-to: type=gha,scope=dibs-arm64,mode=max
+    - name: Verify production container
+      shell: bash
+      run: |
+        source scripts/check-dibs-container.sh
+        image="dibs-release:$GITHUB_SHA"
+        expected=$(docker image inspect --format '{{.Id}}' "$image")
+        test "$(docker image inspect --format '{{.Architecture}}' "$image")" = arm64
+        container=$(docker run --detach --network none \
+          --env PUBLIC_HOST=localhost \
+          --env VAPID_EMAIL=mailto:smoke@localhost.invalid \
+          --env DB_PATH=:memory: \
+          --env ENCRYPTION_KEY="$(openssl rand -hex 32)" \
+          "$image")
+        trap 'docker rm --force "$container" >/dev/null' EXIT
+        if ! check_dibs_container "$container" "$expected" "v$(cat .nvmrc)"; then
+          docker logs --tail 40 "$container" >&2
+          exit 1
+        fi

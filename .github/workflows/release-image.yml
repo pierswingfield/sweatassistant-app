@@ -1,0 +1,77 @@
+name: Dibs ARM64 release image
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - Dockerfile
+      - .nvmrc
+      - '**/package-lock.json'
+      - .github/actions/build-release-image/**
+      - .github/workflows/release-image.yml
+      - scripts/check-dibs-container.sh
+      - deploy-dev-image.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate ARM64 image
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-release-image
+
+  publish:
+    name: Publish checked ARM64 image
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    concurrency:
+      group: dibs-ghcr-release
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Require green checks on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in ci.yml smoke.yml; do
+            conclusion=$(gh run list --workflow "$workflow" --branch master --commit "$GITHUB_SHA" \
+              --event push --limit 1 --json conclusion --jq '.[0].conclusion // "missing"')
+            if [[ "$conclusion" != success ]]; then
+              printf '%s for %s: %s (expected success)\n' "$workflow" "$GITHUB_SHA" "$conclusion" >&2
+              exit 1
+            fi
+          done
+      - uses: ./.github/actions/build-release-image
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Publish and record the digest
+        shell: bash
+        run: |
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}"
+          image="$repository:$GITHUB_SHA"
+          docker tag "dibs-release:$GITHUB_SHA" "$image"
+          docker push "$image"
+          digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -F "$repository@sha256:")
+          {
+            printf '### Dibs release image\n\n'
+            printf -- '- Commit `%s`\n' "$GITHUB_SHA"
+            printf -- '- ARM64 digest `%s`\n' "$digest"
+          } >> "$GITHUB_STEP_SUMMARY"

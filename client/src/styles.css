@@ -6668,10 +6668,20 @@ html, body, * {
   cursor: pointer;
   transition: color var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
-.ab-rail-toggle:hover,
-.ab-rail-toggle[aria-expanded="true"] { color: var(--text); }
+/* Touch-safe states: hover only where a pointer really hovers (iOS keeps :hover after a tap), no
+   colour change for the open state (the chevron marks it), no focus ring for taps, and no sticky
+   :active colour; the press feedback is a short opacity dip that ends with the touch. */
+@media (hover: hover) { .ab-rail-toggle:hover { color: var(--text); } }
+.ab-rail-toggle { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .ab-rail-toggle:active { opacity: 0.6; }
+.ab-rail-toggle:focus { outline: none; }
 .ab-rail-toggle:focus-visible { outline: 2px solid var(--auto); outline-offset: -2px; }
+.ab-rail-toggle-ico { display: inline-grid; width: 20px; height: 20px; }
+.ab-rail-toggle-ico > .ab-ico { grid-area: 1 / 1; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.ab-rail-toggle .ab-ico-chev { opacity: 0; transform: translateX(-4px); }
+.ab-rail-toggle[aria-expanded="true"] .ab-ico-menu { opacity: 0; transform: translateX(4px); }
+.ab-rail-toggle[aria-expanded="true"] .ab-ico-chev { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .ab-rail-toggle-ico > .ab-ico { transition: none; } }
 
 /* Card swipe (card-swipe.js, My Bookings): in swipe mode the WHOLE card moves as one unit by ONE transform
    (--swipe-x on .ab-card), partly off-screen to the left, and the action rail sits beside its right edge
@@ -6729,8 +6739,8 @@ html, body, * {
   cursor: pointer;
   transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
-.ab-rail-btn:first-child { border-bottom: 1px solid var(--border); }
-.ab-rail-btn:only-child { border-bottom: none; }
+/* One separator between every pair of adjacent buttons (Edit/Guest/Cancel in any combination). */
+.ab-rail-btn + .ab-rail-btn { border-top: 1px solid var(--border); }
 .ab-rail-btn:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
 .ab-rail-btn.danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, transparent); }
 .ab-rail-btn.danger:hover { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
@@ -14341,34 +14351,25 @@ button.dibs-sticker { cursor: pointer; }
 .app-acct-glyph { width: 25px; height: 25px; display: block; transition: transform var(--dur-fast) var(--ease-out); }
 .app-acct-item.is-current, .app-acct-item.is-current .app-acct-ico { color: var(--nav-ink-active); font-weight: 700; }
 
-/* Opening upwards: the surface grows from the nav icon while the icons rise and the labels slide
-   left, all overlapping; the whole sequence is about 230ms. */
-.app-acct-menu.app-acct-up { transform: none; transition: opacity 120ms linear; }
-.app-acct-menu.app-acct-up.open { transition: none; animation: app-acct-grow 200ms var(--ease-out) both; }
-.app-acct-up .app-acct-ico { opacity: 0; transform: translate3d(0, var(--acct-rise, 24px), 0) scale(.6); }
-.app-acct-up .app-acct-label { opacity: 0; transform: translate3d(14px, 0, 0); }
-.app-acct-up.open .app-acct-ico {
-  opacity: 1; transform: none;
-  transition: transform 160ms var(--ease-out) calc(var(--acct-i, 0) * 25ms), opacity 100ms linear calc(var(--acct-i, 0) * 25ms);
-}
-.app-acct-up.open .app-acct-label {
-  opacity: 1; transform: none;
-  transition: transform 160ms var(--ease-out) calc(30ms + var(--acct-i, 0) * 20ms), opacity 120ms linear calc(30ms + var(--acct-i, 0) * 20ms);
-}
-@keyframes app-acct-grow {
-  0% { clip-path: inset(calc(100% - 6px) 0 0 var(--acct-col, 0) round 22px); }
-  50% { clip-path: inset(0 0 0 var(--acct-col, 0) round 22px); }
-  100% { clip-path: inset(0 0 0 0 round 22px); }
-}
+/* Opening upwards: ONE fast rise (200ms) out of the nav icon (transform-origin is set to it), the
+   surface and its items fading in together, items staggered 20ms from the nearest (all done by 180ms).
+   Closing is the reverse and faster (120ms). */
+.app-acct-menu.app-acct-up { opacity: 0; transform: translate3d(0, 22px, 0) scale(.9); transition: opacity 110ms linear, transform 120ms cubic-bezier(.4, 0, 1, 1); }
+.app-acct-menu.app-acct-up.open { opacity: 1; transform: none; transition: opacity 160ms linear, transform 200ms var(--ease-out); }
+.app-acct-up .app-acct-item { opacity: 0; transition: opacity 90ms linear; }
+.app-acct-up.open .app-acct-item { opacity: 1; transition: opacity 140ms linear calc(var(--acct-i, 0) * 20ms); }
+/* The scrim dims the page but never swallows taps: only its catcher (above the nav) and the menu take them,
+   so a tap on another nav item reaches it and navigates. */
+.app-acct-scrim { pointer-events: none; }
+.app-acct-catch { position: absolute; left: 0; right: 0; top: 0; pointer-events: auto; }
+.app-acct-menu { pointer-events: auto; }
 @media (prefers-reduced-transparency: reduce) {
   .app-acct-menu { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-acct-scrim::before { transition: opacity 100ms linear; }
-  .app-acct-menu, .app-acct-menu.app-acct-up { transform: none; transition: opacity 100ms linear; }
-  .app-acct-menu.app-acct-up.open { animation: none; transition: opacity 100ms linear; }
-  .app-acct-up .app-acct-ico, .app-acct-up .app-acct-label,
-  .app-acct-up.open .app-acct-ico, .app-acct-up.open .app-acct-label { opacity: 1; transform: none; transition: none; }
+  .app-acct-menu, .app-acct-menu.app-acct-up, .app-acct-menu.app-acct-up.open { transform: none; transition: opacity 100ms linear; }
+  .app-acct-up .app-acct-item, .app-acct-up.open .app-acct-item { opacity: 1; transition: none; }
 }
 
 /* WN-25 account pages: Workout log and Favourites are app pages (bottom nav showing). */

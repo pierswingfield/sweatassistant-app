@@ -35,7 +35,7 @@ import { resetPasswordRequest, showResetPasswordPage } from './ui/reset-password
 import { parseTeamsPath, stashPendingInvite, consumePendingInvite, clearPendingInvite } from './ui/teams-model.js';
 import { initHeaderBars } from './ui/header-bar.js';
 import { nav } from './nav-controller.js';
-import { openAccountMenu, closeAccountMenu } from './ui/account-menu.js';
+import { openAccountMenu, closeAccountMenu, isAccountMenuOpen } from './ui/account-menu.js';
 import { initEdgeSwipeBack } from './ui/edge-swipe-back.js';
 import { initSafeArea } from './safe-area.js';
 import { installPressFeedback } from './ui/async-button.js';
@@ -604,6 +604,12 @@ async function triggerTabRender(tabId, { preserveTeams = false } = {}) {
 tabButtons.forEach(btn => {
   btn.addEventListener('click', () => {
     const tabId = btn.getAttribute('data-tab');
+    // An open account menu does not swallow nav taps: another tab closes the menu (its back-stack level
+    // pops first) and then navigates there, the glass lens moving straight to it.
+    if (tabId !== 'settings' && isAccountMenuOpen()) {
+      closeAccountMenu({ focusAnchor: false, then: () => btn.click() });
+      return;
+    }
     // Re-tapping Timetable while already on the Timetable tab restores default filters.
     if (tabId === 'class-timetable' && currentTabId === 'class-timetable') {
       import('./ui/timetable.js').then(m => m.resetToDefaultFilters?.());

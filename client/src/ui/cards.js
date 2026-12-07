@@ -32,6 +32,7 @@ export const SVG_PATHS = {
   bolt: '<path d="M8.5 1.5 3.5 9h3.5l-1 5.5L13 6.5H9z"/>',
   warning: '<path d="M8 2 14.5 13.5h-13L8 2Z"/><path d="M8 6.5v3M8 11.8h.01"/>',
   menu: '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>',
+  chevronRight: '<path d="M6 3.5 10.5 8 6 12.5"/>',
   star: '<path d="M8 1.5l2.12 4.3 4.75.69-3.44 3.35.81 4.73L8 12.33l-4.24 2.24.81-4.73L1.13 6.49l4.75-.69L8 1.5z"/>',
   // Row overflow-menu glyphs.
   cog: '<circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.8M8 12.6v1.8M14.4 8h-1.8M3.4 8H1.6M12.5 3.5l-1.3 1.3M4.8 11.2l-1.3 1.3M12.5 12.5l-1.3-1.3M4.8 4.8 3.5 3.5"/>',
@@ -573,7 +574,8 @@ export function wireRailToggle(container) {
     btn.className = 'ab-rail-toggle';
     btn.setAttribute('aria-controls', rail.id);
     // D8: a quiet 20px "more" glyph (the mobile timetable card's), named by aria-label.
-    btn.innerHTML = icon('menu', 20);
+    // Open swaps it for a right-pointing chevron (same 20px box and stroke); the two cross-fade in CSS.
+    btn.innerHTML = `<span class="ab-rail-toggle-ico">${icon('menu', 20).replace('class="ab-ico"', 'class="ab-ico ab-ico-menu"')}${icon('chevronRight', 20).replace('class="ab-ico"', 'class="ab-ico ab-ico-chev"')}</span>`;
     const apply = (open, swiped = false) => {
       if (open) { openRailKey = railKey; openRailSwiped = swiped; }
       else if (openRailKey === railKey) { openRailKey = null; openRailSwiped = false; }

@@ -1,7 +1,6 @@
 // WN-25 (decision D12): the account nav item opens a small menu (Workout log, Favourites, Settings)
-// on every tap. Above the bottom nav it grows UP out of the nav item's icon: the icons rise from it
-// first, in a column centred on the nav icon's x, then the labels slide out to the left. Below the
-// desktop top nav it scales and fades down. Reduced motion: a plain fade. While it is open the
+// on every tap. Above the bottom nav it rises out of the nav item's icon in one fast animation (the
+// icon column centred on the nav icon's x). Below the desktop top nav it scales and fades down. Reduced motion: a plain fade. While it is open the
 // account item is `aria-expanded`, which also moves the glass nav lens onto it (nav-lens.js).
 // Outside tap, Escape and Back close it and focus returns to the nav item.
 // Back works because on mobile the open menu is a modal-nav layer (one level on the nav-controller
@@ -89,27 +88,24 @@ export function openAccountMenu(anchor, { current = null, onChoose } = {}) {
   const pos = placeMenu(r, { width: menu.offsetWidth, height: menu.offsetHeight, vw: window.innerWidth, vh: window.innerHeight, alignX: ir.left + ir.width / 2, iconX });
   Object.assign(menu.style, { left: `${pos.left}px`, top: `${pos.top}px`, transformOrigin: pos.origin });
   menu.classList.toggle('app-acct-up', pos.up);
-  if (pos.up && ico) {
-    // The icon column the surface first grows as, and each icon's rise from the nav icon's centre.
-    // Column = the icon plus the same padding on its left as it has on its right (clip inset from the left).
-    const padR = menu.offsetWidth - (icoLeft + ico.offsetWidth);
-    menu.style.setProperty('--acct-col', `${Math.max(0, icoLeft - padR)}px`);
-    const navCy = ir.top + ir.height / 2;
+  if (pos.up) {
+    // Items fade in nearest-the-nav first (a short stagger inside the one rise).
     const list = items(menu);
-    list.forEach((btn, i) => {
-      const ic = btn.querySelector('.app-acct-ico');
-      const cy = pos.top + menu.clientTop + ic.offsetTop + ic.offsetHeight / 2;
-      btn.style.setProperty('--acct-rise', `${Math.round(navCy - cy)}px`);
-      btn.style.setProperty('--acct-i', String(list.length - 1 - i)); // nearest the nav item first
-    });
+    list.forEach((btn, i) => btn.style.setProperty('--acct-i', String(list.length - 1 - i)));
   }
+  // The scrim only dims; a catcher covers the page ABOVE the bottom nav for the outside tap, so taps
+  // on the nav bar (other tabs, the account item itself) reach their buttons.
+  const catcher = document.createElement('div');
+  catcher.className = 'app-acct-catch';
+  catcher.style.height = `${pos.up ? Math.max(0, Math.round(r.top)) : window.innerHeight}px`;
+  scrim.insertBefore(catcher, menu);
 
   const s = { anchor, scrim, menu, layer: null, then: null, focusAnchor: true };
   state = s;
   anchor.setAttribute('aria-expanded', 'true');
 
-  // Outside tap: the scrim covers the page (and the nav item itself, so a second tap closes).
-  scrim.addEventListener('click', (e) => { if (!menu.contains(e.target)) closeAccountMenu(); });
+  // Outside tap: the catcher covers the page above the nav; the account item's own tap toggles it closed.
+  catcher.addEventListener('click', () => closeAccountMenu());
   menu.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-account-tab]');
     if (!btn) return;

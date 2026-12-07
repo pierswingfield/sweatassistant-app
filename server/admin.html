@@ -374,6 +374,29 @@
     </div>
   </section>
 
+  <section id="whats-new">
+    <h2>What's New</h2>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px">Only the newest published post is shown to members, once per account until they dismiss it. Plain text; separate paragraphs with a blank line.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Status</th><th>Title &amp; summary</th><th>Published</th><th></th></tr></thead>
+        <tbody id="wn-tbody"><tr><td colspan="5" class="loading">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <form id="wn-form" class="ge-grid" style="margin-top:12px" autocomplete="off">
+      <input type="hidden" id="wn-id">
+      <div style="grid-column:1/-1"><label for="wn-title">Title (max 80)</label><input id="wn-title" maxlength="80" required></div>
+      <div style="grid-column:1/-1"><label for="wn-summary">Short summary (max 200)</label><input id="wn-summary" maxlength="200" required></div>
+      <div style="grid-column:1/-1"><label for="wn-body">Body (shown when expanded, max 4000)</label><textarea id="wn-body" maxlength="4000" style="font-family:inherit;min-height:120px"></textarea></div>
+      <div class="ge-actions" style="grid-column:1/-1">
+        <button class="btn ge-save" id="wn-save" type="submit">Save draft</button>
+        <button class="btn" id="wn-save-publish" type="button">Save and publish</button>
+        <button class="btn" id="wn-reset" type="button">New</button>
+        <span id="wn-msg" style="font-size:12px;color:var(--text-muted)"></span>
+      </div>
+    </form>
+  </section>
+
   <section id="feedback-log">
     <h2>Feedback</h2>
     <div class="table-wrap">
@@ -517,6 +540,7 @@
     loadGymEditor();
     loadDeletionRequests();
     loadFeedback(0);
+    loadWhatsNew();
     loadAudit(0);
   }
 
@@ -1320,6 +1344,76 @@
   }
   document.getElementById('feedback-newer').addEventListener('click', () => loadFeedback(feedbackOffset - FEEDBACK_PAGE));
   document.getElementById('feedback-older').addEventListener('click', () => loadFeedback(feedbackOffset + FEEDBACK_PAGE));
+
+  // ── What's New ────────────────────────────────────────────────────────────
+  let wnItems = [];
+  const wnMsg = (t, bad) => { const el = document.getElementById('wn-msg'); el.textContent = t; el.style.color = bad ? 'var(--red)' : 'var(--text-muted)'; };
+  function wnReset() {
+    for (const k of ['id', 'title', 'summary', 'body']) document.getElementById('wn-' + k).value = '';
+    document.getElementById('wn-save').textContent = 'Save draft';
+  }
+  async function wnCall(path, opts) {
+    const res = await apiFetch('/api/admin/whats-new' + path, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.errors ? Object.values(data.errors).join(' ') : (data.message || 'Failed'));
+    return data;
+  }
+  async function loadWhatsNew() {
+    const tbody = document.getElementById('wn-tbody');
+    try {
+      wnItems = (await wnCall('')).announcements;
+      tbody.innerHTML = wnItems.length ? wnItems.map(a => `<tr>
+        <td>${escHtml(String(a.id))}</td>
+        <td>${a.published ? '<span style="color:var(--green,#4a9)">Published</span>' : 'Draft'}</td>
+        <td style="max-width:420px"><strong>${escHtml(a.title)}</strong><div style="font-size:12px;color:var(--text-muted);margin-top:4px">${escHtml(a.summary)}</div></td>
+        <td>${a.publishedAt ? escHtml(new Date(a.publishedAt).toLocaleString('en-GB')) : '—'}</td>
+        <td style="white-space:nowrap">
+          <button class="btn" type="button" data-wn="edit" data-id="${escHtml(String(a.id))}">Edit</button>
+          <button class="btn" type="button" data-wn="${a.published ? 'unpublish' : 'publish'}" data-id="${escHtml(String(a.id))}">${a.published ? 'Unpublish' : 'Publish'}</button>
+        </td></tr>`).join('')
+        : '<tr><td colspan="5" class="loading">No posts yet.</td></tr>';
+    } catch (e) {
+      if (adminToken) tbody.innerHTML = `<tr><td colspan="5" class="loading" style="color:var(--red)">${escHtml(e.message)}</td></tr>`;
+    }
+  }
+  async function wnSave(andPublish) {
+    const id = document.getElementById('wn-id').value;
+    const body = { title: document.getElementById('wn-title').value, summary: document.getElementById('wn-summary').value, body: document.getElementById('wn-body').value };
+    try {
+      wnMsg('Saving…');
+      const saved = await wnCall(id ? '/' + encodeURIComponent(id) : '', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+      if (andPublish) await wnCall('/' + saved.announcement.id + '/publish', { method: 'POST' });
+      wnReset();
+      wnMsg(andPublish ? 'Saved and published.' : 'Saved.');
+      loadWhatsNew();
+    } catch (e) { wnMsg(e.message, true); }
+  }
+  document.getElementById('wn-form').addEventListener('submit', (e) => { e.preventDefault(); wnSave(false); });
+  document.getElementById('wn-save-publish').addEventListener('click', () => {
+    const f = document.getElementById('wn-form');
+    if (f.reportValidity()) wnSave(true);
+  });
+  document.getElementById('wn-reset').addEventListener('click', () => { wnReset(); wnMsg(''); });
+  document.getElementById('wn-tbody').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-wn]');
+    if (!b) return;
+    const id = b.dataset.id;
+    if (b.dataset.wn === 'edit') {
+      const a = wnItems.find(x => String(x.id) === id);
+      if (!a) return;
+      document.getElementById('wn-id').value = a.id;
+      document.getElementById('wn-title').value = a.title;
+      document.getElementById('wn-summary').value = a.summary;
+      document.getElementById('wn-body').value = a.body;
+      document.getElementById('wn-save').textContent = 'Save changes';
+      wnMsg('Editing #' + a.id);
+      document.getElementById('wn-title').focus();
+      return;
+    }
+    b.disabled = true;
+    try { await wnCall('/' + encodeURIComponent(id) + '/' + b.dataset.wn, { method: 'POST' }); wnMsg(''); loadWhatsNew(); }
+    catch (err) { b.disabled = false; wnMsg(err.message, true); }
+  });
 
   const AUDIT_PAGE = 25;
   let auditOffset = 0;

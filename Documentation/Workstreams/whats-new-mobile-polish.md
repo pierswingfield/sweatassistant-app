@@ -369,6 +369,7 @@ Acceptance:
 - Agent path per D1: the admin JSON endpoints and `scripts/whats-new.js` CLI work end to end against
   dev (create, publish, unpublish), and their usage is documented in the Architecture topic file.
 Depends on: D1, D2. Model: **sonnet**.
+**Done (WP10).** Tables `announcements` and `announcement_dismissals`; owner module `server/announcements.js`; member `GET /api/whats-new` and `POST /api/whats-new/:id/dismiss`; admin JSON under `/api/admin/whats-new` (the admin router is mounted at `/api/admin`, so D1's `/admin/api/...` paths are `/api/admin/...`); form on `/admin`; CLI `scripts/whats-new.js` (`DIBS_URL` and `ADMIN_PASSWORD` from the environment). Usage and the worked example: [accounts-security.md](../Architecture/accounts-security.md) "What's New". Pinned by `server/test-announcements.js`. WP11 reads `{ announcement }` (`id`, `title`, `summary`, `body`, `publishedAt`) and renders plain text.
 
 ### WP11 - What's New: Home card (M)
 Item WN-1 (client half). Files: `ui/home.js` (or a new `ui/home-whats-new.js` lazy widget),

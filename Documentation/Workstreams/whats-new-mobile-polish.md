@@ -354,6 +354,8 @@ Acceptance:
 - `nav-controller.test.js` and `router.test.js` extended; no direct `history.*` calls added.
 Depends on: D12. Model: **opus** (routing and history).
 
+Status 2026-12-07: done on the branch. Root cause confirmed first at 500px (Chrome's minimum window width; still the mobile layout): the account item went straight to Settings, Workout log was a `featurePage` overlay with no URL and the bottom nav hidden, Favourites was `/settings/favourites`. Now `ui/account-menu.js` opens from the account item in both navs (a modal-nav layer on mobile, so Back closes it). `/workout-log` and `/favourites` are app routes; chosen from the menu they stack one level on the current screen (`nav.pushRoute` with `swap`, so switching between the two never stacks), so Back returns there; a deep link or reload is Home > page. `/settings/favourites` and `#favourites` redirect to `/favourites`; the server SPA allowlist has both paths. Desktop: the top-nav item shows initials and first name and drops the same menu down. Browser-verified at 500 and 1280: open, Escape, outside tap and Back close; each destination; Back from each; reload; old link. Reduced motion is CSS only and not browser-verified.
+
 ### WP10 - What's New: store, publish, API (M)
 Item WN-1 (server half). Files: new owner module `server/announcements.js` (only reader/writer of
 its tables), `server/db.js` migration, `server/admin.js` + `server/admin.html` (publish form),

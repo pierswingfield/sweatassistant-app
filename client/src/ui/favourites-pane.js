@@ -1,4 +1,5 @@
-// F-12: Settings > Favourites. Every favourite across all linked gyms, grouped by weekday (Monday first),
+// F-12: the Favourites page (WN-25: /favourites, an app page opened from the account menu; it was a
+// Settings pane). Every favourite across all linked gyms, grouped by weekday (Monday first),
 // each shown as the NEXT upcoming timetable class at that gym + studio + weekday + start time. Rows are the
 // timetable's own rows (renderEventRowsInto), so this pane has no second copy of row markup, and it makes no
 // network calls of its own: favourites come from cache.favouritesByGym, classes from the loaded schedule.
@@ -11,7 +12,7 @@ import { renderTimetableSkeleton } from './loading-skeleton.js';
 import { getLoadedEvents, isScheduleLoading, ensureScheduleLoaded, renderEventRowsInto, removeFavouriteSlot } from './timetable.js';
 import { buildFavouriteGroups, paneState } from './favourites-pane-model.js';
 
-const PANE_ID = 'app-settings-pane-favourites';
+const PAGE_ID = 'app-panel-favourites';
 const HOST_ID = 'app-favourites-section';
 let lastScheduleAsk = 0;
 const isMobileWidth = () => !!window.matchMedia?.('(max-width: 768px)').matches;
@@ -92,13 +93,18 @@ export function renderFavouritesPane(host = document.getElementById(HOST_ID)) {
 }
 
 let wired = false;
-/** Bind once: repaint while the pane is showing whenever favourites or the loaded schedule change. */
+const isShowing = () => {
+  const page = document.getElementById(PAGE_ID);
+  return !!page && page.style.display !== 'none';
+};
+
+/** Bind once: repaint while the page is showing whenever favourites or the loaded schedule change. */
 export function initFavouritesPane() {
   if (wired) return;
   wired = true;
   let timer = 0;
   const repaint = () => {
-    if (!document.getElementById(PANE_ID)?.classList.contains('active')) return;
+    if (!isShowing()) return;
     clearTimeout(timer); // coalesce a burst (favourites + schedule events) into one paint
     timer = setTimeout(() => renderFavouritesPane(), 0);
   };

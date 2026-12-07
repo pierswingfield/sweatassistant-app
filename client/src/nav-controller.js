@@ -204,11 +204,24 @@ export function createNav({ mode: forcedMode = null } = {}) {
     return true;
   }
 
-  /** Push one drill-down route level (Settings pane, ...) on top of the current stack. */
-  function pushRoute({ key, url = null, extra = null }) {
+  /**
+   * Push one drill-down route level (Settings pane, ...) on top of the current stack.
+   * `swap`: keys of sibling levels; when the top route is one of them it is replaced in place instead
+   * of stacked (WN-25: Workout log -> Favourites from the account menu keeps one level, so Back still
+   * returns to the screen the menu was opened on).
+   */
+  function pushRoute({ key, url = null, extra = null, swap = null }) {
     ensureBooted();
     const top = entries[entries.length - 1];
     if (top && top.key === key) { replaceUrl(url, extra); return undefined; }
+    if (swap && top && top.kind === 'route' && entries.length > 1 && swap.includes(top.key)) {
+      return enqueue(() => {
+        const i = entries.length - 1;
+        const e = { kind: 'route', key, url: url || curUrl() };
+        entries[i] = e;
+        writeReplace(e, i, extra, e.url);
+      });
+    }
     return enqueue(() => {
       const e = { kind: 'route', key: key || `r${++seq}`, url: url || curUrl() };
       entries.push(e);

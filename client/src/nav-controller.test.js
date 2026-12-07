@@ -150,3 +150,68 @@ describe('flat mode (iOS standalone)', () => {
     expect(handled).toEqual(['my-bookings']);
   });
 });
+
+describe('WN-25 account pages (Workout log, Favourites)', () => {
+  const SWAP = ['tab:workout-log', 'tab:favourites'];
+  it('a deep link is Home > page, and Back goes Home', async () => {
+    await start('sync', '/workout-log');
+    expect(nav.depth()).toBe(1);
+    history.back(); await tick();
+    expect(location.pathname).toBe('/');
+    expect(handled).toEqual(['home']);
+  });
+
+  it('opened from the menu it stacks on the current tab, so browser Back returns to that tab', async () => {
+    await start('sync', '/bookings');
+    nav.pushRoute({ key: 'tab:favourites', url: '/favourites', swap: SWAP });
+    await nav.idle();
+    expect(location.pathname).toBe('/favourites');
+    expect(nav.depth()).toBe(2);
+    expect(history.state.appNavDepth).toBe(2);
+    history.back(); await tick();
+    expect(location.pathname).toBe('/bookings');
+    expect(handled).toEqual(['my-bookings']);
+  });
+
+  it('switching between the two pages swaps the level instead of stacking it', async () => {
+    await start('sync', '/timetable');
+    nav.pushRoute({ key: 'tab:workout-log', url: '/workout-log', swap: SWAP });
+    await nav.idle();
+    const len = history.length;
+    nav.pushRoute({ key: 'tab:favourites', url: '/favourites', swap: SWAP });
+    await nav.idle();
+    expect(history.length).toBe(len);
+    expect(location.pathname).toBe('/favourites');
+    expect(nav.depth()).toBe(2);
+    history.back(); await tick();
+    expect(location.pathname).toBe('/timetable');
+  });
+
+  it('a bottom-nav tab from an account page re-bases to Home > tab', async () => {
+    await start('sync', '/bookings');
+    nav.pushRoute({ key: 'tab:workout-log', url: '/workout-log', swap: SWAP });
+    await nav.idle();
+    nav.routeTo(route('/teams'), { url: '/teams' });
+    await nav.idle(); await tick();
+    expect(nav.depth()).toBe(1);
+    expect(location.pathname).toBe('/teams');
+  });
+
+  it('the old /settings/favourites link is the Favourites page (one level above Home)', async () => {
+    await start('sync', '/settings/favourites');
+    expect(nav.depth()).toBe(1);
+    expect(nav.top().key).toBe('tab:favourites');
+  });
+
+  it('flat mode: no history growth, Back returns to the tab the menu was opened on', async () => {
+    await start('flat', '/bookings');
+    const len = history.length;
+    nav.pushRoute({ key: 'tab:favourites', url: '/favourites', swap: SWAP });
+    await nav.idle();
+    expect(history.length).toBe(len);
+    expect(location.pathname).toBe('/favourites');
+    await nav.back(); await tick();
+    expect(location.pathname).toBe('/bookings');
+    expect(handled).toEqual(['my-bookings']);
+  });
+});

@@ -21,7 +21,7 @@ const { renderFavouritesPane, initFavouritesPane } = await import('./favourites-
 const fav = (studioId, dayOfWeek, startTime, extra = {}) => ({ studioId, dayOfWeek, startTime, id: `${studioId}0000${dayOfWeek}0000${startTime}`, ...extra });
 
 function mount() {
-  document.body.innerHTML = '<div id="app-settings-pane-favourites" class="active"><div id="app-favourites-section"></div></div>';
+  document.body.innerHTML = '<section id="app-panel-favourites" style="display: flex"><div id="app-favourites-section"></div></section>';
   return document.getElementById('app-favourites-section');
 }
 
@@ -88,5 +88,18 @@ describe('Favourites pane', () => {
     window.dispatchEvent(new Event('app-favourites-changed'));
     await new Promise((r) => setTimeout(r, 10));
     expect(host.querySelector('.app-fav-empty')).not.toBeNull();
+  });
+
+  it('does not repaint while the Favourites page is hidden (WN-25: it is an app page, not a Settings pane)', async () => {
+    state.cache.favouritesByGym = { 'jab-boxing': indexFavourites([fav('9', 1, '0700')]) };
+    const host = mount();
+    renderFavouritesPane(host);
+    initFavouritesPane();
+    const before = host.innerHTML;
+    document.getElementById('app-panel-favourites').style.display = 'none';
+    state.cache.favouritesByGym = { 'jab-boxing': indexFavourites([]) };
+    window.dispatchEvent(new Event('app-favourites-changed'));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(host.innerHTML).toBe(before);
   });
 });

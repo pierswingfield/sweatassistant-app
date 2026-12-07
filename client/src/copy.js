@@ -8,6 +8,7 @@ import { escapeHtml } from './escape-html.js';
 export const COPY = Object.freeze({
   memberFeatures: {
     editLog: 'Edit log',
+    chooseClass: 'Choose a class',
     noConfirmedAttendance: 'No confirmed attended classes. Some gyms report bookings without confirming attendance.',
     showUnconfirmedAttendance: 'Show classes with unconfirmed attendance',
     sendingPoke: 'Sending poke…',

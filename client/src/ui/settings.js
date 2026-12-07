@@ -20,7 +20,6 @@ import { COPY, formatCopyText } from '../copy.js';
 import { renderCardSkeletons, renderFloorPlanSkeleton, renderPanelSkeleton } from './loading-skeleton.js';
 import { appConfig } from '../config.js';
 import { openPage as openNavPage, closePage as closeNavPage, isMobile } from './modal-nav.js';
-import { initFavouritesPane, renderFavouritesPane } from './favourites-pane.js';
 import { cleanNameField, inferNames } from './name-capture.js';
 import * as headerGyms from './header-gyms.js';
 import { normaliseSetting as normaliseHeaderGymsSetting } from './header-gyms-state.js';
@@ -1108,7 +1107,7 @@ function setupSettingsNavigation() {
   // were already rewritten to paths at boot (router.migrateLegacyHash).
   const routeSection = currentRoute().section || '';
   let initialSection = 'account';
-  if (['general', 'account', 'gyms', 'about', 'feedback', 'calendar', 'notifications', 'privacy', 'favourites'].includes(routeSection)) initialSection = routeSection;
+  if (['general', 'account', 'gyms', 'about', 'feedback', 'calendar', 'notifications', 'privacy'].includes(routeSection)) initialSection = routeSection;
 
   let currentSection = initialSection;
 
@@ -1137,8 +1136,6 @@ function setupSettingsNavigation() {
       pane.classList.toggle('active', pane.id === paneId);
     });
 
-    // F-12: the Favourites pane is painted from live caches each time it is shown.
-    if (sectionId === 'favourites') renderFavouritesPane();
     // T-1: Settings -> Privacy, "Who can see my classes" (live from GET /api/privacy/sharing).
     if (sectionId === 'privacy') import('./teams-privacy.js').then((m) => m.renderPrivacyPane()).catch(() => {});
     // Send Feedback: rendered once, so a half-written message survives leaving the pane.
@@ -1171,10 +1168,6 @@ function setupSettingsNavigation() {
     const item = event.target.closest('.app-settings-menu-item');
     if (!item || !layout.contains(item)) return;
     const id = item.getAttribute('data-settings-section');
-    if (item.hasAttribute('data-workout-log')) {
-      import('./workout-log-page.js').then(m => m.openWorkoutLog());
-      return;
-    }
     activateSection(id);
     syncSectionUrl(id);
   });
@@ -1929,10 +1922,10 @@ function openAccountPasswordModal() {
 // shared cards.js icon set) rather than pasted into index.html so the sidebar uses
 // exactly the same stroke, size and currentColor rules as every other icon in the
 // app. Idempotent; per-gym entries lead with the gym's own mark instead (U1-8).
-const SETTINGS_MENU_ICONS = { general: 'sliders', calendar: 'calendar', notifications: 'bell', privacy: 'shield', favourites: 'heart', account: 'user', gyms: 'link', about: 'info', feedback: 'feedback' };
+const SETTINGS_MENU_ICONS = { general: 'sliders', calendar: 'calendar', notifications: 'bell', privacy: 'shield', account: 'user', gyms: 'link', about: 'info', feedback: 'feedback' };
 export function decorateSettingsMenu() {
-  document.querySelectorAll('.app-settings-menu > :is([data-settings-section], [data-workout-log])').forEach((item) => {
-    const name = item.hasAttribute('data-workout-log') ? 'strength' : SETTINGS_MENU_ICONS[item.getAttribute('data-settings-section')];
+  document.querySelectorAll('.app-settings-menu > [data-settings-section]').forEach((item) => {
+    const name = SETTINGS_MENU_ICONS[item.getAttribute('data-settings-section')];
     if (!name || item.querySelector('.menu-item-lead')) return;
     const lead = document.createElement('span');
     lead.className = 'menu-item-lead';
@@ -1982,7 +1975,6 @@ export async function initSettings() {
   // Account-level calendar feed (General tab) — same fire-and-forget rationale.
   renderCalendarSection().catch(err => debugConsole('[Settings] Calendar section failed:', err.message));
   // Spot Maps section is ready; button opens the modal
-  initFavouritesPane();
   setupSettingsNavigation();
   // A deep link to one gym's pane: its entry is built asynchronously by renderGymsCard.
   document.getElementById('app-settings-layout-wrapper')?.__applySettingsRoute?.(currentRoute().section);

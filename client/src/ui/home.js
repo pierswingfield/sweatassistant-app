@@ -256,7 +256,7 @@ if (typeof window !== 'undefined') {
 registerWidget({
   id: 'stats', order: 70, title: COPY.home.stats, hideOnError: true,
   updateHeaderAction(slot) {
-    if (!slot.hasChildNodes()) slot.append(homeViewLink('Workout log', () => import('./workout-log-page.js').then(m => m.openWorkoutLog())));
+    if (!slot.hasChildNodes()) slot.append(homeViewLink('Workout log', () => goTo('workout-log')));
   },
   cacheKeys() { return [personalStatsKey()]; },
   dataSignature(data) { const { generatedAt, ...stable } = data; return stable; },

@@ -10,7 +10,7 @@ import { serializeState, TAB_TO_PATH } from './url-state.js';
 
 export const HOME_KEY = 'home';
 
-function tabKey(tab) { return tab === 'home' ? HOME_KEY : `tab:${tab}`; }
+export function tabKey(tab) { return tab === 'home' ? HOME_KEY : `tab:${tab}`; }
 function entry(key, url) { return { kind: 'route', key, url }; }
 
 /**

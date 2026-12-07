@@ -1,8 +1,8 @@
 import { gymLoginChoiceHtml, bindGymLoginChoice } from './ui/gym-login-choice.js';
 import { initPolicyLinks } from './ui/policies.js';
 import { observeEdgeFades } from './ui/edge-fades.js';
-import { parseLocation, legacyHashToPath } from './url-state.js';
-import { currentRoute, navigate, pathFor, migrateLegacyHash, initRouter, stashReturnTo, takeReturnTo } from './router.js';
+import { parseLocation, legacyHashToPath, ACCOUNT_TABS, TAB_TO_PATH } from './url-state.js';
+import { currentRoute, navigate, pathFor, migrateLegacyHash, migrateLegacyPath, initRouter, stashReturnTo, takeReturnTo } from './router.js';
 import { api, setToken, isLoggedIn } from './api';
 import { setLinkedGyms, setGymCatalogue, getLinkedGyms, getAllLinkedGyms, getGymShortName, getDefaultGymId, getGymPresentation, canForGym } from './gym-context.js';
 import { initTooltips } from './ui/tooltips';
@@ -35,6 +35,8 @@ import { resetPasswordRequest, showResetPasswordPage } from './ui/reset-password
 import { parseTeamsPath, stashPendingInvite, consumePendingInvite, clearPendingInvite } from './ui/teams-model.js';
 import { initHeaderBars } from './ui/header-bar.js';
 import { nav } from './nav-controller.js';
+import { tabKey } from './nav-stack.js';
+import { openAccountMenu, closeAccountMenu } from './ui/account-menu.js';
 import { initEdgeSwipeBack } from './ui/edge-swipe-back.js';
 import { initSafeArea } from './safe-area.js';
 import { installPressFeedback } from './ui/async-button.js';
@@ -448,10 +450,11 @@ export function updateAccountNav() {
   const first = String(userSettings.firstName || '').trim().split(/\s+/)[0];
   const last = String(userSettings.lastName || '').trim();
   const initials = [first, last].filter(Boolean).map((n) => Array.from(n)[0]).join('').toLocaleUpperCase() || 'ME';
-  document.querySelectorAll('.app-bottom-nav-btn[data-tab="settings"]').forEach((button) => {
+  // WN-25: the same account item in the mobile bottom nav and the desktop top nav; it opens the account menu.
+  document.querySelectorAll('.app-nav-btn[data-tab="settings"]').forEach((button) => {
     button.removeAttribute('data-copy-text');
     button.removeAttribute('data-copy-aria-label');
-    button.setAttribute('aria-label', first ? `${first}, account and settings` : 'Account and settings');
+    button.setAttribute('aria-label', first ? `${first}, account menu` : 'Account menu');
     if (!button.querySelector('.app-account-initials')) button.innerHTML = '<span class="app-account-initials" aria-hidden="true"></span><span class="app-account-nav-name"></span>';
     button.querySelector('.app-account-initials').textContent = initials;
     button.querySelector('.app-account-nav-name').textContent = first || 'Account';
@@ -462,7 +465,7 @@ window.addEventListener('app-account-name-changed', updateAccountNav);
 // Phase 5 motion: a directional one-shot enter (opacity + 12px translate, CSS-owned) on the panel that
 // becomes visible. Direction follows the bottom-nav order. Not played on first paint or for the same tab;
 // the class is removed on animationend with a timeout fallback so a skipped event can never leave it on.
-const TAB_ORDER = ['home', 'class-timetable', 'my-bookings', 'auto-book', 'teams', 'buy-credits', 'settings', 'about'];
+const TAB_ORDER = ['home', 'class-timetable', 'my-bookings', 'auto-book', 'teams', 'buy-credits', 'workout-log', 'favourites', 'settings', 'about'];
 function playTabEnter(panel, fromId, toId) {
   if (!panel || !fromId || fromId === toId) return;
   const dir = TAB_ORDER.indexOf(toId) >= TAB_ORDER.indexOf(fromId) ? 'fwd' : 'back';
@@ -486,6 +489,7 @@ function switchTab(tabId, opts = {}) {
   // well as its classes so a later scroll can hide it again.
   resetHeaderAutoHide();
   cancelPullToRefresh();
+  closeAccountMenu({ focusAnchor: false }); // a route change (Back, a link) never leaves the menu floating
   // Search (text + picked suggestion filter) now survives leaving the tab; a re-tap of Timetable resets it.
   const prevTabId = currentTabId;
   // Remember where the Timetable was scrolled so coming back restores it (re-tapping resets instead).
@@ -582,6 +586,13 @@ async function triggerTabRender(tabId, { preserveTeams = false } = {}) {
     } else if (tabId === 'settings') {
       const { initSettings } = await import('./ui/settings');
       initSettings();
+    } else if (tabId === 'workout-log') {
+      const { renderWorkoutLog } = await import('./ui/workout-log-page.js');
+      renderWorkoutLog();
+    } else if (tabId === 'favourites') {
+      const { initFavouritesPane, renderFavouritesPane } = await import('./ui/favourites-pane.js');
+      initFavouritesPane();
+      renderFavouritesPane(); // painted from live caches each time it is shown
     }
   } catch (err) {
     console.error(`Error rendering tab ${tabId}:`, err);
@@ -599,16 +610,34 @@ tabButtons.forEach(btn => {
       try { document.querySelector('main.app-body')?.scrollTo?.(0, 0); document.querySelector('#app-timetable-grid')?.scrollTo?.(0, 0); } catch (e) { /* jsdom */ }
       return;
     }
-    // Re-tapping Settings while already in the Settings area (mobile) returns to the settings menu.
-    const group = (btn.getAttribute('data-tab-group') || '').split(' ');
-    if ((tabId === 'settings' || group.includes('settings')) && (currentTabId === 'settings' || currentTabId === 'about')
-        && window.matchMedia('(max-width: 900px)').matches) {
-      const lay = document.querySelector('.app-settings-layout');
-      if (lay && lay.classList.contains('show-pane')) { navigate('/settings'); lay.classList.remove('show-pane'); return; }
+    // WN-25 (D12): the account item opens the account menu on every tap.
+    if (tabId === 'settings') {
+      const current = currentTabId === 'about' ? 'settings' : (ACCOUNT_TABS.includes(currentTabId) ? currentTabId : null);
+      openAccountMenu(btn, { current, onChoose: openAccountTab });
+      return;
     }
     switchTab(tabId, tabId === 'teams' && currentTabId === 'teams' ? { teams: { view: 'list' } } : {});
   });
 });
+
+// WN-25: a choice from the account menu. Workout log and Favourites stack one level on the screen the
+// menu was opened from (so Back returns there) and swap with each other rather than stacking; a deep
+// link or reload rebuilds them as Home > page. Settings keeps its own behaviour: a tab switch, and on
+// mobile choosing it inside a Settings pane returns to the Settings list.
+const ACCOUNT_PAGE_KEYS = ['workout-log', 'favourites'].map(tabKey);
+function openAccountTab(tab) {
+  if (tab === 'settings') {
+    if ((currentTabId === 'settings' || currentTabId === 'about') && window.matchMedia('(max-width: 900px)').matches) {
+      const lay = document.querySelector('.app-settings-layout');
+      if (lay && lay.classList.contains('show-pane')) { navigate('/settings'); lay.classList.remove('show-pane'); return; }
+    }
+    switchTab('settings');
+    return;
+  }
+  if (currentTabId === tab) { switchTab(tab, { history: 'none' }); return; } // repaint, no new level
+  nav.pushRoute({ key: tabKey(tab), url: TAB_TO_PATH[tab], swap: ACCOUNT_PAGE_KEYS });
+  switchTab(tab, { history: 'none' });
+}
 
 initHeaderBars();
 // T8: mobile Bookings -> Auto-Book bar, and the Auto-Book page's Back button.
@@ -704,6 +733,14 @@ async function refreshActiveTab() {
       }
       const { initSettings } = await import('./ui/settings');
       await initSettings();
+    } else if (currentTabId === 'workout-log') {
+      const { renderWorkoutLog } = await import('./ui/workout-log-page.js');
+      renderWorkoutLog();
+    } else if (currentTabId === 'favourites') {
+      await invalidateApiCache('/api/favourites').catch(() => {});
+      await refreshUserData(true);
+      const { renderFavouritesPane } = await import('./ui/favourites-pane.js');
+      renderFavouritesPane();
     }
   } catch (err) {
     console.error('[PullToRefresh] refreshActiveTab failed:', err);
@@ -1612,6 +1649,7 @@ export async function initApp() {
   // A valid hash (deep link / push click / refresh) wins; a fresh session lands on Home.
   // U4-19: legacy #hash (old bookmarks / push payloads) -> clean path first, permanently.
   migrateLegacyHash();
+  migrateLegacyPath(); // WN-25: /settings/favourites -> /favourites
   // U4-19 phase 7: a validated returnTo (stashed when the login screen showed) restores the page the
   // member was on if the URL was reset to the bare root in between. A URL that already names a page wins.
   {

@@ -14281,3 +14281,45 @@ button.dibs-sticker { cursor: pointer; }
   #app-filter-rail .fr-chip-x { width: 24px; height: 24px; margin: 0 3px 0 0; border-radius: 50%; background: var(--surface-2); color: var(--text-secondary); font-size: 10px; display: inline-flex; align-items: center; justify-content: center; align-self: center; }
 }
 @media (prefers-reduced-motion: reduce) { #app-timetable-carousel { transition: none; } }
+
+/* WN-25 account menu (decision D12): anchored to the account nav item, scales and fades from it. The
+   transparent scrim catches the outside tap. Level 2 surface (popover). */
+.app-acct-scrim { position: fixed; inset: 0; z-index: 9500; background: transparent; -webkit-tap-highlight-color: transparent; }
+.app-acct-menu {
+  position: fixed; min-width: 212px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  background: var(--surface-raised); color: var(--text); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow-sheet, 0 18px 48px rgba(31, 27, 22, .12));
+  opacity: 0; transform: scale(.9) translateY(6px);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.app-acct-menu:not(.app-acct-up) { transform: scale(.9) translateY(-6px); }
+.app-acct-menu.open { opacity: 1; transform: none; }
+.app-acct-item {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 11px;
+  background: transparent; color: inherit; font: 500 16px/1.2 var(--font-sans); text-align: left; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.app-acct-item:hover { background: var(--surface-2); }
+.app-acct-item:focus { outline: none; }
+.app-acct-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.app-acct-item:active .app-acct-ico { transform: scale(.86); opacity: .7; }
+.app-acct-ico { width: 20px; height: 20px; flex: none; display: inline-grid; place-items: center; color: var(--accent); aspect-ratio: 1; transition: transform var(--dur-fast) var(--ease-out); }
+.app-acct-item.is-current { color: var(--accent); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .app-acct-menu, .app-acct-menu:not(.app-acct-up) { transform: none; transition: opacity var(--dur-fast) linear; }
+}
+
+/* WN-25 account pages: Workout log and Favourites are app pages (bottom nav showing). */
+#app-helper-container .app-account-page { flex-direction: column; }
+#app-helper-container .app-account-page-body > * + * { margin-top: 12px; }
+#app-helper-container .app-workout-log-action { margin-bottom: var(--space-4); }
+#app-helper-container .app-tab-header + .app-account-page-body,
+#app-helper-container #app-panel-favourites > .app-tab-header + #app-favourites-section { margin-top: 4px; }
+@media (max-width: 768px) {
+  #app-helper-container #app-panel-workout-log,
+  #app-helper-container #app-panel-favourites { min-height: calc(100% + 1px); }
+}
+/* Desktop top nav: the same account item (initials + first name) opens the menu downwards. */
+#app-helper-container .app-nav-btn[data-tab="settings"]:not(.app-bottom-nav-btn) { display: inline-flex; align-items: center; gap: 6px; }
+#app-helper-container .app-nav-btn[data-tab="settings"]:not(.app-bottom-nav-btn) .app-account-initials { width: 20px; height: 20px; font-size: 9px; }
+#app-helper-container #app-panel-favourites .app-fav-empty-help { margin-left: auto !important; margin-right: auto !important; }

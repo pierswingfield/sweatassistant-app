@@ -123,10 +123,19 @@ IDs are stable; in chat and reports add a few words of gloss.
   instructor figure. A name that still overflows scrolls once, slowly, starting a few seconds after
   load (D9); the class `is-marquee` is set only when `scrollWidth > clientWidth`. No motion under
   reduced motion. M.
+  **Done 2026-12-07 (WP8).** Root cause: on mobile the title shared line 2 with the discipline tag and
+  stopped at an 84px figure column (photo 52px), leaving ~131px. Now the tag sits beside the time on
+  mobile (icon only when its label does not fit), the figure is 52px, and the name gets 222px at 390px
+  (a 28-character name, 219px, fits). Marquee: `ui/card-marquee.js` (WAAPI transform, paused
+  off-screen or hidden; verified 0 layout shift in Chrome).
 - **WN-17 (card and edit control redesign).** The action rail (`.ab-card-rail`: Edit spots, Guest,
   Cancel) is collapsed behind `.ab-rail-toggle` (`styles.css` ~6624). Owner idea: show a short peek
   of the rail at the card's right edge and make Edit less prominent. Needs a design pass and a
   prototype (D8). M-L.
+  **Done 2026-12-07 (WP8).** The toggle is the timetable card's 20px `menu` glyph in
+  `--text-tertiary`, 44px box, `aria-label` unchanged. `hintRailOnce` (cards.js) peeks the first
+  card's rail 12px over the card's right padding (absolute, transform, no reflow) once per install
+  (`appCardRailPeekSeen`); opening any rail first cancels it.
 - **WN-18 (free-cancellation message). OWNER-RESOLVED: say nothing when free.** When a cancel is
   free, show NO notification or line about it being free (no toast, no modal line, no "No charge").
   Warnings stay for a penalty and for unknown (`loadCancelInfo` in `ui/bookings.js`, the grouped

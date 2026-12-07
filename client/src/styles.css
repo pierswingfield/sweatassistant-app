@@ -6658,63 +6658,53 @@ html, body, * {
 @media (prefers-reduced-motion: reduce) {
   .ab-card-rail, .ab-card.is-rail-open > .ab-card-rail { transition: none; }
 }
-/* Deliberately NOT chip-like: a neutral ghost button with a rounded-RECT
-   (chips are tinted pills), a strong 1px neutral border, and a divider
-   separating it from the chip group. Open/pressed inverts to solid. */
+/* D8 (WN-17): a quiet "more" control, not a button. The mobile timetable card's 20px glyph in
+   --text-tertiary, no fill or border, flush with the card's right edge; the button itself is the
+   44px hit area, pulled into the footer's height by negative margins (set on the
+   #app-helper-container rule below, which outranks `#app-helper-container * { margin: 0 }`). */
 .ab-rail-toggle {
   position: relative;
   flex: 0 0 auto;
-  flex-shrink: 0;
-  margin-left: auto;
-  margin-block: -2px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  height: 28px;
-  padding: 0 9px 0 6px;
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--on-accent-button);
-  background: var(--accent-btn-bg);
-  border: 1px solid transparent;
-  box-shadow: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
-}
-.ab-chip-group + .ab-rail-toggle { margin-left: 14px; }
-.ab-rail-toggle::after {
-  content: '';
-  position: absolute;
-  left: -8px;
-  top: 2px;
-  bottom: 2px;
-  width: 1px;
-  background: var(--separator);
-}
-/* >=44px hit area without growing the footer */
-.ab-rail-toggle::before {
-  content: '';
-  position: absolute;
-  inset: -10px -4px;
-}
-.ab-rail-toggle .ab-rail-chevron { transition: transform var(--dur-base) var(--ease-out); }
-.ab-rail-toggle[aria-expanded="true"] .ab-rail-chevron { transform: rotate(180deg); }
-@media (prefers-reduced-motion: reduce) { .ab-rail-toggle .ab-rail-chevron { transition: none; } }
-.ab-rail-toggle:hover { filter: brightness(1.08); }
-/* Open/pressed: flat ghost (closed is the clay fill). */
-.ab-rail-toggle:active,
-.ab-rail-toggle[aria-expanded="true"] {
-  color: var(--text);
+  justify-content: flex-end;
+  width: 44px;
+  height: 44px;
+  padding: 0 4px 0 0;
+  color: var(--text-tertiary);
   background: transparent;
-  border-color: var(--border-strong);
+  border: 0;
   box-shadow: none;
-  filter: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
 }
-.ab-rail-toggle:focus-visible { outline: 2px solid var(--auto); outline-offset: 2px; }
+.ab-rail-toggle:hover,
+.ab-rail-toggle[aria-expanded="true"] { color: var(--text); }
+.ab-rail-toggle:active { opacity: 0.6; }
+.ab-rail-toggle:focus-visible { outline: 2px solid var(--auto); outline-offset: -2px; }
+
+/* D8: the one-time peek (cards.js hintRailOnce). The rail overlays the card's 16px right padding
+   at 12px wide and slides out and back with transform, so the card's content never reflows. */
+.ab-card.is-rail-peek { position: relative; }
+.ab-card.is-rail-peek > .ab-card-rail {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  visibility: visible;
+  border-left-width: 1px;
+  box-shadow: -4px 0 10px rgb(0 0 0 / 0.28);
+  transition: none;
+  animation: ab-rail-peek 1600ms var(--ease-in-out) both;
+}
+@keyframes ab-rail-peek {
+  0% { transform: translateX(100%); }
+  25%, 75% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) { .ab-card.is-rail-peek > .ab-card-rail { animation: none; } }
 .ab-card-footer > .ab-chip-group { flex: 1 1 auto; justify-content: flex-end; }
 .ab-card-footer > .ab-chip-group:first-child { justify-content: flex-start; }
 .ab-rail-btn {
@@ -8495,7 +8485,6 @@ html, body, * {
 /* ---- U4: My Bookings polish (appended last: source order + !important) ---- */
 /* Footer snug: was margin-top 3 + padding-top 12 with a 32px button (-4px margins). */
 .ab-card-footer { margin-top: 0 !important; padding-top: 8px; min-height: 0; line-height: 1.2; }
-.ab-rail-toggle { margin-block: -2px; }
 
 /* Sections on My Bookings lose the white card, matching Auto-Book. */
 #app-helper-container #app-panel-my-bookings .app-section {
@@ -11835,6 +11824,31 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
   }
 }
+
+/* WN-16: My Bookings and Waitlist cards (`.has-row1-tag`) give the class name the whole line up to the photo.
+   Mobile: the discipline tag moves up beside the time (as on the mobile timetable card) and the figure column
+   shrinks to the 52px photo; the instructor name under it keeps its 84px box, overhanging into the gap and the
+   card's padding, so the location line keeps clear of it. Desktop keeps the tag before the name. */
+.ab-card .ab-disc-tag.is-row1 { display: none !important; }
+@media (max-width: 767px) {
+  .ab-card.has-row1-tag .ab-disc-tag.is-row2 { display: none !important; }
+  /* inline-block (not flex) so the label can be measured and, when it does not fit, hidden (cards.js fitRowTags). */
+  .ab-card.has-row1-tag .ab-disc-tag.is-row1 { display: inline-block !important; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 21px; height: 21px; }
+  .ab-card.has-row1-tag .ab-disc-tag.is-row1 > svg { vertical-align: -1px; margin-right: 5px !important; } /* !important: `#app-helper-container * { margin: 0 }` */
+  .ab-card.has-row1-tag .ab-disc-tag.is-row1.is-icon-only { font-size: 0 !important; flex: 0 0 auto; }
+  .ab-card.has-row1-tag .ab-disc-tag.is-row1.is-icon-only > svg { margin-right: 0 !important; }
+  .ab-card.has-row1-tag .ab-card-line1 { flex-wrap: nowrap; }
+  .ab-card.has-row1-tag .ab-card-line1 > :is(.ab-card-date, .ab-card-time) { flex-shrink: 0; }
+  .ab-card.has-row1-tag .ab-card-body { gap: 8px; }
+  .ab-card.has-row1-tag .ab-card-body > .ab-card-figure { width: 52px !important; max-width: 52px !important; flex: 0 0 52px !important; }
+  .ab-card.has-row1-tag .ab-card-line2 .ab-card-location { padding-right: 10px; }
+  /* No photo: the name stands alone at the top right, so it must not overhang the title lines. */
+  .ab-card.has-row1-tag .ab-card-body > .ab-card-figure:not(:has(.ab-card-avatar)) .ab-card-instructor { width: 68px; max-width: 68px; }
+}
+/* Marquee (card-marquee.js): at rest the name is plain inline text with an ellipsis; while it moves, the inner
+   span is an inline-block translated by the Web Animations API (transform only), with no ellipsis. */
+.ab-card-class.is-marquee { text-overflow: clip !important; }
+.ab-card-class.is-marquee > .ab-card-class-text { display: inline-block; will-change: transform; }
 @media (max-width: 768px) {
   #app-helper-container .app-tab-header { padding-bottom: 8px; }
   .home-greeting-lead { gap: 6px; }
@@ -12936,11 +12950,10 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 }
 #app-helper-container .fade-left { --fade-left: transparent; }
 #app-helper-container .fade-right { --fade-right: transparent; }
-#app-helper-container :is(#app-bookings-list, #app-waitlists-list) .ab-rail-toggle::after { display: none; }
 #app-helper-container .fr-gymquick-btn.is-off { border: 1px solid var(--border-strong); }
-/* The Edit toggle keeps its full border (a dropped left border let the chip group's edge fade read as covering the button's left edge) and
-   sits at the footer's right even with no chip group beside it (studio-cancelled cards): `#app-helper-container *` margin:0 beat the base margin-left:auto. */
-#app-helper-container .ab-card-footer > .ab-rail-toggle { margin-left: auto; }
+/* The "more" toggle sits at the footer's right even with no chip group beside it (studio-cancelled cards), its 44px box
+   pulled into the footer's height and its glyph flush with the content edge: `#app-helper-container *` margin:0 beats class margins. */
+#app-helper-container .ab-card-footer > .ab-rail-toggle { margin: -8px -4px -8px auto; }
 #app-helper-container .ab-card-footer > .ab-chip-group { margin-right: 6px; }
 #app-helper-container #app-bookings-list .ab-chip-group, #app-helper-container #app-waitlists-list .ab-chip-group { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; padding-block: 2px; }
 #app-helper-container .bk-view-toolbar { margin-top: 0; margin-bottom: 5px; }

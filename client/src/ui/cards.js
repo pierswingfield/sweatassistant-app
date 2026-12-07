@@ -140,9 +140,9 @@ export function passesDisciplineFilter(selected, groupLabel) {
 }
 
 // Render a discipline tag chip (coloured pastel pill with glyph).
-export function disciplineTag(name) {
+export function disciplineTag(name, extraClass = '') {
   const d = getDiscipline(name);
-  return `<span class="ab-disc-tag" data-disc="${escapeHtml(d.key)}">${icon(d.icon, 11)}${escapeHtml(d.label)}</span>`;
+  return `<span class="ab-disc-tag${extraClass ? ` ${escapeHtml(extraClass)}` : ''}" data-disc="${escapeHtml(d.key)}">${icon(d.icon, 11)}${escapeHtml(d.label)}</span>`;
 }
 
 // Make every `.ab-disc-tag` within `container` the same width — the widest
@@ -472,12 +472,24 @@ export function updateLocationDots(root) {
     dot.classList.toggle('is-wrapped', loc.offsetTop > cls.offsetTop + 2);
   });
 }
+// WN-16: on mobile the discipline tag sits beside the time (`.is-row1`). When its label does
+// not fit there (long date, long label, rail open) it shows its icon only, never a clipped
+// label; the label stays in the text for screen readers. Same ResizeObserver as the dots.
+// One write pass, one read pass, one write pass, so a long list lays out once.
+export function fitRowTags(root) {
+  const tags = Array.from(root.querySelectorAll('.ab-disc-tag.is-row1'));
+  if (!tags.length) return;
+  tags.forEach(t => t.classList.remove('is-icon-only'));
+  const over = tags.map(t => t.clientWidth > 0 && t.scrollWidth > t.clientWidth + 1);
+  tags.forEach((t, i) => { if (over[i]) t.classList.add('is-icon-only'); });
+}
 export function observeLocationWrap(container) {
   const prev = locationWrapObservers.get(container);
   if (prev) prev.disconnect();
   updateLocationDots(container);
+  fitRowTags(container);
   if (typeof ResizeObserver === 'undefined') return;
-  const ro = new ResizeObserver(() => updateLocationDots(container));
+  const ro = new ResizeObserver(() => { updateLocationDots(container); fitRowTags(container); });
   locationWrapObservers.set(container, ro);
   container.querySelectorAll('.ab-card-line2').forEach(l => ro.observe(l));
 }
@@ -509,7 +521,8 @@ export function wireRailToggle(container) {
     btn.type = 'button';
     btn.className = 'ab-rail-toggle';
     btn.setAttribute('aria-controls', rail.id);
-    btn.innerHTML = `<svg class="ab-ico ab-rail-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="10 3 5 8 10 13"/></svg><span>${COPY.accessibility.editCard}</span>`;
+    // D8: a quiet 20px "more" glyph (the mobile timetable card's), named by aria-label.
+    btn.innerHTML = icon('menu', 20);
     const apply = (open) => {
       if (open) openRailKey = railKey;
       else if (openRailKey === railKey) openRailKey = null;
@@ -519,6 +532,7 @@ export function wireRailToggle(container) {
       if (open) rail.removeAttribute('inert'); else rail.setAttribute('inert', '');
     };
     btn.addEventListener('click', () => {
+      markRailPeekSeen(); // they found it: the one-time hint is no longer needed
       const open = !card.classList.contains('is-rail-open');
       if (open) {
         // Only one card's edit options may be expanded at a time, across every
@@ -541,6 +555,50 @@ export function wireRailToggle(container) {
       requestAnimationFrame(() => card.classList.remove('is-rail-restoring'));
     }
   });
+}
+
+// D8: once per install, the first card's rail peeks 12px out of its right edge
+// and slides back, to show that the card has actions behind the "more" glyph.
+// The peek overlays the card's right padding (absolute, transform only), so
+// nothing reflows; the rail stays inert. Waits until that card is on screen
+// and the page is visible; opening any rail first cancels it.
+const RAIL_PEEK_KEY = 'appCardRailPeekSeen';
+export const RAIL_PEEK = { DELAY_MS: 1000, SHOW_MS: 1600 };
+let railPeekArmed = false;
+let railPeekObserver = null;
+function railPeekSeen() {
+  try { return localStorage.getItem(RAIL_PEEK_KEY) === '1'; } catch { return true; }
+}
+function markRailPeekSeen() {
+  try { localStorage.setItem(RAIL_PEEK_KEY, '1'); } catch { /* storage unavailable */ }
+  if (railPeekObserver) { railPeekObserver.disconnect(); railPeekObserver = null; }
+}
+let railPeekTarget = null;
+export function hintRailOnce(container) {
+  if (!container || typeof IntersectionObserver === 'undefined' || railPeekSeen()) return;
+  const first = () => container.querySelector(':scope > .ab-card:not(.is-rail-open) > .ab-card-rail');
+  const target = first()?.closest('.ab-card');
+  if (!target) return;
+  if (railPeekArmed) {
+    // Still waiting: follow the first card if a re-render replaced it.
+    if (railPeekObserver && railPeekTarget !== target) { railPeekObserver.unobserve(railPeekTarget); railPeekTarget = target; railPeekObserver.observe(target); }
+    return;
+  }
+  railPeekArmed = true;
+  railPeekTarget = target;
+  railPeekObserver = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.9) || document.visibilityState !== 'visible') return;
+    railPeekObserver.disconnect(); railPeekObserver = null;
+    setTimeout(() => {
+      // Re-find the card: a background re-render may have replaced it.
+      const card = first()?.closest('.ab-card');
+      if (!card || railPeekSeen() || document.querySelector('.ab-card.is-rail-open')) return;
+      markRailPeekSeen();
+      card.classList.add('is-rail-peek');
+      setTimeout(() => card.classList.remove('is-rail-peek'), RAIL_PEEK.SHOW_MS);
+    }, RAIL_PEEK.DELAY_MS);
+  }, { threshold: [0.9] });
+  railPeekObserver.observe(target);
 }
 
 /**

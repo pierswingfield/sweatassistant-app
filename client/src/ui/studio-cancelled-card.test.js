@@ -1,5 +1,5 @@
 // Studio-cancelled booking card: minimal (date/time, "Cancelled class"),
-// no photo, instructor, tag, location, chips or strikethrough; Edit toggle reveals Remove.
+// no photo, instructor, tag, location, chips or strikethrough; the "more" toggle reveals Remove.
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 
 let bookings;
@@ -44,7 +44,7 @@ describe('studio-cancelled booking card', () => {
     expect(card.querySelector('.ab-card-footer').children.length).toBe(1);
     expect(card.textContent).not.toMatch(/Cancelled by studio/);
     expect(card.textContent).not.toMatch(/George|BOXING|SW1/);
-    expect(card.querySelector('.ab-rail-toggle').textContent).toBe('Edit');
+    expect(card.querySelector('.ab-rail-toggle').getAttribute('aria-label')).toBe('Show actions (edit or cancel)');
     expect(card.querySelector('.bk-cancel-btn').textContent).toBe('Remove');
     c.remove();
   });

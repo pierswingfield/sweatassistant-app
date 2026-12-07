@@ -9993,7 +9993,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 
 /*  Mobile overrides (max-width: 768px): Timetable filter rail and sheet  */
 @media (max-width: 768px) {
-  #app-filter-rail .fr-gymquick { gap: 6px; }
+  #app-filter-rail .fr-gymquick { gap: var(--gq-gap, 4px); }
 }
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
   #app-filter-rail .fr-gymquick-btn { transition: none !important; }
@@ -11682,10 +11682,14 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   #app-container.app-tt-compact #app-filter-rail .fr-tile-compact { max-width: var(--fr-cw, 120px); opacity: 1; }
   /* Gym logos consolidate into an overlapping horizontal stack (pitch 34px -> 8px): translateX per logo
      (--i) plus ONE margin on the group (--n logos) so the chips beside it close up. */
-  #app-filter-rail .fr-gymquick { transition: margin-right var(--tt-collapse-t); }
+  /* Expanded gap is --gq-gap (4px); the stack keeps its 8px pitch: shift = 28px button + gap - 8px. */
+  #app-filter-rail .fr-gymquick { --gq-gap: 4px; --gq-shift: calc(20px + var(--gq-gap)); transition: margin-right var(--tt-collapse-t); }
   #app-filter-rail .fr-gymquick-btn { transition: transform var(--tt-collapse-t); }
-  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) { margin-right: calc(6px - 26px * (var(--n, 1) - 1)); }
-  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn { transform: translateX(calc(-26px * var(--i, 0))); }
+  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) { margin-right: calc(6px - var(--gq-shift) * (var(--n, 1) - 1)); }
+  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn { transform: translateX(calc(var(--gq-shift) * var(--i, 0) * -1)); }
+  /* Collapsed stack: unselected logos are greyscale only, no blur (same function list as the expanded
+     blur(1px) saturate(.5) so the filter transitions smoothly). */
+  #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn.is-off .fr-gym-dot { filter: blur(0px) saturate(0) !important; }
   /* U6-10: the higher-z-index logo covers the one beneath; a masking ring would show a dark seam in iOS Safari. */
   #app-container.app-tt-compact #app-filter-rail .fr-gymquick:not(.is-open) .fr-gymquick-btn .fr-gym-dot { box-shadow: none; }
   /* Layer promotion only while moving (main.js adds .app-tt-moving for the duration of the transition). */

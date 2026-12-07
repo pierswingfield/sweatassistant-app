@@ -1,4 +1,6 @@
 const { expect, test } = require('@playwright/test');
+const { createHash } = require('node:crypto');
+const { instructors: [fixtureInstructor] } = require('../../server/__fixtures__/marianatek/class-detail-with-layout.json');
 
 test('mock sign-in opens Home and Timetable filters classes by gym', async ({ page, baseURL }) => {
   const errors = [];
@@ -41,6 +43,13 @@ test('mock sign-in opens Home and Timetable filters classes by gym', async ({ pa
     await gymFilter.getByRole('checkbox', { name: 'JAB Boxing Club' }).check();
     await expect(jabClasses.first()).toBeVisible();
     await expect(classes.locator('[data-gym="psycle-london"]')).toHaveCount(0);
+  });
+
+  await test.step('Serve an instructor portrait from the local fixture', async () => {
+    const version = createHash('sha256').update(fixtureInstructor.photo_urls.thumbnail_url).digest('hex');
+    const response = await page.request.get(`/api/instructor-photo/jab-boxing/${fixtureInstructor.id}?size=thumb&v=${version}`);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('image/webp');
   });
 
   expect(errors).toEqual([]);

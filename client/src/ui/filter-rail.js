@@ -58,7 +58,7 @@ function avatar(instr) {
 
 // Instructor chip face: a gym with picks shows its logo and the count. Gyms with no instructor filter
 // (every one of them says "all") share ONE stacked-logo group (same overlap as the gym selector, leftmost
-// on top) followed by a single lowercase "all", placed where the first such gym falls.
+// on top) followed by a single "All", placed where the first such gym falls.
 export function instructorTileHtml(byGym) {
   const allGyms = byGym.filter(g => !g.count);
   let allDone = false;
@@ -67,7 +67,7 @@ export function instructorTileHtml(byGym) {
     if (allDone) return '';
     allDone = true;
     const stack = allGyms.map((g, i) => `<span class="fr-stack-item" style="z-index:${gymStackZ(allGyms.length, i)}">${gymDot(g.gymId)}</span>`).join('');
-    return `<span class="fr-tile-part"><span class="fr-tile-stack">${stack}</span><span class="fr-initials fr-all">${escapeHtml(COPY.filters.all.toLowerCase())}</span></span>`;
+    return `<span class="fr-tile-part"><span class="fr-tile-stack">${stack}</span><span class="fr-initials fr-all">${escapeHtml(COPY.filters.all)}</span></span>`;
   }).join('');
 }
 
@@ -414,13 +414,13 @@ function instructorGroupPicked(ctx, gymId) {
   const picks = viewOf(ctx).instructors;
   return ctx.instructors.filter(i => (i.gymId || '') === gymId && picks.includes(String(i.id))).length;
 }
-// Same pill either way: the count, or a lowercase "all" (the rail chip's wording). A gym that
+// Same pill either way: the count, or an "All" (the rail chip's wording). A gym that
 // cannot show rows under the other filters (e.g. every picked location is another gym's) gets no pill.
 export function igroupCountHtml(picked, reachable = true) {
   if (!reachable) return '';
   return picked
     ? `<span class="fr-count">${picked}</span>`
-    : `<span class="fr-count fr-count-all">${escapeHtml(COPY.filters.all.toLowerCase())}</span>`;
+    : `<span class="fr-count fr-count-all">${escapeHtml(COPY.filters.all)}</span>`;
 }
 const gymReachable = (ctx, gymId) => { const r = viewOf(ctx).reachableGymIds; return !r || r.includes(String(gymId)); };
 

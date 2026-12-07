@@ -94,17 +94,16 @@ describe('gym stack z-order', () => {
 
 describe('instructorTileHtml (several gyms saying "all")', () => {
   const count = (h, re) => (h.match(re) || []).length;
-  it('stacks every all-gym logo once, followed by a single lowercase "all"', () => {
+  it('stacks every all-gym logo once, followed by a single "All"', () => {
     const h = instructorTileHtml([{ gymId: 'a', count: 0 }, { gymId: 'b', count: 0 }, { gymId: 'c', count: 3 }]);
     expect(count(h, /fr-stack-item/g)).toBe(2);
     expect(count(h, /fr-all/g)).toBe(1);
-    expect(h).toContain('>all<');
-    expect(h).not.toContain('All');
+    expect(h).toContain('>All<');
     expect(h).toContain('<b class="fr-num">3</b>');
   });
-  it('keeps a lone all-gym as logo + lowercase "all"', () => {
+  it('keeps a lone all-gym as logo + "All"', () => {
     const h = instructorTileHtml([{ gymId: 'a', count: 2 }, { gymId: 'b', count: 0 }]);
     expect(count(h, /fr-stack-item/g)).toBe(1);
-    expect(h).toContain('>all<');
+    expect(h).toContain('>All<');
   });
 });

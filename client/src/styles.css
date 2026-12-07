@@ -13974,13 +13974,13 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .tm-hero:has([data-w-pokes]) {
   background: color-mix(in srgb, var(--surface) 93%, #d6a669);
 }
-[data-home-pokes] { padding-block: 16px 4px; padding-inline-start: 16px; }
-[data-w-pokes] .dibs-sticker-tray { justify-content: flex-end; padding: 6px 5px; }
+[data-home-pokes] { padding-block: 6px 4px; padding-inline-start: 16px; }
+[data-w-pokes] .dibs-sticker-tray { justify-content: flex-end; padding: 0 5px; }
 /* A received sticker is the die-cut character itself (no box): the art carries
    its own silhouette, a soft drop shadow lifts it off the card. */
 .dibs-sticker-tray > .dibs-sticker {
   --sticker-tilt: -5deg;
-  width: 60px; padding: 0 2px; transform: rotate(var(--sticker-tilt));
+  flex: 1 1 56px; width: auto; min-width: 56px; max-width: 84px; padding: 0 1px; transform: rotate(var(--sticker-tilt));
   animation: dibs-sticker-settle 240ms ease-out both;
 }
 .dibs-sticker-tray > .dibs-sticker:nth-child(2n) { --sticker-tilt: 4deg; }
@@ -14435,7 +14435,7 @@ button.dibs-sticker { cursor: pointer; }
   #app-helper-container .app-mobile-class-card .app-mobile-top-line { padding-right: 40px; }
   #app-helper-container .app-mobile-line2 .app-mobile-class-name { flex: 0 1 auto; max-width: 100%; }
   #app-helper-container .app-mobile-class-card .app-mobile-bottom-line {
-    min-height: 40px; align-items: center;
+    min-height: 40px; align-items: flex-start; line-height: 18px;
     padding-right: calc(var(--timetable-cta-w, 74px) + 12px);
   }
   #app-helper-container .app-mobile-bottom-line .app-mobile-instructor {
@@ -14457,7 +14457,6 @@ button.dibs-sticker { cursor: pointer; }
   #app-filter-rail .fr-tile-stack > .fr-stack-item { position: relative; display: inline-flex; }
   #app-filter-rail .fr-tile-stack > .fr-stack-item + .fr-stack-item { margin-left: -7px; }
   #app-filter-rail .fr-tile-stack .fr-gym-dot { box-shadow: 0 0 0 1.5px var(--surface-raised); }
-  #app-filter-rail .fr-all { text-transform: lowercase; }
 
   /* The clear X: a larger disc and a clearly bigger mark (was a 24px disc with a 10px glyph). */
   #app-filter-rail .fr-chip-x { width: 26px; height: 26px; font-size: 17px; font-weight: 600; line-height: 1; }
@@ -14468,4 +14467,10 @@ button.dibs-sticker { cursor: pointer; }
 .fr-sheet .fr-search-box { display: flex; align-items: center; width: 100%; box-sizing: border-box; }
 .fr-sheet .fr-search-box .fr-search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; }
 .fr-sheet .fr-search-box + .fr-list, #app-helper-container .fr-sheet .fr-search-box + .fr-list { margin-top: 12px; padding-top: 8px; }   /* the helper reset zeroes margins */
-.fr-sheet .fr-count-all { text-transform: lowercase; }
+
+/* Stickers (Teams hero and Home): labels sit close together and wrap to at most two lines (min-width 56px fits the
+   longest two-line split), never truncated; gap 3px keeps them near without touching. When the hero holds stickers
+   the mascot spans both grid rows so the tray rises beside it instead of sitting under an empty row. */
+.dibs-sticker-tray { gap: 3px; }
+#app-helper-container .tm-hero:has([data-poke-action]:not(:empty)):has(.dibs-sticker-picker[inert]):has(.dibs-sticker-tray:not(:empty)) > :first-child { grid-row: 1 / span 2; }
+#app-helper-container .tm-hero:has([data-poke-action]:not(:empty)):has(.dibs-sticker-picker[inert]):has(.dibs-sticker-tray:not(:empty)) [data-w-pokes] { grid-column: 2 / -1; }

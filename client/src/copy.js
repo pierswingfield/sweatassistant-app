@@ -844,6 +844,7 @@ export const COPY = Object.freeze({
     favouritesOnly: 'Favourites only',
     types: 'Types',
     instructors: 'Instructors',
+    gyms: 'Gyms',
     all: 'All',
     selected: '{count} selected',
     clear: 'Clear',

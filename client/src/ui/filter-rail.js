@@ -441,7 +441,7 @@ function paintSheet(ctx) {
     return `<button type="button" class="fr-gymrow${on ? ' on' : ''}" data-fr-toggle="gyms" data-id="${escapeHtml(g.id)}" aria-pressed="${on}" aria-label="${escapeHtml(gymBrand(g.id).name)}">${gymPlate(g.id)}</button>`;
   }).join('')}</div>`;
   const gymBlock = !showGyms ? '' : ctx.gyms.length > 4
-    ? section('gyms', COPY.static.gyms, summarise(state.gyms.map(gymName)), state.gyms.length, gymInner, 'gyms')
+    ? section('gyms', COPY.filters.gyms, summarise(state.gyms.map(gymName)), state.gyms.length, gymInner, 'gyms')
     : `<div class="fr-sec fr-sec-plain">${gymInner}</div>`;
 
   // Keep small lists compact; larger lists use the same gym headings as workouts.

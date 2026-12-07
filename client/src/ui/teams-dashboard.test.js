@@ -96,7 +96,7 @@ describe('Team dashboard widgets render escaped, from the projection only', () =
     expect(el.querySelector('.tm-wday.is-on')).toBeNull();
     expect(el.querySelector('.tm-workout')).toBeNull();
     expect(el.querySelector('[data-more]')).toBeNull();
-    expect(el.textContent).toContain('Choose a day to see classes');
+    expect(el.textContent).not.toContain('Choose a day');
     expect(el.querySelector('[data-day="0"]').getAttribute('aria-expanded')).toBe('false');
     el.querySelector('[data-day="0"]').click();
     expect(el.querySelector('.tm-wday.is-on').getAttribute('aria-expanded')).toBe('true');
@@ -121,10 +121,9 @@ describe('Team dashboard widgets render escaped, from the projection only', () =
     expect(el.querySelector('[data-day="0"]').getAttribute('aria-expanded')).toBe('false');
     expect(el.querySelector('#tm-week-classes').hidden).toBe(true);
     expect(el.querySelector('[data-more]')).toBeNull(); expect(el.querySelector('[data-less]')).toBeNull();
-    expect(el.querySelector('.tm-week-hint').hidden).toBe(false);
+    expect(el.querySelector('.tm-week-hint')).toBeNull();
     expect(document.activeElement).toBe(el.querySelector('[data-day="0"]'));
     el.querySelector('[data-day="0"]').click(); expect(el.querySelectorAll('.tm-workout')).toHaveLength(3);
-    expect(el.querySelector('.tm-week-hint').hidden).toBe(true);
   });
 
   it('activates blank and attendee areas, ignores swipes, and keeps completed rows as toggles', async () => {

@@ -13029,7 +13029,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container :is(.tm-tw-time, .tm-workout-time) small { display: block; font-size: 9px; font-weight: 500; line-height: 1.4; }
 #app-helper-container .tm-workout-time { margin-right: 3px; }
 #app-helper-container .tm-spot-pill { border-radius: 5px; padding: 3px 5px; background: color-mix(in srgb, var(--text) 7%, var(--surface)); color: var(--text-secondary); font: 500 10px/1.2 var(--font-sans); }
-#app-helper-container .tm-week-hint { margin: -2px 0 10px; color: var(--text-secondary); font-size: 12px; }
 #app-helper-container .tm-wday:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 #app-helper-container .tm-trending { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
 #app-helper-container .tm-trending-row { display: flex; align-items: center; gap: 10px; }
@@ -13908,6 +13907,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .dibs-sticker-tray { flex: 1; min-width: 0; flex-wrap: wrap; }
 .dibs-sticker { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; gap: 2px; border: 0; padding: 4px; border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; text-align: center; }
 button.dibs-sticker { cursor: pointer; }
+.dibs-sticker-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dibs-sticker-img { display: block; width: 64px; height: 64px; object-fit: contain; user-select: none; -webkit-user-drag: none; }
 .dibs-sticker-sender { position: absolute; display: inline-flex; top: -5px; right: -4px; }
 .dibs-sticker-picker { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 180ms ease, opacity 180ms ease; }
@@ -13950,7 +13950,7 @@ button.dibs-sticker { cursor: pointer; }
    its own silhouette, a soft drop shadow lifts it off the card. */
 .dibs-sticker-tray > .dibs-sticker {
   --sticker-tilt: -5deg;
-  width: 60px; padding: 2px; transform: rotate(var(--sticker-tilt));
+  width: 60px; padding: 0 2px; transform: rotate(var(--sticker-tilt));
   animation: dibs-sticker-settle 240ms ease-out both;
 }
 .dibs-sticker-tray > .dibs-sticker:nth-child(2n) { --sticker-tilt: 4deg; }
@@ -13970,8 +13970,7 @@ button.dibs-sticker { cursor: pointer; }
 
 
 /* Poke: a solid raised disc on the Home/Teams surface tokens (no glass, §3.5).
-   The droplet art has ~15% empty margin in its viewBox, so it is drawn at 40px
-   (optically ~34px) and the tick at 20px to sit at the same visual weight. */
+   The outline droplet icon is drawn at 32px. */
 #app-helper-container [data-poke] {
   display: inline-grid; place-items: center; flex: none;
   width: 48px; min-width: 48px; height: 48px; padding: 0; border-radius: 50%;
@@ -13988,29 +13987,16 @@ button.dibs-sticker { cursor: pointer; }
   border-color: var(--accent);
   box-shadow: inset 0 1px 3px color-mix(in srgb, var(--text) 18%, transparent);
 }
-#app-helper-container [data-poke].is-sent {
-  color: var(--success); opacity: 1;
-  background: color-mix(in srgb, var(--success) 10%, var(--surface-raised));
-  border-color: color-mix(in srgb, var(--success) 28%, var(--border));
-}
-/* WN-12/D3: green tick only as the confirmation right after a send, then the droplet muted and disabled. */
 #app-helper-container [data-poke] { transition: color .4s ease, background-color .4s ease, border-color .4s ease; }
-#app-helper-container [data-poke].is-used {
-  color: var(--text-secondary); opacity: .55; box-shadow: none;
-  background: color-mix(in srgb, var(--text) 5%, var(--surface-raised));
-  border-color: var(--border);
-}
-#app-helper-container [data-poke] > svg { width: 20px; height: 20px; flex: none; }
-.dibs-poke-droplet {
-  display: block; width: 40px; height: 40px; flex: none; background: currentColor;
-  mask: url('./ui/droplet_react_v2.svg') center / contain no-repeat;
-}
+/* Once-per-day: after a send the button is hidden outright until the next day. */
+#app-helper-container [data-poke][hidden] { display: none; }
+#app-helper-container [data-poke] > svg { width: 32px; height: 32px; flex: none; }
 @media (prefers-reduced-motion: reduce) { #app-helper-container [data-poke]:active:not(:disabled) { transform: none; } }
 /* Picker tiles: solid raised surface with a faint per-sticker tint (no glass,
    no outline box; §3.5). The character is the content, drawn large. */
 .dibs-sticker-grid { gap: 10px; padding-inline: 2px; }
 .dibs-sticker-grid .dibs-sticker {
-  min-height: 108px; padding: 8px 4px 10px;
+  min-height: 100px; padding: 6px 4px 8px;
   background: color-mix(in srgb, var(--sticker-tint) 10%, var(--surface-raised));
   box-shadow: var(--shadow-card);
   transition: transform 120ms ease, background-color 120ms ease;

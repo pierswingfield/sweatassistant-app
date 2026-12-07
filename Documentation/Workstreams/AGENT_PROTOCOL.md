@@ -39,8 +39,9 @@ Treat each item as a **claim to check**, not an instruction to execute.
 
 ### 3. Re-verify (after the change)
 
-1. `npm test` must be green. Server suites need Node 22.23.4 (use `nvm use`) and `ENCRYPTION_KEY`; see
-   [`TESTING.md`](../TESTING.md).
+1. While editing, run the affected checks locally for fast feedback. Before completing the item, verify the final revision using one of these paths:
+   - **PR or pushed `master` commit:** Check the latest PR revision with `gh pr checks PR_NUMBER --watch` or locate the runs for the exact `master` commit with `gh run list --commit SHA`. Wait for **Server tests**, **Client tests and build**, and **Mock browser smoke** to pass. Use `gh run view RUN_ID --log-failed` for failures, reproduce the relevant check locally, and recheck the next revision after a fix. Report the run links and observed results. A green run covers that revision and satisfies the corresponding local check.
+   - **Local-only work:** Run `npm test` on the final worktree. Run `npm run build:client` when the change touches the client or build inputs. If the change touches an area covered by the mock browser flow, also run `npm run test:smoke`. Record each result. See [`TESTING.md`](../TESTING.md) for setup.
 2. Repeat the **same real-browser check** from step 1.2 and capture the same kind of evidence,
    now showing the fix. Clear all three client caches first (service worker and CacheStorage,
    IndexedDB, and a real reload, not a hash-route change).

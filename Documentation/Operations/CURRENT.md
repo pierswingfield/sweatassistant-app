@@ -1,5 +1,13 @@
 # Current Dibs operations
 
+## Dev image pilot 98f9c6c — 7 December 2026
+
+Oracle dev runs the GitHub-built ARM64 image from [release run 47914758744](https://github.com/pierswingfield/sweatassistant-app/actions/runs/47914758744), digest `sha256:45ab60b946af9dc47f779d9bbda2747a9d8dd2ebe94a65f1af01030fc4f0174c`. The first apply took 14.37 s with a 0.51 s cached pull. The earlier download took 7.93 s. Rolling back to the previous image took 13.63 s and restored `index-BBQqYrh5.js`. Reapplying the candidate took 13.94 s. These measurements cover the image path only.
+
+Final checks showed zero restarts, Node v22.23.4, internal and public health HTTP 200, and `index-C_-NNZ8B.js` matching the running image. SQLite `quick_check` returned `ok`. Dev retained 4 users, 7 gym links and 2 teams and gained the two additive What's New tables. Chrome rendered mock Home and Timetable locally and the deployed welcome and login screens over Tailscale using the candidate bundle. Signed-in Chrome against the deployed service was outside this check.
+
+Use receipt `20261207T211604Z-o5JhwP` for an image rollback. The pre-migration SQLite backup is `.image-deploy/20261207T211518Z-T35qrP/app.db` under the dev service directory. Its integrity check returned `ok`. See the [pilot runbook](DEV-IMAGE-PILOT.md) for the deploy and rollback commands.
+
 ## Experiment What's New polish release d276f0c — 7 December 2026
 
 Branch `feat/whats-new-mobile-polish` at `d276f0c` (working tree, not pushed) is deployed to `sweatassistant-experiment` only; dev and prod untouched. Adds since `fe6f675`: nav menu polish and Home greeting (fdc26f0), My Bookings whole-card swipe and chip placement (b58c047), aliases, Teams icon, stickers, booking Cancel (28c8726), timetable rows, marquee, filter chips (cc03ce5), filter drawer and effective counts (71af176), collapsed gym stack (169d760), collapsed unselected gym logos at opacity 1 greyscale (d276f0c). No schema change. Pre-deploy backup: `~/services/sweatassistant-experiment/data/pre-polish2-20261207.db` (integrity ok). `npm test` passed on Node 22.23.4 (156/156 server suites, 1290 client tests). Container Up, restart 0; public health 200; served bundle `index-BQxRjBjd.js` (was `index-BalKpS5t.js`); What's New post 1 still published. Rollback: restore the backup and redeploy `fe6f675`.

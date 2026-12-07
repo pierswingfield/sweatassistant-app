@@ -31,6 +31,8 @@ const GYMS = {
     // instead of the live API; the dev login also seeds every enabled gym that
     // declares one. Core code never names a dev email: it asks the config / adapter.
     devMock: { email: 'dev@psycle.com' },
+    // Psycle publishes the concept in capitals ("MOVEMENT & WELLNESS"); show it in sentence case everywhere.
+    classNameRules: [{ match: '^movement\\s*&\\s*wellness$', discipline: 'Movement & wellness' }],
     websiteUrl: 'https://psyclelondon.com/',
     // The gym's own public page for one class ({id} = the provider event id), for
     // the debug modal's "Open native booking page". Per gym because the path is
@@ -252,7 +254,8 @@ const GYMS = {
     // after the turn) is the same convention as Aarmy Bootcamp and is the one thing to confirm with the gym.
     spotMap: {
       spotTypeStudios: { ids: ['6286'], namePattern: '^boxing$' },
-      mobileRotationStudios: { ids: ['6482'], degrees: 90 },
+      // xStretch: 1.1 opens the columns ~10% (a few px) because the staggered Train columns sat 1px apart.
+      mobileRotationStudios: { ids: ['6482'], degrees: 90, xStretch: 1.1 },
       frontStudios: { ids: ['6482'], side: 'top' },
     },
     // JAB publishes "Advanced Fundamentals" and "Beginners Fundamentals" as separate class types. One filter

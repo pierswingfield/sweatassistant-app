@@ -9,7 +9,7 @@ import { invalidateApiCache } from '../cache';
 import { renderCardSkeletons, renderFloorPlanSkeleton } from './loading-skeleton.js';
 import { instructorAvatar } from './tooltips.js';
 import { classNameHtml, newMarqueeVisit, scheduleCardMarquees } from './card-marquee.js';
-import { metadata, loadMetadata, getStudioMapInfo, pickStudioPrefs, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, openGuestBookingModal } from './timetable';
+import { metadata, loadMetadata, getStudioMapInfo, pickStudioPrefs, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, xStretchForStudio, openGuestBookingModal } from './timetable';
 import { findActiveUpgradeForBooking, findUpgradeForSeat } from './gym-isolation.js';
 import { haptic } from './haptics.js';
 import { asyncHandler, okResult, failResult, cancelResult } from './async-button.js';
@@ -1800,7 +1800,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
         saveLabel: COPY.spotMapEditor.saveDefaults,
         layoutObjects,
         rowGroups: rowGroupsForStudio(resolvedStudioId, gymId),
-        mobileRotation: mobileRotationForStudio(resolvedStudioId, gymId), front: frontForStudio(resolvedStudioId, gymId),
+        mobileRotation: mobileRotationForStudio(resolvedStudioId, gymId), front: frontForStudio(resolvedStudioId, gymId), xStretch: xStretchForStudio(resolvedStudioId, gymId),
         bannerHtml,
         hideClear: true,
         // Deliberately no availability filter: this edits the studio-wide shared map, so occupied

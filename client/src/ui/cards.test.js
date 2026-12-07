@@ -142,3 +142,22 @@ describe('JAB discipline glyphs and Fundamentals (WN-24)', () => {
     expect(getDiscipline('Beginners Fundamentals').label).toBe('Fundamentals');
   });
 });
+
+describe('concept aliases and glyphs', () => {
+  it('Movement & Wellness shows in sentence case with the leaf glyph, in any casing', () => {
+    for (const raw of ['MOVEMENT & WELLNESS', 'Movement & Wellness', 'Movement & wellness']) {
+      expect(getDiscipline(raw)).toEqual({ key: 'yoga', label: 'Movement & wellness', icon: 'wellness' });
+    }
+  });
+  it('At Home, Barre, Base, Endurance and Speed each get their own glyph and label', () => {
+    expect(getDiscipline('At Home')).toEqual({ key: 'other', label: 'At Home', icon: 'home' });
+    expect(getDiscipline('BARRE')).toEqual({ key: 'barre', label: 'Barre', icon: 'barre' });
+    expect(getDiscipline('Base')).toEqual({ key: 'strength', label: 'Base', icon: 'strength' });
+    expect(getDiscipline('Endurance')).toEqual({ key: 'conditioning', label: 'Endurance', icon: 'conditioning' });
+    expect(getDiscipline('Speed')).toEqual({ key: 'conditioning', label: 'Speed', icon: 'speed' });
+  });
+  it('new glyphs exist, and a class name that merely contains the words is not aliased', () => {
+    ['wellness', 'home', 'speed'].forEach((g) => expect(SVG_PATHS[g]).toBeTruthy());
+    expect(getDiscipline('BOXING Drills & Endurance').label).toBe('Boxing');
+  });
+});

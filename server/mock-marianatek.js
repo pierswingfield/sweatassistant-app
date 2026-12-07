@@ -212,6 +212,8 @@ function generateClasses(zone = DEFAULT_ZONE, gymId = null) {
       classes.push(mockClass(`${9000 + i * 10 + slotIdx}`, classType, iso, `${time}:00`, room, layoutFormat, bookingStart, i * 7 + slotIdx, zone));
     });
   }
+  // Homerun's own concepts (class types published as "Base (Upper Body)", "Speed", "Endurance"), on top of the shared grid.
+  if (gymId === 'homerun-london') classes.push(...homerunClasses(zone, now));
   if (gymId === 'aarmy') classes.push(...nohoBootcampClasses(zone, now), ...nohoCycleClasses(zone, now));
   // EC1 rooms appear for whichever gym's config rotates the EC1 Train studio (no gym id in the mock).
   if (activeRotatesRoom(NOHO_ROOMS[EC1_TRAIN_ROOM].id)) classes.push(...ec1Classes(zone, now));
@@ -244,6 +246,15 @@ function ec1Classes(zone, now) {
     ...nohoRoomClasses(zone, now, EC1_BOXING_ROOM, EC1_FUNDAMENTALS[0], [[2, '09:00']], 9652),
     ...nohoRoomClasses(zone, now, EC1_BOXING_ROOM, EC1_FUNDAMENTALS[1], [[3, '09:00']], 9654),
   ];
+}
+
+function homerunClasses(zone, now) {
+  const types = [
+    { id: '7801', name: 'Base (Upper Body)', duration: 45, duration_formatted: '45 minutes' },
+    { id: '7802', name: 'Speed', duration: 45, duration_formatted: '45 minutes' },
+    { id: '7803', name: 'Endurance', duration: 45, duration_formatted: '45 minutes' },
+  ];
+  return types.flatMap((t, i) => nohoRoomClasses(zone, now, EC1_BOXING_ROOM, t, [[1 + i, '16:00'], [2 + i, '08:00']], 9700 + i * 4));
 }
 
 function nohoRoomClasses(zone, now, room, classType, days, idBase) {

@@ -52,7 +52,8 @@ export const SVG_PATHS = {
   bug: '<path d="M5.5 5.5a2.5 2.5 0 0 1 5 0v3a2.5 2.5 0 0 1-5 0Z"/><path d="M3 6.5h2.5M10.5 6.5H13M3 10h2.5M10.5 10H13M6 3.5l1-1M10 3.5l-1-1"/>',
   // discipline glyphs
   ride: '<circle cx="4.3" cy="11" r="2.5"/><circle cx="11.7" cy="11" r="2.5"/><path d="M4.3 11 7 5.5h2.5l2.2 5.5M7 5.5 6.2 4H4.5"/>',
-  barre: '<path d="M2 8h12M3.5 6v4M12.5 6v4"/>',
+  // A ballet barre: the rail on two posts with feet. Not a bar with end plates, which would read as the strength dumbbell.
+  barre: '<path d="M2 5.5h12M4 5.5v8M12 5.5v8M2.5 13.5h3M10.5 13.5h3"/>',
   strength: '<path d="M2.5 6v4M4.2 5v6M11.8 5v6M13.5 6v4M4.2 8h7.6"/>',
   infrared: '<path d="M8 2c1.8 2.2 3 3.7 3 6a3 3 0 1 1-6 0c0-1 .4-1.8 1-2.5.2 1 .8 1.5 1.3 1.5-.5-1.7.7-4 .7-5Z"/>',
   reformer: '<path d="M2 5h12M2 11h12M5 5v6M11 5v6"/>',
@@ -61,6 +62,10 @@ export const SVG_PATHS = {
   boxing: '<path d="M5 6.5a3 3 0 0 1 3-3h1.5a3 3 0 0 1 3 3V9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z"/><path d="M5 7.5H3.8A1.3 1.3 0 0 0 2.5 8.8v.9A1.3 1.3 0 0 0 3.8 11H5"/><path d="M5.5 12.5h6.5v1.2a.8.8 0 0 1-.8.8H6.3a.8.8 0 0 1-.8-.8Z"/>',
   recovery: '<path d="M2.5 11h11a2.5 2.5 0 0 1 2.5 2.5v.5H0v-.5A2.5 2.5 0 0 1 2.5 11Z"/><path d="M2.5 14v1.5M13.5 14v1.5"/><path d="M5 3.5c0 1.2-1 1.6-1 2.5s1 1.2 1 2.5M8 2.5c0 1.2-1 1.6-1 2.5s1 1.2 1 2.5M11 3.5c0 1.2-1 1.6-1 2.5s1 1.2 1 2.5"/>',
   conditioning: '<path d="M2 8h2.5l1.8-4 2.4 8 1.8-4H14"/>',
+  // Movement & wellness: a leaf. At home: a house with its door. Speed: forward chevrons (outline, unlike the filled bolt).
+  wellness: '<path d="M3 13C3 7.2 7 3 13 3c0 5.8-4 10-10 10Z"/><path d="M3 13 9 7"/>',
+  home: '<path d="M2 7.8 8 2.5l6 5.3"/><path d="M3.8 6.8v6.7h8.4V6.8"/><path d="M6.5 13.5v-4h3v4"/>',
+  speed: '<path d="M3 4l4 4-4 4M8.5 4l4 4-4 4"/>',
   other: '<circle cx="8" cy="8" r="2.6"/>',
 };
 const FILLED_ICONS = new Set(['play', 'heart', 'bolt', 'star']);
@@ -90,7 +95,16 @@ export function getDiscipline(name = '') {
   const raw = String(name || '').trim();
   const s = raw.toLowerCase();
   const D = (key, label) => ({ key, label, icon: SVG_PATHS[key] ? key : 'other' });
+  // Display aliases for concepts a gym publishes in its own casing (Psycle's "MOVEMENT & WELLNESS"): one sentence-case
+  // label for chip, card and filter, with its own glyph. Anchored to the whole discipline so a class NAME never trips them.
+  if (/^movement\s*(&|and)\s*wellness$/.test(s)) return { key: 'yoga', label: COPY.disciplines.movementWellness, icon: 'wellness' };
+  if (/^at[\s-]home$/.test(s)) return { key: 'other', label: COPY.disciplines.atHome, icon: 'home' };
+  // Homerun's three concepts (Base arrives from its classNameRules; Speed and Endurance are published as is).
+  if (/^base$/.test(s)) return { key: 'strength', label: COPY.disciplines.base, icon: 'strength' };
+  if (/^endurance$/.test(s)) return { key: 'conditioning', label: COPY.disciplines.endurance, icon: 'conditioning' };
+  if (/^speed$/.test(s)) return { key: 'conditioning', label: COPY.disciplines.speed, icon: 'speed' };
   if (/ride|cycle|spin/.test(s)) return D('ride', COPY.disciplines.ride);
+  if (/barre/.test(s)) return D('barre', COPY.disciplines.barre);
   if (/reformer/.test(s)) return D('reformer', COPY.disciplines.reformer);
   if (/pilates/.test(s)) return { key: 'reformer', label: COPY.disciplines.pilates, icon: 'reformer' };
   if (/lagree/.test(s)) return { key: 'reformer', label: COPY.disciplines.lagree, icon: 'reformer' };

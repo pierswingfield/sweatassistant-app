@@ -1,5 +1,5 @@
 import { api } from '../api';
-import { metadata, mobileRotationForStudio, frontForStudio } from './timetable';
+import { metadata, mobileRotationForStudio, frontForStudio, xStretchForStudio } from './timetable';
 import { makeDisplayRotator, makeUniformFit, effectiveRotation, displayFrontSide, makeFrontBar, FRONT_BAR_PX } from './spot-rotation.js';
 import { COPY, formatCopyText } from '../copy.js';
 import { renderFloorPlanSkeleton } from './loading-skeleton.js';
@@ -522,7 +522,8 @@ export function renderMinimap(payload, occupancyTooltip) {
   );
   const front = payload.front ?? frontForStudio(payload.event?.studioId ?? payload.studioId, payload.event?.gymId ?? payload.gymId);
   const frontSide = displayFrontSide(front, rotation);
-  const rotate = makeDisplayRotator([...layoutSlots, ...layoutObjects], rotation);
+  const xStretch = payload.xStretch ?? xStretchForStudio(payload.event?.studioId ?? payload.studioId, payload.event?.gymId ?? payload.gymId);
+  const rotate = makeDisplayRotator([...layoutSlots, ...layoutObjects], rotation, { xStretch });
   layoutSlots = layoutSlots.map(rotate);
   layoutObjects = layoutObjects.map(rotate);
 

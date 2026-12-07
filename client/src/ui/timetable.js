@@ -247,6 +247,14 @@ export function mobileRotationForStudio(studioId, gymId) {
   return [0, 90, 180, 270].includes(rotation) ? rotation : 0;
 }
 
+/** Display-x multiplier for a rotated studio map (gym config spotMap.mobileRotationStudios.xStretch), 1 when unset. */
+export function xStretchForStudio(studioId, gymId) {
+  const studio = gymScopedGet(studioObjMap, studioId, gymId)
+    || metadata.studios.find(s => sameId(s.id, studioId) && (!gymId || s.gymId === gymId));
+  const k = Number(studio?.xStretch);
+  return Number.isFinite(k) && k > 1 && k <= 1.5 ? k : 1;
+}
+
 /** Which side of the room is the front in the ORIGINAL orientation (gym config), or null. */
 export function frontForStudio(studioId, gymId) {
   const studio = gymScopedGet(studioObjMap, studioId, gymId)
@@ -3994,7 +4002,7 @@ export async function openGuestBookingModal(c) {
         hideSummary: true,
         hideActions: true,
         hideEditHint: true,
-        mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId),
+        mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId), xStretch: xStretchForStudio(c.studioId, c.gymId),
         onSelectionChange: (selected) => {
           selectedSlotId = selected.length ? String(selected[0]) : null;
           submit.disabled = !selectedSlotId;
@@ -4051,7 +4059,7 @@ export async function openBookingModal(c, mode, opts = {}) {
       if (hasMap && !hasPrefs && !setupDeferred(c.gymId, c.studioId)) {
         const next = (extra) => (pageEl, saved) => openBookingModal(c, mode, { ...opts, overlapChecked: true, setupDone: true, replaceEl: pageEl, savedPrefs: saved || null, ...extra });
         openSpotSetup({
-          event: c, className: c.discipline || c.name, rowGroups: rowGroupsForStudio(c.studioId, c.gymId), mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId),
+          event: c, className: c.discipline || c.name, rowGroups: rowGroupsForStudio(c.studioId, c.gymId), mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId), xStretch: xStretchForStudio(c.studioId, c.gymId),
           // Keep this class flow's selections private until its final action.
           // Auto-Book commits them atomically with the queue; Quick-Book saves
           // only after the immediate booking succeeds.
@@ -4284,7 +4292,7 @@ export async function openBookingModal(c, mode, opts = {}) {
     // booking candidates and provider layout coordinates remain unrotated.
     const mobileRotation = isMobile() ? mobileRotationForStudio(c.studioId, c.gymId) : 0;
     const frontSide = displayFrontSide(frontForStudio(c.studioId, c.gymId), mobileRotation);
-    const rotateForDisplay = makeDisplayRotator(layoutSlots, mobileRotation);
+    const rotateForDisplay = makeDisplayRotator(layoutSlots, mobileRotation, { xStretch: xStretchForStudio(c.studioId, c.gymId) });
     const displaySlots = layoutSlots.map(rotateForDisplay);
     const displayObjects = layoutObjects.map(rotateForDisplay);
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -4472,7 +4480,7 @@ export async function openBookingModal(c, mode, opts = {}) {
       };
       openSpotSetup({
         event: c, className: c.discipline || c.name, rowGroups: rowGroupsForStudio(c.studioId, c.gymId),
-        mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId),
+        mobileRotation: mobileRotationForStudio(c.studioId, c.gymId), front: frontForStudio(c.studioId, c.gymId), xStretch: xStretchForStudio(c.studioId, c.gymId),
         initialStep: 'editor', deferPersist: true, skipSavedConfirm: true, replaceEl: modal,
         initialPrefs: { preferredSlots: [...state.selectedSlots], preferredRows: [...state.selectedRows] },
         stepBookLabel: bookStepLabel(isAutoBookMode ? 'autobook' : 'other'),

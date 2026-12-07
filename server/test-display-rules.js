@@ -23,4 +23,15 @@ const ev = makeEvent({ id: 1, gymId: 'homerun-london', name: 'Base (Upper Body)'
 assert.strictEqual(ev.name, 'Upper Body'); assert.strictEqual(ev.discipline, 'Base');
 const ev2 = makeEvent({ id: 2, gymId: 'jab-boxing', name: 'x', discipline: 'y', instructors: [{ id: 1, name: 'Luis Javier Pareja Muñoz' }] });
 assert.strictEqual(ev2.instructors[0].name, 'Luis Javier');
+
+// Psycle publishes "MOVEMENT & WELLNESS"; one sentence-case discipline everywhere. Other groups are untouched.
+assert.strictEqual(applyClassNameRules('psycle-london', 'Mobility Flow 40', 'MOVEMENT & WELLNESS').discipline, 'Movement & wellness');
+assert.strictEqual(applyClassNameRules('psycle-london', 'Ride 45', 'Ride').discipline, 'Ride');
+assert.strictEqual(applyClassNameRules('homerun-london', 'x', 'MOVEMENT & WELLNESS').discipline, 'MOVEMENT & WELLNESS');
+const { studioXStretch } = require('./providers/spot-map');
+const { getGymConfig } = require('./gyms.config');
+const jab = getGymConfig('jab-boxing');
+assert.ok(studioXStretch(jab, { id: '6482' }) > 1 && studioXStretch(jab, { id: '6482' }) <= 1.5);
+assert.strictEqual(studioXStretch(jab, { id: '6481' }), 1);
+assert.strictEqual(studioXStretch(getGymConfig('aarmy'), { id: '6184' }), 1);
 console.log('display-rules: ok');

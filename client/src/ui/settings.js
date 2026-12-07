@@ -9,7 +9,7 @@ import { renderStudioFloorPlan } from './spotmap';
 import { currentRoute, navigate, pathFor } from '../router.js';
 import { openSpotSetup } from './spot-setup.js';
 import { nav } from '../nav-controller.js';
-import { cacheGet, resetTimetableForGymChange, rowGroupsForStudio, mobileRotationForStudio, frontForStudio } from './timetable';
+import { cacheGet, resetTimetableForGymChange, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, xStretchForStudio } from './timetable';
 import { clearApiCache, invalidateApiCache, accountScopedKey } from '../cache.js';
 import { renderGymSettingsSection as renderGymSettingsSectionView } from './gym-settings-section.js';
 import { renderCalendarSection } from './calendar-section.js';
@@ -900,7 +900,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
             initialPrefs: studioPrefs,
             rowGroups: studio.rowGroups === true,
             // The listed studio already carries its own policy; the timetable's metadata may not be loaded yet (cold Settings).
-            mobileRotation: studio.mobileRotation ?? mobileRotationForStudio(studio.id, studio.gymId), front: studio.front ?? frontForStudio(studio.id, studio.gymId),
+            mobileRotation: studio.mobileRotation ?? mobileRotationForStudio(studio.id, studio.gymId), front: studio.front ?? frontForStudio(studio.id, studio.gymId), xStretch: studio.xStretch ?? xStretchForStudio(studio.id, studio.gymId),
             onSaved: () => {},
             onContinue: (pageEl) => {
               if (closeNavPage(pageEl)) openManageSpotMapsModal(options);
@@ -911,7 +911,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
         close();
         openStudioFloorPlanEditor(studio.id, studio.name, () => {
           openManageSpotMapsModal(options);
-        }, { ...options, gymId: studio.gymId, rowGroups: studio.rowGroups === true, mobileRotation: studio.mobileRotation, front: studio.front, onDismiss: () => openManageSpotMapsModal(options) });
+        }, { ...options, gymId: studio.gymId, rowGroups: studio.rowGroups === true, mobileRotation: studio.mobileRotation, front: studio.front, xStretch: studio.xStretch, onDismiss: () => openManageSpotMapsModal(options) });
       });
       btns.appendChild(editBtn);
 
@@ -1082,7 +1082,7 @@ export async function openStudioFloorPlanEditor(studioId, studioName, onSaved, o
     renderStudioFloorPlan(body, layoutSlots, existing.preferredSlots || [], existing.preferredRows || [], onSave, {
       layoutObjects,
       rowGroups: options.rowGroups ?? rowGroupsForStudio(studioId, options.gymId),
-      mobileRotation: options.mobileRotation ?? mobileRotationForStudio(studioId, options.gymId), front: options.front ?? frontForStudio(studioId, options.gymId),
+      mobileRotation: options.mobileRotation ?? mobileRotationForStudio(studioId, options.gymId), front: options.front ?? frontForStudio(studioId, options.gymId), xStretch: options.xStretch ?? xStretchForStudio(studioId, options.gymId),
       bannerHtml: `<div class="set-floor-banner">${formatCopyText(COPY.spotMaps.sharedSpotMapHtml, { studioName: escapeHtml(studioName) })}</div>`
     });
   } catch (err) {

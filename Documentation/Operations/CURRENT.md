@@ -1,5 +1,9 @@
 # Current Dibs operations
 
+## Experiment What's New release eb4d47b — 7 December 2026
+
+Branch `feat/whats-new-mobile-polish` at `eb4d47b` (working tree, not pushed) is deployed to `sweatassistant-experiment` only; dev and prod untouched. Adds the What's New feature (Home card, `/api/whats-new`, admin form, `scripts/whats-new.js`) and the mobile install gate. Schema change is additive: `announcements` and `announcement_dismissals` tables. Pre-deploy backup: `~/services/sweatassistant-experiment/data/pre-whatsnew-20261207.db` (integrity ok). `npm test` passed on Node 22.23.4. Container Up, restart 0, Node v22.23.4; internal health HTTP 200, public health 200; `/api/whats-new` returns 401 unauthenticated (route present); served bundle `index-_NQnS455.js`. Rollback: restore the backup and redeploy `master`. No post is published on experiment yet.
+
 ## PROD release bfcc975 — 29 November 2026
 
 Master `bfcc975` (PR #29: My Bookings View/History match Share; View swaps in place for the Combined/Separate control) is deployed to `sweatassistant` (prod) only; no schema change. Pre-deploy backup: `~/services/sweatassistant/data/pre-bfcc975.db` (integrity ok). Internal and public health HTTP 200; served bundle `index-BBQqYrh5.js` (was `index-CCPWlLuM.js`). Rollback: redeploy `ad737d1`.

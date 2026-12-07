@@ -14,9 +14,11 @@
     "start": "npm run start --prefix server",
     "test:client": "npm run test --prefix client",
     "test:server": "node server/run-tests.js",
+    "test:smoke": "playwright test --config tests/smoke/playwright.config.cjs",
     "test": "npm run test:server && npm run test:client"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "concurrently": "^8.2.2"
   }
 }

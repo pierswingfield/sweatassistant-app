@@ -486,24 +486,12 @@ export function updateLocationDots(root) {
     dot.classList.toggle('is-wrapped', loc.offsetTop > cls.offsetTop + 2);
   });
 }
-// WN-16: on mobile the discipline tag sits beside the time (`.is-row1`). When its label does
-// not fit there (long date, long label, rail open) it shows its icon only, never a clipped
-// label; the label stays in the text for screen readers. Same ResizeObserver as the dots.
-// One write pass, one read pass, one write pass, so a long list lays out once.
-export function fitRowTags(root) {
-  const tags = Array.from(root.querySelectorAll('.ab-disc-tag.is-row1'));
-  if (!tags.length) return;
-  tags.forEach(t => t.classList.remove('is-icon-only'));
-  const over = tags.map(t => t.clientWidth > 0 && t.scrollWidth > t.clientWidth + 1);
-  tags.forEach((t, i) => { if (over[i]) t.classList.add('is-icon-only'); });
-}
 export function observeLocationWrap(container) {
   const prev = locationWrapObservers.get(container);
   if (prev) prev.disconnect();
   updateLocationDots(container);
-  fitRowTags(container);
   if (typeof ResizeObserver === 'undefined') return;
-  const ro = new ResizeObserver(() => { updateLocationDots(container); fitRowTags(container); });
+  const ro = new ResizeObserver(() => updateLocationDots(container));
   locationWrapObservers.set(container, ro);
   container.querySelectorAll('.ab-card-line2').forEach(l => ro.observe(l));
 }
@@ -512,22 +500,31 @@ export function observeLocationWrap(container) {
 // Action rail toggle (shared by My Bookings, Waitlists, Auto-Book, Auto-Upgrade).
 // The rail is collapsed by default; a "more" button at the end of the footer
 // slides it in. Remember the open card across a background re-render; opening a
-// modal or signing out clears it (closeAllRails).
+// modal, leaving the page or signing out clears it (closeAllRails).
 //
-// A card opened by a swipe (card-swipe.js, My Bookings) is the same open state
-// drawn differently: `is-rail-swiped` keeps the card's content translated left
-// over the rail (`is-swipe-active`, --swipe-x) instead of narrowing it. Every
-// close path (the more glyph, closeAllRails, a tap elsewhere, a swipe right)
-// goes through the card's _closeRail, which slides a swiped card back first.
+// In a swipe list (card-swipe.js marks it `ab-swipe-list`: My Bookings) on a
+// phone, open is drawn as a reveal instead: the WHOLE card is translated left
+// by one transform (--swipe-x on the card), partly off-screen, and the rail
+// sits beside its right edge (`is-swipe-active` + `is-rail-swiped`). The swipe
+// and the more glyph open that same state. Every close path (the more glyph,
+// closeAllRails, a tap outside, a swipe right) goes through the card's
+// _closeRail, which slides a swiped card back first.
 let railSeq = 0;
 let openRailKey = null;
 let openRailSwiped = false;
 if (typeof window !== 'undefined') window.addEventListener('app-logout-triggered', () => { openRailKey = null; openRailSwiped = false; });
 
-const railWidthOf = (card) => parseFloat(getComputedStyle(card).getPropertyValue('--ab-rail-w')) || 58;
+const cssPx = (card, name, fallback) => { const v = parseFloat(getComputedStyle(card).getPropertyValue(name)); return Number.isFinite(v) ? v : fallback; };
+/** How far a swiped-open card travels left: the action rail plus the gap between card and rail. */
+export function swipeOpenDistance(card) { return cssPx(card, '--ab-rail-w', 58) + cssPx(card, '--ab-swipe-gap', 6); }
+/** Whether the more glyph should open `card` with the swipe reveal (a swipe list, phone layout). */
+export function usesSwipeReveal(card) {
+  if (!card?.parentElement?.classList.contains('ab-swipe-list')) return false;
+  try { return !window.matchMedia || window.matchMedia('(max-width: 767px)').matches; } catch { return true; }
+}
 const reducedMotionNow = () => { try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; } catch { return false; } };
 
-/** Leave swipe drawing (content translated over an absolutely placed rail) without the in-flow rail animating its width. */
+/** Leave swipe drawing (card translated, rail placed beside it) without the in-flow rail animating its width. */
 export function endSwipeMode(card) {
   card.classList.add('is-rail-restoring');
   card.classList.remove('is-swipe-active', 'is-swipe-settling', 'is-rail-swiped');
@@ -536,7 +533,7 @@ export function endSwipeMode(card) {
   requestAnimationFrame(() => card.classList.remove('is-rail-restoring'));
 }
 
-/** Animate a card in swipe drawing to `x` px (0 = closed, -railW = open); `done` runs once settled. */
+/** Animate a card in swipe drawing to `x` px (0 = closed, -swipeOpenDistance = open); `done` runs once settled. */
 export function settleSwipe(card, x, done) {
   clearTimeout(card._swipeSettleTimer);
   const finish = () => { clearTimeout(card._swipeSettleTimer); card.classList.remove('is-swipe-settling'); done?.(); };
@@ -590,11 +587,13 @@ export function wireRailToggle(container) {
     };
     btn.addEventListener('click', () => {
       const open = !card.classList.contains('is-rail-open');
-      if (open) closeOtherRails(card);
-      apply(open);
+      if (!open) { apply(false); return; }
+      closeOtherRails(card);
+      if (usesSwipeReveal(card)) { card._openRailSwiped(); settleSwipe(card, -swipeOpenDistance(card)); }
+      else apply(true);
     });
     card._closeRail = () => apply(false);
-    /** Swipe open (card-swipe.js): the content is already at -railW; this makes it the open state. */
+    /** The swipe-reveal open state (card-swipe.js and the more glyph); the caller moves the card to -swipeOpenDistance. */
     card._openRailSwiped = () => { closeOtherRails(card); apply(true, true); };
     footer.appendChild(btn);
     const restoreOpen = openRailKey === railKey;
@@ -602,7 +601,7 @@ export function wireRailToggle(container) {
     // A re-rendered card that was open must come back already open, not
     // animate 0 -> open again (the choppy replay on every gym's arrival).
     if (restoreOpen) card.classList.add('is-rail-restoring');
-    if (restoreSwiped) card.style.setProperty('--swipe-x', `${-railWidthOf(card)}px`);
+    if (restoreSwiped) card.style.setProperty('--swipe-x', `${-swipeOpenDistance(card)}px`);
     apply(restoreOpen, restoreSwiped);
     if (restoreOpen) {
       void rail.offsetWidth; // commit the open state with transitions off

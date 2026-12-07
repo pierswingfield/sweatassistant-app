@@ -2,26 +2,37 @@
 // same Edit / Guest / Cancel buttons the "more" glyph opens), and a one-time
 // peek that teaches it.
 //
-// Drawing: while a card is in swipe mode (`is-swipe-active`) its rail sits
-// absolutely at the right edge and the card's content (gym rail + main) is
-// translated by --swipe-x over it (styles.css "card swipe"). The open state
-// itself, one-open-at-a-time and every close path live in cards.js
-// wireRailToggle (`_openRailSwiped`, `_closeRail`); this module only drives
-// the finger and the peek. The "more" glyph stays the keyboard/accessible path.
+// Drawing: in swipe mode (`is-swipe-active`) the WHOLE card is translated by
+// --swipe-x, one transform on one element, and its rail sits beside its right
+// edge (styles.css "card swipe"). Moving the card as one unit is the fix for
+// the gym rail drifting from the rest of the card: the previous build moved
+// the gym rail and the main column as two siblings, each with its own
+// transform and transition, and a close that started a transition on
+// pointerdown and was then cut short by the drag let the two land apart.
+// The open state, one-open-at-a-time and every close path live in cards.js
+// wireRailToggle (`_openRailSwiped`, `_closeRail`); the more glyph opens the
+// same state (and is the keyboard / accessible path). This module drives the
+// finger, the tap-outside close and the peek.
 //
 // Gesture rules (pure helpers below, pinned by card-swipe.test.js):
 //  - touches starting within EDGE_PX of the left edge are left to the iOS /
 //    app edge back-swipe;
 //  - the axis locks after AXIS_LOCK_PX: vertical lets the page scroll and the
 //    card ignores the rest of the touch; horizontal takes the touch over;
-//  - past the open or closed end the content rubber-bands;
-//  - release snaps by velocity first (a flick), else by position (half way);
-//  - swipe right, a tap on the card's content or a tap anywhere else closes.
-import { endSwipeMode, settleSwipe } from './cards';
+//  - past the open or closed end the card rubber-bands;
+//  - release: opening needs OPEN_COMMIT of the travel (or a flick after at
+//    least FLICK_MIN_PX); an open card stays open past half way;
+//  - an open card stays open through a tap on it and through scrolling; it
+//    closes on a tap outside it, a swipe on another card, a swipe right on it
+//    (which drags it closed with the finger), or leaving the page.
+import { endSwipeMode, settleSwipe, swipeOpenDistance } from './cards';
 import { EDGE_PX, isEdgeSwipeActive } from './edge-swipe-back.js';
 
 export const SWIPE = {
   AXIS_LOCK_PX: 8,
+  OPEN_COMMIT: 0.6, // share of the open distance a slow drag must pass to open
+  FLICK_MIN_PX: 20, // a flick only counts after this much travel
+  TAP_SLOP_PX: 10, // a pointer that moves less than this is a tap
   FLICK_PX_PER_MS: 0.35,
   RUBBER: 0.55,
   VELOCITY_WINDOW_MS: 100,
@@ -50,11 +61,11 @@ export function rubberBand(overshoot, dimension, c = SWIPE.RUBBER) {
   return (1 - 1 / ((overshoot * c) / dimension + 1)) * dimension;
 }
 
-/** Content offset for a drag: start offset + finger travel, clamped to [-railW, 0] with rubber-banding past either end. */
-export function dragOffset(startOffset, dx, railW) {
+/** Card offset for a drag: start offset + finger travel, clamped to [-openW, 0] with rubber-banding past either end. */
+export function dragOffset(startOffset, dx, openW) {
   const raw = startOffset + dx;
-  if (raw > 0) return rubberBand(raw, railW);
-  if (raw < -railW) return -railW - rubberBand(-railW - raw, railW);
+  if (raw > 0) return rubberBand(raw, openW);
+  if (raw < -openW) return -openW - rubberBand(-openW - raw, openW);
   return raw;
 }
 
@@ -71,11 +82,23 @@ export function velocityOf(samples, windowMs = SWIPE.VELOCITY_WINDOW_MS) {
   return dt > 0 ? (last.x - first.x) / dt : 0;
 }
 
-/** Release decision: a flick wins (left opens, right closes); otherwise open if past half the rail. */
-export function shouldSnapOpen(offset, velocity, railW, flick = SWIPE.FLICK_PX_PER_MS) {
-  if (velocity <= -flick) return true;
-  if (velocity >= flick) return false;
-  return offset < -railW / 2;
+/**
+ * Release decision for a card at `offset` (0 closed, -openW open) that started `wasOpen`.
+ * A flick (after FLICK_MIN_PX of travel) wins: left opens, right closes. Otherwise a closed card
+ * opens only past OPEN_COMMIT of the way, and an open card stays open until dragged past half way.
+ */
+export function shouldSnapOpen(offset, velocity, openW, wasOpen = false, flick = SWIPE.FLICK_PX_PER_MS) {
+  const travel = wasOpen ? offset + openW : -offset;
+  if (Math.abs(travel) >= SWIPE.FLICK_MIN_PX) {
+    if (velocity <= -flick) return true;
+    if (velocity >= flick) return false;
+  }
+  return wasOpen ? offset < -openW / 2 : offset < -openW * SWIPE.OPEN_COMMIT;
+}
+
+/** Whether a pointer that went down at `down` and up at `up` ({ x, y }) was a tap, not a scroll or drag. */
+export function isTap(down, up, slop = SWIPE.TAP_SLOP_PX) {
+  return !!down && !!up && Math.abs(up.x - down.x) < slop && Math.abs(up.y - down.y) < slop;
 }
 
 /** The peek runs at most once per session, never after the member has swiped a card, never under reduced motion. */
@@ -99,35 +122,38 @@ export function markSwipeUsed() { writeFlag(local(), SWIPE_USED_KEY); cancelPeek
 
 // ── DOM wiring ─────────────────────────────────────────────────────────────
 
-const railWidthOf = (card) => parseFloat(getComputedStyle(card).getPropertyValue('--ab-rail-w')) || 58;
 const swipeable = (card) => !!(card && card._openRailSwiped && card.querySelector(':scope > .ab-card-rail .ab-rail-btn'));
-const contentOf = (card) => card.querySelectorAll(':scope > .ab-card-gym-rail, :scope > .ab-card-main');
 
 let docWired = false;
 function wireDocumentOnce() {
   if (docWired || typeof document === 'undefined') return;
   docWired = true;
-  // A tap anywhere outside a swiped-open card's rail closes it. A tap on that
-  // card's own content only closes it (the click does not also open things).
+  // A TAP outside the swiped-open card closes it. A tap on the card itself (or its
+  // actions) does not, and a scroll or drag anywhere is not a tap (it moves, or
+  // the browser cancels the pointer), so scrolling the list leaves it open.
+  let down = null;
   document.addEventListener('pointerdown', (e) => {
-    const open = document.querySelector('.ab-card.is-rail-swiped.is-rail-open');
-    if (!open || open.querySelector(':scope > .ab-card-rail')?.contains(e.target)) return;
-    if (open.contains(e.target)) {
-      const swallow = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
-      document.addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => document.removeEventListener('click', swallow, true), 600);
-    }
-    open._closeRail?.();
+    down = e.isPrimary === false ? null : { x: e.clientX, y: e.clientY };
+  }, true);
+  document.addEventListener('pointercancel', () => { down = null; }, true);
+  document.addEventListener('pointerup', (e) => {
+    const d = down; down = null;
+    if (!isTap(d, { x: e.clientX, y: e.clientY })) return;
+    document.querySelectorAll('.ab-card.is-rail-swiped.is-rail-open').forEach((open) => {
+      if (!open.contains(e.target)) open._closeRail?.();
+    });
   }, true);
 }
 
 const wiredContainers = new WeakSet();
 /** Touch swipe on every wired card in `container` (call after wireRailToggle). Idempotent per container. */
 export function wireCardSwipe(container) {
-  if (!container || wiredContainers.has(container) || typeof document === 'undefined') return;
+  if (!container || typeof document === 'undefined') return;
+  container.classList.add('ab-swipe-list'); // the more glyph opens these cards with the same reveal (cards.js)
+  if (wiredContainers.has(container)) return;
   wiredContainers.add(container);
   wireDocumentOnce();
-  let s = null; // { card, sx, sy, start, railW, axis, mode, offset, samples, raf }
+  let s = null; // { card, sx, sy, start, openW, axis, mode, offset, wasOpen, samples, raf }
 
   const paint = () => {
     if (!s) return;
@@ -143,13 +169,15 @@ export function wireCardSwipe(container) {
     if (!card || card.parentElement !== container || !swipeable(card)) return;
     const open = card.classList.contains('is-rail-open');
     const swiped = open && card.classList.contains('is-rail-swiped');
-    if (swiped && card.querySelector(':scope > .ab-card-rail')?.contains(e.target)) return; // a tap on an action
-    const railW = railWidthOf(card);
+    const openW = swipeOpenDistance(card);
+    // Where the card is right now (it may still be settling), so the finger picks it up in place.
+    const now = parseFloat(card.style.getPropertyValue('--swipe-x'));
+    const at = swiped ? (Number.isFinite(now) ? now : -openW) : 0;
     s = {
-      card, sx: t.clientX, sy: t.clientY, railW, axis: 'pending', raf: 0,
-      // A rail opened by the more glyph (content narrowed, not translated) only closes on a swipe right.
+      card, sx: t.clientX, sy: t.clientY, openW, axis: 'pending', raf: 0, wasOpen: swiped,
+      // A rail opened by the more glyph on a wide layout (content narrowed, not translated) only closes on a swipe right.
       mode: open && !swiped ? 'close-only' : 'drag',
-      start: swiped ? -railW : 0, offset: swiped ? -railW : 0,
+      start: at, offset: at,
       samples: [{ t: e.timeStamp || performance.now(), x: t.clientX }],
     };
   }, { passive: true });
@@ -165,16 +193,25 @@ export function wireCardSwipe(container) {
       cancelPeek();
       if (s.mode === 'drag') {
         document.querySelectorAll('.ab-card.is-rail-open').forEach((o) => { if (o !== s.card) o._closeRail?.(); });
-        clearTimeout(s.card._swipeSettleTimer);
-        s.card.classList.remove('is-swipe-settling');
-        s.card.classList.add('is-swipe-active', 'is-swipe-dragging');
+        const { card } = s;
+        clearTimeout(card._swipeSettleTimer);
+        if (card.classList.contains('is-swipe-settling')) {
+          // Catch the card where the settle has it, then follow the finger from there.
+          const tf = getComputedStyle(card).transform;
+          const m = typeof DOMMatrixReadOnly === 'function' && tf && tf !== 'none' ? new DOMMatrixReadOnly(tf) : null;
+          s.offset = m ? m.m41 : s.offset;
+          s.start = s.offset - dx; // the next frame starts exactly where the card is
+          card.style.setProperty('--swipe-x', `${s.offset}px`);
+        }
+        card.classList.remove('is-swipe-settling');
+        card.classList.add('is-swipe-active', 'is-swipe-dragging');
       }
     }
     if (e.cancelable) e.preventDefault(); // horizontal: keep the page (and pull-to-refresh) still
     s.samples.push({ t: e.timeStamp || performance.now(), x: t.clientX });
     if (s.samples.length > 12) s.samples.shift();
     if (s.mode !== 'drag') return;
-    s.offset = dragOffset(s.start, dx, s.railW);
+    s.offset = dragOffset(s.start, dx, s.openW);
     if (!s.raf) s.raf = requestAnimationFrame(paint);
   }, { passive: false });
 
@@ -187,15 +224,15 @@ export function wireCardSwipe(container) {
     card.classList.remove('is-swipe-dragging');
     const v = velocityOf(x.samples);
     if (x.mode === 'close-only') {
-      if (!cancelled && (v >= SWIPE.FLICK_PX_PER_MS || x.samples[x.samples.length - 1].x - x.sx > x.railW / 2)) card._closeRail?.();
+      if (!cancelled && (v >= SWIPE.FLICK_PX_PER_MS || x.samples[x.samples.length - 1].x - x.sx > x.openW / 2)) card._closeRail?.();
       return;
     }
     card.style.setProperty('--swipe-x', `${x.offset}px`);
-    const open = !cancelled && shouldSnapOpen(x.offset, v, x.railW);
+    const open = cancelled ? x.wasOpen : shouldSnapOpen(x.offset, v, x.openW, x.wasOpen);
     if (open) {
       markSwipeUsed();
       if (!card.classList.contains('is-rail-open')) card._openRailSwiped();
-      settleSwipe(card, -x.railW);
+      settleSwipe(card, -x.openW);
     } else if (card.classList.contains('is-rail-open')) {
       card._closeRail(); // slides back and leaves swipe mode
     } else {
@@ -220,7 +257,7 @@ export function cancelPeek() {
 
 /**
  * PEEK.DELAY_MS after the first card is fully on screen (and the page is
- * visible), slide its content PEEK.DISTANCE_PX left to show the rail's edge,
+ * visible), slide the whole card PEEK.DISTANCE_PX left to show the rail's edge,
  * then spring back. Once per session; never again once the member has swiped.
  */
 export function peekFirstCardOnce(container) {
@@ -256,7 +293,7 @@ export function peekFirstCardOnce(container) {
       { transform: 'translate3d(3px,0,0)', offset: 0.78, easing: 'ease-out' },
       { transform: 'translate3d(0,0,0)' },
     ];
-    peek.anims = Array.from(contentOf(card), (el) => el.animate(frames, { duration: PEEK.DURATION_MS }));
+    peek.anims = [card.animate(frames, { duration: PEEK.DURATION_MS })];
     const p = peek;
     Promise.all(p.anims.map((a) => a.finished)).then(() => {
       if (peek !== p) return;

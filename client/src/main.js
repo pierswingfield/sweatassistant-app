@@ -19,7 +19,7 @@ import { shouldShowOnboarding, resumeOnboarding, getPostLoginDestination, isOnbo
 import { noSept } from './lib';
 import { indexFavourites } from './favourites.js';
 import { canBookAtAll, getIneligibleReason, unmeteredBadgeLabel } from './ui/credit-allowance.js';
-import { escapeHtml, gymBrand } from './ui/cards';
+import { escapeHtml, gymBrand, closeAllRails } from './ui/cards';
 import { installBookingState } from './ui/booking-state.js';
 import { applyGymLoadState, onGymLoadChange } from './ui/gym-load-state.js';
 import { gymProblem, anyGymProblem, onGymProblemChange, syncLinkProblems } from './ui/gym-problem-state.js';
@@ -491,6 +491,7 @@ function switchTab(tabId, opts = {}) {
   closeAccountMenu({ focusAnchor: false }); // a route change (Back, a link) never leaves the menu floating
   // Search (text + picked suggestion filter) now survives leaving the tab; a re-tap of Timetable resets it.
   const prevTabId = currentTabId;
+  if (prevTabId !== tabId) closeAllRails(); // leaving a page closes any card left swiped open there
   // Remember where the Timetable was scrolled so coming back restores it (re-tapping resets instead).
   if (prevTabId === 'class-timetable' && tabId !== 'class-timetable') {
     savedTimetableScroll = { body: document.querySelector('main.app-body')?.scrollTop || 0, grid: document.querySelector('#app-timetable-grid')?.scrollTop || 0 };

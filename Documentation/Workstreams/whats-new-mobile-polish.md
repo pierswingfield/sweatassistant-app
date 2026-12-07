@@ -130,6 +130,12 @@ IDs are stable; in chat and reports add a few words of gloss.
   mobile (icon only when its label does not fit), the figure is 52px, and the name gets 222px at 390px
   (a 28-character name, 219px, fits). Marquee: `ui/card-marquee.js` (WAAPI transform, paused
   off-screen or hidden; verified 0 layout shift in Chrome).
+  **Revised 2026-12-07 (owner, iPhone).** Beside the time the chip collapsed to its icon for long
+  labels ("Movement & wellness"), time zones or an open rail, with the icon off-centre. Now the chip
+  sits before the class name on line 2 (`.has-title-chip`, My Bookings, Waitlist and the Home "Booked
+  classes" cards); the title group wraps, so a name that does not fit beside the chip drops to its
+  own line, the chip label is never clipped (on a line narrower than the chip, the label wraps inside
+  it), and only a name longer than a whole line ellipsises and marquees. The time row is date + time.
 - **WN-17 (card and edit control redesign).** The action rail (`.ab-card-rail`: Edit spots, Guest,
   Cancel) is collapsed behind `.ab-rail-toggle` (`styles.css` ~6624). Owner idea: show a short peek
   of the rail at the card's right edge and make Edit less prominent. Needs a design pass and a
@@ -147,6 +153,16 @@ IDs are stable; in chat and reports add a few words of gloss.
   Peek: 600ms after the first card is fully on screen, its content slides 24px left and springs
   back (700ms), once per session (`appCardSwipePeeked`, sessionStorage), never again after the
   member swipes (`appCardSwipeUsed`), never under reduced motion. Pinned by `card-swipe.test.js`.
+  **Revised again 2026-12-07 (owner, iPhone).** The whole card now slides as one unit (one
+  transform on `.ab-card`), partly off-screen, with the rail beside its right edge. Root cause of the
+  gym logo drifting and overshooting on a close: the gym rail and the main column were two siblings,
+  each with its own transform and transition, and a pointerdown on the open card closed it (starting
+  a settle) before the drag, which then restarted from 0 and rubber-banded past closed. Rules now:
+  opening needs 60% of the travel (or a flick after 20px); an open card stays open through a tap on
+  it and through scrolling, and closes on a tap outside, a swipe on another card, a swipe right
+  (dragged with the finger from where it is) or leaving the page (`switchTab` calls
+  `closeAllRails`). The more glyph opens the same reveal on phones (`ab-swipe-list`); desktop keeps
+  the narrowing rail. The peek moves the whole card.
 - **WN-18 (free-cancellation message). OWNER-RESOLVED: say nothing when free.** When a cancel is
   free, show NO notification or line about it being free (no toast, no modal line, no "No charge").
   Warnings stay for a penalty and for unknown (`loadCancelInfo` in `ui/bookings.js`, the grouped

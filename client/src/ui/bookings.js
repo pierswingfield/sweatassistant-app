@@ -625,7 +625,7 @@ function buildBookingCard(group, upgrades) {
     `<button class="ab-rail-btn bk-edit-btn" aria-label="${COPY.bookings.editSpots}">${icon('edit', 17)}<span>${COPY.accessibility.editCard}</span></button>`;
 
   const card = document.createElement('div');
-  card.className = 'app-autobook-card ab-card has-row1-tag';
+  card.className = 'app-autobook-card ab-card has-title-chip';
   card.setAttribute('data-event-id', group.eventId);
   card.setAttribute('data-gym', event.gymId || getDefaultGymId());
   const bookingDay = DateTime.fromISO(String(startAt), { setZone: true }).setZone(zoneFor(event, group.gymId || group.gym_id)).toFormat('yyyy-MM-dd');
@@ -646,12 +646,11 @@ function buildBookingCard(group, upgrades) {
           <div class="ab-card-line1">
             <span class="ab-card-date">${dateStr.toUpperCase()}</span>
             <span class="ab-card-time">${timeOnly}</span>
-            ${cancelledByStudio ? '' : disciplineTag(groupName, 'is-row1')}
           </div>
           <div class="ab-card-line2">
             ${cancelledByStudio
               ? `<span class="ab-card-titlegroup"><span class="ab-card-class">${escapeHtml(COPY.bookings.cancelledClass)}</span></span>`
-              : `<span class="ab-card-titlegroup">${disciplineTag(groupName, 'is-row2')}
+              : `<span class="ab-card-titlegroup">${disciplineTag(groupName)}
             <span class="ab-card-class">${classNameHtml(className)}</span></span>
             ${instructorInlineHtml(instructorName)}
             ${locationLine ? `<span class="ab-meta-dot">·</span><span class="ab-card-location">${escapeHtml(locationLine)}</span>` : ''}`}
@@ -1449,7 +1448,7 @@ function buildWaitlistCard(w) {
   const locationLine = [event.studioName || event.studio?.name, trimLocation(event.locationName || event.studio?.location?.name, getGymShortName(event.gymId))].filter(Boolean).join(', ');
 
   const card = document.createElement('div');
-  card.className = 'app-autobook-card ab-card has-row1-tag is-waitlist';
+  card.className = 'app-autobook-card ab-card has-title-chip is-waitlist';
   card.setAttribute('data-event-id', event.id);
   card.setAttribute('data-gym', event.gymId || getDefaultGymId());
   card.innerHTML = `
@@ -1467,10 +1466,9 @@ function buildWaitlistCard(w) {
           <div class="ab-card-line1">
             <span class="ab-card-date">${dateStr.toUpperCase()}</span>
             <span class="ab-card-time">${timeOnly}</span>
-            ${disciplineTag(groupName, 'is-row1')}
           </div>
           <div class="ab-card-line2">
-            <span class="ab-card-titlegroup">${disciplineTag(groupName, 'is-row2')}
+            <span class="ab-card-titlegroup">${disciplineTag(groupName)}
             <span class="ab-card-class">${classNameHtml(className)}</span></span>
             ${instructorInlineHtml(instructorName)}
             ${locationLine ? `<span class="ab-meta-dot">·</span><span class="ab-card-location">${escapeHtml(locationLine)}</span>` : ''}

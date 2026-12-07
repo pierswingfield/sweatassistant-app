@@ -6684,39 +6684,40 @@ html, body, * {
 .ab-rail-toggle:active { opacity: 0.6; }
 .ab-rail-toggle:focus-visible { outline: 2px solid var(--auto); outline-offset: -2px; }
 
-/* Card swipe (card-swipe.js, My Bookings): in swipe mode the rail sits absolutely at the card's
-   right edge, opaque, and the content (gym rail + main) is translated by --swipe-x over it, so a
-   drag, the peek and a swiped-open card never reflow the card. Past the open end the rail widens
-   with the rubber-band (its buttons stretch) so no gap opens between content and rail. */
-#app-helper-container .ab-card.is-swipe-active { position: relative; }
-#app-helper-container .ab-card.is-swipe-active > :is(.ab-card-gym-rail, .ab-card-main) {
+/* Card swipe (card-swipe.js, My Bookings): in swipe mode the WHOLE card moves as one unit by ONE transform
+   (--swipe-x on .ab-card), partly off-screen to the left, and the action rail sits beside its right edge
+   (a child of the card, so it rides the same transform and can never drift from it). The card stops
+   clipping (overflow visible) so the rail can show; the gym rail and main carry the card's corner radii
+   instead. Past the open end the rail widens with the rubber-band so it stays pinned to the right. A drag,
+   the peek, the more glyph and a swiped-open card never reflow the card. */
+:root { --ab-swipe-gap: 6px; }
+#app-helper-container .app-autobook-card.ab-card.is-swipe-active {
   position: relative;
-  z-index: 1;
+  overflow: visible;
   transform: translate3d(var(--swipe-x, 0px), 0, 0);
 }
-#app-helper-container .ab-card.is-swipe-active > .ab-card-main {
-  background: inherit;
-  box-shadow: 6px 0 12px -6px rgb(0 0 0 / 0.28);
-}
-#app-helper-container .ab-card.is-swipe-dragging > :is(.ab-card-gym-rail, .ab-card-main) { will-change: transform; }
-#app-helper-container .ab-card.is-swipe-settling > :is(.ab-card-gym-rail, .ab-card-main) {
-  transition: transform 340ms cubic-bezier(.22, 1, .36, 1);
+#app-helper-container .ab-card.is-swipe-active > .ab-card-gym-rail { border-radius: calc(var(--radius-control) - 1px) 0 0 calc(var(--radius-control) - 1px); }
+#app-helper-container .ab-card.is-swipe-active > .ab-card-main { border-radius: 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0; }
+#app-helper-container .app-autobook-card.ab-card.is-swipe-dragging { will-change: transform; }
+#app-helper-container .app-autobook-card.ab-card.is-swipe-settling {
+  transition: transform 340ms cubic-bezier(.22, 1, .36, 1), border-color var(--dur-base) var(--ease-out);
 }
 #app-helper-container .ab-card.is-swipe-active > .ab-card-rail {
   position: absolute;
-  z-index: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: max(var(--ab-rail-w), calc(-1 * var(--swipe-x, 0px)));
+  top: -1px;
+  bottom: -1px;
+  left: calc(100% + 1px + var(--ab-swipe-gap));
+  width: max(var(--ab-rail-w), calc(-1 * var(--swipe-x, 0px) - var(--ab-swipe-gap)));
   visibility: visible;
-  border-left-width: 1px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--text) 7%, var(--surface));
   transition: none;
 }
 #app-helper-container .ab-card.is-swipe-active > .ab-card-rail .ab-rail-btn { width: 100%; }
 @media (prefers-reduced-motion: reduce) {
-  #app-helper-container .ab-card.is-swipe-settling > :is(.ab-card-gym-rail, .ab-card-main) { transition: none; }
+  #app-helper-container .app-autobook-card.ab-card.is-swipe-settling { transition: none; }
 }
 .ab-card-footer > .ab-chip-group { flex: 1 1 auto; justify-content: flex-end; }
 .ab-card-footer > .ab-chip-group:first-child { justify-content: flex-start; }
@@ -8589,7 +8590,7 @@ html, body, * {
   border-color: color-mix(in srgb, var(--accent) 42%, transparent);
 }
 /* Rail open: "Opens in 3 days" -> "3 days" */
-.ab-card.is-rail-open .ab-cd-prefix { display: none; }
+.ab-card.is-rail-open:not(.is-rail-swiped) .ab-cd-prefix { display: none; }
 
 /* Paused: headline becomes the status; label + status line hidden. */
 #app-helper-container .ab-banner.is-paused .ab-banner-label,
@@ -11838,25 +11839,30 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   }
 }
 
-/* WN-16: My Bookings and Waitlist cards (`.has-row1-tag`) give the class name the whole line up to the photo.
-   Mobile: the discipline tag moves up beside the time (as on the mobile timetable card) and the figure column
-   shrinks to the 52px photo; the instructor name under it keeps its 84px box, overhanging into the gap and the
-   card's padding, so the location line keeps clear of it. Desktop keeps the tag before the name. */
-.ab-card .ab-disc-tag.is-row1 { display: none !important; }
+/* WN-16: My Bookings and Waitlist cards (`.has-title-chip`, also the Home "Booked classes" cards) on mobile.
+   The discipline chip sits BEFORE the class name on line 2; the time row carries only date and time. The title
+   group wraps: when chip + name do not fit one line, the name drops to its own line under the chip, so the chip
+   label is never clipped and the name only ellipsises (then marquees, card-marquee.js) when it is longer than a
+   whole line. The figure column shrinks to the 52px photo; the instructor name under it keeps its 84px box,
+   overhanging into the gap and the card's padding, so the location line keeps clear of it. */
 @media (max-width: 767px) {
-  .ab-card.has-row1-tag .ab-disc-tag.is-row2 { display: none !important; }
-  /* inline-block (not flex) so the label can be measured and, when it does not fit, hidden (cards.js fitRowTags). */
-  .ab-card.has-row1-tag .ab-disc-tag.is-row1 { display: inline-block !important; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 21px; height: 21px; }
-  .ab-card.has-row1-tag .ab-disc-tag.is-row1 > svg { vertical-align: -1px; margin-right: 5px !important; } /* !important: `#app-helper-container * { margin: 0 }` */
-  .ab-card.has-row1-tag .ab-disc-tag.is-row1.is-icon-only { font-size: 0 !important; flex: 0 0 auto; }
-  .ab-card.has-row1-tag .ab-disc-tag.is-row1.is-icon-only > svg { margin-right: 0 !important; }
-  .ab-card.has-row1-tag .ab-card-line1 { flex-wrap: nowrap; }
-  .ab-card.has-row1-tag .ab-card-line1 > :is(.ab-card-date, .ab-card-time) { flex-shrink: 0; }
-  .ab-card.has-row1-tag .ab-card-body { gap: 8px; }
-  .ab-card.has-row1-tag .ab-card-body > .ab-card-figure { width: 52px !important; max-width: 52px !important; flex: 0 0 52px !important; }
-  .ab-card.has-row1-tag .ab-card-line2 .ab-card-location { padding-right: 10px; }
+  .ab-card.has-title-chip .ab-card-line2 .ab-card-titlegroup { flex-wrap: wrap !important; flex: 1 1 100%; gap: 4px 6px; }
+  /* The chip never clips its label: on a line narrower than the chip itself (the Home widget at 375px with a
+     long gym label) the label wraps inside the chip, the icon staying centred on it. */
+  .ab-card.has-title-chip .ab-card-titlegroup > .ab-disc-tag {
+    flex: 0 1 auto; display: inline-flex; align-items: center; max-width: 100%;
+    height: auto; min-height: var(--tt-chip-h); padding-top: 2px; padding-bottom: 2px;
+    white-space: normal; overflow: visible; line-height: 1.2; overflow-wrap: anywhere;
+  }
+  .ab-card.has-title-chip .ab-card-titlegroup > .ab-disc-tag > svg { flex: none; display: block; }
+  .ab-card.has-title-chip .ab-card-titlegroup > .ab-card-class { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  .ab-card.has-title-chip .ab-card-line1 { flex-wrap: nowrap; }
+  .ab-card.has-title-chip .ab-card-line1 > :is(.ab-card-date, .ab-card-time) { flex-shrink: 0; }
+  .ab-card.has-title-chip .ab-card-body { gap: 8px; }
+  .ab-card.has-title-chip .ab-card-body > .ab-card-figure { width: 52px !important; max-width: 52px !important; flex: 0 0 52px !important; }
+  .ab-card.has-title-chip .ab-card-line2 .ab-card-location { padding-right: 10px; }
   /* No photo: the name stands alone at the top right, so it must not overhang the title lines. */
-  .ab-card.has-row1-tag .ab-card-body > .ab-card-figure:not(:has(.ab-card-avatar)) .ab-card-instructor { width: 68px; max-width: 68px; }
+  .ab-card.has-title-chip .ab-card-body > .ab-card-figure:not(:has(.ab-card-avatar)) .ab-card-instructor { width: 68px; max-width: 68px; }
 }
 /* Marquee (card-marquee.js): at rest the name is plain inline text with an ellipsis; while it moves, the inner
    span is an inline-block translated by the Web Animations API (transform only), with no ellipsis. */

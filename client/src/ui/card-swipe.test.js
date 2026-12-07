@@ -3,10 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('./edge-swipe-back.js', () => ({ EDGE_PX: 24, isEdgeSwipeActive: () => false }));
 
 import {
-  SWIPE, canStartAt, lockAxis, rubberBand, dragOffset, velocityOf, shouldSnapOpen, shouldPeek,
+  SWIPE, canStartAt, lockAxis, rubberBand, dragOffset, velocityOf, shouldSnapOpen, shouldPeek, isTap,
   wireCardSwipe, SWIPE_USED_KEY,
 } from './card-swipe.js';
-import { wireRailToggle, closeAllRails } from './cards.js';
+import { wireRailToggle, closeAllRails, swipeOpenDistance } from './cards.js';
 
 describe('card swipe gesture logic', () => {
   it('leaves touches near the left edge to the back-swipe', () => {
@@ -53,11 +53,22 @@ describe('card swipe gesture logic', () => {
     expect(velocityOf([{ t: 0, x: 200 }, { t: 500, x: 195 }, { t: 540, x: 175 }, { t: 560, x: 165 }])).toBeCloseTo(-0.5);
   });
 
-  it('snaps by flick first, else by position', () => {
-    expect(shouldSnapOpen(-10, -0.6, 58)).toBe(true); // short fast flick left opens
-    expect(shouldSnapOpen(-55, 0.6, 58)).toBe(false); // flick right closes even when nearly open
-    expect(shouldSnapOpen(-30, 0, 58)).toBe(true);
-    expect(shouldSnapOpen(-28, 0.1, 58)).toBe(false);
+  it('a flick after a little travel wins; otherwise opening needs most of the way and closing half', () => {
+    expect(shouldSnapOpen(-24, -0.6, 64)).toBe(true); // a short fast flick left opens
+    expect(shouldSnapOpen(-10, -0.6, 64)).toBe(false); // ...but not a twitch: too little travel to commit
+    expect(shouldSnapOpen(-55, 0.6, 64)).toBe(false); // flick right closes even when nearly open
+    expect(shouldSnapOpen(-32, 0, 64)).toBe(false); // half way is not enough to open
+    expect(shouldSnapOpen(-40, 0, 64)).toBe(true); // past OPEN_COMMIT opens
+    expect(shouldSnapOpen(-40, 0, 64, true)).toBe(true); // an open card dragged a little right stays open
+    expect(shouldSnapOpen(-28, 0, 64, true)).toBe(false); // ...and closes past half way
+    expect(shouldSnapOpen(-40, 0.6, 64, true)).toBe(false); // a flick right after some travel closes it
+    expect(shouldSnapOpen(-60, 0.6, 64, true)).toBe(true); // a twitch on an open card does not
+  });
+
+  it('a tap is a pointer that barely moved; a scroll is not', () => {
+    expect(isTap({ x: 10, y: 10 }, { x: 14, y: 12 })).toBe(true);
+    expect(isTap({ x: 10, y: 10 }, { x: 10, y: 40 })).toBe(false);
+    expect(isTap(null, { x: 10, y: 10 })).toBe(false);
   });
 
   it('peeks once per session, never after a swipe or under reduced motion', () => {
@@ -125,17 +136,86 @@ describe('card swipe wiring', () => {
     expect(card.classList.contains('is-swipe-active')).toBe(false);
   });
 
+  const pointer = (el, type, x, y) => el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
+  const tap = (el, x = 50, y = 50) => { pointer(el, 'pointerdown', x, y); pointer(el, 'pointerup', x, y); };
+  const swipeOpen = (card) => {
+    touch(card, 'touchstart', 300, 100, 0);
+    touch(card, 'touchmove', 260, 100, 20);
+    touch(card, 'touchend', 0, 0, 30);
+  };
+
   it('only one card is open at a time, and a tap elsewhere closes it', () => {
     const list = mount();
     const [a, b] = list.children;
-    for (const card of [a, b]) {
-      touch(card, 'touchstart', 300, 100, 0);
-      touch(card, 'touchmove', 260, 100, 20);
-      touch(card, 'touchend', 0, 0, 30);
-    }
+    swipeOpen(a);
+    swipeOpen(b);
     expect(a.classList.contains('is-rail-open')).toBe(false);
     expect(b.classList.contains('is-rail-open')).toBe(true);
-    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    tap(document.body);
     expect(b.classList.contains('is-rail-open')).toBe(false);
+  });
+
+  it('a slow drag short of most of the way springs back closed', () => {
+    const list = mount();
+    const [card] = list.children;
+    touch(card, 'touchstart', 300, 100, 0);
+    touch(card, 'touchmove', 290, 100, 200);
+    touch(card, 'touchmove', 270, 100, 400); // 30px of 64, slowly
+    touch(card, 'touchend', 0, 0, 600);
+    expect(card.classList.contains('is-rail-open')).toBe(false);
+  });
+
+  it('an open card stays open through a tap on it and through scrolling', () => {
+    const list = mount();
+    const [a, b] = list.children;
+    swipeOpen(a);
+    tap(a.querySelector('.ab-card-main'));
+    expect(a.classList.contains('is-rail-open')).toBe(true);
+    // A scroll that starts on another card: the pointer moves (or is cancelled), so it is no tap.
+    pointer(b, 'pointerdown', 100, 100);
+    touch(b, 'touchstart', 100, 100, 0);
+    touch(b, 'touchmove', 102, 140, 20);
+    pointer(b, 'pointerup', 102, 160);
+    touch(b, 'touchend', 0, 0, 30);
+    pointer(b, 'pointerdown', 100, 100);
+    b.dispatchEvent(new MouseEvent('pointercancel', { bubbles: true }));
+    pointer(b, 'pointerup', 100, 100);
+    expect(a.classList.contains('is-rail-open')).toBe(true);
+  });
+
+  it('a swipe right on an open card drags it closed from where it is', () => {
+    const list = mount();
+    const [card] = list.children;
+    swipeOpen(card);
+    expect(swipeOpenDistance(card)).toBe(64); // rail 58 + gap 6 (the CSS fallbacks in jsdom)
+    // A touch on the open card does not close it; the drag starts from the open position,
+    // so a slow 20px nudge right leaves it open (from 0 it would have closed)...
+    pointer(card, 'pointerdown', 200, 100);
+    touch(card, 'touchstart', 200, 100, 1000);
+    expect(card.classList.contains('is-rail-open')).toBe(true);
+    touch(card, 'touchmove', 210, 100, 1200);
+    touch(card, 'touchmove', 220, 100, 1400);
+    touch(card, 'touchend', 0, 0, 1600);
+    expect(card.classList.contains('is-rail-open')).toBe(true);
+    // ...and a longer swipe right drags it closed.
+    touch(card, 'touchstart', 200, 100, 2000);
+    touch(card, 'touchmove', 210, 100, 2200);
+    touch(card, 'touchmove', 250, 100, 2400);
+    touch(card, 'touchend', 0, 0, 2600);
+    expect(card.classList.contains('is-rail-open')).toBe(false);
+  });
+
+  it('the more glyph opens the same swipe reveal and closes it again', () => {
+    const list = mount();
+    const [card] = list.children;
+    const more = card.querySelector('.ab-rail-toggle');
+    more.click();
+    expect(card.classList.contains('is-rail-open')).toBe(true);
+    expect(card.classList.contains('is-rail-swiped')).toBe(true);
+    expect(card.classList.contains('is-swipe-active')).toBe(true);
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    more.click();
+    expect(card.classList.contains('is-rail-open')).toBe(false);
+    expect(more.getAttribute('aria-expanded')).toBe('false');
   });
 });

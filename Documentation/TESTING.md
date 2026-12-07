@@ -11,6 +11,8 @@ npm run test:client   # client only (vitest)
 Server suites need Node 22.23.4 (use `nvm use`) and an `ENCRYPTION_KEY`; `server/run-tests.js` generates a throwaway
 one and forces `DB_PATH=':memory:'`, so `npm test` works from a clean checkout.
 
+GitHub runs **Dibs CI** on pull requests to `master` and pushes to `master`. The server suites and client tests/build run in separate jobs with Node from `.nvmrc`. The run summary shows counts and timings. Use `gh pr checks` for the current PR and `gh run view RUN_ID --log-failed` for failed steps. For unpushed changes, run the relevant commands above locally.
+
 ---
 
 ## The three layers, and what each can actually catch

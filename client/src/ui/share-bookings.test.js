@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { setGymCatalogue, setLinkedGyms } from '../gym-context.js';
 import { CATALOGUE } from './gym-brand-fixture.js';
 import {
@@ -16,12 +16,14 @@ const booking = (id, offsetH, extra = {}) => ({
 
 describe('share-bookings', () => {
   beforeEach(() => {
+    vi.stubEnv('TZ', 'Europe/London');
     setGymCatalogue(CATALOGUE);
     setLinkedGyms([
       { gym_id: 'psycle-london', shortName: 'Psycle', locationAliases: { 'oxford circus': 'OC' } },
       { gym_id: 'jab-boxing', shortName: 'JAB' },
     ]);
   });
+  afterEach(() => vi.unstubAllEnvs());
 
   it('never shares a studio-cancelled booking (flag on booking or event), nor its stale auto-book', () => {
     const items = buildShareItems({

@@ -2171,7 +2171,7 @@ html, body, * {
 .home-book-gym { min-width: 0; min-height: 48px; max-height: none; justify-content: center; padding: 6px; }   /* tile 64 -> 48 (-25%); still >= 44 tap target */
 .home-book-gym .fr-logo-plate { width: 100%; max-width: 90px; min-width: 0; box-sizing: border-box; height: 23px; padding: 0 10px; }
 .home-book-gym .fr-logo-plate .gym-logo-pair.gym-logo--full, .home-book-gym .fr-logo-plate .gym-logo-flat { height: 11px; }
-.home-book-all { width: 100%; min-height: 48px; justify-content: center; gap: 8px; border-radius: 999px; background: var(--accent-fill); color: var(--on-accent-fill); }
+.home-book-all { width: 100%; min-height: 48px; justify-content: center; gap: 8px; border-radius: var(--radius-control); font-weight: 600; background: var(--accent-fill); color: var(--on-accent-fill); }
 .home-book-all:hover { border-color: var(--accent-fill-hover); background: var(--accent-fill-hover); }
 
 .home-credits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; max-width: 720px; }
@@ -11235,7 +11235,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-mem-card { display: flex; align-items: center; gap: 12px; padding: 8px 2px; min-height: 56px; }
 #app-helper-container .tm-mem-name { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text); min-width: 0; }
 #app-helper-container .tm-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
-#app-helper-container .tm-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+#app-helper-container .tm-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
 #app-helper-container .tm-dots i.is-on { background: var(--accent); }
 
 /* T-4 Team stats: two tiles, then a chart carousel (mobile: swipe + dots; desktop: side by side). */
@@ -12341,7 +12341,9 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .personal-volume-day { padding: 0 1px; }
 #app-helper-container .personal-volume-day.band-1 { background: color-mix(in srgb, var(--text) 5%, transparent); }
 #app-helper-container .personal-volume-day i { border-radius: 2px 2px 0 0; }
-#app-helper-container .personal-stats-dots button { display: grid; place-items: center; width: 7px; height: 7px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+/* Pager dots are 8px inside a 44px tap area (R14); the negative margin keeps the card's height. */
+#app-helper-container .personal-stats-dots { gap: 0; margin-top: -6px; margin-bottom: -10px; }
+#app-helper-container .personal-stats-dots button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 #app-helper-container .personal-chart-period { font-size: 12px; color: var(--text-secondary); }
 #app-helper-container .personal-stats-carousel.has-edge-fade { -webkit-mask-image: none; mask-image: none; }
 

@@ -749,3 +749,23 @@ describe('S21: onboarding and login (R10)', () => {
     expect(h).toMatch(/id="app-signup-password-help"/);
   });
 });
+
+describe('S22: Home (R14)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  it('Find a class is the radius-12 weight-600 primary, not a pill', () => {
+    const rule = css().match(/^\.home-book-all \{[^}]*\}/m)[0];
+    expect(rule).toMatch(/border-radius: var\(--radius-control\)/);
+    expect(rule).toMatch(/font-weight: 600/);
+    expect(rule).not.toMatch(/999px/);
+  });
+  it('pager dots are 8px inside a 44px tap area', () => {
+    expect(css()).toMatch(/\.tm-dots i \{ width: 8px; height: 8px;/);
+    expect(css()).toMatch(/\.personal-stats-dots button \{[^}]*width: 44px; height: 44px/);
+  });
+  it('the reconnect banner is the one Home slot: role=status, no legacy connections card', () => {
+    const src = read(join(SRC, 'ui', 'home-connections.js'));
+    expect(src).toMatch(/renderGymBanner/);
+    expect(read(join(SRC, 'ui', 'gym-banner.js'))).toMatch(/class="app-banner" role="status"/);
+    expect(css()).not.toMatch(/\.home-connections\b/);
+  });
+});

@@ -305,3 +305,62 @@ describe('modals on the shared chrome (S8, R4)', () => {
     expect(css).not.toMatch(/\.app-ovl\.app-page \.app-ovl-header \{[^}]*background: var\(--bg\) !important/);
   });
 });
+
+describe('inputs (S9, R8)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  const rule = (sel) => {
+    const i = css().indexOf(sel + ' {');
+    expect(i, `rule ${sel}`).toBeGreaterThan(-1);
+    return css().slice(i, css().indexOf('}', i));
+  };
+
+  it('there is one switch: 44 x 26, no border, no tm-switch', () => {
+    const all = files.map(read).join('\n') + read(INDEX_HTML);
+    expect(all).not.toMatch(/tm-switch/);
+    expect(rule('#app-helper-container .app-switch')).toMatch(/width: 44px;[\s\S]*height: 26px/);
+    const track = rule('#app-helper-container .app-slider');
+    expect(track).toMatch(/border: 0/);
+    expect(track).toMatch(/background: var\(--control-fill\)/);
+    const onb = rule('.app-onb-switch');
+    expect(onb).toMatch(/width: 44px; height: 26px/);
+    expect(onb).toMatch(/border: 0/);
+  });
+
+  it('segmented controls have no border and sit on --control-fill (the spec --surface-2 value)', () => {
+    const base = rule('#app-helper-container .tm-seg');
+    expect(base).toMatch(/border: 0/);
+    expect(base).toMatch(/background: var\(--control-fill\)/);
+    expect(rule('#app-helper-container .tm-seg button.is-on')).toMatch(/background: var\(--accent-fill\)/);
+    const strong = css().match(/#app-helper-container \.tm-seg\.tm-seg-strong \{[^}]*\}/)[0];
+    expect(strong).toMatch(/border: 0/);
+    expect(strong).not.toMatch(/var\(--border\)/);
+  });
+
+  it('text fields keep a 1px --border-strong outline (owner exception) and a 13px --text label', () => {
+    expect(rule('.app-form-group input')).toMatch(/border: 1px solid var\(--border-strong\)/);
+    expect(rule('#app-helper-container .app-input')).toMatch(/border: 1px solid var\(--border-strong\)/);
+    expect(rule('.app-login-container .app-form-group .app-select')).toMatch(/border: 1px solid var\(--border-strong\)/);
+    const label = rule('.app-form-group label');
+    expect(label).toMatch(/font-size: var\(--text-sm\)/);
+    expect(label).toMatch(/color: var\(--text\)/);
+  });
+
+  it('the inline error is a plain line, not a box, and the form fields point at it', () => {
+    const err = rule('.app-login-error');
+    expect(err).not.toMatch(/border|background/);
+    const html = read(INDEX_HTML);
+    for (const id of ['app-login-error', 'app-signup-error', 'app-recover-error']) {
+      expect(html, id).toMatch(new RegExp(`id="${id}"[^>]*role="alert"`));
+      expect(html, `aria-describedby ${id}`).toContain(`aria-describedby="${id}"`);
+    }
+    expect(html).toMatch(/<input[^>]*id="app-signup-confirm"[^>]*>\s*<div id="app-signup-error"/);
+  });
+
+  it('checkbox is native 22px with the clay accent in a plain row (no card in a card)', () => {
+    const panel = css().match(/:is\(#app-helper-container, body\) \.app-choice-panel \{[^}]*\}/)[0];
+    expect(panel).toMatch(/border: 0/);
+    expect(panel).toMatch(/background: transparent/);
+    expect(css()).toMatch(/width: 22px; height: 22px;[^}]*accent-color: var\(--accent-fill\)/);
+    expect(css()).not.toMatch(/custom-checkbox/);
+  });
+});

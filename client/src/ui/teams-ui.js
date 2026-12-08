@@ -416,7 +416,7 @@ export function sharingSummaryText(share, linkedCount = linkedGymIds().length) {
 }
 
 export function switchHtml(key, on, label, extra = '') {
-  return `<label class="tm-switch"><input type="checkbox" role="switch" data-share-key="${escapeHtml(key)}" ${on ? 'checked' : ''} aria-label="${escapeHtml(label)}" ${extra}><span class="tm-switch-track" aria-hidden="true"></span></label>`;
+  return `<label class="app-switch"><input type="checkbox" role="switch" data-share-key="${escapeHtml(key)}" ${on ? 'checked' : ''} aria-label="${escapeHtml(label)}" ${extra}><span class="app-slider" aria-hidden="true"></span></label>`;
 }
 
 /**

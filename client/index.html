@@ -161,7 +161,7 @@
         </div>
         <div class="app-form-group">
           <label for="app-reset-confirm" data-copy-text="static.resetConfirmPassword">Confirm new password</label>
-          <input type="password" id="app-reset-confirm" minlength="8" autocomplete="new-password" required>
+          <input type="password" id="app-reset-confirm" minlength="8" autocomplete="new-password" required aria-describedby="app-reset-error">
         </div>
         <div id="app-reset-error" class="app-login-error" style="display:none;" role="alert"></div>
         <button type="submit" id="app-reset-submit" class="app-btn app-btn--primary app-btn--block"><span data-copy-text="static.resetSubmit">Set new password</span></button>
@@ -197,9 +197,9 @@
         </div>
         <div class="app-form-group">
           <label for="app-login-password" data-copy-text="settings.password">Password</label>
-          <input type="password" id="app-login-password" required placeholder="••••••••" data-copy-placeholder="static.passwordPlaceholder" autocomplete="current-password">
+          <input type="password" id="app-login-password" required placeholder="••••••••" data-copy-placeholder="static.passwordPlaceholder" autocomplete="current-password" aria-describedby="app-login-error">
+          <div id="app-login-error" class="app-login-error" role="alert" style="display:none;"></div>
         </div>
-        <div id="app-login-error" class="app-login-error" style="display:none;"></div>
         <button type="submit" id="app-login-submit-btn" class="app-btn app-btn--primary app-btn--block">
           <span data-copy-text="auth.logIn">Log In</span>
         </button>
@@ -217,10 +217,10 @@
         </div>
         <div class="app-form-group">
           <label for="app-signup-confirm" data-copy-text="static.confirmPassword">Confirm password</label>
-          <input type="password" id="app-signup-confirm" placeholder="••••••••" data-copy-placeholder="static.passwordPlaceholder" autocomplete="new-password">
+          <input type="password" id="app-signup-confirm" placeholder="••••••••" data-copy-placeholder="static.passwordPlaceholder" autocomplete="new-password" aria-describedby="app-signup-error">
+          <div id="app-signup-error" class="app-login-error" role="alert" style="display:none;"></div>
         </div>
         <div class="app-policy-agreement app-choice-panel"><input type="checkbox" id="app-signup-policy" required aria-labelledby="app-signup-policy-label"><span id="app-signup-policy-label"><label for="app-signup-policy">I agree to the</label> <a href="/policies/terms.html" data-policy-link>Terms and Conditions</a> <label for="app-signup-policy">and acknowledge the</label> <a href="/policies/privacy.html" data-policy-link>Privacy Policy</a>.</span></div>
-        <div id="app-signup-error" class="app-login-error" style="display:none;"></div>
         <button type="submit" id="app-signup-submit-btn" class="app-btn app-btn--primary app-btn--block">
           <span data-copy-text="auth.createAccountButton">Create Account</span>
         </button>
@@ -230,10 +230,10 @@
       <form id="app-recover-form" class="app-login-form" style="display:none;">
         <div class="app-form-group">
           <label for="app-recover-email" data-copy-html="static.email">Your <span data-app-name>__APP_NAME__</span> email</label>
-          <input type="email" id="app-recover-email" placeholder="name@example.com" data-copy-placeholder="static.exampleEmail" autocomplete="username">
+          <input type="email" id="app-recover-email" placeholder="name@example.com" data-copy-placeholder="static.exampleEmail" autocomplete="username" aria-describedby="app-recover-error">
         </div>
         <div class="ui-recover-step" id="app-recover-step1">
-          <div id="app-recover-error" class="app-login-error" style="display:none;"></div>
+          <div id="app-recover-error" class="app-login-error" role="alert" style="display:none;"></div>
           <div id="app-recover-sent" class="app-card-desc ui-reset-unavailable" style="display:none;" role="status"></div>
           <button type="button" id="app-recover-find-btn" class="app-btn app-btn--primary app-btn--block"><span data-copy-text="auth.resetSend">Send reset link</span></button>
         </div>
@@ -590,22 +590,18 @@
           <div class="app-checkbox-filters" id="app-bundles-checkbox-filters" style="display: none; margin-left: auto; flex: 1; padding: 0 12px; background: transparent; border: none;">
             <label class="app-checkbox-label">
               <input type="checkbox" id="app-show-single-topup" />
-              <span class="custom-checkbox"></span>
               <span title="Single-class credits and top-up / add-on packs" data-copy-title="static.singleCreditsHelp" data-copy-text="static.singleCredits">Single credits &amp; top-ups</span>
             </label>
             <label class="app-checkbox-label">
               <input type="checkbox" id="app-show-studio-location" />
-              <span class="custom-checkbox"></span>
               <span title="Bundles tied to a specific studio/location (Victoria, Clapham, Shoreditch, Bank…) and at-home/online" data-copy-title="static.studioLocationBundlesHelp" data-copy-text="static.studioLocationBundles">Studio &amp; location-specific</span>
             </label>
             <label class="app-checkbox-label">
               <input type="checkbox" id="app-show-member-student" />
-              <span class="custom-checkbox"></span>
               <span title="Student, member, corporate, graduate and unlimited/membership bundles" data-copy-title="static.memberStudentBundlesHelp" data-copy-text="static.memberStudentBundles">Member, student &amp; corporate</span>
             </label>
             <label class="app-checkbox-label">
               <input type="checkbox" id="app-show-intro-promo" />
-              <span class="custom-checkbox"></span>
               <span title="Intro/welcome offers, partner, event, promotional, free/test and expired bundles" data-copy-title="static.introBundlesHelp" data-copy-text="static.introBundles">Intro, promo &amp; other</span>
             </label>
           </div>

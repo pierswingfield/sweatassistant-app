@@ -671,7 +671,7 @@ function stepGyms() {
                       ${gEmail ? `<div class="onb-gym-email">${escapeHtml(gEmail)}</div>` : ''}
                     </div>
                   </div>
-                  <span class="app-badge onb-gym-badge">${COPY.gyms.connected}</span>
+                  <span class="app-pill app-pill--success">${COPY.gyms.connected}</span>
                 </div>
               `;}).join('')}
             </div>
@@ -1049,7 +1049,7 @@ function stepFeatures() {
       ${setupGuideHtml({ title: COPY.onboarding.makeItYours, message: appCopy(COPY.onboarding.optionalSetupDescription), id: 'app-onb-features-title' })}
       <div class="app-onb-feature-list">
         <section class="app-onb-feature-card" data-feature="notifications">
-          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.push}</span><div><h3>${COPY.static.notifications} <span class="app-onb-recommended">${COPY.onboarding.recommended}</span></h3><p>Booking, upgrade and cancellation updates.</p></div></div>
+          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.push}</span><div><h3>${COPY.static.notifications} <span class="app-pill app-pill--success app-onb-recommended">${COPY.onboarding.recommended}</span></h3><p>Booking, upgrade and cancellation updates.</p></div></div>
           <div class="app-onb-feature-action"></div>
         </section>
         <section class="app-onb-feature-card" data-feature="calendar">

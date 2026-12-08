@@ -614,11 +614,11 @@ function createBundleCard(b, isFavSection) {
       <div class="fav-cost">£${costPerCredit} ${COPY.credits.creditUnit}</div>
     </div>
     <div class="fav-card-pills">
-      <span class="badge-pill cr-bundle-badge">${formatCopyText(COPY.credits.creditsCount, { count: b.total_credits })}</span>
-      <span class="badge-pill ${allStudios ? 'valid' : 'invalid'}">${allStudios ? COPY.credits.allStudios : COPY.credits.selectStudios}</span>
-      <span class="badge-pill ${allClasses ? 'valid' : 'invalid'}">${allClasses ? COPY.credits.allWorkouts : COPY.credits.excludesLagree}</span>
-      <span class="badge-pill ${b.is_first_purchase_only ? 'badge-restricted' : 'badge-available'}">${b.is_first_purchase_only ? COPY.credits.firstOnly : COPY.credits.returningCustomer}</span>
-      <span class="badge-pill ${b.is_one_time_purchase_only ? 'badge-restricted' : 'badge-available'}">${b.is_one_time_purchase_only ? COPY.credits.oneTime : COPY.credits.repeatPurchase}</span>
+      <span class="app-pill app-pill--neutral cr-bundle-badge">${formatCopyText(COPY.credits.creditsCount, { count: b.total_credits })}</span>
+      <span class="app-pill app-pill--${allStudios ? 'success' : 'warning'}">${allStudios ? COPY.credits.allStudios : COPY.credits.selectStudios}</span>
+      <span class="app-pill app-pill--${allClasses ? 'success' : 'warning'}">${allClasses ? COPY.credits.allWorkouts : COPY.credits.excludesLagree}</span>
+      <span class="app-pill app-pill--${b.is_first_purchase_only ? 'warning' : 'success'}">${b.is_first_purchase_only ? COPY.credits.firstOnly : COPY.credits.returningCustomer}</span>
+      <span class="app-pill app-pill--${b.is_one_time_purchase_only ? 'warning' : 'success'}">${b.is_one_time_purchase_only ? COPY.credits.oneTime : COPY.credits.repeatPurchase}</span>
     </div>
     <button class="app-btn app-btn--primary app-btn--block fav-card-buy-btn cr-bundle-button">
       ${formatCopyText(COPY.credits.buyFor, { price: formattedPrice })}

@@ -71,6 +71,7 @@ import { instructorToken, addInstructorSearchFilter, migrateInstructorSelection,
 import { bookCandidateSpots } from './booking-attempts.js';
 import { bookingQuantityOptions, maxAttendeesPerClass, normalizeGroupOptions, showTogetherOption, autoBookEditDirty, applyTogetherChange, applyCountChange, applyFallbackChange, scheduledGuestLimit, placeOptions, guestSlotCount, placesLabel, seedGuestDrafts, validateGuestDrafts, buildGuests } from './booking-limits.js';
 import { bookGuestAfterPrimary as bookGuestAfterPrimaryStep } from './quickbook-guest.js';
+import { renderGymBanner, expiredGymsFromStates } from './gym-banner.js';
 import { orderCompanionSlots, orderTogetherSlots } from './companion-slots.js';
 import { guestFieldsHtml, wireGuestFields } from './guest-fields.js';
 import { renderStudioFloorPlan } from './spotmap.js';
@@ -1939,7 +1940,20 @@ export function scrollResultsToTop() {
   } catch (e) { /* jsdom */ }
 }
 
+function renderTimetableGymBanner() {
+  const host = document.getElementById('app-timetable-gym-banner');
+  const expired = expiredGymsFromStates();
+  renderGymBanner(host, expired, {
+    onReconnectOne: async (gym) => {
+      const { openLinkGymModal } = await import('./settings.js');
+      openLinkGymModal(gym.gym_id, null);
+    },
+    onReconnectMany: () => (window.switchTab ? window.switchTab('settings', { section: 'gyms' }) : null),
+  });
+}
+
 export async function renderTimetableGrid(reason = 'interaction') {
+  renderTimetableGymBanner();
   if (isResultSetChangeReason(reason)) scrollResultsToTop();
   const renderStartedAt = timetablePerfNow();
   const ttGrid = document.getElementById('app-timetable-grid');
@@ -2400,15 +2414,15 @@ function buildEventRow(event, autoBookedIds) {
   if (!isLive) {
     if (isScheduled) {
       rowClass = 'app-table-row row-beyond-cutoff row-scheduled';
-      statusBadge = `<span class="badge-pill scheduled app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${pulseIcon(12)}${COPY.timetable.autoBook.toUpperCase()}</span>`;
+      statusBadge = `<span class="app-pill app-pill--accent app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${pulseIcon(12)}${COPY.timetable.autoBook}</span>`;
     } else {
       rowClass = 'app-table-row row-beyond-cutoff';
-      statusBadge = `<span class="badge-pill not-live app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${COPY.timetable.notLive}</span>`;
+      statusBadge = `<span class="app-pill app-pill--neutral app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${COPY.timetable.notLive}</span>`;
     }
   } else if (isBooked) {
     const eventBookings = userBookings().filter(b => matchesEvent(b, event));
     slotsBookedCount = eventBookings.length;
-    statusBadge = `<span class="badge-pill yes app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.booked}${slotsBookedCount > 1 ? ` (${slotsBookedCount})` : ''}</span>`;
+    statusBadge = `<span class="app-pill app-pill--success app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.booked}${slotsBookedCount > 1 ? ` (${slotsBookedCount})` : ''}</span>`;
     if (slotsBookedCount === 1) {
       bookingId = eventBookings[0].bookingId ?? eventBookings[0].id;
       const bookedAt = eventBookings[0].bookedAt ?? eventBookings[0].booked_at;
@@ -2419,7 +2433,7 @@ function buildEventRow(event, autoBookedIds) {
       }
     }
   } else if (isOnWaitlist) {
-    statusBadge = `<span class="badge-pill waitlisted app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.waitlisted}</span>`;
+    statusBadge = `<span class="app-pill app-pill--info app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.waitlisted}</span>`;
     const waitlistEntry = userWaitlists().find(w => matchesEvent(w, event));
     // C2-2 fix (2026-09-26): this read `waitlistEntry.id`, a field that has
     // never existed on a NormalizedBooking (it's `bookingId` — see base.js's
@@ -2432,8 +2446,8 @@ function buildEventRow(event, autoBookedIds) {
     if (waitlistEntry) waitlistId = event.id;
   } else if (isFullyBooked) {
     statusBadge = canWaitlist
-      ? `<span class="badge-pill waitlist-open app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.waitlist}</span>`
-      : `<span class="badge-pill no fully-booked app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${COPY.timetable.full}</span>`;
+      ? `<span class="app-pill app-pill--info app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.waitlist}</span>`
+      : `<span class="app-pill app-pill--danger app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${COPY.timetable.full}</span>`;
   } else if (!hasCredit) {
     // Short label in the pill, full reason in the tooltip — the column is
     // narrow and "NO CREDITS AVAILABLE" spends all of it restating "no".
@@ -2441,9 +2455,9 @@ function buildEventRow(event, autoBookedIds) {
     // says "Buy Credits", so a "No credits" pill beside it is the same fact
     // twice — and it was spending the narrowest column in the table to do it.
     // The reason still reaches the user: it's the button's tooltip.
-    statusBadge = `<span class="badge-pill yes app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;" title="${escapeHtml(getIneligibleReason(event.gymId) || COPY.timetable.noCredits)}">${spotsText}</span>`;
+    statusBadge = `<span class="app-pill app-pill--success app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;" title="${escapeHtml(getIneligibleReason(event.gymId) || COPY.timetable.noCredits)}">${spotsText}</span>`;
   } else {
-    statusBadge = `<span class="badge-pill yes app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${spotsText}</span>`;
+    statusBadge = `<span class="app-pill app-pill--success app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${spotsText}</span>`;
   }
 
   const actionModel = buildActionModel(event, {

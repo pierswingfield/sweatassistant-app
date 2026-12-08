@@ -410,6 +410,7 @@
         </div>
 
         <!-- Timetable Grid List -->
+        <div id="app-timetable-gym-banner" class="app-banner-host" hidden></div>
         <div class="app-timetable-list" id="app-timetable-grid">
           <div class="app-skeleton-list" role="status" aria-label="Fetching timetable classes..." data-copy-aria-label="static.fetchingClasses"><div class="app-skeleton-card" aria-hidden="true"><div class="app-skeleton-card-head"><span class="app-skeleton-line is-strong" style="--skeleton-width:34%"></span><span class="app-skeleton-line is-chip" style="--skeleton-width:18%"></span></div><span class="app-skeleton-line" style="--skeleton-width:64%"></span><span class="app-skeleton-line is-short" style="--skeleton-width:56%"></span></div><div class="app-skeleton-card" aria-hidden="true"><div class="app-skeleton-card-head"><span class="app-skeleton-line is-strong" style="--skeleton-width:34%"></span><span class="app-skeleton-line is-chip" style="--skeleton-width:18%"></span></div><span class="app-skeleton-line" style="--skeleton-width:64%"></span><span class="app-skeleton-line is-short" style="--skeleton-width:56%"></span></div><div class="app-skeleton-card" aria-hidden="true"><div class="app-skeleton-card-head"><span class="app-skeleton-line is-strong" style="--skeleton-width:34%"></span><span class="app-skeleton-line is-chip" style="--skeleton-width:18%"></span></div><span class="app-skeleton-line" style="--skeleton-width:64%"></span><span class="app-skeleton-line is-short" style="--skeleton-width:56%"></span></div></div>
         </div>
@@ -649,7 +650,7 @@
               <!-- per-gym entries are inserted here (before Account) by renderGymsCard -->
               <button class="app-settings-menu-item" data-settings-section="account">
                 <span class="menu-item-text" data-copy-text="static.account">Account</span>
-                <span class="app-badge warning ui-menu-flag" id="app-account-menu-badge" hidden data-copy-text="static.emailUnverified">Unverified</span>
+                <span class="app-pill app-pill--warning ui-menu-flag" id="app-account-menu-badge" hidden data-copy-text="static.emailUnverified">Unverified</span>
               </button>
             </nav>
           </aside>
@@ -816,7 +817,7 @@
                 </div>
                 <div class="app-settings-grid ui-settings-grid">
                   <div class="app-settings-card" id="app-account-email-card">
-                    <h4><span data-copy-text="static.accountEmail">Email address</span> <span class="app-badge warning ui-email-badge" id="app-account-email-badge" hidden data-copy-text="static.emailUnverified">Unverified</span></h4>
+                    <h4><span data-copy-text="static.accountEmail">Email address</span> <span class="app-pill app-pill--warning ui-email-badge" id="app-account-email-badge" hidden data-copy-text="static.emailUnverified">Unverified</span></h4>
                     <p class="app-card-desc ui-account-email" id="app-account-email-value"></p>
                     <p class="app-card-desc" id="app-account-email-note" hidden data-copy-html="static.emailUnverifiedNote"></p>
                     <button id="app-account-email-resend" class="app-btn" hidden data-copy-text="static.resendVerification">Resend verification email</button>

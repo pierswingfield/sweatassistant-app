@@ -364,3 +364,57 @@ describe('inputs (S9, R8)', () => {
     expect(css()).not.toMatch(/custom-checkbox/);
   });
 });
+
+describe('pills, states and the one banner (S10, R11, 3.15)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  const everything = () => files.map(read).join('\n') + '\n' + read(INDEX_HTML);
+
+  it('badge-pill, app-badge and the plain-text tags are gone: one .app-pill', () => {
+    const all = everything();
+    expect(all).not.toMatch(/badge-pill/);
+    expect(all).not.toMatch(/(?<![\w-])app-badge(?![\w-])/);
+    expect(all).not.toMatch(/onb-gym-badge/);
+    expect(all).not.toMatch(/COPY\.timetable\.autoBook\.toUpperCase/);
+  });
+
+  it('.app-pill is 24px, 12px/600, fully round, with no border; every tone used has a rule', () => {
+    const base = css().match(/\n\.app-pill \{[^}]*\}/)[0];
+    expect(base).toMatch(/min-height: 24px/);
+    expect(base).toMatch(/border: 0/);
+    expect(base).toMatch(/border-radius: var\(--radius-pill/);
+    expect(base).toMatch(/font: 600 var\(--text-xs/);
+    const used = new Set();
+    for (const f of files) for (const m of read(f).matchAll(/app-pill--(\$\{[^}]*\}|[a-z]+)/g)) if (!m[1].startsWith('$')) used.add(m[1]);
+    for (const m of read(INDEX_HTML).matchAll(/app-pill--([a-z]+)/g)) used.add(m[1]);
+    for (const tone of ['neutral', 'success', 'warning', 'danger', 'info', 'accent']) used.add(tone);
+    for (const tone of used) expect(css(), `.app-pill--${tone}`).toMatch(new RegExp(`\\.app-pill--${tone} \\{[^}]*background`));
+    expect(css().match(/\.app-pill--(?:success|warning|danger|info|accent) \{[^}]*\}/g).join('')).not.toMatch(/border/);
+  });
+
+  it('the banner is one component: warning 12% fill, 1px warning 35% border, 56px, status role, no close, names escaped', () => {
+    const rule = css().match(/\n\.app-banner \{[^}]*\}/)[0];
+    expect(rule).toMatch(/min-height: 56px/);
+    expect(rule).toMatch(/var\(--warning\) 12%/);
+    expect(rule).toMatch(/1px solid color-mix\(in srgb, var\(--warning\) 35%/);
+    const src = read(join(SRC, 'ui', 'gym-banner.js'));
+    expect(src).toMatch(/role="status"/);
+    expect(src.match(/<button/g)).toHaveLength(1); // the one Reconnect action; no close icon
+    expect(src).not.toMatch(/app-close|aria-label="(Close|Dismiss)/i);
+    expect(src).toMatch(/escapeHtml\(title\)/);
+    expect(src).toMatch(/escapeHtml\(many \? '' : first\.gym_id\)/);
+    expect(css()).not.toMatch(/home-connection/);
+  });
+
+  it('the banner mounts on Home and Timetable only (never on sheets)', () => {
+    const users = files.filter((f) => /gym-banner'|gym-banner\.js/.test(read(f)) && !/gym-banner\.js$/.test(f)).map((f) => f.slice(SRC.length + 1)).sort();
+    expect(users).toEqual(['ui/home-connections.js', 'ui/timetable.js']);
+  });
+
+  it('the failed-load state is a card with an icon, a 15px sentence and a secondary Retry', () => {
+    const src = read(join(SRC, 'ui', 'member-features.js'));
+    expect(src).toMatch(/app-state-error/);
+    expect(src).toMatch(/app-btn app-btn--secondary/);
+    expect(src).toMatch(/mascotHtml\(\{ size: 96 \}\)/);
+    expect(css()).toMatch(/\.app-state-error-text \{[^}]*font-size: 15px/);
+  });
+});

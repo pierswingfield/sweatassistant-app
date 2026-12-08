@@ -29,18 +29,29 @@ export function featurePage(title, onClose) {
 
 export function statusMessage(host, message, retry) {
   const line = document.createElement('p');
-  line.className = 'tm-muted tm-sm';
   line.setAttribute('role', retry ? 'alert' : 'status');
   line.textContent = message;
-  host.replaceChildren(line);
-  if (retry) {
-    const button = document.createElement('button');
-    button.className = 'app-btn app-btn--secondary';
-    button.type = 'button';
-    button.textContent = COPY.memberFeatures.retry;
-    button.onclick = retry;
-    host.append(button);
+  if (!retry) {
+    // A plain inline status line (no next step): not a card.
+    line.className = 'tm-muted tm-sm';
+    host.replaceChildren(line);
+    return;
   }
+  // A failed load stays on the page in the place the content would be: one card, an icon, one 15px
+  // sentence and one way forward (DESIGN 3.9). Not a banner, not a toast.
+  line.className = 'app-state-error-text';
+  const card = document.createElement('div');
+  card.className = 'app-state-error';
+  const icon = document.createElement('span');
+  icon.className = 'app-state-error-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  const button = document.createElement('button');
+  button.className = 'app-btn app-btn--secondary';
+  button.type = 'button';
+  button.textContent = COPY.memberFeatures.retry;
+  button.onclick = retry;
+  card.append(icon, line, button);
+  host.replaceChildren(card);
 }
 
 /** Loading placeholder for a feature page section: card skeletons, never a text line (DESIGN §9). */
@@ -54,7 +65,7 @@ export function emptyState(host, message, action) {
   const box = document.createElement('div');
   box.className = 'tm-empty app-feature-empty';
   box.setAttribute('role', 'status');
-  box.innerHTML = `${mascotHtml({ size: 72 })}<p class="tm-empty-body"></p>`;
+  box.innerHTML = `${mascotHtml({ size: 96 })}<p class="tm-empty-body"></p>`;
   box.querySelector('p').textContent = message;
   if (action) {
     const button = document.createElement('button');

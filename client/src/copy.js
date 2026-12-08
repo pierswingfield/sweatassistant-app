@@ -503,6 +503,15 @@ export const COPY = Object.freeze({
     lastAuthYesterday: 'Yesterday · {date}',
     lastAuthDaysAgo: '{days} days ago · {date}',
   }),
+  // The one banner (DESIGN 3.15): a gym session expired, so bookings there are paused until the user logs in.
+  banner: Object.freeze({
+    reconnectTitle: 'Reconnect {gym}',
+    reconnectTitleMany: 'Reconnect {count} gyms',
+    reconnectLine: 'Bookings there are paused until you log in.',
+    reconnectLineMany: 'Bookings at these gyms are paused until you log in.',
+    reconnectAction: 'Reconnect',
+    reconnectAria: 'Reconnect {gym}',
+  }),
   gymSettings: Object.freeze({
     pollingOneMinute: '1 minute', pollingFifteenMinutes: '15 minutes', pollingOneHour: '1 hour',
     settings: 'Gym settings',

@@ -13785,3 +13785,8 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-gym-conn-flag[hidden], #app-helper-container .app-gym-conn-actions [hidden] { display: none; }
 #app-helper-container .app-gym-conn-flag.is-off { background: var(--control-fill); color: var(--text-secondary); }
 #app-helper-container .app-gym-conn-actions { display: flex; flex: none; align-items: center; }
+
+/* Settings > General: the Developer group (R12, D11), visible only while Debug mode is on. */
+#app-helper-container .app-settings-developer { display: flex; flex-direction: column; gap: var(--space-4, 16px); margin-top: var(--space-2, 8px); }
+#app-helper-container .app-settings-developer[hidden] { display: none; }
+#app-helper-container .app-settings-developer-title { margin: 0; font: 600 18px/24px var(--font-serif); color: var(--text); }

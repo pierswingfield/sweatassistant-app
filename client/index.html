@@ -717,8 +717,15 @@
                     </div>
                   </div>
                   <div class="app-settings-card">
-                    <h4 data-copy-text="static.appBehaviour">App Behaviour</h4>
-                    <p class="app-card-desc" data-copy-text="static.performancePreferences">Performance preferences shared across every linked gym.</p>
+                    <div class="app-setting-row">
+                      <div class="app-setting-label"><span data-copy-text="static.debugMode">Debug mode</span><small data-copy-text="static.debugModeDetail">Exposes debug actions throughout the app.</small></div>
+                      <label class="app-switch"><input type="checkbox" id="app-setting-debug-mode"><span class="app-slider"></span></label>
+                    </div>
+                  </div>
+                  <!-- Developer group (R12, D11): shown only while Debug mode is on (applyDeveloperGate in main.js / updateDeveloperGroup in settings.js). -->
+                  <div class="app-settings-developer" id="app-settings-developer" hidden>
+                    <h4 class="app-settings-developer-title" data-copy-text="static.developer">Developer</h4>
+                  <div class="app-settings-card">
                     <div class="app-setting-row">
                       <div class="app-setting-label">
                         <span data-copy-text="static.prefetchRange">Timetable range</span>
@@ -730,8 +737,7 @@
                       </select>
                     </div>
                   </div>
-                  <!-- TEMP: hidden unless debugMode (toggled by applyBackupMigrationGate in main.js) -->
-                  <div class="app-settings-card" id="app-settings-backup-card" hidden style="display:none;">
+                  <div class="app-settings-card" id="app-settings-backup-card">
                     <h4 data-copy-text="static.backupMigration">Backup & Migration</h4>
                     <p class="app-card-desc" data-copy-text="static.configMigrationHelp">Import or export your settings file (compatible with the Chrome extension).</p>
                     <div class="app-settings-btn-row">
@@ -740,13 +746,21 @@
                       <input type="file" id="app-settings-import-file" style="display:none;" accept=".json">
                     </div>
                   </div>
-                  <div class="app-settings-card">
-                    <h4 data-copy-text="static.debugMode">Debug Mode</h4>
-                    <p class="app-card-desc" data-copy-text="static.debugModeHelp">Show raw API diagnostics, class JSON and troubleshooting controls.</p>
-                    <div class="app-setting-row">
-                      <div class="app-setting-label"><span data-copy-text="static.enableDebugMode">Enable Debug Mode</span><small data-copy-text="static.debugModeDetail">Exposes debug actions throughout the app.</small></div>
-                      <label class="app-switch"><input type="checkbox" id="app-setting-debug-mode"><span class="app-slider"></span></label>
+                  <div class="app-settings-card" id="app-test-notif-card">
+                    <h4 data-copy-text="static.testNotifications">Test notifications</h4>
+                    <p class="app-card-desc" data-copy-text="static.testNotificationsHelp">Send a sample of each notification to all your signed-in devices.</p>
+                    <div class="ui-test-notif-stack" id="app-test-notif-buttons">
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="booking" data-copy-text="static.spotBooked">Spot Booked</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="upgrade" data-copy-text="static.spotUpgraded">Spot Upgraded</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="upgrade-cutoff" data-copy-text="static.spotUpgradedKeptOriginal">Spot Upgraded (kept original, &lt;12h)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="creditWarning" data-copy-text="static.creditWarningAutobook">Credit Warning (Auto-Book)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="creditWarning-upgrade" data-copy-text="static.creditWarningUpgrade">Credit Warning (Auto-Upgrade)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="cancellationReminder" data-copy-text="static.cancellationReminder">Cancellation Reminder</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="bookingWindow" data-copy-text="static.bookingWindowAutoBook">Booking Window (has Auto-Book)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="bookingWindow-none" data-copy-text="static.bookingWindowNoAutobook">Booking Window (no Auto-Book)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="bookingWindow-nocredits" data-copy-text="static.bookingWindowInsufficientCredits">Booking Window (insufficient credits)</button>
                     </div>
+                  </div>
                   </div>
                 </div>
               </div>
@@ -787,21 +801,6 @@
                       <button id="app-push-toggle-btn" class="app-btn app-btn--sm app-btn--secondary ui-enable-push" data-copy-text="static.enablePush">Turn on notifications</button>
                     </div>
                     <button id="app-notif-prefs-btn" class="app-btn ui-customize-notifications" data-copy-text="static.customizeNotifications">Customise notifications</button>
-                  </div>
-                  <div class="app-settings-card" id="app-test-notif-card" style="display: none; border-color: color-mix(in srgb, var(--warning) 30%, transparent);">
-                    <h4 class="is-warning" data-copy-text="static.testNotifications">Test notifications</h4>
-                    <p class="app-card-desc" data-copy-text="static.testNotificationsHelp">Send a sample of each notification to all your signed-in devices.</p>
-                    <div class="ui-test-notif-stack" id="app-test-notif-buttons">
-                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="booking" data-copy-text="static.spotBooked">Spot Booked</button>
-                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="upgrade" data-copy-text="static.spotUpgraded">Spot Upgraded</button>
-                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="upgrade-cutoff" data-copy-text="static.spotUpgradedKeptOriginal">Spot Upgraded (kept original, &lt;12h)</button>
-                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="creditWarning" data-copy-text="static.creditWarningAutobook">Credit Warning (Auto-Book)</button>
-                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="creditWarning-upgrade" data-copy-text="static.creditWarningUpgrade">Credit Warning (Auto-Upgrade)</button>
-                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="cancellationReminder" data-copy-text="static.cancellationReminder">Cancellation Reminder</button>
-                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="bookingWindow" data-copy-text="static.bookingWindowAutoBook">Booking Window (has Auto-Book)</button>
-                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="bookingWindow-none" data-copy-text="static.bookingWindowNoAutobook">Booking Window (no Auto-Book)</button>
-                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="bookingWindow-nocredits" data-copy-text="static.bookingWindowInsufficientCredits">Booking Window (insufficient credits)</button>
-                    </div>
                   </div>
                 </div>
               </div>

@@ -416,16 +416,13 @@ function applyCreditsTabGate() {
   applyBackupMigrationGate();
 }
 
-// TEMP: hidden unless debugMode. Backup & Migration (config export/import) card in
-// Settings > General. Export/import code is intact; remove this gate (and the card's
-// hidden/display:none in index.html) to restore it. Rides on applyCreditsTabGate's
-// call sites, so it applies at init and whenever debug toggles, no reload needed.
+// Developer group (Settings > General, R12 / D11): Timetable range, Backup & Migration and Test
+// notifications are hidden until Debug mode is on. Export/import code is intact. Rides on
+// applyCreditsTabGate's call sites, so it applies at init and whenever debug toggles, no reload needed.
 function applyBackupMigrationGate() {
-  const card = document.getElementById('app-settings-backup-card');
-  if (!card) return;
-  const allowed = !!userSettings.debugMode;
-  card.hidden = !allowed;
-  card.style.display = allowed ? '' : 'none';
+  const group = document.getElementById('app-settings-developer');
+  if (!group) return;
+  group.hidden = !userSettings.debugMode;
 }
 
 // --- TAB ROUTING ---

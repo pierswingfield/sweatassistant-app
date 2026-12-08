@@ -76,12 +76,15 @@ export function showCancelRebookSetting(gym) {
   return gym?.capabilities?.cancelRebookUpgrade !== false;
 }
 
-function autoUpgradeHtml(settings, gym = {}) {
+function autoUpgradeHtml(settings, gym = {}, { debugMode = false } = {}) {
+  // The polling switch is a developer control (R12, D11). It stays visible while polling is OFF so a member can never be left
+  // with the off note and no way to turn checks back on.
+  const showPollingSwitch = debugMode || settings.autoUpgradeEnabled === false;
   return `
-    <div class="app-setting-row">
+    ${showPollingSwitch ? `<div class="app-setting-row">
       <div class="app-setting-label"><span>${formatCopyText(COPY.gymSettings.enablePolling)}</span><small>${COPY.gymSettings.pollingHelp}</small></div>
       <label class="app-switch"><input type="checkbox" data-gym-setting="autoUpgradeEnabled" ${settings.autoUpgradeEnabled !== false ? 'checked' : ''}><span class="app-slider"></span></label>
-    </div>
+    </div>` : ''}
     <p class="app-card-desc" data-autoupgrade-off-note ${settings.autoUpgradeEnabled === false ? '' : 'hidden'}>${COPY.gymSettings.pollingOffNote}</p>
     <div class="app-setting-row" data-autoupgrade-dependent ${settings.autoUpgradeEnabled === false ? 'aria-disabled="true"' : ''}>
       <div class="app-setting-label"><span>${COPY.gymSettings.autoUpgradeByDefault}</span><small>${COPY.gymSettings.autoUpgradeByDefaultHelp}</small></div>
@@ -166,7 +169,7 @@ export function renderGymSettingsSection(container, model, handlers = {}) {
         <h4>${COPY.gymSettings.bookingWindow}</h4><p class="app-card-desc">${escapeHtml(windowDescription)}</p>
         ${model.debugMode && bookingKind !== 'per-class' ? `<div class="app-setting-row"><div class="app-setting-label"><span>${COPY.gymSettings.manualOverride}</span><small>${COPY.gymSettings.debugOverrideHelp}</small></div><select class="app-select" data-gym-setting="manualBookingWindowWeeks"><option value="" ${!settings.manualBookingWindowWeeks ? 'selected' : ''}>${COPY.gymSettings.autoDetected}</option>${[1,2,3,4].map(n => `<option value="${n}" ${Number(settings.manualBookingWindowWeeks) === n ? 'selected' : ''}>${formatCopyText(n === 1 ? COPY.gymSettings.weekOptionOne : COPY.gymSettings.weekOptionMany, { count: n })}</option>`).join('')}</select></div>` : ''}
       </div>
-      ${capability(gym, 'autoUpgrade') ? `<div class="app-settings-card"><h4>${COPY.gymSettings.autoUpgradeEngine}</h4>${autoUpgradeHtml(settings, gym)}</div>` : ''}
+      ${capability(gym, 'autoUpgrade') ? `<div class="app-settings-card"><h4>${COPY.gymSettings.autoUpgradeEngine}</h4>${autoUpgradeHtml(settings, gym, { debugMode: !!model.debugMode })}</div>` : ''}
       ${capability(gym, 'profile') ? `<div class="app-settings-card"><h4>${COPY.gymSettings.profileExplorer}</h4><p class="app-card-desc">${COPY.gymSettings.profileExplorerHelp}</p><button class="app-btn" data-gym-action="profile">${COPY.gymSettings.openProfileExplorer}</button></div>` : ''}
       `}
     </div>`;

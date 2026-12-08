@@ -658,3 +658,40 @@ describe('Your Gyms (S19, R9)', () => {
     expect(read(join(SRC, '..', 'index.html'))).not.toMatch(/<h4 data-copy-text="static\.yourGyms">/);
   });
 });
+
+describe('Settings and Developer items (S20, R12, D11)', () => {
+  const html = () => read(join(SRC, '..', 'index.html'));
+  const dev = () => { const h = html(); const a = h.indexOf('id="app-settings-developer"'); return h.slice(a, h.indexOf('SECTION: CALENDAR SYNC', a)); };
+  it('Timetable range, Backup & Migration and Test notifications sit in the hidden Developer group', () => {
+    expect(html()).toMatch(/id="app-settings-developer" hidden/);
+    for (const id of ['app-setting-prefetch-weeks', 'app-settings-backup-card', 'app-test-notif-card']) {
+      expect(dev(), id).toContain(id);
+      expect(html().indexOf(id), id).toBeGreaterThan(html().indexOf('id="app-settings-developer"'));
+    }
+  });
+  it('Debug mode is one switch row, not a card with two titles', () => {
+    const h = html();
+    const row = h.slice(h.indexOf('id="app-setting-debug-mode"') - 600, h.indexOf('id="app-setting-debug-mode"'));
+    expect(row).toMatch(/static\.debugMode/);
+    expect(h).not.toMatch(/<h4 data-copy-text="static\.debugMode">/);
+    expect(h).not.toMatch(/static\.appBehaviour/);
+  });
+  it('the gate shows and hides the group from userSettings.debugMode', () => {
+    expect(read(join(SRC, 'main.js'))).toMatch(/app-settings-developer'\);\s*if \(!group\) return;\s*group\.hidden = !userSettings\.debugMode/);
+    expect(read(join(SRC, 'ui', 'settings.js'))).toMatch(/group\.hidden = !userSettings\.debugMode/);
+  });
+  it('the profile explorer konami edit mode and the Handle / Plan lines need Debug mode', () => {
+    const st = read(join(SRC, 'ui', 'settings.js'));
+    expect(st).toMatch(/!explorerModalOpen \|\| !userSettings\.debugMode/);
+    expect(st).toMatch(/userSettings\.debugMode \? `<span class="set-credit-handle">\$\{formatCopyText\(COPY\.profileExplorer\.creditHandle/);
+    expect(st).toMatch(/userSettings\.debugMode \? `<span class="set-credit-handle">\$\{formatCopyText\(COPY\.profileExplorer\.planHandle/);
+  });
+  it('the per-gym Auto-Upgrade polling switch needs Debug mode (or polling already off)', () => {
+    expect(read(join(SRC, 'ui', 'gym-settings-section.js'))).toMatch(/showPollingSwitch = debugMode \|\| settings\.autoUpgradeEnabled === false/);
+  });
+  it('Metafields and Profile explorer stay user-facing', () => {
+    const c = read(join(SRC, 'copy.js'));
+    expect(c).toMatch(/Metafields/);
+    expect(c).toMatch(/Profile Explorer/);
+  });
+});

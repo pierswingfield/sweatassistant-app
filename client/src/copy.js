@@ -1307,7 +1307,7 @@ export const COPY = Object.freeze({
     backupMigration: 'Backup & Migration',
     configMigrationHelp: 'Import or export your settings file for the Chrome extension.',
     exportConfig: 'Export settings', importConfig: 'Import settings',
-    debugMode: 'Debug Mode',
+    debugMode: 'Debug mode', developer: 'Developer',
     debugModeHelp: 'Show technical details and troubleshooting tools.',
     enableDebugMode: 'Enable debug mode', debugModeDetail: 'Exposes debug actions throughout the app.',
     calendarDescription: "One calendar feed covering every gym you've connected. Stays in sync with bookings, waitlists and cancellations.",

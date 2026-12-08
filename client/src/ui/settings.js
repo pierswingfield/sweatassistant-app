@@ -120,7 +120,7 @@ function renderCreditsHtml(credits) {
     <div class="set-credit-row">
       <div class="set-credit-stack">
         <strong class="set-credit-name">${escapeHtml(c.credit_type?.name || COPY.profileExplorer.unknown)}</strong>
-        <span class="set-credit-handle">${formatCopyText(COPY.profileExplorer.creditHandle, { handle: escapeHtml(c.credit_type?.handle || '—') })}</span>
+        ${userSettings.debugMode ? `<span class="set-credit-handle">${formatCopyText(COPY.profileExplorer.creditHandle, { handle: escapeHtml(c.credit_type?.handle || '—') })}</span>` : ''}
       </div>
       <span class="set-credit-badge">${formatCopyText(COPY.profileExplorer.creditsLeft, { count: escapeHtml(c.count) })}</span>
     </div>
@@ -140,7 +140,7 @@ function renderSubsHtml(subs, statuses) {
       <div class="set-studio-row">
         <div class="set-studio-stack">
           <span class="set-studio-name">${escapeHtml(s.name || '—')}</span>
-          <span class="set-credit-handle">${formatCopyText(COPY.profileExplorer.planHandle, { handle: escapeHtml(s.handle || '—') })}</span>
+          ${userSettings.debugMode ? `<span class="set-credit-handle">${formatCopyText(COPY.profileExplorer.planHandle, { handle: escapeHtml(s.handle || '—') })}</span>` : ''}
         </div>
         <span style="background:${statusBg};border:1px solid ${statusBorder};color:${statusColor};border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;">${escapeHtml(status)}</span>
       </div>
@@ -294,7 +294,8 @@ function setupExplorerKonamiListener() {
   if (document.body.dataset.explorerKonamiAttached) return;
   document.body.dataset.explorerKonamiAttached = 'true';
   document.addEventListener('keydown', (e) => {
-    if (!explorerModalOpen) {
+    // Edit mode is a developer tool: the code does nothing unless Debug mode is on.
+    if (!explorerModalOpen || !userSettings.debugMode) {
       konamiProgress = 0;
       return;
     }
@@ -2254,8 +2255,8 @@ function setupNotificationPrefs() {
 }
 
 function updateTestNotifCardVisibility() {
-  const card = document.getElementById('app-test-notif-card');
-  if (card) card.style.display = userSettings.debugMode ? 'block' : 'none';
+  const group = document.getElementById('app-settings-developer');
+  if (group) group.hidden = !userSettings.debugMode;
 }
 
 function loadSettingsInputs() {
@@ -2377,7 +2378,7 @@ function setupSettingsListeners() {
       // visible as a side effect of logging, which is what made toggling ON
       // look "sometimes work": the very next network call papered over it.
       updateDebugTerminalVisibility();
-      renderGymSettingsSection().catch(() => {});
+      renderGymsCard().catch(() => {}); // per-gym panes show the Auto-Upgrade polling toggle only in Debug mode
       showToast(COPY.settings.settingsSaved, 'success');
     } catch (err) {
       showToast(formatCopyText(COPY.settings.settingsSaveFailed, { error: err.message }), 'error');

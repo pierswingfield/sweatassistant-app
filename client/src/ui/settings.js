@@ -2527,7 +2527,7 @@ function setupSettingsListeners() {
         deleteDataBtn.dataset.confirmState = 'confirm';
         deleteDataBtn.textContent = COPY.settings.confirmDelete;
         deleteDataBtn.style.background = 'var(--danger)';
-        deleteDataBtn.style.color = 'var(--on-accent)';
+        deleteDataBtn.style.color = 'var(--on-accent-fill)';
         deleteDataBtn.style.borderColor = 'var(--danger)';
         setTimeout(() => {
           if (deleteDataBtn.dataset.confirmState === 'confirm') {

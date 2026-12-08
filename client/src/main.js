@@ -213,7 +213,7 @@ export function applyTheme(mode = getTheme()) {
 }
 
 // Status-bar / safe-area colour comes from the EXPLICIT solid tokens (--header-solid while the header
-// shows, --page-solid once it has scrolled away): no runtime alpha compositing, so the value is exactly
+// shows, --bg once it has scrolled away): no runtime alpha compositing, so the value is exactly
 // what the design tokens say (light #EBEAE4 / #F4F2EC, dark #070A12 / #090D16).
 function headerBackgroundHex() {
   const cs = getComputedStyle(document.documentElement);

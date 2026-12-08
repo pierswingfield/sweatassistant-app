@@ -1582,7 +1582,7 @@ function setupFilterEventListeners() {
         setTimeout(() => {
           saveDefaultFiltersBtn.innerHTML = COPY.timetable.savedFilters;
           saveDefaultFiltersBtn.style.background = 'var(--success)';
-          saveDefaultFiltersBtn.style.color = 'var(--on-accent)';
+          saveDefaultFiltersBtn.style.color = 'var(--on-accent-fill)';
           showToast(COPY.timetable.filtersSaved, 'success');
           
           setTimeout(() => {
@@ -4242,12 +4242,12 @@ export async function openBookingModal(c, mode, opts = {}) {
           <p>${isLive ? COPY.bookingFlow.fcfsAutoBookOpen : COPY.bookingFlow.fcfsAutoBook}</p>
           ${showAttendeeSelector ? `<label class="app-bk-compact-qty"><span>${COPY.bookingFlow.spotsToBook}</span>
             <select id="compact-autobook-qty" class="app-select">${attendeeOptions.map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>` : ''}
-          <button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent); display:flex; align-items:center; justify-content:center; gap:6px;">${COPY.bookingFlow.titleAutoBook}</button>
+          <button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${COPY.bookingFlow.titleAutoBook}</button>
         </div>` : `
         <div style="padding: 24px; text-align: center; color: var(--text-secondary);">
           <p style="margin-bottom: 16px;">${isAutoBookMode ? COPY.timetable.noFloorMap : COPY.bookingFlow.fcfsBook}</p>
           ${isAutoBookMode
-            ? `<button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${COPY.timetable.scheduleAnySeat}</button>`
+            ? `<button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${COPY.timetable.scheduleAnySeat}</button>`
             : `<button class="app-btn" id="btn-book-any" style="background:var(--accent-fill);color:var(--on-accent-fill);">${formatCopyText(COPY.timetable.bookAnyAvailable, { noun: nounCap })}</button>`
           }
         </div>
@@ -4852,7 +4852,7 @@ export async function openBookingModal(c, mode, opts = {}) {
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeKeepSearchingLabel}</span>
                 </label>${groupUpgradeNote(selectedQty, c.gymId)}`;
             })()}
-            <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--feat-autoupgrade);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
+            <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--feat-autoupgrade);color:var(--on-accent-fill);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
             ${opts.autoBookEdit?.onRemove ? `<button type="button" class="app-btn" id="btn-remove-autobook" style="width:100%;background:transparent;border:1px solid var(--danger);color:var(--danger);">${COPY.timetable.removeAutoBook}</button>` : ''}
             <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
             <div class="app-ab-release" style="font-size:12px;text-align:center;color:${isLive ? 'var(--success)' : 'var(--text-tertiary)'};">
@@ -4894,7 +4894,7 @@ export async function openBookingModal(c, mode, opts = {}) {
           const dirty = autoBookEditDirty(editBaseline(), editCurrent());
           saveCta.dataset.dirty = dirty ? '1' : '0';
           if (dirty) {
-            saveCta.style.cssText = 'width:100%;background:var(--feat-autoupgrade);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:6px;';
+            saveCta.style.cssText = 'width:100%;background:var(--feat-autoupgrade);color:var(--on-accent-fill);display:flex;align-items:center;justify-content:center;gap:6px;';
             saveCta.innerHTML = `${sparklesIcon(14, 'currentColor')} ${COPY.timetable.saveChanges}`;
             saveCta.classList.remove('is-secondary');
           } else {
@@ -5479,7 +5479,7 @@ async function cancelBookingDirect(bookingId, isPenalty, btn, gymId) {
     loadCancelInfo(api, bookingId, gymId).then((info) => showToast(info.text, info.kind === 'free' ? 'info' : 'warning'));
     btn.style.background = 'var(--danger)';
     btn.style.borderColor = 'var(--danger)';
-    btn.style.color = 'var(--on-accent)';
+    btn.style.color = 'var(--on-accent-fill)';
 
     // Auto-reset confirmation state after 4 seconds
     setTimeout(() => {

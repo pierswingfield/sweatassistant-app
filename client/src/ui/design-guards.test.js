@@ -200,4 +200,10 @@ describe('legacy button names and disabled contrast (S4b, S5)', () => {
     expect(c).toMatch(/\.abtn-success \{[^}]*--abtn-fg: var\(--success-ink\) !important/);
     expect(c).toMatch(/\.abtn-error \{[^}]*color: var\(--danger-ink\)[^}]*--abtn-fg: var\(--danger-ink\) !important/);
   });
+
+  it('legacy .app-settings-card .app-btn rules never restyle .app-btn--* (Feedback Submit kept a 1px border)', () => {
+    const c = read(join(SRC, 'styles.css'));
+    const hits = c.split('\n').filter((l) => /^#app-helper-container \.app-settings-card \.app-btn(:hover)?\s*\{/.test(l));
+    expect(hits, 'unguarded .app-settings-card .app-btn rule').toEqual([]);
+  });
 });

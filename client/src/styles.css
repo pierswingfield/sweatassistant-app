@@ -4764,7 +4764,7 @@ html, body, * {
 }
 
 /* Generic action button for settings cards */
-#app-helper-container .app-settings-card .app-btn {
+#app-helper-container .app-settings-card .app-btn:not([class*="app-btn--"]) {
   width: 100%;
   padding: 10px 16px;
   border-radius: 10px;
@@ -4815,7 +4815,7 @@ html, body, * {
   }
 }
 
-#app-helper-container .app-settings-card .app-btn:hover {
+#app-helper-container .app-settings-card .app-btn:not([class*="app-btn--"]):hover {
   background: var(--surface-inset);
   border-color: var(--border-strong);
 }

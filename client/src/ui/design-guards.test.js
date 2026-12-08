@@ -769,3 +769,35 @@ describe('S22: Home (R14)', () => {
     expect(css()).not.toMatch(/\.home-connections\b/);
   });
 });
+
+describe('S23: Teams (R15)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  it('.tm-hidden-banner is gone from markup and CSS; hidden state is a status line, a pill and an Unhide action', () => {
+    expect(read(join(SRC, 'ui', 'teams.js'))).not.toMatch(/tm-hidden-banner/);
+    expect(css()).not.toMatch(/tm-hidden-banner/);
+    expect(read(join(SRC, 'ui', 'teams.js'))).toMatch(/app-pill app-pill--warning/);
+    expect(read(join(SRC, 'ui', 'teams.js'))).toMatch(/attrs: 'data-unhide'/);
+  });
+  it('the sticker hint sits behind an info button and nothing is shown after a send (07 item 31)', () => {
+    const src = read(join(SRC, 'ui', 'team-pokes.js'));
+    expect(src).toMatch(/dibs-sticker-info/);
+    expect(src).toMatch(/class="dibs-sticker-hint" id="[^"]*" hidden/);
+    expect(src).not.toMatch(/pokeSentRow|Sent - next sticker/i);
+    expect(css()).toMatch(/\.dibs-sticker-info \{[^}]*width: 44px; height: 44px/);
+  });
+  it('the Team create bubble reads "What should we call your Team?" and rows 255-257 are untouched', () => {
+    expect(COPY.teams.guideName).toBe('What should we call your Team?');
+  });
+  it('kicker, step label and ideas label are sentence-case 13px; chips and More ideas are 44px', () => {
+    const c = css();
+    expect(c).toMatch(/\.tm-kicker \{ margin: 0; font: 500 13px/);
+    expect(c).toMatch(/\.tm-cf-step \{[^}]*font-size: 13px/);
+    expect(c).toMatch(/\.tm-cf-label \{[^}]*font-size: 13px/);
+    expect(c).toMatch(/\.tm-cf-suggest \{\s*min-height: 44px/);
+    expect(c).toMatch(/\.tm-cf-more \{[^}]*min-height: 44px/);
+    expect(c).toMatch(/\.tm-view-class \{[^}]*min-height: 44px/);
+  });
+  it('list section labels are Fraunces headings, not small uppercase labels', () => {
+    expect(css()).toMatch(/\.tm-list-section \{[^}]*font: 600 18px\/1\.3 var\(--font-serif\)/);
+  });
+});

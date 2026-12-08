@@ -141,8 +141,15 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
     }
   };
   if (toggle) {
-    grid.innerHTML = `<p class="dibs-sticker-hint">${escapeHtml(COPY.memberFeatures.pokeHint)}</p>`
+    // 07 item 31: the one-a-day line is a first-use explainer, so it sits behind an info button, not in the picker.
+    grid.innerHTML = `<div class="dibs-sticker-hint-row"><button type="button" class="dibs-sticker-info" aria-expanded="false" aria-controls="dibs-sticker-hint-${escapeHtml(String(teamId || 'all'))}" aria-label="${escapeHtml(COPY.memberFeatures.pokeInfo)}"></button><p class="dibs-sticker-hint" id="dibs-sticker-hint-${escapeHtml(String(teamId || 'all'))}" hidden>${escapeHtml(COPY.memberFeatures.pokeHint)}</p></div>`
       + Object.keys(stickers).map(key => stickerHtml(key)).join('');
+    const infoBtn = grid.querySelector('.dibs-sticker-info');
+    infoBtn.addEventListener('click', () => {
+      const hint = grid.querySelector('.dibs-sticker-hint');
+      hint.hidden = !hint.hidden;
+      infoBtn.setAttribute('aria-expanded', String(!hint.hidden));
+    });
     toggle.onclick = () => {
       if (!picker.inert) { closePicker(); return; }
       picker.inert = false;

@@ -145,8 +145,9 @@ function paintList(el, teams) {
       ? `<button type="button" class="tm-icon-btn tm-pin${t.pinned ? ' is-on' : ''}" data-pin="${escapeHtml(t.id)}" aria-pressed="${t.pinned ? 'true' : 'false'}" aria-label="${escapeHtml(t.pinned ? T.unpin : fmt(T.pinTeam, { name: t.name }))}" ${canTogglePin(t, teams) ? '' : 'disabled'}>${ICONS.pin}</button>`
       : '';
     const until = t.pausedUntil ? pauseWhen(t.pausedUntil) : null;
-    const untilHtml = t.paused ? `<br><span class="tm-muted tm-xs">${escapeHtml(until ? fmt(T.hiddenUntil, { when: until }) : T.hiddenIndefinite)}</span>` : '';
-    const hidden = t.paused ? `<div class="tm-hidden-banner">${ICONS.hidden}<span class="tm-grow"><b>${escapeHtml(T.hiddenFromTeam)}</b>${untilHtml}</span><button type="button" class="app-btn app-btn--secondary app-btn--sm" data-unhide="${escapeHtml(t.id)}">${escapeHtml(T.unhide)}</button></div>` : '';
+    // 07 item 28: no banner. The card's own status line (eye-off glyph, "Hidden from this Team") says it;
+    // the date and Unhide sit in one quiet row.
+    const hidden = t.paused ? `<div class="tm-hidden-row"><span class="tm-muted tm-sm">${escapeHtml(until ? fmt(T.hiddenUntil, { when: until }) : T.hiddenIndefinite)}</span><button type="button" class="app-btn app-btn--ghost app-btn--sm" data-unhide="${escapeHtml(t.id)}">${escapeHtml(T.unhide)}</button></div>` : '';
     return teamCardHtml(m, cardUi, { extras: `${pinControl}${hidden}` });
   };
   const pinned = ordered.filter((t) => t.pinned);
@@ -262,7 +263,6 @@ function paintTeamPage(el, teamId, data, dash, { stale, returnMemberRef }) {
   const { team } = data;
   const isCaptain = data.myRole === 'captain';
   const pending = isCaptain ? Number(data.pendingRequestCount) || 0 : 0;
-  const until = data.paused ? (pauseWhen(data.pausedUntil) ? fmt(T.hiddenUntil, { when: pauseWhen(data.pausedUntil) }) : T.hiddenIndefinite) : '';
   const now = Date.now();
   const hero = dash.heroLines(data, now);
   const mascotAlt = data.mascot
@@ -274,7 +274,7 @@ function paintTeamPage(el, teamId, data, dash, { stale, returnMemberRef }) {
     ${headerBarHtml({
       sticky: true, className: 'tm-dash-top', // no title: the team name lives in the hero card below
       back: { label: T.back, aria: T.backAria, href: '/teams' },
-      actionsHtml: `${isCaptain ? headerActionHtml({ iconHtml: ICONS.share, label: T.invite, aria: T.shareAria, attrs: 'data-share' }) : ''}${headerActionHtml({ iconHtml: ICONS.manage, label: T.manage, aria: manageAria, attrs: 'data-manage', badge: pending })}`,
+      actionsHtml: `${data.paused ? headerActionHtml({ iconHtml: ICONS.hidden, label: T.unhide, aria: T.unhide, attrs: 'data-unhide' }) : ''}${isCaptain ? headerActionHtml({ iconHtml: ICONS.share, label: T.invite, aria: T.shareAria, attrs: 'data-share' }) : ''}${headerActionHtml({ iconHtml: ICONS.manage, label: T.manage, aria: manageAria, attrs: 'data-manage', badge: pending })}`,
     })}
     <div class="tm-dash">
       <div class="tm-dash-col">
@@ -282,13 +282,13 @@ function paintTeamPage(el, teamId, data, dash, { stale, returnMemberRef }) {
           ${teamAvatar({ emoji: team.emoji, size: 'lg', dim: data.paused, alt: mascotAlt, mascot: data.mascot || null })}
           <div class="tm-grow tm-min0">
             <h1 class="tm-hero-title">${teamTitleHtml(team)}</h1>
+            ${data.paused ? `<p class="tm-hero-hidden"><span class="app-pill app-pill--warning">${ICONS.hidden}<span>${escapeHtml(pauseWhen(data.pausedUntil) ? fmt(T.hiddenPill, { when: pauseWhen(data.pausedUntil) }) : T.hiddenPillIndefinite)}</span></span></p>` : ''}
             ${hero.state ? `<p class="tm-hero-state">${avatarStackHtml(hero.avatars, { max: 3 })}<span>${escapeHtml(hero.state)}</span></p>` : ''}
             ${hero.sub ? `<p class="tm-muted tm-sm tm-hero-sub">${escapeHtml(hero.sub)}</p>` : ''}
           </div>
           <div data-poke-action></div>
           <div data-w-pokes hidden></div>
         </section>
-        ${data.paused ? `<div class="tm-hidden-banner">${ICONS.hidden}<span class="tm-grow"><b>${escapeHtml(T.hiddenFromTeam)}</b><br><span class="tm-muted tm-xs">${escapeHtml(until)}</span></span><button type="button" class="app-btn app-btn--secondary app-btn--sm" data-unhide>${escapeHtml(T.unhide)}</button></div>` : ''}
         <section class="tm-card tm-today-w" data-w-today hidden></section>
         <section class="tm-card tm-week-w" data-w-week></section>
         <section class="tm-card tm-together-w" data-w-together hidden></section>

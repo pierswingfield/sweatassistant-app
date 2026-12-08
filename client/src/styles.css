@@ -11156,7 +11156,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 /* Page heads */
 #app-helper-container .tm-page-head { display: flex; align-items: center; gap: 12px; padding: 4px 0 4px; }
 #app-helper-container .tm-page-title { flex: 1 1 auto; margin: 0; font-size: 28px; }
-#app-helper-container .tm-list-section { margin: 8px 4px 0; font-size: var(--text-xs); font-weight: 700; text-transform:none; color: var(--text-secondary); }
+#app-helper-container .tm-list-section { margin: 16px 4px 0; font: 600 18px/1.3 var(--font-serif); text-transform: none; color: var(--text); }
 #app-helper-container .tm-pin-help { margin: 4px 4px 0; }
 
 /* Teams list (§5.2) */
@@ -11181,11 +11181,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-hot svg { color: var(--accent); flex: 0 0 auto; }
 #app-helper-container .tm-hot b { font-weight: 600; }
 #app-helper-container .tm-team-card.is-paused .tm-team-name { color: var(--text-secondary); }
-#app-helper-container .tm-hidden-banner {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
-  background: color-mix(in srgb, var(--warning) 10%, var(--surface-2)); color: var(--text); font-size: var(--text-sm);
-}
-#app-helper-container .tm-hidden-banner svg { color: var(--warning); flex: 0 0 auto; }
 
 /* Empty state */
 #app-helper-container .tm-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 28px 20px; }
@@ -11384,7 +11379,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 /* Center hero (create done, invite pages) */
 #app-helper-container .tm-center-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 4px; }
 #app-helper-container .tm-center-hero .tm-mascot { margin-bottom: 8px; }
-#app-helper-container .tm-kicker { margin: 0; font-size: var(--text-xs); font-weight: 700; text-transform:none; color: var(--accent); }
+#app-helper-container .tm-kicker { margin: 0; font: 500 13px/1.4 var(--font-sans); text-transform: none; color: var(--text-secondary); }
 #app-helper-container .tm-hero-body { margin: 4px 0 0; max-width: 40ch; color: var(--text-secondary); line-height: 1.5; }
 #app-helper-container .tm-hero-strong { margin: 4px 0 0; font-size: var(--text-md); color: var(--text); }
 #app-helper-container .tm-status-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); font-weight: 700; font-size: var(--text-sm); }
@@ -11681,7 +11676,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tcard.is-paused .tcard-line .tcard-glyph { color: var(--warning); }
 #app-helper-container .tcard .tm-pin { position: absolute; top: 12px; right: 12px; z-index: 2; color: var(--text-tertiary); }
 #app-helper-container .tcard .tm-pin.is-on { color: var(--accent); }
-#app-helper-container .tcard .tm-hidden-banner { position: relative; z-index: 2; }
 #app-helper-container .tcard.is-compact { padding: 14px; gap: 10px; }
 #app-helper-container .tcard.is-compact .tcard-name { font-size: 20px; }
 #app-helper-container .tcard.is-compact .tcard-lines { padding: 10px 12px; gap: 8px; }
@@ -11847,7 +11841,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-cf-segs { display: flex; gap: 6px; width: 132px; }
 #app-helper-container .tm-cf-seg { flex: 1 1 0; height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--text) 11%, transparent); transition: background .3s ease; }
 #app-helper-container .tm-cf-seg.is-done { background: var(--accent-fill); }
-#app-helper-container .tm-cf-step { font-family: var(--font-sans); font-size: var(--text-xs); font-weight: 700; text-transform:none; color: var(--text-secondary); }
+#app-helper-container .tm-cf-step { font-family: var(--font-sans); font-size: 13px; font-weight: 500; text-transform: none; color: var(--text-secondary); }
 #app-helper-container .tm-cf-guide { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 #app-helper-container .tm-cf-bubble {
   position: relative; margin: 0; max-width: 30ch; padding: 11px 16px; border-radius: 18px; color: var(--text);
@@ -11870,15 +11864,15 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-cf-name.is-invalid { border-bottom-color: var(--danger); }
 #app-helper-container .tm-cf-error { margin: -8px 0 0; color: var(--danger); font-size: var(--text-sm); font-weight: 600; }
 #app-helper-container .tm-cf-ideas { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
-#app-helper-container .tm-cf-label { margin: 0; font-family: var(--font-sans); font-size: var(--text-xs); font-weight: 700; text-transform:none; color: var(--text-secondary); }
+#app-helper-container .tm-cf-label { margin: 0; font-family: var(--font-sans); font-size: 13px; font-weight: 500; text-transform: none; color: var(--text-secondary); }
 #app-helper-container .tm-cf-suggests { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 #app-helper-container .tm-cf-suggest {
-  min-height: 40px; padding: 0 15px; border-radius: 999px; cursor: pointer; color: var(--text); font: 600 var(--text-sm) var(--font-sans);
-  background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--border);
-  box-shadow: inset 0 1px 0 var(--orb-hi); transition: border-color .15s ease, background .15s ease;
+  min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer; color: var(--text); font: 600 var(--text-sm) var(--font-sans);
+  background: var(--surface-2); border: 0;
+  box-shadow: none; transition: border-color .15s ease, background .15s ease;
 }
 #app-helper-container .tm-cf-suggest:hover, #app-helper-container .tm-cf-suggest.is-on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
-#app-helper-container .tm-cf-more { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 0; background: none; color: var(--accent); font: 600 var(--text-sm) var(--font-sans); cursor: pointer; border-radius: 999px; }
+#app-helper-container .tm-cf-more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); font: 600 var(--text-sm) var(--font-sans); cursor: pointer; border-radius: 999px; }
 #app-helper-container .tm-cf-more svg { width: 16px; height: 16px; }
 #app-helper-container .tm-cf-previewname { margin: 4px 0 0; font: 600 22px/1.2 var(--font-serif); color: var(--text); overflow-wrap: anywhere; }
 #app-helper-container .tm-cf-emojis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; width: 100%; }
@@ -12177,7 +12171,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-tw.is-done { min-height: 44px; padding: 2px 0; box-sizing: border-box; }
 #app-helper-container .tm-tw.is-done:not(.is-expanded) .tm-workout-details { grid-template-rows: 0fr; opacity: 0; }
 #app-helper-container .tm-tw.is-expanded { padding-block: 10px; }
-#app-helper-container .tm-view-class { background: transparent; border: 0; color: var(--accent); padding: 7px 0; font: 600 12px var(--font-sans); cursor: pointer; }
+#app-helper-container .tm-view-class { background: transparent; border: 0; border-radius: var(--radius-control); color: var(--accent); min-height: 44px; padding: 0 12px; font: 600 13px var(--font-sans); cursor: pointer; }
 #app-helper-container .tm-class-card { margin-bottom: 24px; }
 #app-helper-container .tm-class-card .ab-card { margin: 0; }
 #app-helper-container .tm-class-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
@@ -13866,3 +13860,22 @@ button.dibs-sticker { cursor: pointer; }
 }
 .app-login-container .app-login-footer a.app-auth-link:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); text-decoration: none; }
 @media (max-height: 720px) { .app-login-container .app-login-form { padding: 0; } }
+
+/* ==========================================================================
+   S23: Teams (R15). No hidden banner: the card's status line says it, the date and Unhide sit in one row;
+   on the dashboard a warning pill sits under the name and Unhide is a header action. Sticker hint behind an info button.
+   ========================================================================== */
+#app-helper-container .tm-hidden-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 2; padding: 0 4px 0 14px; margin-top: 2px; }
+#app-helper-container .tm-hero-hidden { margin: 6px 0 0; }
+#app-helper-container .tm-hero-hidden .app-pill svg { width: 14px; height: 14px; flex: 0 0 14px; }
+#app-helper-container .app-hbar .app-hbar-act[data-unhide] { min-height: 44px; }
+.dibs-sticker-hint-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; min-height: 44px; margin: 0 2px; }
+.dibs-sticker-info { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text-secondary); cursor: pointer; }
+.dibs-sticker-info::before {
+  content: ''; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5'/%3E%3Cpath d='M12 7.6h.01' stroke-width='2.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5'/%3E%3Cpath d='M12 7.6h.01' stroke-width='2.4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.dibs-sticker-info[aria-expanded="true"] { color: var(--text); background: var(--control-fill); }
+.dibs-sticker-hint-row .dibs-sticker-hint { margin: 0; flex: 1 1 auto; }
+.dibs-sticker-hint-row .dibs-sticker-hint[hidden] { display: none; }

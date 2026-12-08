@@ -242,6 +242,13 @@ export function rowGroupsForStudio(studioId, gymId) {
   return studioHasRowGroups(studio);
 }
 
+/** The studio's own word for a place in a class ('bike', ...), from gym config via the server; null = use the default. */
+export function spotNounForStudio(studioId, gymId) {
+  const studio = gymScopedGet(studioObjMap, studioId, gymId)
+    || metadata.studios.find(s => sameId(s.id, studioId) && (!gymId || s.gymId === gymId));
+  return typeof studio?.spotNoun === 'string' && studio.spotNoun.trim() ? studio.spotNoun.trim() : null;
+}
+
 /** Mobile-only map orientation supplied by the server's per-studio policy. */
 export function mobileRotationForStudio(studioId, gymId) {
   const studio = gymScopedGet(studioObjMap, studioId, gymId)
@@ -3857,7 +3864,7 @@ async function quickBookClass(eventId, prefs, btn, gymId = null) {
       const slot = slots.find(s => sameId(s.id, slotId));
       return formatSpotLabel(gymId, slot || slotId);
     });
-    const qbNoun = seatNoun(event.discipline || eventData.discipline);
+    const qbNoun = seatNoun(event.discipline || eventData.discipline, spotNounForStudio(event.studioId || eventData.studioId, gymId));
 
     if (bookedCount > 0) {
       // The primary result is durable before this call. Do not retry or roll it
@@ -4077,7 +4084,8 @@ export async function openBookingModal(c, mode, opts = {}) {
   const title = document.getElementById('app-booking-modal-title');
   if (!modal || !body || !title) return;
 
-  const noun = seatNoun(c.discipline);
+  const studioNoun = spotNounForStudio(c.studioId, c.gymId);
+  const noun = seatNoun(c.discipline, studioNoun);
   title.textContent = isAutoBookMode ? COPY.timetable.configureAutoBook : (isQuickBookMode ? COPY.bookingFlow.titleFinishQuickBook : `Select a ${noun} in the studio`);
   const bookingChrome = () => applyBookingChrome(modal, {
     titleText: isAutoBookMode ? COPY.bookingFlow.titleAutoBook : (isQuickBookMode ? COPY.bookingFlow.titleFinishQuickBook : COPY.bookingFlow.titleBook),
@@ -4205,7 +4213,7 @@ export async function openBookingModal(c, mode, opts = {}) {
     const instrName = metadata.instructors.find(i => sameId(i.id, c.instructors?.[0]?.id) && (!c.gymId || i.gymId === c.gymId))?.name || '';
     const eventType = metadata.eventTypes.find(t => sameId(t.id, c.classTypeId) && (!c.gymId || t.gymId === c.gymId));
     const groupName = c.discipline || eventType?.group || eventType?.name || COPY.autoBook.class;
-    const nounCap = seatNoun(groupName)[0].toUpperCase() + seatNoun(groupName).slice(1);
+    const nounCap = seatNoun(groupName, studioNoun)[0].toUpperCase() + seatNoun(groupName, studioNoun).slice(1);
     const startDate = new Date(c.startAt);
     const timeStr = formatInZone(c.startAt, zoneFor(c)).timeLabel;
     const studioName = c.studioName || gymScopedGet(studioMap, c.studioId, c.gymId) || COPY.spotSelection.thisStudio;
@@ -4215,7 +4223,7 @@ export async function openBookingModal(c, mode, opts = {}) {
     } else if (isQuickBookMode) {
       title.textContent = formatCopyText(COPY.timetable.quickBookModalTitle, { studio: studioName, time: timeStr, className: groupName, instructor: instrName ? ` with ${instrName}` : '' });
     } else {
-      title.textContent = formatCopyText(COPY.timetable.chooseSeatFor, { noun: seatNoun(groupName), time: timeStr, className: groupName, instructor: instrName ? ` with ${instrName}` : '' });
+      title.textContent = formatCopyText(COPY.timetable.chooseSeatFor, { noun: seatNoun(groupName, studioNoun), time: timeStr, className: groupName, instructor: instrName ? ` with ${instrName}` : '' });
     }
     // Mobile: static title + identity strip (class details move to the class card above the map).
     applyBookingChrome(modal, {
@@ -4648,7 +4656,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             // occupied spot; quick-book / auto-book are choosing PREFERENCES.
             const rule = spotSelectionRule({ mode, isAvailable });
             if (!rule.allowed) {
-              showToast(formatCopyText(COPY.timetable.occupiedUnavailable, { noun: seatNoun(groupName) }), 'warning');
+              showToast(formatCopyText(COPY.timetable.occupiedUnavailable, { noun: seatNoun(groupName, studioNoun) }), 'warning');
               return;
             }
             if (rule.notice === 'will-target') {
@@ -4664,7 +4672,7 @@ export async function openBookingModal(c, mode, opts = {}) {
               // Single-spot limit: replace existing choice with new spot
               state.selectedSlots = [slotId];
             } else {
-              showToast(formatCopyText(COPY.timetable.maxSpots, { count: state.qty, noun: seatNoun(groupName), plural: state.qty !== 1 ? 's' : '' }), 'info');
+              showToast(formatCopyText(COPY.timetable.maxSpots, { count: state.qty, noun: seatNoun(groupName, studioNoun), plural: state.qty !== 1 ? 's' : '' }), 'info');
               return;
             }
           }
@@ -4748,7 +4756,7 @@ export async function openBookingModal(c, mode, opts = {}) {
         const more = pickedLabels.length > 3 ? ` ${formatCopyText(COPY.timetable.moreCount, { count: pickedLabels.length - 3 })}` : '';
         const unresolvedText = pickedUnresolved > 0 ? `${pickedLabels.length ? ', ' : ''}${pickedUnresolved} ${pickedLabels.length ? 'more' : ''}`.trim() : '';
         simpleSelectedHtml = (pickedLabels.length || pickedUnresolved)
-          ? `${formatCopyText(COPY.timetable.selectedSpotsLabel, { noun: seatNoun(groupName) })}: <strong class="u-strong">${shown}${more}${unresolvedText ? escapeHtml(unresolvedText) : ''}</strong>.`
+          ? `${formatCopyText(COPY.timetable.selectedSpotsLabel, { noun: seatNoun(groupName, studioNoun) })}: <strong class="u-strong">${shown}${more}${unresolvedText ? escapeHtml(unresolvedText) : ''}</strong>.`
           : '';
       } else if (summaryEl) {
         const { labels: spotLabels, unresolved: unresolvedSpots } = resolveSpotLabels(state.selectedSlots, layoutSlots, {
@@ -4983,7 +4991,7 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         controls.innerHTML = `
           <div class="app-booking-controls${isSpotFlowStep ? ' is-spot-flow' : ''}" style="display:flex;flex-direction:column;gap:12px;background:var(--surface-inset);padding:14px;border-radius:12px;border:1px solid var(--border);">
-            <div class="app-bk-prompt" style="font-size:12px;color:var(--text-secondary);${simpleSelectedHtml ? '' : 'font-style:italic;'}">${simpleSelectedHtml || formatCopyText(COPY.timetable.simpleBookPrompt, { noun: state.qty > 1 ? `${seatNoun(groupName)}(s)` : seatNoun(groupName) })}${
+            <div class="app-bk-prompt" style="font-size:12px;color:var(--text-secondary);${simpleSelectedHtml ? '' : 'font-style:italic;'}">${simpleSelectedHtml || formatCopyText(COPY.timetable.simpleBookPrompt, { noun: state.qty > 1 ? `${seatNoun(groupName, studioNoun)}(s)` : seatNoun(groupName, studioNoun) })}${
               // A membership, free or not-yet-known balance is Infinity: say nothing rather than "Infinity credits".
               !isDataLoaded || Number.isFinite(availableCredits) ? formatCopyText(COPY.timetable.simpleBookCredits, { count: `<strong>${isDataLoaded ? availableCredits : '?'}</strong>`, plural: availableCredits !== 1 ? 's' : '' }) : ''}</div>
             ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}
@@ -5030,11 +5038,11 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         controls.querySelector('#btn-book-simple').onclick = asyncHandler(async () => {
           if (state.selectedSlots.length === 0) {
-            showToast(formatCopyText(COPY.timetable.pleaseSelectSpots, { noun: seatNoun(groupName) }), 'warning');
+            showToast(formatCopyText(COPY.timetable.pleaseSelectSpots, { noun: seatNoun(groupName, studioNoun) }), 'warning');
             return failResult('no spot selected');
           }
           if (state.selectedSlots.length > availableCredits) {
-            showToast(formatCopyText(COPY.timetable.simpleBookSelectedCredits, { credits: availableCredits, creditPlural: availableCredits !== 1 ? 's' : '', count: state.selectedSlots.length, noun: seatNoun(groupName), nounPlural: state.selectedSlots.length !== 1 ? 's' : '' }), 'warning');
+            showToast(formatCopyText(COPY.timetable.simpleBookSelectedCredits, { credits: availableCredits, creditPlural: availableCredits !== 1 ? 's' : '', count: state.selectedSlots.length, noun: seatNoun(groupName, studioNoun), nounPlural: state.selectedSlots.length !== 1 ? 's' : '' }), 'warning');
             return failResult('not enough credits');
           }
           const btn = controls.querySelector('#btn-book-simple');
@@ -5090,7 +5098,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             }
             if (results.length === state.selectedSlots.length) {
               const upgradeNote = upgradeRegistered ? COPY.timetable.upgradeEnabledNote : '';
-              showToast(formatCopyText(COPY.timetable.bookedCount, { count: state.selectedSlots.length, noun: seatNoun(groupName), plural: state.selectedSlots.length > 1 ? 's' : '', note: upgradeNote }), 'success');
+              showToast(formatCopyText(COPY.timetable.bookedCount, { count: state.selectedSlots.length, noun: seatNoun(groupName, studioNoun), plural: state.selectedSlots.length > 1 ? 's' : '', note: upgradeNote }), 'success');
             }
             await refreshUserData(true);
             await refreshBookingState();
@@ -5184,7 +5192,7 @@ export async function openBookingModal(c, mode, opts = {}) {
         wireGuestFields(controls, { state, count: guestPlacesFor(selectedQty), cta: controls.querySelector('#btn-submit-quickbook') })();
         controls.querySelector('#btn-submit-quickbook').onclick = asyncHandler(async () => {
           if (state.selectedSlots.length === 0 && state.selectedRows.size === 0) {
-            showToast(formatCopyText(COPY.timetable.pleaseSelectSpotOrRow, { noun: seatNoun(groupName) }), 'warning');
+            showToast(formatCopyText(COPY.timetable.pleaseSelectSpotOrRow, { noun: seatNoun(groupName, studioNoun) }), 'warning');
             return failResult('no spot selected');
           }
           const btn = controls.querySelector('#btn-submit-quickbook');

@@ -247,7 +247,11 @@ export function displayStudioName(gymId, name = '') {
 // auto-upgrade cards, auto-book queue cards). Do NOT use for studio-wide spot-map
 // editor text — the shared map serves all class types at a studio.
 // Capitalise the first letter when the word starts a sentence/label/title.
-export function seatNoun(groupName = '') {
+//
+// `studioNoun` is the studio's own word from the server (studio.spotNoun, set by gym
+// config); when present it wins. Without it the discipline fallback below applies.
+export function seatNoun(groupName = '', studioNoun = null) {
+  if (typeof studioNoun === 'string' && studioNoun.trim()) return studioNoun.trim().toLowerCase();
   // Discipline-driven, not gym-driven: any gym running a cycle class has bikes.
   return /^ride$|cycle|spin/i.test(String(groupName)) ? 'bike' : 'spot';
 }

@@ -28,6 +28,19 @@ function studioHasRowGroups(gym, studio) {
 }
 
 /**
+ * The studio's own word for a place in a class, from gym config:
+ *   spotMap: { spotNounStudios: [{ noun: 'bike', ids: ['108'], namePattern: '^ride' }] }
+ * First matching entry wins. @returns {string|undefined} undefined = no override, the
+ * client falls back to its default ("spot"). Same matching rules as rowGroupStudios.
+ */
+function studioSpotNoun(gym, studio) {
+  const list = gym && gym.spotMap && gym.spotMap.spotNounStudios;
+  if (!Array.isArray(list)) return undefined;
+  const hit = list.find((entry) => entry && typeof entry.noun === 'string' && entry.noun.trim() && studioMatches(entry, studio));
+  return hit ? hit.noun.trim() : undefined;
+}
+
+/**
  * Whether spot labels in this studio carry the provider's spot type / section
  * (e.g. "B 13" vs "13"). Default OFF; a gym opts studios in with
  *   spotMap: { spotTypeStudios: { ids: ['6286'], namePattern: '^boxing$' } }
@@ -74,4 +87,4 @@ function studioXStretch(gym, studio) {
   return Number.isFinite(k) && k >= 1 && k <= 1.5 ? k : 1;
 }
 
-module.exports = { studioHasRowGroups, studioShowsSpotType, studioMobileRotation, studioFrontSide, studioXStretch };
+module.exports = { studioSpotNoun, studioHasRowGroups, studioShowsSpotType, studioMobileRotation, studioFrontSide, studioXStretch };

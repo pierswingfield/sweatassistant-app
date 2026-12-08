@@ -731,6 +731,7 @@ function updateCountdowns() {
     }
     if (banner) {
       banner.classList.toggle('is-paused', paused);
+      banner.classList.toggle('is-idle', !paused && !nextQueuedRelease());
       const qc = document.getElementById('app-autobook-queue-container');
       if (qc) qc.classList.toggle('is-paused', paused);
       banner.classList.toggle('is-urgent', urgent);

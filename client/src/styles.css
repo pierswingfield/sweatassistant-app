@@ -8570,7 +8570,9 @@ html, body, * {
 
 /* Paused: headline becomes the status; label + status line hidden. */
 #app-helper-container .ab-banner.is-paused .ab-banner-label,
-#app-helper-container .ab-banner.is-paused .ab-banner-status { display: none !important; }
+#app-helper-container .ab-banner.is-paused .ab-banner-status,
+#app-helper-container .ab-banner.is-idle .ab-banner-label,
+#app-helper-container .ab-banner.is-idle .ab-banner-status { display: none !important; } /* nothing queued: the headline says it once */
 #app-helper-container .ab-banner.is-paused .ab-banner-time {
   display: inline-flex;
   align-items: center;
@@ -9804,7 +9806,7 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 
 .app-setup-page .app-modal-footer.app-setup-footer { display: flex !important; flex-direction: column; gap: 8px; padding: 12px 18px 16px; }
 .app-setup-footer .app-setup-primary { width: 100%; min-height: 48px; font-size: 16px; font-weight: 600; }
-.app-setup-link { background: none; border: 0; min-height: 44px; font-size: 15px; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.app-setup-link { background: none; border: 0; min-height: 44px; font: inherit; font-size: 15px; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .app-setup-count { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-align: center; }
 .app-setup-reason { font-size: 12px; color: var(--text-tertiary); text-align: center; min-height: 0; }
 .app-setup-reason:empty { display: none; }
@@ -12238,6 +12240,12 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-field { display: flex; flex-direction: column; gap: 6px; }
 #app-helper-container .tm-field-label { font-weight: 600; font-size: var(--text-sm); color: var(--text); }
 #app-helper-container .tm-field-help { font-size: var(--text-xs); color: var(--text-secondary); }
+/* Base text field: every .app-input gets the .tm-input values (the Add-a-gym inputs were browser defaults). */
+#app-helper-container .app-input {
+  width: 100%; min-height: var(--tap-min); padding: 0 14px; border-radius: var(--radius-control, 12px);
+  background: var(--surface-inset); border: 1px solid var(--border-strong); color: var(--text); font: 400 16px var(--font-sans); box-sizing: border-box;
+}
+#app-helper-container .app-input:focus { outline: none; border-color: var(--accent); }
 #app-helper-container .tm-input {
   width: 100%; min-height: var(--tap-min); padding: 0 14px; border-radius: var(--radius-control, 12px);
   background: var(--surface-inset); border: 1px solid var(--border-strong); color: var(--text); font: 400 16px var(--font-sans); box-sizing: border-box;

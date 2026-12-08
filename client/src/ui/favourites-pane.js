@@ -68,7 +68,7 @@ export function renderFavouritesPane(host = document.getElementById(HOST_ID)) {
     return;
   }
   if (model.state === 'empty') {
-    host.innerHTML = `<div class="app-empty-state app-fav-empty"><p class="app-fav-empty-title">${COPY.favouritesPane.emptyTitle}</p><p class="app-fav-empty-help">${COPY.favouritesPane.emptyHelp}</p></div>`;
+    host.innerHTML = `<div class="app-empty-state app-fav-empty"><p class="app-fav-empty-title">${COPY.favouritesPane.emptyTitle}</p> <p class="app-fav-empty-help">${COPY.favouritesPane.emptyHelp}</p></div>`;
     return;
   }
   // Ask for the schedule at most once a minute (a failed fetch must not loop through the repaint event).

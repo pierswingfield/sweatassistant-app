@@ -59,3 +59,27 @@ describe('design tokens (R0)', () => {
     expect(alive).toEqual([]);
   });
 });
+
+describe('quick wins (S2)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+
+  it('.app-setup-link inherits the app font (it rendered in Arial)', () => {
+    const rule = css().match(/(?<![\w-])\.app-setup-link\s*\{[^}]*\}/);
+    expect(rule, '.app-setup-link rule').not.toBeNull();
+    expect(rule[0]).toMatch(/font:\s*inherit/);
+  });
+
+  it('.app-input has a base rule with the .tm-input values', () => {
+    const rule = css().match(/#app-helper-container \.app-input\s*\{[^}]*\}/);
+    expect(rule, 'base .app-input rule').not.toBeNull();
+    for (const v of ['border-radius: var(--radius-control', 'background: var(--surface-inset)', 'border: 1px solid var(--border-strong)', 'font: 400 16px var(--font-sans)']) expect(rule[0]).toContain(v);
+  });
+
+  it('Auto-Book says "Nothing queued" once: the idle banner hides its label and status line', () => {
+    const ab = read(join(SRC, 'ui', 'autobook.js'));
+    expect(ab.match(/COPY\.autoBook\.nothingQueued/g) || []).toHaveLength(1);
+    expect(ab).toMatch(/classList\.toggle\('is-idle'/);
+    const idle = css().match(/\.ab-banner\.is-idle \.ab-banner-label,[^{]*\.ab-banner\.is-idle \.ab-banner-status\s*\{\s*display:\s*none/);
+    expect(idle, 'idle banner hides label and status').not.toBeNull();
+  });
+});

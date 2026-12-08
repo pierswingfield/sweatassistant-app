@@ -781,8 +781,8 @@ export const COPY = Object.freeze({
   // F-12 (gym-neutral favourites): Settings > Favourites pane.
   favouritesPane: Object.freeze({
     note: 'The class shown is the next one on the timetable at this slot, so the instructor shown is whoever teaches it next.',
-    emptyTitle: 'No favourites yet',
-    emptyHelp: 'Open the timetable and use the heart (or the ⋯ menu, then Favourite) on a class to save its weekly slot here.',
+    emptyTitle: 'No favourites yet.',
+    emptyHelp: 'Add one from the timetable, using the menu on the class.',
     noUpcoming: 'No upcoming class in the loaded schedule',
     checkingSchedule: 'Checking the schedule…',
     loadingFavourites: 'Loading your favourites',

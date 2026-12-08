@@ -845,3 +845,34 @@ describe('S24: Class history, workout log and Credits (R16, R17)', () => {
     expect(credits()).not.toMatch(/app-qty-remove/);
   });
 });
+
+describe('S25: My Bookings on the swipe cards (R5)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  const block = () => css().slice(css().indexOf('S25: My Bookings on the swipe cards'));
+  it('the section count is a plain number, no brackets', () => {
+    expect(read(join(SRC, 'ui', 'bookings.js'))).not.toMatch(/textContent = `\(\$\{n\}\)`/);
+    expect(block()).toMatch(/\.app-section-count \{ order: 3; margin-inline-start: auto; font: 400 var\(--text-sm\)/);
+  });
+  it('the section header is the app heading size and the cards are radius 20 with 12px between them', () => {
+    expect(css()).toMatch(/#app-panel-my-bookings \.app-section h3 \{[^}]*font-size: var\(--text-xl\) !important/);
+    expect(block()).toMatch(/\.app-bookings-list \{ gap: var\(--space-3\); \}/);
+    expect(block()).toMatch(/\.app-autobook-card\.ab-card \{ border-radius: var\(--radius-card\); \}/);
+    expect(block()).toMatch(/\.ab-card-main \{ padding: 16px; \}/);
+  });
+  it('the spot chip is 28px, 12px side padding, a 22% fill and no border', () => {
+    expect(block()).toMatch(/\.ab-spot-upgrade-chip \{[^}]*min-height: 28px; padding: 0 12px; border-width: 0 !important;/);
+    expect(block()).toMatch(/color-mix\(in srgb, var\(--accent\) 22%, transparent\)/);
+  });
+  it('the rail is filled buttons 2px apart with no borders and a 22% danger tint on Cancel', () => {
+    expect(block()).toMatch(/\.ab-card-rail \{ gap: 2px; \}/);
+    expect(block()).toMatch(/\.ab-rail-btn \{ border: 0; background: var\(--control-fill\)/);
+    expect(block()).toMatch(/\.ab-rail-btn\.danger \{ background: color-mix\(in srgb, var\(--danger\) 22%, transparent\)/);
+  });
+  it('View, History and Share are borderless filled buttons', () => {
+    expect(css()).toMatch(/#app-helper-container \.app-share-btn \{[^}]*background: var\(--control-fill\); border: 0;/);
+  });
+  it('kept as-is: the waitlisted card stays narrowed and greyscale, with no blue tint', () => {
+    expect(css()).toMatch(/\.is-waitlist\.is-combined, \.is-studio-cancelled\) \{\s*filter: grayscale\(1\);\s*width: 85% !important/);
+    expect(block()).not.toMatch(/is-waitlist[^{]*\{[^}]*(--info|--row-waitlist)/);
+  });
+});

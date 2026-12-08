@@ -284,7 +284,7 @@ function updateWaitlistAffordances() {
     const el = document.getElementById(id);
     if (!el) return;
     el.hidden = n === 0;
-    el.textContent = `(${n})`;
+    el.textContent = String(n);
   });
   if (!jump) return;
   setJumpVisible(jump, false);

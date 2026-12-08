@@ -7689,7 +7689,7 @@ html, body, * {
   border-radius: 0 !important;
   padding: 0 !important;
 }
-#app-helper-container #app-panel-my-bookings .app-section h3 { color: var(--text); font-size: var(--text-2xl) !important; font-weight: var(--page-title-weight) !important; letter-spacing: var(--page-title-ls); line-height: 1.1; text-transform: none; border: none !important; padding: 0; }
+#app-helper-container #app-panel-my-bookings .app-section h3 { color: var(--text); font-size: var(--text-xl) !important; font-weight: var(--page-title-weight) !important; letter-spacing: var(--page-title-ls); line-height: 1.1; text-transform: none; border: none !important; padding: 0; }
 
 /* 
    ===== Auto-Book tab and Auto-Upgrade =====
@@ -9196,8 +9196,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-timetable-filters-container.app-overlay-active { margin-bottom: 0 !important; padding-bottom: 0 !important; }
 
 /* ---- Share My Bookings (F-3): mobile-only header button + drawer extras ---- */
-#app-helper-container .app-share-btn { display: none; margin-left: auto; height: 36px; padding: 0 12px; gap: 6px; font-size: 13px; font-weight: 600; font-family: inherit; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--text-secondary); cursor: pointer; flex-shrink: 0; }
-#app-helper-container .app-share-btn:hover { color: var(--text); border-color: var(--border-strong); }
+#app-helper-container .app-share-btn { display: none; margin-left: auto; height: 36px; padding: 0 12px; gap: 6px; font-size: 13px; font-weight: 600; font-family: inherit; align-items: center; justify-content: center; background: var(--control-fill); border: 0; border-radius: var(--radius-control); color: var(--text-secondary); cursor: pointer; flex-shrink: 0; }
+#app-helper-container .app-share-btn:hover { color: var(--text); background: var(--control-fill-hover); }
 
 /*  Mobile overrides (max-width: 768px): Settings and gym sections  */
 @media (max-width: 768px) {
@@ -13903,3 +13903,28 @@ button.dibs-sticker { cursor: pointer; }
 :is(#app-helper-container, body) .cr-secure-tips { margin: 0; padding-inline-start: 18px; }
 :is(#app-helper-container, body) .cr-secure-title { font-weight: 600; margin-bottom: var(--space-1); }
 :is(#app-helper-container, body) .cr-secure-hint { font-size: var(--text-sm); color: var(--text-secondary); margin-top: var(--space-2); }
+
+/* S25: My Bookings on the swipe cards (R5). Card radius 20, 12px between cards, 16px inner padding, a plain count at the
+   right edge of the section header, a borderless 28px spot chip, a rail of filled buttons 2px apart. The Auto-Book queue
+   card, gym slab, casing, discipline tag and the waitlisted card (narrowed and greyscale) are unchanged. */
+#app-helper-container #app-panel-my-bookings .app-bookings-list { gap: var(--space-3); }
+#app-helper-container #app-panel-my-bookings .app-autobook-card.ab-card { border-radius: var(--radius-card); }
+#app-helper-container #app-panel-my-bookings .ab-card-main { padding: 16px; }
+#app-helper-container #app-panel-my-bookings .ab-card.is-swipe-active > .ab-card-gym-rail { border-radius: calc(var(--radius-card) - 1px) 0 0 calc(var(--radius-card) - 1px); }
+#app-helper-container #app-panel-my-bookings .ab-card.is-swipe-active > .ab-card-main { border-radius: 0 calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0; }
+#app-helper-container #app-panel-my-bookings #app-waitlists-section { margin-top: var(--space-6) !important; }
+#app-helper-container #app-panel-my-bookings .app-section-header .app-section-count { order: 3; margin-inline-start: auto; font: 400 var(--text-sm)/1.4 var(--font-sans); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+#app-helper-container #app-panel-my-bookings .app-section-header .app-refreshing-chip { order: 2; }
+#app-helper-container #app-panel-my-bookings .ab-spot-upgrade-chip { position: relative; min-height: 28px; padding: 0 12px; border-width: 0 !important; }
+#app-helper-container #app-panel-my-bookings .ab-spot-upgrade-chip::after { content: ''; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
+#app-helper-container #app-panel-my-bookings .ab-spot-upgrade-chip:not(.state-active):not(.state-warning):not(.state-stopped) { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+#app-helper-container #app-panel-my-bookings .ab-spot-upgrade-chip:not(.state-active):not(.state-warning):not(.state-stopped):hover { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+#app-helper-container #app-panel-my-bookings .ab-card-rail { gap: 2px; }
+#app-helper-container #app-panel-my-bookings .ab-card-rail .ab-rail-btn { border: 0; background: var(--control-fill); color: var(--text); font-size: var(--text-xs); }
+#app-helper-container #app-panel-my-bookings .ab-card-rail .ab-rail-btn:hover { background: var(--control-fill-hover); }
+#app-helper-container #app-panel-my-bookings .ab-card-rail .ab-rail-btn.danger { background: color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger-ink); }
+#app-helper-container #app-panel-my-bookings .ab-card-rail .ab-rail-btn.confirming { background: var(--danger); color: var(--on-danger); }
+#app-helper-container #app-panel-my-bookings .ab-card.is-swipe-active > .ab-card-rail { border: 0; border-radius: 0; background: transparent; gap: 2px; }
+#app-helper-container #app-panel-my-bookings .ab-card.is-swipe-active > .ab-card-rail .ab-rail-btn { border-radius: 6px; }
+#app-helper-container #app-panel-my-bookings .ab-card.is-swipe-active > .ab-card-rail .ab-rail-btn:first-child { border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card); }
+#app-helper-container #app-panel-my-bookings .ab-card.is-swipe-active > .ab-card-rail .ab-rail-btn:last-child { border-bottom-left-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card); }

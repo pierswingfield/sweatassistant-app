@@ -239,11 +239,11 @@ export function openCalendarSettingsModal({ context = 'settings', zIndex = 2000,
       </div>
       <div class="app-ovl-body cal-modal-body"><div data-calendar-modal-section></div></div>
       <div class="cal-modal-footer">
-        <button type="button" class="app-btn-primary cal-modal-submit" data-calendar-modal-close></button>
+        <button type="button" class="app-btn app-btn--primary app-btn--block cal-modal-submit" data-calendar-modal-close></button>
       </div>
     </div>`;
   overlay.querySelector('h3').textContent = COPY.onboarding.calendarFeatureTitle;
-  overlay.querySelector('.app-btn-primary').textContent = COPY.onboarding.done;
+  overlay.querySelector('.app-btn--primary').textContent = COPY.onboarding.done;
 
   const section = overlay.querySelector('[data-calendar-modal-section]');
   let closed = false;

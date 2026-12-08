@@ -997,7 +997,7 @@ export function openGroupedCancellationModal(group, onChange = renderBookings) {
           ${blocked ? '<span class="bk-guest-warning">Cancel guest spots first</span>' : ''}
           ${(() => { const info = cancelInfo.get(String(bookingId)); if (info && info.kind === 'free') return ''; return info ? `<span class="cancel-info is-${info.kind}" style="font-size:12px;color:${info.kind === 'free' ? 'var(--text-secondary)' : 'var(--warning)'};">${escapeHtml(info.text)}</span>` : '<span class="bk-cancel-meta">Checking cancellation policy…</span>'; })()}
         </div>
-        <button class="app-btn cancel-confirm grouped-cancel-one bk-cancel-action" data-booking-id="${escapeHtml(bookingId)}" ${disabled ? 'disabled' : ''}>${action}</button>
+        <button class="app-btn ${confirming ? 'app-btn--destructive-strong' : 'app-btn--destructive'} grouped-cancel-one bk-cancel-action" data-booking-id="${escapeHtml(bookingId)}" ${disabled ? 'disabled' : ''}>${action}</button>
       </div>`;
     }).join('');
     body.innerHTML = `
@@ -1005,7 +1005,7 @@ export function openGroupedCancellationModal(group, onChange = renderBookings) {
         <p class="bk-grouped-desc">Choose a ${escapeHtml(noun)} to cancel, or cancel every booked ${escapeHtml(noun)}. Guest spots are released before your own booking.</p>
         <div>${rows}</div>
         ${error}
-        <button class="app-btn cancel-confirm grouped-cancel-all bk-grouped-submit" ${busy ? 'disabled' : ''}>${confirmAll ? COPY.bookings.confirm : `Cancel all ${noun}s`}</button>
+        <button class="app-btn ${confirmAll ? 'app-btn--destructive-strong' : 'app-btn--destructive'} grouped-cancel-all bk-grouped-submit" ${busy ? 'disabled' : ''}>${confirmAll ? COPY.bookings.confirm : `Cancel all ${noun}s`}</button>
       </div>`;
 
     body.querySelectorAll('.grouped-cancel-one').forEach((button) => {

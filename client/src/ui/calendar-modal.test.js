@@ -30,7 +30,7 @@ describe('onboarding calendar settings modal', () => {
     openCalendarSettingsModal({ onClose });
     const overlay = document.querySelector('.app-ovl');
     expect(overlay.classList.contains('app-page')).toBe(true);
-    const done = overlay.querySelector('.app-btn-primary[data-calendar-modal-close]');
+    const done = overlay.querySelector('.app-btn--primary[data-calendar-modal-close]');
     expect(done).not.toBeNull();
     done.click();
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 2000 });
@@ -41,7 +41,7 @@ describe('onboarding calendar settings modal', () => {
     mobile(false);
     const onClose = vi.fn();
     openCalendarSettingsModal({ onClose });
-    document.querySelector('.app-btn-primary[data-calendar-modal-close]').click();
+    document.querySelector('.app-btn--primary[data-calendar-modal-close]').click();
     expect(document.querySelector('.app-ovl')).toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
   });

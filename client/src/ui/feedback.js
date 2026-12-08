@@ -81,7 +81,7 @@ function formHtml(copy, accountEmail) {
         </div>
       </div>
       <p class="app-feedback-form-error" role="alert" hidden></p>
-      <button type="submit" class="app-btn-primary app-feedback-submit">Submit</button>
+      <button type="submit" class="app-btn app-btn--primary app-btn--block app-feedback-submit">Submit</button>
     </form>
   </section>`;
 }
@@ -92,7 +92,7 @@ function thanksHtml() {
     <span class="app-feedback-thanks-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
     <h3 class="app-feedback-title">Thank you!</h3>
     <p class="app-feedback-sub">Your feedback is with us. Every message is read, and if you left an email we may follow up.</p>
-    <button type="button" class="app-btn-secondary app-feedback-again">Send more feedback</button>
+    <button type="button" class="app-btn app-btn--secondary app-feedback-again">Send more feedback</button>
   </section>`;
 }
 

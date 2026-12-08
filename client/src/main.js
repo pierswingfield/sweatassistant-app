@@ -1966,7 +1966,7 @@ function showNoGymScreen() {
     </div>
     ${gymLoginChoiceHtml('app-nogym-remember')}
     <div id="app-nogym-error" class="app-login-error" style="display:none;"></div>
-    <button type="button" id="app-nogym-submit" class="app-btn-primary"><span>${COPY.auth.connectGymButton}</span></button>
+    <button type="button" id="app-nogym-submit" class="app-btn app-btn--primary app-btn--block"><span>${COPY.auth.connectGymButton}</span></button>
   `;
 
   bindGymLoginChoice(panel);

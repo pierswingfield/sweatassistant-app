@@ -786,7 +786,6 @@ html, body, * {
    WCAG 2.5.5 and opt into a 44px *hit area* via .tap-compact instead. */
 #app-helper-container .app-nav-btn,
 #app-helper-container .app-segmented-btn,
-#app-helper-container .app-btn-primary,
 #app-helper-container .app-btn-mini,
 #app-helper-container .app-action-btn-mini,
 #app-helper-container .app-day-pill,
@@ -1515,7 +1514,7 @@ html, body, * {
 
 
 /* CSSv2 4b: ONE button system (DESIGN.md 3.6). .app-btn is the full-width action button of cards, sheets and
-   modals: primary via .primary/.warning, destructive via .danger/.cancel-confirm, secondary otherwise.
+   modals: primary via .primary/.warning, destructive via .app-btn--destructive, secondary otherwise.
    Compact inline buttons are .app-btn-mini (secondary by default, same variants). Flat: no hover lift. */
 #app-helper-container .app-btn:not([class*="app-btn--"]),
 .app-modal .app-btn:not([class*="app-btn--"]) {
@@ -1541,27 +1540,6 @@ html, body, * {
 .app-modal .app-btn.primary:hover,
 #app-helper-container .app-btn.warning:hover,
 .app-modal .app-btn.warning:hover { background: var(--accent-fill-hover); border-color: transparent; }
-
-/* Destructive: solid danger in light, tinted outline in dark (DESIGN.md 3.6). */
-#app-helper-container .app-btn.danger,
-.app-modal .app-btn.danger,
-#app-helper-container .app-btn.cancel-confirm,
-.app-modal .app-btn.cancel-confirm {
-  background: var(--danger); color: #fff; border-color: transparent;
-}
-#app-helper-container .app-btn.danger:hover,
-.app-modal .app-btn.danger:hover,
-#app-helper-container .app-btn.cancel-confirm:hover,
-.app-modal .app-btn.cancel-confirm:hover { background: var(--danger); filter: brightness(0.92); border-color: transparent; }
-:root:not([data-theme="light"]) :is(#app-helper-container, .app-modal) .app-btn:is(.danger, .cancel-confirm) {
-  background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger);
-  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) :is(#app-helper-container, .app-modal) .app-btn:is(.danger, .cancel-confirm) {
-    background: var(--danger); color: #fff; border-color: transparent;
-  }
-}
 
 #app-helper-container .app-btn:not([class*="app-btn--"]):disabled,
 .app-modal .app-btn:not([class*="app-btn--"]):disabled {
@@ -2372,7 +2350,6 @@ html, body, * {
 
 /* Offline state — disable action buttons globally */
 .app-offline .app-btn,
-.app-offline .app-btn-primary,
 .app-offline .app-btn-mini,
 .app-offline .app-action-btn-mini,
 .app-offline button[data-action],
@@ -3998,32 +3975,6 @@ html, body, * {
 .app-form-group input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-.app-btn-primary {
-  width: 100%;
-  padding: 14px;
-  border-radius: var(--radius-control);
-  background: var(--accent-fill);
-  border: none;
-  color: var(--on-accent-fill);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--shadow-card);
-  transition: all var(--dur-base) var(--ease-out);
-}
-
-.app-btn-primary:hover {
-  transform: translateY(-2px);
-  background: var(--accent-fill-hover);
-}
-
-.app-btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }
 
 .app-login-error {
@@ -7549,7 +7500,6 @@ html, body, * {
   margin-top: 4px;
 }
 
-.app-onb-footer .app-btn-primary,
 .app-onb-footer .app-btn-mini {
   width: 100%;
   min-height: var(--tap-min);
@@ -7764,12 +7714,6 @@ html, body, * {
 .app-onb-auto-upgrade-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; }
 .app-onb-last-name-label { display: block; margin-top: 14px; }
 .app-onb-features .app-onb-footer { margin-top: auto; }
-.app-onboarding-container .app-btn-secondary {
-  display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none;
-  width: 100%; min-height: var(--tap-min); padding: 12px; border-radius: var(--radius-control);
-  border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  font-size: var(--text-sm); font-weight: 600; cursor: pointer;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .app-onb-feature-card { transition: none; }
@@ -10568,7 +10512,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 }
 
 /* 4a.2 Buttons (DESIGN.md 3.6): ghost / secondary / destructive recipes for shared markup. */
-.app-btn-secondary, .home-widget-retry {
+.home-widget-retry {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 36px; padding: 0 var(--space-4);
   background: var(--surface-2); color: var(--text);
@@ -10576,13 +10520,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   font-family: var(--font-sans); font-size: var(--text-base); font-weight: 600; line-height: 1;
   cursor: pointer; transition: background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
 }
-.app-btn-secondary:hover, .home-widget-retry:hover { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--text-tertiary); }
-.app-btn-secondary:active, .home-widget-retry:active { background: color-mix(in srgb, var(--text) 10%, transparent); }
-.app-btn-ghost { background: transparent; color: var(--accent); border: 0; font-weight: 600; cursor: pointer; }
-.app-btn-ghost:hover { color: var(--accent-hover); }
-.app-btn-destructive { background: var(--danger); color: #fff; border: 0; border-radius: var(--radius-control); font-weight: 600; cursor: pointer; }
-:root:not([data-theme="light"]) .app-btn-destructive { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .app-btn-destructive { background: var(--danger); color: #fff; border: 0; } }
+.home-widget-retry:hover { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--text-tertiary); }
+.home-widget-retry:active { background: color-mix(in srgb, var(--text) 10%, transparent); }
 .home-widget-error + .home-widget-retry { margin-top: var(--space-2); }
 
 /* 4a.3 Inputs: 16px on touch so iOS never zooms on focus; 44px height. */
@@ -11565,10 +11504,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 .app-login-container .app-form-group .app-select:focus-visible {
   border-color: var(--accent); box-shadow: 0 0 0 var(--focus-ring-width, 3px) color-mix(in srgb, var(--accent) 35%, transparent);
 }
-.app-login-container .app-btn-primary {
-  min-height: var(--tap-min, 44px); border-radius: var(--radius-pill, 999px); font: 700 16px/1.2 var(--font-sans);
-}
-.app-login-container .app-btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.app-login-container .app-btn--primary { font: 700 16px/1.2 var(--font-sans); }
 /* Error: opaque-ish tint on glass so danger text keeps AA in both themes. */
 .app-login-container .app-login-error {
   background: color-mix(in srgb, var(--danger) 10%, var(--surface));
@@ -13024,8 +12960,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .app-onb-guide .tm-cf-bubble::after { content: none; }
 .app-onb-credentials { display: grid; gap: 12px; animation: onb-fade var(--dur-base) ease-out; }
 .app-onb-credentials[hidden] { display: none; }
-#app-helper-container .app-onb-body .app-btn-secondary { background: var(--onb-glass-fill); box-shadow: var(--onb-glass-shadow); border: 1px solid var(--border-strong); min-height: 44px; }
-.app-onb-footer .app-btn-primary { background: linear-gradient(160deg, color-mix(in srgb, var(--orb-hi) 20%, transparent), transparent), var(--accent-fill); color: var(--on-accent-fill); border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--orb-hi)); box-shadow: inset 0 1px 0 var(--orb-hi), 0 4px 12px color-mix(in srgb, var(--accent) 20%, transparent); }
 .app-onb-footer button:focus-visible, .app-onb-body button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 #app-helper-container .app-onb-feature-status { position: absolute; right: 6px; top: 14px; width: 44px; height: 44px; padding: 10px; border: 0; background: transparent; color: var(--accent); cursor: pointer; display: grid; place-items: center; }
 .app-onb-feature-status svg { width: 23px; height: 23px; padding: 3px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -13785,14 +13719,14 @@ html { -webkit-tap-highlight-color: transparent; }
 
 
 /* Tactile buttons: filled / outlined controls. */
-:is(.app-btn, .app-btn-primary, .app-btn-secondary, .app-btn-mini, .app-action-btn-mini, .app-btn-destructive,
+:is(.app-btn, .app-btn-mini, .app-action-btn-mini,
     .app-tt-seg, .app-mobile-seg.primary, .app-btn, .app-native-btn, .home-widget-retry, .app-cal-feed-btn,
     .app-cal-add-btn, .app-qty-btn, .ab-footer-btn, .ab-rail-btn, .app-segmented-btn, .cr-checkout-submit,
     .set-gym-submit, .onb-submit-button, .app-share-btn, .home-favourite-cta, .fr-save, .fr-done):not(:disabled):not([aria-disabled="true"]):is(:active, .is-pressed) {
   scale: var(--press-scale);
   filter: var(--press-dim);
 }
-:is(.app-btn, .app-btn-primary, .app-btn-secondary, .app-btn-mini, .app-action-btn-mini, .app-btn-destructive,
+:is(.app-btn, .app-btn-mini, .app-action-btn-mini,
     .app-tt-seg, .app-mobile-seg.primary, .app-btn, .app-native-btn, .home-widget-retry, .app-cal-feed-btn,
     .app-cal-add-btn, .app-qty-btn, .ab-footer-btn, .ab-rail-btn, .app-segmented-btn, .cr-checkout-submit,
     .set-gym-submit, .onb-submit-button, .app-share-btn, .home-favourite-cta, .fr-save, .fr-done).is-released:not(.abtn-error):not(.confirming) {

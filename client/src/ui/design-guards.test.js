@@ -161,7 +161,19 @@ describe('button family (S4, R3)', () => {
   });
 });
 
-describe('disabled contrast and async ink (S4b)', () => {
+describe('legacy button names and disabled contrast (S4b, S5)', () => {
+  const all = [...files, INDEX_HTML];
+
+  it('app-btn-primary / -secondary / -ghost / -destructive, .danger and cancel-confirm are gone', () => {
+    const offenders = [];
+    for (const f of all) {
+      const text = read(f);
+      const re = /(?<![\w-])app-btn-(?:primary|secondary|ghost|destructive)(?![\w-])|(?<![\w-])cancel-confirm(?![\w-])|app-btn\.danger(?![\w-])|class="[^"$]*\bapp-btn\b[^"$]*(?<![\w-])danger(?![\w-])/g;
+      for (const m of text.matchAll(re)) offenders.push(`${f.slice(SRC.length + 1)}:${lineOf(text, m.index)} ${m[0]}`);
+    }
+    expect(offenders, offenders.join('\n')).toEqual([]);
+  });
+
   it('disabled label (--text-disabled) reaches 4.5:1 on --surface-disabled over --bg and --surface, light and dark', () => {
     const c = read(join(SRC, 'styles.css'));
     const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

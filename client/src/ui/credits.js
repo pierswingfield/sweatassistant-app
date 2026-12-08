@@ -620,7 +620,7 @@ function createBundleCard(b, isFavSection) {
       <span class="badge-pill ${b.is_first_purchase_only ? 'badge-restricted' : 'badge-available'}">${b.is_first_purchase_only ? COPY.credits.firstOnly : COPY.credits.returningCustomer}</span>
       <span class="badge-pill ${b.is_one_time_purchase_only ? 'badge-restricted' : 'badge-available'}">${b.is_one_time_purchase_only ? COPY.credits.oneTime : COPY.credits.repeatPurchase}</span>
     </div>
-    <button class="app-btn-primary fav-card-buy-btn cr-bundle-button">
+    <button class="app-btn app-btn--primary app-btn--block fav-card-buy-btn cr-bundle-button">
       ${formatCopyText(COPY.credits.buyFor, { price: formattedPrice })}
     </button>
   `;
@@ -700,7 +700,7 @@ export function openPurchaseModal(b) {
         <span class="cr-total-label">${COPY.credits.totalIncVat}</span>
         <span class="app-cart-total cr-total-amount">${total}</span>
       </div>
-      <button class="app-btn-primary app-checkout-btn cr-checkout-submit">${COPY.credits.continueToPayment}</button>
+      <button class="app-btn app-btn--primary app-btn--block app-checkout-btn cr-checkout-submit">${COPY.credits.continueToPayment}</button>
     `;
 
     body.querySelector('.app-qty-dec').addEventListener('click', () => {
@@ -755,7 +755,7 @@ export function openPurchaseModal(b) {
         <span class="cr-total-label">${escapeHtml(qty > 1 ? `${qty}× ${b.name}` : b.name)}</span>
         <span class="cr-summary-total">${totalLabel}</span>
       </div>
-      <button class="app-btn-primary app-pay-btn cr-checkout-submit">${formatCopyText(COPY.credits.payTotal, { total: totalLabel })}</button>
+      <button class="app-btn app-btn--primary app-btn--block app-pay-btn cr-checkout-submit">${formatCopyText(COPY.credits.payTotal, { total: totalLabel })}</button>
     `;
 
     body.querySelector('.app-pay-btn').addEventListener('click', async () => {
@@ -779,7 +779,7 @@ export function openPurchaseModal(b) {
               <div class="cr-success-emoji">✅</div>
               <div class="cr-summary-total">${COPY.credits.paymentComplete}</div>
               <div class="cr-success-desc">${formatCopyText(COPY.credits.creditsAdded, { count: b.total_credits * qty })}</div>
-              <button class="app-btn-primary app-done-btn cr-success-done">${COPY.credits.done}</button>
+              <button class="app-btn app-btn--primary app-btn--block app-done-btn cr-success-done">${COPY.credits.done}</button>
             </div>
           `;
           body.querySelector('.app-done-btn').addEventListener('click', closeModal);
@@ -820,7 +820,7 @@ function renderPurchaseError(body, b, message, hint, secureTips) {
       <div class="cr-summary-total">${COPY.credits.paymentNotCompleted}</div>
       <div class="cr-success-desc">${escapeHtml(message)}</div>
       ${tips}
-      <button class="app-btn-primary app-website-btn cr-error-website">${COPY.credits.finishOnWebsite}</button>
+      <button class="app-btn app-btn--primary app-btn--block app-website-btn cr-error-website">${COPY.credits.finishOnWebsite}</button>
     </div>
   `;
   body.querySelector('.app-website-btn').addEventListener('click', () => {

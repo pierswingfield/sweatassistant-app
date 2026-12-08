@@ -147,7 +147,7 @@
   --text: #f3ede4;
   --text-secondary: #b9ae9f;
   --text-tertiary: #948a7c;
-  --text-disabled: #9a9082;
+  --text-disabled: #a69c8e;
   --control-fill: rgba(255, 238, 215, 0.14); /* DESIGN.proposed 2.2 neutral control fill (the --surface-2 spec value); 1.35 to 1.51 vs bg/surface */
   --control-fill-hover: rgba(255, 238, 215, 0.19);
   --surface-disabled: rgba(255, 238, 215, 0.08);
@@ -13744,7 +13744,7 @@ html.sa-cover .app-onboarding-container, html.sa-cover .app-login-container { he
 .app-btn.app-btn--ghost { background: transparent; color: var(--accent); }
 .app-btn.app-btn--destructive { background: color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger-ink); }
 .app-btn.app-btn--destructive-strong { background: var(--danger); color: var(--on-danger); }
-.app-btn.app-btn--sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.app-btn.app-btn--sm { min-height: 36px; min-width: var(--tap-min); padding: 0 12px; font-size: 13px; }
 .app-btn.app-btn--sm::after { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
 .app-btn.app-btn--lg { min-height: 48px; }
 .app-btn.app-btn--block { display: flex; width: 100%; }
@@ -13763,8 +13763,8 @@ html.sa-cover .app-onboarding-container, html.sa-cover .app-login-container { he
 .app-btn.app-btn--icon:is(:disabled, [aria-disabled="true"]) { background: transparent; }
 .app-btn[class*="app-btn--"]:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--accent); outline-offset: var(--focus-ring-offset, 2px); }
 /* Async outcome: tint-only, never a bordered green or red (3.1). */
-.app-btn[class*="app-btn--"].abtn-success { background: color-mix(in srgb, var(--success) 22%, transparent); --abtn-fg: var(--success-ink); }
-.app-btn[class*="app-btn--"].abtn-error { background: color-mix(in srgb, var(--danger) 22%, transparent); --abtn-fg: var(--danger-ink); }
+.app-btn[class*="app-btn--"].abtn-success { background: color-mix(in srgb, var(--success) 22%, transparent); --abtn-fg: var(--success-ink) !important; }
+.app-btn[class*="app-btn--"].abtn-error { background: color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger-ink); --abtn-fg: var(--danger-ink) !important; }
 
 /* =========================================================================================
    BUTTON INTERACTION SYSTEM (DESIGN.md §6.5.1; ui/async-button.js). Appended last so it wins ties.
@@ -14122,7 +14122,7 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-exercise-head .app-btn[hidden] { display: none; }
 #app-helper-container .app-exercise-history { gap: 0; color: var(--accent) !important; font-size: var(--text-sm); }
 #app-helper-container .app-exercise-history svg { width: 16px; height: 16px; }
-#app-helper-container .app-exercise-remove { width: 36px; padding: 0 !important; }
+#app-helper-container .app-exercise-remove { width: var(--tap-min); padding: 0 !important; }
 #app-helper-container .app-exercise-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); }
 #app-helper-container .app-exercise-fields:has([data-detail]:not([hidden])) { grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr) minmax(0, 1fr); }
 #app-helper-container .app-exercise-fields [hidden] { display: none; }

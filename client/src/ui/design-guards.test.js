@@ -160,3 +160,32 @@ describe('button family (S4, R3)', () => {
     }
   });
 });
+
+describe('disabled contrast and async ink (S4b)', () => {
+  it('disabled label (--text-disabled) reaches 4.5:1 on --surface-disabled over --bg and --surface, light and dark', () => {
+    const c = read(join(SRC, 'styles.css'));
+    const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const lum = (a) => 0.2126 * lin(a[0]) + 0.7152 * lin(a[1]) + 0.0722 * lin(a[2]);
+    const ratio = (a, b) => { const x = lum(a); const y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const tok = (name, from) => { const i = c.indexOf(`${name}:`, from); return c.slice(i + name.length + 1, c.indexOf(';', i)).trim(); };
+    const root = c.indexOf(':root');
+    const light = c.indexOf('--bg: #f6f1e8');
+    for (const [label, from] of [['dark', root], ['light', light]]) {
+      const bgHex = tok('--bg', from); const surfHex = tok('--surface', from);
+      const fg = rgb(tok('--text-disabled', from));
+      const [fr, fgG, fb, fa] = tok('--surface-disabled', from).match(/[\d.]+/g).map(Number);
+      for (const base of [bgHex, surfHex]) {
+        const b = rgb(base);
+        const fill = [fr, fgG, fb].map((v, i) => v * fa + b[i] * (1 - fa));
+        expect(ratio(fg, fill), `${label} on ${base}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('async success and error states set their own ink over any inline --abtn-fg', () => {
+    const c = read(join(SRC, 'styles.css'));
+    expect(c).toMatch(/\.abtn-success \{[^}]*--abtn-fg: var\(--success-ink\) !important/);
+    expect(c).toMatch(/\.abtn-error \{[^}]*color: var\(--danger-ink\)[^}]*--abtn-fg: var\(--danger-ink\) !important/);
+  });
+});

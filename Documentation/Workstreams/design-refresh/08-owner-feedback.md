@@ -59,6 +59,24 @@ All decisions D1–D13 are now closed.
 - R11 Favourites empty state: "No favourites yet. Add one from the timetable, using the menu on the class." (overrides the mockup wording).
 - No further feedback on round 3 mockups. Next: R5 (My Bookings) and R6 (header + nav) on top of PR #33, one pass, approved in one go. Then implement.
 
+## Round 4 — R5/R6 review (mockups/R5-R6-bookings-nav.html)
+**Global rule (repeat feedback):** no 1px borders on plain chips/buttons; they look old-fashioned. Separate chips/buttons from the page by background contrast instead. Applies everywhere (DESIGN.proposed + all slices).
+
+(a) My Bookings Combined — most proposals rejected:
+- Auto-Book queue card: keep as-is, distinct. A flat card would put it on the same level as View/History/Share.
+- View/History/Share: stay subtle; don't enlarge or restyle much.
+- Gym logo/slab, text casing, discipline tag: unchanged.
+- OK to change: section header (align with rest of app), restyle the count, spot chip case + spacing, card radius, card spacing.
+- Waitlisted: keep today's treatment (narrowed card + greyscale). Don't add the blue background.
+(b) Separate: fine, same waitlist ruling.
+(c) Swipe rail: changes OK; keep the gym slab.
+(d) Header: changes OK. Also: make the header a few px shorter at rest, and expand its height when the gyms animate out (before the tap-to-expand loading ring).
+(e) Account menu: new take. A vertical version of the bottom nav: icon over caption, same layout as the horizontal nav, so the menu is narrower with less white space.
+(f) R5/R6 revised mockup (mockups/R5-R6-bookings-nav.html) approved in one go by owner, 2026-12-08. S25–S27 build to it.
+
+## Copy J1–J9 (06 lines 25–33)
+Treated as approved under the owner's section-wide copy approvals (Login, Credits, Auto-Book, Auto-Upgrade, Settings, Timetable: "All fine"). Owner may override any row before S13. J5 uses "Upcoming bookings" (the table's After), not the J-list's "Upcoming and Current".
+
 ## Round 3 calls — original framing
 - R9 (mockups/R9-gyms.html:627-638): today each gym row has inline mini buttons "Re-authenticate" and "Unlink" (copy.js:557, settings.js:1298-1299). Mockup moves both into one icon-only "more" button (44px) per row; renames "Re-authenticate" → "Log in again"; a gym that needs reconnecting shows "Log in again" as a visible button instead.
 - R11 (mockups/R11-states.html:389) Favourites empty state. Today (copy.js:784-785): title "No favourites yet" + "Open the timetable and use the heart (or the ⋯ menu, then Favourite) on a class to save its weekly slot here." (the "⋯ menu" reference is wrong; icon is ≡). Mockup: "No favourites yet. Tap the heart on a class in the timetable to save it here." + button "Open timetable".

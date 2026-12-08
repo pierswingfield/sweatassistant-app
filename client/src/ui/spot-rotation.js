@@ -180,7 +180,7 @@ export function makeFrontBar(side) {
     right: `right:2px;top:30%;height:40%;width:${t}px;writing-mode:vertical-rl;`,
   }[side];
   el.style.cssText = `position:absolute;${place}display:flex;align-items:center;justify-content:center;box-sizing:border-box;`
-    + 'font-size:12px;font-weight:700;letter-spacing:0.18em;line-height:1;text-transform:none;pointer-events:none;z-index:0;'
+    + 'font-size:12px;font-weight:700;line-height:1;pointer-events:none;z-index:0;'
     + `color:var(--text-tertiary);background:color-mix(in srgb, var(--text) 7%, transparent);border-radius:3px;`;
   return el;
 }

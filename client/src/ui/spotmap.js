@@ -197,14 +197,14 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
       const fmt = (labels, noun) => {
         const shown = labels.slice(0, 3);
         const rest = labels.length > 3 ? ` <span style="color:var(--text-tertiary);">${formatCopyText(COPY.spotMapEditor.moreCount, { count: labels.length - 3 })}</span>` : '';
-        return `<span style="color:var(--text-secondary);font-size:12px;text-transform:none;letter-spacing:0.05em;">${noun}</span> <span style="color:var(--text);font-weight:700;">${shown.map(escapeHtml).join(', ')}</span>${rest}`;
+        return `<span style="color:var(--text-secondary);font-size:12px;">${noun}</span> <span style="color:var(--text);font-weight:700;">${shown.map(escapeHtml).join(', ')}</span>${rest}`;
       };
       const parts = [];
       if (spotLabels.length > 0) parts.push(fmt(spotLabels, COPY.spotMapEditor.spots));
-      if (unresolvedSpots > 0) parts.push(`<span style="color:var(--text);font-weight:700;">${unresolvedSpots}</span> <span style="color:var(--text-secondary);font-size:12px;text-transform:none;letter-spacing:0.05em;">${COPY.spotMapEditor.spots}${spotLabels.length ? ' more' : ''}</span>`);
+      if (unresolvedSpots > 0) parts.push(`<span style="color:var(--text);font-weight:700;">${unresolvedSpots}</span> <span style="color:var(--text-secondary);font-size:12px;">${COPY.spotMapEditor.spots}${spotLabels.length ? ' more' : ''}</span>`);
       if (rowLabels.length > 0) parts.push(fmt(rowLabels, COPY.spotMapEditor.rows));
       const sep = ' <span style="color:var(--text-tertiary);margin:0 4px;">›</span> ';
-      summary.innerHTML = `<span style="color:var(--text-secondary);font-size:12px;text-transform:none;letter-spacing:0.05em;margin-right:6px;">${COPY.spotMapEditor.preferred}</span>${parts.join(sep)}`;
+      summary.innerHTML = `<span style="color:var(--text-secondary);font-size:12px;margin-right:6px;">${COPY.spotMapEditor.preferred}</span>${parts.join(sep)}`;
     }
     if (!hideSummary) container.appendChild(summary);
 

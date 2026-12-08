@@ -706,3 +706,46 @@ describe('S18b: Auto-Book refresh reachable on desktop', () => {
     expect(head).toMatch(/data-refresh-tab="auto-book"/);
   });
 });
+
+describe('S21: onboarding and login (R10)', () => {
+  const onb = () => read(join(SRC, 'ui', 'onboarding.js'));
+  const css = () => read(join(SRC, 'styles.css'));
+  const html = () => readFileSync(INDEX_HTML, 'utf8');
+  it('the features step has no Recommended pill, no "Tap to enable" and no restated card names on its buttons', () => {
+    expect(onb()).not.toMatch(/app-onb-recommended/);
+    expect(COPY.onboarding.recommended).toBeUndefined();
+    expect(COPY.onboarding.tapToEnable).toBe('Turn on');
+    expect(COPY.onboarding.calendarSetupButton).toBe('Set up');
+    expect(COPY.onboarding.spotMapSetupButton).toBe('Set up');
+  });
+  it('a feature row action is a tinted small button at the row end, not a full-width secondary', () => {
+    expect(onb()).toMatch(/app-btn app-btn--tinted app-btn--sm" type="button" data-feature-action/);
+    expect(onb()).not.toMatch(/app-btn--secondary app-btn--block" type="button" data-feature-action/);
+  });
+  it('the connected-gyms success box is gone', () => {
+    expect(onb()).not.toMatch(/onb-success-banner/);
+    expect(css()).not.toMatch(/\.onb-success-banner/);
+  });
+  it('welcome perks and feature rows are one solid card of rows, not glass boxes', () => {
+    const block = css().slice(css().indexOf('S21: Onboarding and login'));
+    expect(block).toMatch(/\.app-onb-perks, \.app-onb-invite, \.app-onb-features \.app-onb-feature-list \{\s*background: var\(--surface\)/);
+    expect(block).toMatch(/\.app-onb-perks \.app-onb-perk, \.app-onb-features \.app-onb-feature-card \{\s*background: transparent; box-shadow: none/);
+  });
+  it('the invite is a list row with the Team name as title and no emoji, built from COPY', () => {
+    expect(onb()).toMatch(/app-onb-invite/);
+    expect(onb()).toMatch(/COPY\.onboarding\.inviteJoinLine/);
+    expect(COPY.onboarding.inviteJoinLine).toBe('Log in or create an account to join this Team.');
+  });
+  it('login and signup buttons are 48px primaries and the form has no glass card behind it', () => {
+    const h = html();
+    for (const id of ['app-login-submit-btn', 'app-signup-submit-btn']) expect(h).toMatch(new RegExp(`id="${id}" class="[^"]*app-btn--lg`));
+    const block = css().slice(css().indexOf('S21: Onboarding and login'));
+    expect(block).toMatch(/\.app-login-container \.app-login-form \{\s*background: transparent; box-shadow: none; -webkit-backdrop-filter: none/);
+  });
+  it('the auth links are 44px buttons, not dot-separated text links, and the password rule is a helper', () => {
+    const h = html();
+    expect(h).not.toMatch(/&nbsp;·&nbsp;/);
+    expect(read(join(SRC, 'main.js'))).not.toMatch(/&nbsp;·&nbsp;/);
+    expect(h).toMatch(/id="app-signup-password-help"/);
+  });
+});

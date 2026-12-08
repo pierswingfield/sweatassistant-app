@@ -200,7 +200,7 @@
           <input type="password" id="app-login-password" required placeholder="••••••••" data-copy-placeholder="static.passwordPlaceholder" autocomplete="current-password" aria-describedby="app-login-error">
           <div id="app-login-error" class="app-login-error" role="alert" style="display:none;"></div>
         </div>
-        <button type="submit" id="app-login-submit-btn" class="app-btn app-btn--primary app-btn--block">
+        <button type="submit" id="app-login-submit-btn" class="app-btn app-btn--primary app-btn--block app-btn--lg">
           <span data-copy-text="auth.logIn">Log in</span>
         </button>
       </form>
@@ -213,7 +213,8 @@
         </div>
         <div class="app-form-group">
           <label for="app-signup-password" data-copy-text="settings.password">Password</label>
-          <input type="password" id="app-signup-password" placeholder="At least 8 characters" data-copy-placeholder="static.passwordMinimumPlaceholder" autocomplete="new-password">
+          <input type="password" id="app-signup-password" placeholder="••••••••" data-copy-placeholder="static.passwordPlaceholder" autocomplete="new-password" aria-describedby="app-signup-password-help">
+          <p class="app-field-help" id="app-signup-password-help" data-copy-text="static.passwordMinimumPlaceholder">At least 8 characters</p>
         </div>
         <div class="app-form-group">
           <label for="app-signup-confirm" data-copy-text="static.confirmPassword">Confirm password</label>
@@ -221,7 +222,7 @@
           <div id="app-signup-error" class="app-login-error" role="alert" style="display:none;"></div>
         </div>
         <div class="app-policy-agreement app-choice-panel"><input type="checkbox" id="app-signup-policy" required aria-labelledby="app-signup-policy-label"><span id="app-signup-policy-label"><label for="app-signup-policy">I agree to the</label> <a href="/policies/terms.html" data-policy-link>Terms and Conditions</a> <label for="app-signup-policy">and acknowledge the</label> <a href="/policies/privacy.html" data-policy-link>Privacy Policy</a>.</span></div>
-        <button type="submit" id="app-signup-submit-btn" class="app-btn app-btn--primary app-btn--block">
+        <button type="submit" id="app-signup-submit-btn" class="app-btn app-btn--primary app-btn--block app-btn--lg">
           <span data-copy-text="auth.createAccountButton">Create an account</span>
         </button>
       </form>
@@ -235,15 +236,14 @@
         <div class="ui-recover-step" id="app-recover-step1">
           <div id="app-recover-error" class="app-login-error" role="alert" style="display:none;"></div>
           <div id="app-recover-sent" class="app-card-desc ui-reset-unavailable" style="display:none;" role="status"></div>
-          <button type="button" id="app-recover-find-btn" class="app-btn app-btn--primary app-btn--block"><span data-copy-text="auth.resetSend">Send reset link</span></button>
+          <button type="button" id="app-recover-find-btn" class="app-btn app-btn--primary app-btn--block app-btn--lg"><span data-copy-text="auth.resetSend">Send reset link</span></button>
         </div>
       </form>
 
       <div class="app-login-footer">
         <p class="ui-auth-switcher" id="app-auth-switcher">
-          <a href="#" id="app-auth-to-signup" data-copy-text="auth.createAnAccount">Create an account</a>
-          &nbsp;·&nbsp;
-          <a href="#" id="app-auth-to-recover" data-copy-text="auth.forgotPassword">Forgot password?</a>
+          <a href="#" class="app-auth-link" id="app-auth-to-signup" data-copy-text="auth.createAnAccount">Create an account</a>
+          <a href="#" class="app-auth-link" id="app-auth-to-recover" data-copy-text="auth.forgotPassword">Forgot password?</a>
         </p>
         <p data-copy-text="static.accountPrivacy">Your __APP_NAME__ account is separate from your gym logins. Gym login credentials are encrypted and stored in a secure private cloud. Stored data can be deleted at any time from Settings.</p>
       </div>

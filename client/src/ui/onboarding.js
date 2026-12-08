@@ -382,14 +382,14 @@ function stepIntro() {
         </div>
           ${slides.length > 1 ? `<div class="app-onb-dots">${slides.map((_, i) => `<button class="app-onb-dot${i === 0 ? ' is-active' : ''}" type="button" aria-label="${COPY.onboarding.slideLabel.replace('{number}', i + 1)}"></button>`).join('')}</div>` : ''}
         <div class="app-onb-footer">
-          ${isLoggedIn() ? `<button class="app-btn app-btn--primary app-btn--block app-onb-auth" type="button" data-auth-mode="continue">${COPY.onboarding.continueSetup}</button>` : `<button class="app-btn app-btn--primary app-btn--block app-onb-auth" type="button" data-auth-mode="login">${COPY.onboarding.logInButton}</button><button class="app-btn app-btn--secondary app-btn--block app-onb-auth" type="button" data-auth-mode="signup">${COPY.onboarding.createAccountButton}</button>`}
+          ${isLoggedIn() ? `<button class="app-btn app-btn--primary app-btn--block app-btn--lg app-onb-auth" type="button" data-auth-mode="continue">${COPY.onboarding.continueSetup}</button>` : `<button class="app-btn app-btn--primary app-btn--block app-btn--lg app-onb-auth" type="button" data-auth-mode="login">${COPY.onboarding.logInButton}</button><button class="app-btn app-btn--secondary app-btn--block app-btn--lg app-onb-auth" type="button" data-auth-mode="signup">${COPY.onboarding.createAccountButton}</button>`}
         </div>
       </div>`;
 
     const previewTarget = c.querySelector('.app-onb-team-preview');
     publicTeamPreview().then((preview) => {
       if (!preview?.name || !previewTarget.isConnected) return;
-      previewTarget.innerHTML = `<p class="app-onb-lead">Log in or create an account to join <strong>${escapeHtml(preview.name)}</strong>.</p>`;
+      previewTarget.innerHTML = `<div class="app-onb-invite"><span class="app-onb-perk-icon" aria-hidden="true">${ICON.users}</span><div class="app-onb-perk-body"><strong>${escapeHtml(preview.name)}</strong><span>${COPY.onboarding.inviteJoinLine}</span></div></div>`;
     });
     const track = c.querySelector('.app-onb-track');
     const dots = [...c.querySelectorAll('.app-onb-dot')];
@@ -716,12 +716,8 @@ function stepGyms() {
       } else if (unlinkedGyms.length > 0 && hasLinked) {
         formHtml = `<button type="button" id="app-onb-add-another" class="app-btn app-btn--secondary app-btn--block onb-gym-select">${COPY.onboarding.connectAnotherLower}</button>`;
       } else {
-        formHtml = `
-          <div class="onb-success-banner">
-            <strong class="onb-success-title">${COPY.onboarding.allGymsConnected}</strong><br>
-            <span class="onb-success-subtitle">${COPY.onboarding.allSetToBook}</span>
-          </div>
-        `;
+        // All gyms connected: the Continue button and the check on each gym row say it (07 item 27).
+        formHtml = '';
       }
 
       const continueBtnHtml = hasLinked
@@ -1049,7 +1045,7 @@ function stepFeatures() {
       ${setupGuideHtml({ title: COPY.onboarding.makeItYours, message: appCopy(COPY.onboarding.optionalSetupDescription), id: 'app-onb-features-title' })}
       <div class="app-onb-feature-list">
         <section class="app-onb-feature-card" data-feature="notifications">
-          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.push}</span><div><h3>${COPY.static.notifications} <span class="app-pill app-pill--success app-onb-recommended">${COPY.onboarding.recommended}</span></h3><p>Booking, upgrade and cancellation updates.</p></div></div>
+          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.push}</span><div><h3>${COPY.static.notifications}</h3><p>Booking, upgrade and cancellation updates.</p></div></div>
           <div class="app-onb-feature-action"></div>
         </section>
         <section class="app-onb-feature-card" data-feature="calendar">
@@ -1065,11 +1061,12 @@ function stepFeatures() {
           <div class="app-onb-auto-upgrade-slot">${upgradeOn.length
     ? `<p class="app-onb-auto-upgrade-note" role="note"><span aria-hidden="true">${ICON.check}</span><span>${escapeHtml(formatCopyText(COPY.onboarding.autoUpgradeAlreadyOn, { gyms: upgradeOnNames }))}</span></p>`
     : `<label class="app-onb-auto-upgrade-option"><input type="checkbox" role="switch" id="app-onb-auto-upgrade-all" disabled aria-describedby="app-onb-upgrade-requirement"><span class="app-onb-switch" aria-hidden="true"></span><span>${COPY.onboarding.autoUpgradeAllGyms}</span></label>`}</div>
-        <p id="app-onb-upgrade-requirement" class="app-onb-upgrade-requirement">${COPY.onboarding.preferredSpotsRequired}</p><div class="app-onb-feature-action"></div>
+        <div class="app-onb-feature-action"></div>
       </section>
       </div>
+      <p id="app-onb-upgrade-requirement" class="app-onb-upgrade-requirement">${COPY.onboarding.preferredSpotsRequired}</p>
       <div class="app-onb-footer">
-        <button class="app-btn app-btn--primary app-btn--block app-onb-finish" type="button">${appCopy(COPY.onboarding.continueToApp)}</button>
+        <button class="app-btn app-btn--primary app-btn--block app-btn--lg app-onb-finish" type="button">${appCopy(COPY.onboarding.continueToApp)}</button>
       </div>
     </div>`;
 
@@ -1100,7 +1097,7 @@ function stepFeatures() {
     const target = cards[name].querySelector('.app-onb-feature-action');
     const buttonText = done ? (name === 'calendar' ? COPY.onboarding.calendarSettings : COPY.onboarding.reviewSetup) : text;
     if (name === 'notifications' && done) target.textContent = COPY.onboarding.notificationEnabledNote;
-    else target.innerHTML = `<button class="app-btn app-btn--secondary app-btn--block" type="button" data-feature-action="${name}" ${disabled ? 'disabled' : ''}>${buttonText}</button>`;
+    else target.innerHTML = `<button class="app-btn app-btn--tinted app-btn--sm" type="button" data-feature-action="${name}" ${disabled ? 'disabled' : ''}>${buttonText}</button>`;
     setCardStatus(cards[name], done);
   };
 

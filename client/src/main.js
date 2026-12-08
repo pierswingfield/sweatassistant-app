@@ -2051,8 +2051,8 @@ function setAuthMode(mode) {
 
   const switcher = document.getElementById('app-auth-switcher');
   switcher.innerHTML = mode === 'login'
-    ? `<a href="#" id="app-auth-to-signup">${COPY.auth.createAnAccount}</a>&nbsp;·&nbsp;<a href="#" id="app-auth-to-recover">${COPY.auth.forgotPassword}</a>`
-    : `<a href="#" id="app-auth-to-login">${COPY.auth.backToLogIn}</a>`;
+    ? `<a href="#" class="app-auth-link" id="app-auth-to-signup">${COPY.auth.createAnAccount}</a><a href="#" class="app-auth-link" id="app-auth-to-recover">${COPY.auth.forgotPassword}</a>`
+    : `<a href="#" class="app-auth-link" id="app-auth-to-login">${COPY.auth.backToLogIn}</a>`;
   wireAuthSwitcher();
   applyAppName();
 }

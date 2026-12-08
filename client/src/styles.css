@@ -10116,9 +10116,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 :is(#app-helper-container, body) .onb-gym-select { width:100%; }
 :is(#app-helper-container, body) .onb-email-input { width:100%; box-sizing:border-box; }
 :is(#app-helper-container, body) .onb-submit-button { margin-top:4px; }
-:is(#app-helper-container, body) .onb-success-banner { padding:16px; text-align:center; background:color-mix(in srgb,var(--success) 10%,transparent); border:1px solid color-mix(in srgb,var(--success) 20%,transparent); border-radius:12px; color:var(--text); margin-bottom:12px; }
-:is(#app-helper-container, body) .onb-success-title { color:var(--success); }
-:is(#app-helper-container, body) .onb-success-subtitle { font-size:12px; color:var(--text-secondary); }
 :is(#app-helper-container, body) .onb-icon-push { color: var(--accent); }
 :is(#app-helper-container, body) .onb-icon-calendar { color: var(--accent); }
 :is(#app-helper-container, body) .onb-webcal-button { display:block; text-align:center; text-decoration:none; margin-bottom:8px; }
@@ -12372,8 +12369,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   margin: 0 0 var(--space-2) 34px; font: 400 var(--text-sm)/1.5 var(--font-sans); color: var(--text-secondary);
 }
 :is(#app-helper-container, body) .app-gym-login-choice .app-choice-detail {
-  margin: 0 0 0 34px; padding-top: var(--space-2); border-top: 1px solid var(--border);
-  font: 400 var(--text-xs)/1.5 var(--font-sans); color: var(--text-secondary);
+  margin: 0 0 0 34px; padding-top: 0; border-top: 0;
+  font: 400 var(--text-sm)/1.45 var(--font-sans); color: var(--text-secondary);
 }
 :is(#app-helper-container, body) .app-policy-agreement { display: flex; gap: var(--space-3); align-items: flex-start; }
 :is(#app-helper-container, body) .app-policy-agreement input[type=checkbox] { margin-top: 0; align-self: center; }
@@ -13794,3 +13791,76 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-settings-developer { display: flex; flex-direction: column; gap: var(--space-4, 16px); margin-top: var(--space-2, 8px); }
 #app-helper-container .app-settings-developer[hidden] { display: none; }
 #app-helper-container .app-settings-developer-title { margin: 0; font: 600 18px/24px var(--font-serif); color: var(--text); }
+
+/* ==========================================================================
+   S21: Onboarding and login (R10, DESIGN 3.14). Solid cards on --bg, list rows (3.5), flat 48px primary,
+   in-flow login form with no card behind it, tinted row actions. Sits last so it wins ties on source order.
+   ========================================================================== */
+/* One card of list rows: welcome perks, the invite row, the features list. */
+.app-onb-perks, .app-onb-invite, .app-onb-features .app-onb-feature-list {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card); overflow: hidden; gap: 0; margin-top: 0;
+}
+.app-onb-perks .app-onb-perk, .app-onb-features .app-onb-feature-card {
+  background: transparent; box-shadow: none; border: 0 !important; border-radius: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none; padding: 12px 14px; min-height: 56px; box-sizing: border-box;
+}
+.app-onb-features .app-onb-feature-card::before { content: none; }
+.app-onb-perks .app-onb-perk + .app-onb-perk, .app-onb-features .app-onb-feature-card + .app-onb-feature-card { border-top: 1px solid var(--separator) !important; }
+.app-onb-perks .app-onb-perk { display: flex; align-items: center; gap: 12px; }
+.app-onb-perk-body strong, .app-onb-feature-heading h3 { font: 600 14px/1.3 var(--font-sans); color: var(--text); margin: 0; }
+.app-onb-perk-body span, .app-onb-feature-heading p { font-size: 13px; line-height: 1.4; color: var(--text-secondary); }
+.app-onb-invite { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 56px; box-sizing: border-box; text-align: left; margin-bottom: 8px; }
+.app-onb-invite .app-onb-perk-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.app-onb-invite .app-onb-perk-body strong { font: 600 14px/1.3 var(--font-sans); color: var(--text); }
+.app-onb-invite .app-onb-perk-body span { font-size: 13px; line-height: 1.4; color: var(--text-secondary); }
+.app-onb-gyms-line { font-size: 12px; color: var(--text-secondary); }
+
+/* Features: each section is one row, the action sits at its end. */
+.app-onb-features .app-onb-feature-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 6px; }
+.app-onb-features .app-onb-feature-heading { grid-column: 1; grid-row: 1; align-items: center; }
+.app-onb-features .app-onb-feature-heading .app-onb-icon { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 12px; }
+.app-onb-features .app-onb-feature-card > .app-onb-feature-action { grid-column: 2; grid-row: 1; justify-self: end; flex-wrap: nowrap; }
+.app-onb-features .app-onb-feature-action .app-btn { width: auto; flex: none; min-height: 36px; padding: 0 12px; line-height: 1.2; }
+.app-onb-features .app-onb-feature-action .app-btn:disabled { white-space: normal; max-width: 148px; padding-block: 6px; height: auto; text-align: center; }
+.app-onb-features .app-onb-feature-card[data-feature="autoupgrade"] > .app-onb-feature-action { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; }
+.app-onb-features .app-onb-auto-upgrade-slot { grid-column: 2; grid-row: 1; justify-self: end; }
+.app-onb-features .app-onb-auto-upgrade-slot:has(.app-onb-auto-upgrade-note) { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
+.app-onb-features .app-onb-auto-upgrade-option { padding: 0; min-height: 44px; background: transparent; opacity: 1; }
+.app-onb-features .app-onb-auto-upgrade-option > span:not(.app-onb-switch) {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.app-onb-features .app-onb-auto-upgrade-option:has(input:disabled) .app-onb-switch { opacity: .5; }
+.app-onb-features .app-onb-switch { background: var(--surface-2); }
+.app-onb-features .app-onb-auto-upgrade-option input:checked + .app-onb-switch { background: var(--accent-fill); }
+/* The ring is gone; a finished row shows its check in place of the button, and tapping the check reopens the action. */
+.app-onb-features .app-onb-feature-card:not(.is-complete) .app-onb-feature-status { display: none; }
+#app-helper-container .app-onb-features .app-onb-feature-status { position: static; grid-column: 2; grid-row: 1; justify-self: end; margin: -8px -6px -8px 0; }
+.app-onb-features .app-onb-feature-card.is-complete { box-shadow: none; }
+.app-onb-features .app-onb-feature-card.is-complete:not(.is-expanded) .app-onb-feature-heading p { display: block; }
+.app-onb-features .app-onb-feature-card.is-complete.is-expanded > .app-onb-feature-action { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
+.app-onb-features .app-onb-feature-card.is-complete:not(.is-expanded) > .app-onb-feature-action { display: none; }
+.app-onb-features .app-onb-feature-status svg { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success-ink); }
+/* Requirement helper: 12px under the card, same left edge as the rows. */
+#app-helper-container .app-onb-features .app-onb-upgrade-requirement, .app-onb-features .app-onb-upgrade-requirement { order: 2; margin: -4px 0 0; padding: 0 14px; font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
+.app-onb-features .app-onb-upgrade-requirement[hidden] { display: none; }
+
+/* Actions: the flat primary at 48px; the tray is the one glass surface. */
+.app-onb-footer .app-btn, .app-login-container .app-login-form .app-btn--primary { min-height: 48px; border-radius: var(--radius-control); }
+
+/* Login, create account, reset: an in-flow form with no card behind it. */
+.app-login-container .app-login-form {
+  background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  padding: 0; gap: 14px; border-radius: 0;
+}
+.app-login-container .app-login-form::before { content: none; }
+.app-login-container .app-login-hero { width: 72px; height: auto; margin-bottom: 0; }
+.app-field-help { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
+.app-login-container .app-policy-agreement { min-height: 44px; align-items: center; font-size: 13px; }
+.app-login-container .app-login-footer .ui-auth-switcher { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 0 0 4px; }
+.app-login-container .app-login-footer a.app-auth-link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px;
+  border-radius: var(--radius-control); font: 600 14px/1.2 var(--font-sans); color: var(--accent); text-decoration: none;
+}
+.app-login-container .app-login-footer a.app-auth-link:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); text-decoration: none; }
+@media (max-height: 720px) { .app-login-container .app-login-form { padding: 0; } }

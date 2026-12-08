@@ -48,6 +48,7 @@ export const SVG_PATHS = {
   link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>',
   info: '<circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.7M8 5h.01"/>',
   calendar: '<rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/>',
+  more: '<path d="M3.5 8h.01M8 8h.01M12.5 8h.01"/>',
   refresh: '<path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.8v2.6h-2.6"/>',
   power: '<path d="M8 2v5.2"/><path d="M4.9 4.4a5 5 0 1 0 6.2 0"/>',
   feedback: '<path d="M2.5 4.2A1.7 1.7 0 0 1 4.2 2.5h7.6a1.7 1.7 0 0 1 1.7 1.7v5.1a1.7 1.7 0 0 1-1.7 1.7H7l-3 2.5V11h.2a1.7 1.7 0 0 1-1.7-1.7Z"/><path d="M5.5 6h5M5.5 8h3"/>',

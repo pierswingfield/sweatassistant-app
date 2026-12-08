@@ -3349,6 +3349,22 @@ function wireMobileMenuToggle(btn, menu, onOpen) {
     document.querySelectorAll('.app-mobile-menu').forEach(m => { if (m !== menu) m.style.display = 'none'; });
     if (wasOpen) { menu.style.display = 'none'; return; }
     if (onOpen) onOpen();
+    placeMenuAt(btn, menu);
+  };
+}
+
+/** Build a one-off action menu from `items` ({ label, icon, variant, action, keepOpen }) and open it at `btn`.
+ *  Used by Settings (Your Gyms ⋯): the menu is built per open, so a timetable re-render that clears body menus cannot orphan it. */
+export function openMenuAt(btn, items) {
+  const open = btn._menuAt && btn._menuAt.isConnected && btn._menuAt.style.display === 'block';
+  document.querySelectorAll('body > .app-mobile-menu').forEach((m) => m.remove());
+  if (open) return;
+  btn._menuAt = buildActionMenuElement(items);
+  placeMenuAt(btn, btn._menuAt);
+}
+
+function placeMenuAt(btn, menu) {
+  {
     const rect = btn.getBoundingClientRect();
     menu.style.position = 'fixed';
     menu.style.right = `${window.innerWidth - rect.right}px`;
@@ -3401,7 +3417,7 @@ function wireMobileMenuToggle(btn, menu, onOpen) {
       window.addEventListener('scroll', close, true);
       window.addEventListener('resize', close);
     }, 0);
-  };
+  }
 }
 
 // === MOBILE TIMETABLE — injectMobileFilterHamburger (added Jun 2026; delete this block to revert) ===

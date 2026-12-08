@@ -108,6 +108,15 @@ export function lastAuthLabel(iso, now = Date.now()) {
   return date;
 }
 
+/** "Last logged in 5 Dec" (year only when it is not this year). */
+export function lastLoggedInLabel(iso, now = Date.now()) {
+  const then = iso ? new Date(iso) : null;
+  if (!then || Number.isNaN(then.getTime())) return COPY.gyms.lastLoggedInNone;
+  const sameYear = then.getFullYear() === new Date(now).getFullYear();
+  const date = noSept(then.toLocaleDateString('en-GB', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }));
+  return formatCopyText(COPY.gyms.lastLoggedIn, { date });
+}
+
 /**
  * The connection's health as a symbol AND a word: a colour-and-glyph-only status
  * fails in forced-colours mode and for colour-blind users, and "is my gym
@@ -116,5 +125,5 @@ export function lastAuthLabel(iso, now = Date.now()) {
 export function connectionHealth(g) {
   if (!g.gym_enabled) return { cls: 'is-off', icon: '—', label: COPY.gyms.notAvailable };
   if (g.status === 'needs_relogin') return { cls: 'is-warn', icon: '!', label: COPY.gyms.reconnect };
-  return { cls: 'is-ok', icon: '✓', label: COPY.gyms.connected };
+  return { cls: 'is-ok', icon: '✓', label: COPY.gyms.connected }; // a healthy row shows no status: callers hide is-ok
 }

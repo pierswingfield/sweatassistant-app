@@ -635,3 +635,26 @@ describe('Auto-Book (S18, D1: no violet)', () => {
     expect(read(join(SRC, 'ui', 'autobook.js'))).not.toMatch(/dateStr\.toUpperCase/);
   });
 });
+
+describe('Your Gyms (S19, R9)', () => {
+  const st = () => read(join(SRC, 'ui', 'settings.js'));
+  const row = () => st().slice(st().indexOf('export function connRowCreate'), st().indexOf('export function connRowUpdate'));
+  it('a gym row has no inline Unlink button: unlink lives in the ⋯ menu', () => {
+    expect(row()).not.toMatch(/data-unlink-gym/);
+    expect(row()).toMatch(/data-gym-more/);
+    expect(st()).toMatch(/openMenuAt\(more,/);
+  });
+  it('"Re-authenticate" is "Log in again" in every user-facing gym string', () => {
+    const c = read(join(SRC, 'copy.js'));
+    expect(c).not.toMatch(/reauthenticate: 'Re-authenticate'/);
+    expect(c).toMatch(/reauthenticate: 'Log in again'/);
+  });
+  it('a healthy row shows no status: only needs-attention health reaches the row flag', () => {
+    expect(st()).toMatch(/const attention = health\.cls !== 'is-ok'/);
+    expect(st()).not.toMatch(/app-gym-conn-health/);
+  });
+  it('the connection list has no column header row and the card repeats no title', () => {
+    expect(st()).not.toMatch(/app-gym-conn-head/);
+    expect(read(join(SRC, '..', 'index.html'))).not.toMatch(/<h4 data-copy-text="static\.yourGyms">/);
+  });
+});

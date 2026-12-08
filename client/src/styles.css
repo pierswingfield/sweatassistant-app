@@ -4084,35 +4084,6 @@ html, body, * {
 /* 
    ===== Settings and gym sections =====
     */
-#app-helper-container .app-gym-conn-table {
-  display: flex;
-  flex-direction: column;
-  margin-top: 4px;
-}
-#app-helper-container .app-gym-conn-head,
-#app-helper-container .app-gym-conn-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 232px;
-  align-items: center;
-  gap: 12px;
-  box-sizing: border-box;
-  padding: 10px 0;
-}
-#app-helper-container .app-gym-conn-head {
-  padding-bottom: 6px;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform:none;
-  color: var(--text-tertiary);
-}
-#app-helper-container .app-gym-conn-row {
-  border-top: 1px solid var(--separator);
-  cursor: pointer;
-  transition: background-color var(--dur-base) var(--ease-out);
-}
-#app-helper-container .app-gym-conn-row:hover {
-  background-color: var(--surface-2);
-}
 #app-helper-container .app-gym-conn-inline-row {
   display: flex;
   align-items: center;
@@ -4133,129 +4104,8 @@ html, body, * {
   gap: 6px;
   flex-shrink: 0;
 }
-#app-helper-container .app-gym-conn-name {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-#app-helper-container .app-gym-conn-name strong {
-  font-size: var(--text-sm);
-  color: var(--text);
-}
-#app-helper-container .app-gym-conn-name small,
-#app-helper-container .app-gym-conn-when {
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#app-helper-container .app-gym-conn-health {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-/* The dot carries a GLYPH, not just a colour — colour alone fails in
-   forced-colours mode and for colour-blind users, and the word beside it is
-   kept for the same reason. */
-#app-helper-container .app-gym-conn-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1;
-}
-#app-helper-container .app-gym-conn-health.is-ok { color: var(--success); }
-#app-helper-container .app-gym-conn-health.is-ok .app-gym-conn-dot {
-  background: color-mix(in srgb, var(--success) 18%, transparent);
-  color: var(--success);
-}
-#app-helper-container .app-gym-conn-health.is-warn { color: var(--warning); }
-#app-helper-container .app-gym-conn-health.is-warn .app-gym-conn-dot {
-  background: color-mix(in srgb, var(--warning) 20%, transparent);
-  color: var(--warning);
-}
-#app-helper-container .app-gym-conn-health.is-off { color: var(--text-tertiary); }
-#app-helper-container .app-gym-conn-health.is-off .app-gym-conn-dot {
-  background: var(--surface-inset);
-  color: var(--text-tertiary);
-}
-#app-helper-container .app-gym-conn-actions {
-  display: flex;
-  gap: 6px;
-  justify-content: flex-end;
-  flex-shrink: 0;
-}
-#app-helper-container .app-gym-conn-actions .app-btn {
-  width: auto;
-  white-space: nowrap;
-}
-/* On mobile, stack each gym connection row:
-   Row 1: Logo banner (left) + Action buttons (right)
-   Row 2: Email (full width)
-   Row 3: Connected status (left) + Auth date (right) */
-
 /*  Mobile overrides (max-width: 768px): Timetable, tooltips and mobile class cards  */
 @media (max-width: 768px) {
-  #app-helper-container .app-gym-conn-head { display: none; }
-  #app-helper-container .app-gym-conn-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    row-gap: 8px;
-    column-gap: 12px;
-    padding: 14px 0;
-  }
-  #app-helper-container .app-gym-conn-name {
-    display: contents;
-  }
-  #app-helper-container .app-gym-conn-name .app-gym-conn-logo {
-    grid-column: 1;
-    grid-row: 1;
-    min-width: 0;
-    margin-bottom: 0;
-  }
-  #app-helper-container .app-gym-conn-name small {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    font-size: var(--text-xs);
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  #app-helper-container .app-gym-conn-actions {
-    grid-column: 2;
-    grid-row: 1;
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    justify-content: flex-end;
-  }
-  #app-helper-container .app-gym-conn-actions .app-btn {
-    padding: 5px 9px;
-    font-size: 12px;
-  }
-  #app-helper-container .app-gym-conn-health {
-    grid-column: 1;
-    grid-row: 3;
-    font-size: var(--text-xs);
-  }
-  #app-helper-container .app-gym-conn-when {
-    grid-column: 2;
-    grid-row: 3;
-    text-align: right;
-    font-size: var(--text-xs);
-    color: var(--text-secondary);
-  }
 
 
   /* Hide the "PWA" version badge on mobile — not essential */
@@ -4547,8 +4397,7 @@ html, body, * {
 #app-helper-container .app-settings-card .app-gym-setting-summary .app-btn,
 #app-helper-container .app-settings-card .app-gym-setting-summary a.app-btn,
 #app-helper-container .app-settings-card .app-setting-row .app-btn,
-#app-helper-container .app-settings-card .app-settings-btn-row .app-btn,
-#app-helper-container .app-settings-card .app-gym-conn-actions .app-btn {
+#app-helper-container .app-settings-card .app-settings-btn-row .app-btn {
   width: auto;
   max-width: 100%;
   flex: 0 0 auto;
@@ -8986,7 +8835,6 @@ body.app-scroll-locked { overflow: hidden; overscroll-behavior: none; }
 .app-gym-logo-banner .app-gym-chip-logo .gym-logo-pair,
 .app-gym-logo-banner .app-gym-chip-logo .gym-logo-flat { height: 24px !important; max-width: 120px !important; width: auto; object-fit: contain; }
 .app-gym-settings-heading .app-gym-logo-banner { display: flex; margin-bottom: 0; align-items: center; }
-.app-gym-conn-name .app-gym-conn-logo { display: block; margin-bottom: 6px; }
 .app-gym-form-logo { margin: 0 0 12px; }
 /* Spot-maps picker: logos are mobile-only; desktop keeps the plain text header. */
 .app-spm-gym .app-gym-logo-banner { display: none; }
@@ -13921,3 +13769,19 @@ button.dibs-sticker { cursor: pointer; }
 .app-ovl--sheet .fr-foot .fr-match { margin: 0; text-align: center; font: 400 var(--text-xs)/1.4 var(--font-sans); color: var(--text-secondary); }
 .app-ovl--sheet .fr-foot .fr-done { flex: 0 0 auto; width: 100%; height: 48px; border: 0; border-radius: var(--radius-control); background: var(--accent-fill); color: var(--on-accent-fill); font: 600 var(--text-base)/1.1 var(--font-sans); }
 .app-ovl--sheet .fr-foot .fr-save { flex: 0 0 auto; width: 100%; height: 44px; min-height: 44px; border: 0; border-radius: var(--radius-control); background: none; color: var(--accent); font: 600 var(--text-base)/1.1 var(--font-sans); }
+
+/* Your Gyms (R9, S19): one 56px-minimum row per gym: 40px plate, name / email / last login, one action. No status on a healthy row. */
+#app-helper-container .app-gym-conn-table { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+#app-helper-container .app-gym-conn-row {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 8px 8px 12px; box-sizing: border-box;
+  background: var(--surface-inset); border: 0; border-radius: var(--radius-control); cursor: pointer;
+}
+#app-helper-container .app-gym-conn-logo { flex: none; display: inline-flex; width: 40px; height: 40px; }
+#app-helper-container .app-gym-conn-logo .app-gym-mark { width: 40px; height: 40px; border-radius: var(--radius-control); }
+#app-helper-container .app-gym-conn-name { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }
+#app-helper-container .app-gym-conn-name strong { font: 600 15px/20px var(--font-sans); color: var(--text); }
+#app-helper-container .app-gym-conn-name small { font: 400 13px/18px var(--font-sans); color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app-helper-container .app-gym-conn-flag { padding: 2px 10px; border-radius: 999px; font: 600 12px/20px var(--font-sans); color: var(--text); background: color-mix(in srgb, var(--warning) 10%, transparent); }
+#app-helper-container .app-gym-conn-flag[hidden], #app-helper-container .app-gym-conn-actions [hidden] { display: none; }
+#app-helper-container .app-gym-conn-flag.is-off { background: var(--control-fill); color: var(--text-secondary); }
+#app-helper-container .app-gym-conn-actions { display: flex; flex: none; align-items: center; }

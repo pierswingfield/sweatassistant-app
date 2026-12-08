@@ -9,13 +9,13 @@ import { renderStudioFloorPlan } from './spotmap';
 import { currentRoute, navigate, pathFor } from '../router.js';
 import { openSpotSetup } from './spot-setup.js';
 import { nav } from '../nav-controller.js';
-import { cacheGet, resetTimetableForGymChange, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, xStretchForStudio } from './timetable';
+import { openMenuAt, cacheGet, resetTimetableForGymChange, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, xStretchForStudio } from './timetable';
 import { clearApiCache, invalidateApiCache, accountScopedKey } from '../cache.js';
 import { renderGymSettingsSection as renderGymSettingsSectionView } from './gym-settings-section.js';
 import { renderCalendarSection } from './calendar-section.js';
 import { getLinkedGyms, getAllLinkedGyms, getGymShortName } from '../gym-context.js';
 import { icon, gymSquareChip, gymBrand, gymLogoBanner, escapeHtml } from './cards.js';
-import { createRenderGuard, reconcileKeyed, lastAuthLabel, connectionHealth } from './gym-connections.js';
+import { createRenderGuard, reconcileKeyed, lastLoggedInLabel, connectionHealth } from './gym-connections.js';
 import { COPY, formatCopyText } from '../copy.js';
 import { renderCardSkeletons, renderFloorPlanSkeleton, renderPanelSkeleton } from './loading-skeleton.js';
 import { appConfig } from '../config.js';
@@ -1273,59 +1273,51 @@ function ensureConnTable(list) {
   if (list.querySelector('.app-gym-conn-table')) return list.querySelector('.app-gym-conn-table');
   list.innerHTML = `
     <div class="app-card-desc app-gym-conn-empty set-gyms-empty" hidden>${COPY.settings.noGymsLinked}</div>
-    <div class="app-gym-conn-table" role="table" aria-label="${COPY.settings.gymConnections}">
-      <div class="app-gym-conn-head" role="row">
-        <span role="columnheader">${COPY.settings.gym}</span>
-        <span role="columnheader">${COPY.settings.connection}</span>
-      <span role="columnheader">${COPY.settings.lastAuthenticated}</span>
-        <span role="columnheader"><span class="u-visually-hidden">${COPY.settings.actions}</span></span>
-      </div>
-    </div>`;
+    <div class="app-gym-conn-table" role="list" aria-label="${COPY.settings.gymConnections}"></div>`;
   return list.querySelector('.app-gym-conn-table');
 }
 
 export function connRowCreate(g) {
   const row = document.createElement('div');
   row.className = 'app-gym-conn-row';
-  row.setAttribute('role', 'row');
+  row.setAttribute('role', 'listitem');
   const id = escapeHtml(g.gym_id);
+  // One row: gym plate, name / email / last login, and one action. A healthy row shows no status; a row that needs
+  // attention shows a pill and a visible "Log in again"; every other row has a ⋯ menu (log in again, unlink gym).
   row.innerHTML = `
-    <span role="cell" class="app-gym-conn-name"><span class="app-gym-conn-logo"></span><small></small></span>
-    <span role="cell" class="app-gym-conn-health"><span class="app-gym-conn-dot" aria-hidden="true"></span><span class="app-gym-conn-label"></span></span>
-    <span role="cell" class="app-gym-conn-when"></span>
-    <span role="cell" class="app-gym-conn-actions">
-      <button class="app-btn app-btn--sm app-btn--secondary" data-reauth-gym="${id}">${COPY.settings.reauthenticate}</button>
-      <button class="app-btn app-btn--sm app-btn--destructive" data-unlink-gym="${id}">${COPY.settings.unlink}</button>
+    <span class="app-gym-conn-logo" aria-hidden="true"></span>
+    <span class="app-gym-conn-name"><strong></strong><small class="app-gym-conn-email"></small><small class="app-gym-conn-when"></small>
+      <span class="app-gym-conn-flag" hidden></span></span>
+    <span class="app-gym-conn-actions">
+      <button type="button" class="app-btn app-btn--tinted" data-reauth-gym="${id}" hidden>${COPY.settings.reauthenticate}</button>
+      <button type="button" class="app-btn app-btn--icon app-gym-conn-more" data-gym-more="${id}" aria-haspopup="menu">${icon('more', 22)}</button>
     </span>`;
   return row;
 }
 
 export function connRowUpdate(row, g) {
   const health = connectionHealth(g);
-  // Full logo; rebuilt when the resolved brand changes (a chip built before the catalogue loads is the neutral placeholder).
+  const gymName = g.gym_name || g.gym_id;
+  // The gym's square mark on its brand plate; rebuilt when the resolved brand changes (a chip built before the catalogue loads is the neutral placeholder).
   const logo = row.querySelector('.app-gym-conn-logo');
   const logoKey = `${g.gym_id}:${gymBrand(g.gym_id).id}`;
   if (logo.getAttribute('data-mark') !== logoKey) {
     logo.setAttribute('data-mark', logoKey);
-    logo.innerHTML = gymLogoBanner(g.gym_id, { settings: true });
+    logo.innerHTML = gymSquareChip(g.gym_id);
   }
-  const gymName = g.gym_name || g.gym_id;
-  logo.setAttribute('title', gymName);
-  logo.setAttribute('aria-label', gymName);
-  const img = logo.querySelector('img');
-  if (img) img.setAttribute('alt', gymName);
-  const svg = logo.querySelector('svg');
-  if (svg) svg.setAttribute('aria-label', gymName);
-
-  const strong = row.querySelector('.app-gym-conn-name strong');
-  if (strong) strong.remove();
-
-  row.querySelector('.app-gym-conn-name small').textContent = g.gym_email || g.provider || '';
-  const h = row.querySelector('.app-gym-conn-health');
-  h.className = `app-gym-conn-health ${health.cls}`;
-  h.querySelector('.app-gym-conn-dot').textContent = health.icon;
-  h.querySelector('.app-gym-conn-label').textContent = health.label;
-  row.querySelector('.app-gym-conn-when').textContent = lastAuthLabel(g.last_authenticated_at);
+  row.querySelector('.app-gym-conn-name strong').textContent = gymName;
+  row.querySelector('.app-gym-conn-email').textContent = g.gym_email || g.provider || '';
+  row.querySelector('.app-gym-conn-when').textContent = lastLoggedInLabel(g.last_authenticated_at);
+  const flag = row.querySelector('.app-gym-conn-flag');
+  const attention = health.cls !== 'is-ok';
+  flag.hidden = !attention;
+  flag.className = `app-gym-conn-flag ${health.cls}`;
+  flag.textContent = attention ? health.label : '';
+  const needsLogin = health.cls === 'is-warn';
+  row.querySelector('[data-reauth-gym]').hidden = !needsLogin;
+  const more = row.querySelector('[data-gym-more]');
+  more.hidden = needsLogin;
+  more.setAttribute('aria-label', formatCopyText(COPY.settings.moreFor, { gym: gymName }));
 }
 
 function gymNavCreate() {
@@ -1403,6 +1395,33 @@ function paintGyms(linked, { list, layout, menu, panesHost }) {
   }
 }
 
+// Two-tap confirm inside the ⋯ menu, as every other destructive action (cancel a booking, leave a waitlist).
+async function unlinkGymFromMenu(gymId, item) {
+  const label = item.querySelector('.app-menu-item-label');
+  if (item.dataset.armed !== '1') {
+    item.dataset.armed = '1';
+    label.textContent = COPY.settings.confirmUnlink;
+    clearTimeout(item._armTimer);
+    item._armTimer = setTimeout(() => { delete item.dataset.armed; label.textContent = COPY.settings.unlink; }, 4000);
+    return;
+  }
+  clearTimeout(item._armTimer);
+  item.style.pointerEvents = 'none';
+  try {
+    await api.unlinkGym(gymId);
+    document.querySelectorAll('body > .app-mobile-menu').forEach((m) => m.remove());
+    showToast(COPY.settings.gymUnlinked, 'success');
+    // C3-1: unlinking changes the linked-gym set the header badges and capability gates read; see syncAfterGymSetChange.
+    await syncAfterGymSetChange();
+    await renderGymsCard();
+  } catch (err) {
+    showToast(friendlyError(err), 'error');
+    item.style.pointerEvents = '';
+    delete item.dataset.armed;
+    label.textContent = COPY.settings.unlink;
+  }
+}
+
 async function onGymListClick(event) {
   const reauth = event.target.closest('[data-reauth-gym]');
   if (reauth) {
@@ -1410,37 +1429,17 @@ async function onGymListClick(event) {
     openLinkGymModal(gymId, connByGym.get(gymId));
     return;
   }
-  const btn = event.target.closest('[data-unlink-gym]');
-  if (btn) {
-    // Double-click confirm, matching how every other destructive action in the app
-    // behaves (cancel a booking, leave a waitlist).
-    if (btn.dataset.armed !== '1') {
-      btn.dataset.armed = '1';
-      btn.textContent = COPY.settings.confirmUnlink;
-      clearTimeout(btn._armTimer);
-      btn._armTimer = setTimeout(() => { delete btn.dataset.armed; btn.textContent = COPY.settings.unlink; }, 4000);
-      return;
-    }
-    clearTimeout(btn._armTimer);
-    btn.disabled = true;
-    try {
-      await api.unlinkGym(btn.dataset.unlinkGym);
-      showToast(COPY.settings.gymUnlinked, 'success');
-      // C3-1: unlinking changes the linked-gym set the header badges and
-      // capability gates read (client/src/gym-context.js), which settings.js
-      // re-rendering its own cards never refreshes — without this the header
-      // still shows the unlinked gym's badge until a full reload. loadGymContext()
-      // updates the linked-gym list capability gates read; refreshUserData()
-      // is what actually re-renders the header credit badges from that list
-      // (updateCreditBadge reads getLinkedGyms()).
-      await syncAfterGymSetChange();
-      await renderGymsCard();
-    } catch (err) {
-      showToast(friendlyError(err), 'error');
-      btn.disabled = false;
-      delete btn.dataset.armed;
-      btn.textContent = COPY.settings.unlink;
-    }
+  const more = event.target.closest('[data-gym-more]');
+  if (more) {
+    const gymId = more.dataset.gymMore;
+    const g = connByGym.get(gymId);
+    openMenuAt(more, [
+      { label: COPY.settings.reauthenticate, icon: 'refresh', variant: '', action: () => openLinkGymModal(gymId, g) },
+      {
+        label: COPY.settings.unlink, icon: 'close', variant: 'danger', keepOpen: true,
+        action: (item) => unlinkGymFromMenu(gymId, item),
+      },
+    ]);
     return;
   }
 
@@ -1524,7 +1523,7 @@ async function renderGymsCard() {
   if (!gymsRenderGuard.isCurrent(token)) return;
 
   actions.innerHTML = addable.length
-    ? `<button class="app-btn app-btn--sm app-btn--primary" id="app-add-gym-btn">${COPY.settings.connectGymAction}</button>`
+    ? `<button type="button" class="app-btn app-btn--secondary app-btn--lg app-btn--block" id="app-add-gym-btn">${icon('plus', 18)}${COPY.settings.connectGymAction}</button>`
     : `<p class="app-card-desc set-seatmaps-title">${COPY.settings.noAvailableGyms}</p>`;
   const addBtn = document.getElementById('app-add-gym-btn');
   if (addBtn) addBtn.onclick = () => openLinkGymModal(null, null, addable);

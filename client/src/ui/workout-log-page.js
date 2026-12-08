@@ -45,7 +45,8 @@ export function renderWorkoutLog(host = document.getElementById('app-workout-log
       const { workouts } = await memberRequest('workouts');
       if (isStale()) return;
       if (!workouts.length) {
-        emptyState(content, COPY.memberFeatures.noWorkouts, { label: 'Choose a class to log', onClick: chooseClass });
+        // One call to action on the page ("Choose a class" above); the empty state is the mascot and a sentence.
+        emptyState(content, COPY.memberFeatures.noWorkouts);
         return;
       }
       const list = document.createElement('ul');
@@ -202,9 +203,18 @@ export function openWorkoutEditor(source, onSaved) {
       const pickerState = {};
       let saving = false;
       const [save] = setFooter(page, [{ label: 'Save workout', kind: 'primary', onClick: submit }]);
+      // A disabled Save says what is missing in a 12px line above it; the label stays "Save workout".
+      const saveHint = document.createElement('p');
+      saveHint.className = 'app-footer-hint';
+      saveHint.id = 'app-workout-save-hint';
+      saveHint.textContent = COPY.memberFeatures.saveNeedsExercise;
+      page.footer.prepend(saveHint);
       let refreshSuggestions = () => {};
       const refreshSave = () => {
         save.disabled = saving || (!workout && !added.size);
+        const missing = !workout && !added.size;
+        saveHint.hidden = !missing;
+        if (missing) save.setAttribute('aria-describedby', saveHint.id); else save.removeAttribute('aria-describedby');
         refreshSuggestions();
         form.querySelector('[data-empty]').hidden = added.size > 0 || !suggestionArea.hidden;
       };

@@ -801,3 +801,47 @@ describe('S23: Teams (R15)', () => {
     expect(css()).toMatch(/\.tm-list-section \{[^}]*font: 600 18px\/1\.3 var\(--font-serif\)/);
   });
 });
+
+describe('S24: Class history, workout log and Credits (R16, R17)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  const history = () => read(join(SRC, 'ui', 'class-history-page.js'));
+  const credits = () => read(join(SRC, 'ui', 'credits.js'));
+  it('class history names itself on screen and the status gets its own line, not the instructor line', () => {
+    expect(history()).toMatch(/<h2 class="app-page-title">/);
+    expect(history()).toMatch(/app-past-status is-\$\{tone\}/);
+    expect(history()).not.toMatch(/\[row\.instructorName, status \? statuses/);
+    expect(css()).toMatch(/\.app-past-class:has\(\.app-past-status\) \{ min-height: 72px; \}/);
+  });
+  it('the coverage line carries a warning glyph when the member has to act', () => {
+    expect(history()).toMatch(/app-coverage-line\$\{attention \? ' is-warn' : ''\}/);
+    expect(COPY.memberFeatures.reconnectToRefresh).toBe('Reconnect to refresh.');
+  });
+  it('the empty workout log has one call to action, not two', () => {
+    const src = read(join(SRC, 'ui', 'workout-log-page.js'));
+    expect(src).not.toMatch(/Choose a class to log/);
+    expect(src).toMatch(/emptyState\(content, COPY\.memberFeatures\.noWorkouts\);/);
+  });
+  it('a disabled Save says what is missing in a 12px line above the footer button', () => {
+    expect(read(join(SRC, 'ui', 'workout-log-page.js'))).toMatch(/app-footer-hint/);
+    expect(css()).toMatch(/\.app-footer-hint \{[^}]*font: 400 var\(--text-xs\)/);
+  });
+  it('Credits: Beta pill replaces the EXPERIMENTAL box and the risk text sits under Pay', () => {
+    expect(credits()).toMatch(/cr-beta-pill/);
+    expect(credits()).not.toMatch(/cr-warning|app-credits-alert/);
+    expect(css()).not.toMatch(/cr-warning|app-credits-alert/);
+    expect(credits()).toMatch(/cr-risk-note/);
+    expect(COPY.credits.beta).toBe('Beta');
+  });
+  it('Credits: Cart is Basket, Continue to payment is sentence case, no emoji results', () => {
+    expect(COPY.credits.basket).toBe('Basket');
+    expect(COPY.credits).not.toHaveProperty('cart');
+    expect(COPY.credits.continueToPayment).toBe('Continue to payment');
+    expect(credits()).not.toMatch(/✅|⚠️|cr-error-emoji|cr-success-emoji/);
+  });
+  it('Credits: quantity buttons are 44px with no border, the Pay and Continue buttons are 48px primaries', () => {
+    expect(css()).toMatch(/\.cr-qty-button \{ width: var\(--tap-min\); height: var\(--tap-min\); padding: 0; border: 0;/);
+    expect(credits()).toMatch(/app-btn--primary app-btn--lg app-btn--block app-pay-btn/);
+    expect(credits()).toMatch(/app-btn--primary app-btn--lg app-btn--block app-checkout-btn/);
+    expect(credits()).not.toMatch(/app-qty-remove/);
+  });
+});

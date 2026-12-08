@@ -5,7 +5,7 @@ import { gymChip, escapeHtml } from './cards.js';
 import { safeHttpsUrl } from './safe-url.js';
 import { isBenefitUnknown } from './benefit-state.js';
 import { showToast, cache } from '../main';
-import { COPY, formatCopyText } from '../copy.js';
+import { COPY, appCopy, formatCopyText } from '../copy.js';
 import { renderCardSkeletons, renderPanelSkeleton } from './loading-skeleton.js';
 import { openPage as openNavPage, closePage as closeNavPage } from './modal-nav.js';
 
@@ -257,23 +257,9 @@ async function openGymCreditDetail(gymId) {
   const purchaseHeading = document.getElementById('app-credit-purchase-heading');
   if (purchaseHeading) {
     purchaseHeading.innerHTML = `<div class="app-benefit-section-heading" data-gym="${escapeHtml(gymId)}">
-      <div><span class="app-benefit-gym">${escapeHtml(gym.name || creditGymName)}</span><h4>${COPY.credits.creditBundles}</h4></div>
+      <div><span class="app-benefit-gym">${escapeHtml(gym.name || creditGymName)}</span><h4>${COPY.credits.creditBundles} <span class="app-pill app-pill--neutral cr-beta-pill">${COPY.credits.beta}</span></h4></div>
       <span class="app-benefit-kind">${COPY.credits.creditsKind}</span>
     </div>`;
-  }
-
-  if (!document.querySelector('.app-credits-alert')) {
-    const alertDiv = document.createElement('div');
-    alertDiv.className = 'app-credits-alert';
-    alertDiv.innerHTML = `
-      <div class="cr-warning-box">
-        <div class="cr-warning-icon">⚠</div>
-        <div class="cr-warning-content">
-          <div class="cr-warning-title">${COPY.credits.experimental}</div>
-          <div>${COPY.credits.experimentalPurchaseNotice.replace('{gymName}', escapeHtml(creditGymName))}</div>
-        </div>
-      </div>`;
-    purchaseHeading.insertAdjacentElement('afterend', alertDiv);
   }
 
   const container = document.getElementById('app-bundles-container');
@@ -590,7 +576,7 @@ export function renderBundles() {
   }
 }
 
-function createBundleCard(b, isFavSection) {
+export function createBundleCard(b, isFavSection) {
   const isFav = favorites.includes(b.id);
   const allStudios = isValidAllStudios(b);
   const allClasses = isValidAllClasses(b);
@@ -638,7 +624,7 @@ function createBundleCard(b, isFavSection) {
 }
 
 // In-app checkout modal. Two steps:
-//   1. Cart — bundle name, qty stepper, line total. No API call yet.
+//   1. Basket — bundle name, qty stepper, line total. No API call yet.
 //   2. Payment — load saved cards, select, pay.
 // 3-D Secure is not supported: if the off-session charge needs authentication
 // we surface a graceful error with tips and a website fallback.
@@ -652,7 +638,7 @@ export function openPurchaseModal(b) {
     <div class="app-ovl-scrim"></div>
     <div class="app-ovl-card app-purchase-card">
       <div class="app-ovl-header cr-cart-header">
-        <h4 class="app-checkout-title cr-cart-title">${COPY.credits.cart}</h4>
+        <h4 class="app-checkout-title cr-cart-title">${COPY.credits.basket}</h4>
         <button class="app-ovl-close" aria-label="${COPY.credits.closeModal}">×</button>
       </div>
       <div class="app-purchase-body cr-cart-body"></div>
@@ -678,7 +664,7 @@ export function openPurchaseModal(b) {
   const body = overlay.querySelector('.app-purchase-body');
   const titleEl = overlay.querySelector('.app-checkout-title');
 
-  // ── Step 1: Cart ──────────────────────────────────────────────────────────
+  // ── Step 1: Basket ──────────────────────────────────────────────────────────
   let qty = 1;
 
   function renderCart() {
@@ -690,17 +676,16 @@ export function openPurchaseModal(b) {
           <div class="cr-item-breakdown">${formatCopyText(COPY.credits.creditBreakdown, { count: b.total_credits, plural: b.total_credits !== 1 ? 's' : '', price: unitLabel })}</div>
         </div>
         <div class="cr-item-controls">
-          <button class="app-qty-btn app-qty-dec cr-qty-decrease">−</button>
+          <button type="button" class="app-qty-btn app-qty-dec cr-qty-button" aria-label="${COPY.credits.fewer}">−</button>
           <span class="app-qty-val cr-qty-value">${qty}</span>
-          <button class="app-qty-btn app-qty-inc cr-qty-decrease">+</button>
-          <button class="app-qty-remove cr-qty-remove" title="${COPY.credits.remove}">✕</button>
+          <button type="button" class="app-qty-btn app-qty-inc cr-qty-button" aria-label="${COPY.credits.more}">+</button>
         </div>
       </div>
       <div class="cr-cart-footer">
         <span class="cr-total-label">${COPY.credits.totalIncVat}</span>
         <span class="app-cart-total cr-total-amount">${total}</span>
       </div>
-      <button class="app-btn app-btn--primary app-btn--block app-checkout-btn cr-checkout-submit">${COPY.credits.continueToPayment}</button>
+      <button class="app-btn app-btn--primary app-btn--lg app-btn--block app-checkout-btn cr-checkout-submit">${COPY.credits.continueToPayment}</button>
     `;
 
     body.querySelector('.app-qty-dec').addEventListener('click', () => {
@@ -709,7 +694,6 @@ export function openPurchaseModal(b) {
     body.querySelector('.app-qty-inc').addEventListener('click', () => {
       if (qty < 10) { qty++; renderCart(); }
     });
-    body.querySelector('.app-qty-remove').addEventListener('click', closeModal);
     body.querySelector('.app-checkout-btn').addEventListener('click', () => proceedToPayment());
   }
 
@@ -750,12 +734,13 @@ export function openPurchaseModal(b) {
 
     body.innerHTML = `
       <div class="cr-payment-title">${COPY.credits.payWith}</div>
-      ${cardOptions}
+      <div class="cr-payment-list">${cardOptions}</div>
       <div class="cr-summary-row">
         <span class="cr-total-label">${escapeHtml(qty > 1 ? `${qty}× ${b.name}` : b.name)}</span>
         <span class="cr-summary-total">${totalLabel}</span>
       </div>
-      <button class="app-btn app-btn--primary app-btn--block app-pay-btn cr-checkout-submit">${formatCopyText(COPY.credits.payTotal, { total: totalLabel })}</button>
+      <button class="app-btn app-btn--primary app-btn--lg app-btn--block app-pay-btn cr-checkout-submit">${formatCopyText(COPY.credits.payTotal, { total: totalLabel })}</button>
+      <p class="cr-risk-note">${appCopy(COPY.credits.experimentalPurchaseNotice, { gymName: escapeHtml(creditGymName) })}</p>
     `;
 
     body.querySelector('.app-pay-btn').addEventListener('click', async () => {
@@ -776,10 +761,10 @@ export function openPurchaseModal(b) {
         if (result.status === 'paid') {
           body.innerHTML = `
             <div class="cr-success-container">
-              <div class="cr-success-emoji">✅</div>
+              <div class="cr-result-icon is-success" aria-hidden="true">${RESULT_ICONS.success}</div>
               <div class="cr-summary-total">${COPY.credits.paymentComplete}</div>
               <div class="cr-success-desc">${formatCopyText(COPY.credits.creditsAdded, { count: b.total_credits * qty })}</div>
-              <button class="app-btn app-btn--primary app-btn--block app-done-btn cr-success-done">${COPY.credits.done}</button>
+              <button class="app-btn app-btn--primary app-btn--lg app-btn--block app-done-btn cr-success-done">${COPY.credits.done}</button>
             </div>
           `;
           body.querySelector('.app-done-btn').addEventListener('click', closeModal);
@@ -802,25 +787,33 @@ export function openPurchaseModal(b) {
   renderCart();
 }
 
+// Tinted-circle result icons (no emoji): a check for a paid order, an alert for a payment that did not complete.
+const RESULT_ICONS = {
+  success: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 5 5 9-10"/></svg>',
+  error: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5v.01"/></svg>',
+};
+
 // Error state — shown inline inside the modal body.
 // secureTips=true adds concise guidance for 3DS issues + website fallback.
-function renderPurchaseError(body, b, message, hint, secureTips) {
+export function renderPurchaseError(body, b, message, hint, secureTips) {
   const tips = secureTips ? `
     <div class="cr-secure-notice">
       <div class="cr-secure-title">${COPY.credits.avoidsThreeDSecure}</div>
-      • ${COPY.credits.cardTrustedTip.replace('{gymName}', escapeHtml(creditGymName))}<br>
-      • ${COPY.credits.websitePurchaseTip.replace('{gymName}', escapeHtml(creditGymName))}<br>
-      • ${COPY.credits.amexTip}
+      <ul class="cr-secure-tips">
+        <li>${COPY.credits.cardTrustedTip.replace('{gymName}', escapeHtml(creditGymName))}</li>
+        <li>${COPY.credits.websitePurchaseTip.replace('{gymName}', escapeHtml(creditGymName))}</li>
+        <li>${COPY.credits.amexTip}</li>
+      </ul>
     </div>
   ` : (hint ? `<div class="cr-secure-hint">${escapeHtml(hint)}</div>` : '');
 
   body.innerHTML = `
     <div class="cr-error-container">
-      <div class="cr-error-emoji">⚠️</div>
+      <div class="cr-result-icon is-error" aria-hidden="true">${RESULT_ICONS.error}</div>
       <div class="cr-summary-total">${COPY.credits.paymentNotCompleted}</div>
       <div class="cr-success-desc">${escapeHtml(message)}</div>
       ${tips}
-      <button class="app-btn app-btn--primary app-btn--block app-website-btn cr-error-website">${COPY.credits.finishOnWebsite}</button>
+      <button class="app-btn app-btn--secondary app-btn--lg app-btn--block app-website-btn cr-error-website">${COPY.credits.finishOnWebsite}</button>
     </div>
   `;
   body.querySelector('.app-website-btn').addEventListener('click', () => {

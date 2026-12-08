@@ -112,3 +112,51 @@ describe('type floor and case (S3, D3)', () => {
     expect(offenders, offenders.join('\n')).toEqual([]);
   });
 });
+
+describe('button family (S4, R3)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  const familyBlock = () => {
+    const c = css();
+    const a = c.indexOf('BUTTON FAMILY (DESIGN.proposed 3.1');
+    const b = c.indexOf('BUTTON INTERACTION SYSTEM', a);
+    expect(a).toBeGreaterThan(0);
+    expect(b).toBeGreaterThan(a);
+    return c.slice(a, b);
+  };
+
+  it('tm-btn is gone from CSS and JS (replaced by .app-btn--*)', () => {
+    const offenders = [];
+    for (const f of files) {
+      const text = read(f);
+      for (const m of text.matchAll(/(?<![\w-])tm-btn(?![\w])/g)) offenders.push(`${f.slice(SRC.length + 1)}:${lineOf(text, m.index)}`);
+      for (const m of text.matchAll(/(?<![\w-])tm-btn-[a-z]+/g)) offenders.push(`${f.slice(SRC.length + 1)}:${lineOf(text, m.index)}`);
+    }
+    expect(offenders, offenders.join('\n')).toEqual([]);
+  });
+
+  it('every app-btn--<variant> used in JS has a CSS rule', () => {
+    const c = css();
+    const used = new Set();
+    for (const f of files.filter((x) => x.endsWith('.js'))) for (const m of read(f).matchAll(/app-btn--([a-z-]+)/g)) used.add(m[1]);
+    const missing = [...used].filter((v) => !new RegExp(`\\.app-btn--${v}(?![\\w-])`).test(c));
+    expect([...used].length).toBeGreaterThan(0);
+    expect(missing).toEqual([]);
+  });
+
+  it('no variant has a border, shadow or gradient (owner rule 2.7); outcomes are tint-only', () => {
+    const block = familyBlock();
+    const bad = [...block.matchAll(/(?<![\w-])(border(?!-radius)[\w-]*\s*:(?!\s*0\b)[^;}]+|box-shadow\s*:[^;}]+|[\w-]*gradient\()/g)].map((m) => m[0]);
+    expect(bad).toEqual([]);
+    expect(block).toMatch(/abtn-success[^}]*color-mix\(in srgb, var\(--success\) 22%/);
+    expect(block).toMatch(/abtn-error[^}]*color-mix\(in srgb, var\(--danger\) 22%/);
+  });
+
+  it('the tinted and destructive fills use the ink tokens, and the ink tokens exist in all three theme blocks', () => {
+    const block = familyBlock();
+    expect(block).toMatch(/app-btn--tinted \{[^}]*var\(--accent-ink\)/);
+    expect(block).toMatch(/app-btn--destructive \{[^}]*var\(--danger-ink\)/);
+    for (const t of ['--accent-ink', '--success-ink', '--danger-ink', '--control-fill', '--surface-disabled']) {
+      expect((css().match(new RegExp(`(?<![\\w-])${t}\\s*:`, 'g')) || []).length, t).toBe(3);
+    }
+  });
+});

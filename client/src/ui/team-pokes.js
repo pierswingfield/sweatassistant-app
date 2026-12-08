@@ -73,7 +73,7 @@ export function mountTeamPokes(host, { teamId, paused = false, teamNames, action
   const listeners = new AbortController();
   host.classList.add('dibs-pokes');
   host.innerHTML = `<div class="dibs-poke-bar"><div class="dibs-sticker-tray" aria-label="Team stickers"></div>
-    ${teamId && !paused ? `<button class="tm-btn dibs-icon-button" type="button" aria-label="Send a poke" title="Send a poke" aria-expanded="false" data-poke disabled>${pokeIcon}</button>` : ''}</div>
+    ${teamId && !paused ? `<button class="app-btn app-btn--secondary dibs-icon-button" type="button" aria-label="Send a poke" title="Send a poke" aria-expanded="false" data-poke disabled>${pokeIcon}</button>` : ''}</div>
     <div class="dibs-sticker-picker" inert><div class="dibs-sticker-grid" role="group" aria-label="Poke stickers"></div></div>
     <span class="u-visually-hidden" aria-live="polite" data-poke-announcement></span>`;
   const tray = host.querySelector('.dibs-sticker-tray');

@@ -26,7 +26,7 @@ afterEach(() => {
 
 const byEmoji = (e) => [...document.querySelectorAll('[data-emoji]')].find((b) => b.getAttribute('data-emoji') === e);
 const step = () => document.querySelector('[data-cf-step]').dataset.cfStep;
-const primary = () => document.querySelector('.tm-ovl-footer .tm-btn-primary');
+const primary = () => document.querySelector('.tm-ovl-footer .app-btn--primary');
 
 describe('create flow markup (T10)', () => {
   it('progress indicator: "Step n of 3", hidden on ready', () => {
@@ -103,7 +103,7 @@ describe('create flow walk-through (T10)', () => {
     expect(document.querySelectorAll('.tm-cf-emo.is-on')).toHaveLength(0);
 
     // Back keeps the draft.
-    document.querySelector('.tm-ovl-footer .tm-btn-ghost').click();
+    document.querySelector('.tm-ovl-footer .app-btn--ghost').click();
     expect(step()).toBe('name');
     expect(document.querySelector('.tm-cf-name').value).toBe('Run Club');
     primary().click();

@@ -1092,7 +1092,7 @@ function renderConnectGym(root) {
   const section = document.createElement('section');
   section.className = 'home-widget home-widget-connect-gym';
   section.dataset.widgetId = 'connect-gym';
-  section.innerHTML = '<div class="home-widget-heading"><h3 class="home-widget-title"></h3></div><div data-widget-body><div class="home-teams-empty"><p></p><button type="button" class="tm-btn tm-btn-pill"></button></div></div>';
+  section.innerHTML = '<div class="home-widget-heading"><h3 class="home-widget-title"></h3></div><div data-widget-body><div class="home-teams-empty"><p></p><button type="button" class="app-btn app-btn--secondary"></button></div></div>';
   section.querySelector('h3').textContent = allDisabled ? 'Your gyms are turned off' : COPY.home.connectGymTitle;
   section.querySelector('p').textContent = allDisabled ? 'Turn a gym back on in Settings to see its classes, bookings and credits.' : COPY.home.connectGymBody;
   const b = section.querySelector('button');

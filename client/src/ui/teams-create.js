@@ -67,10 +67,10 @@ export function readyHtml(team) {
     <p class="tm-cf-cta">${escapeHtml(T.readyCta)}</p>
     <div class="tm-cf-actions">
       <div class="tm-cf-pair">
-        <button type="button" class="tm-btn tm-btn-primary tm-btn-pill tm-cf-btn" data-cf-share>${ICONS.share}<span>${escapeHtml(T.share)}</span></button>
-        <button type="button" class="tm-btn tm-btn-primary tm-btn-pill tm-cf-btn" data-cf-copy>${ICONS.copy}<span>${escapeHtml(T.copy)}</span></button>
+        <button type="button" class="app-btn app-btn--primary tm-cf-btn" data-cf-share>${ICONS.share}<span>${escapeHtml(T.share)}</span></button>
+        <button type="button" class="app-btn app-btn--primary tm-cf-btn" data-cf-copy>${ICONS.copy}<span>${escapeHtml(T.copy)}</span></button>
       </div>
-      <button type="button" class="tm-btn tm-btn-ghost tm-btn-pill tm-btn-block tm-cf-btn" data-cf-go>${escapeHtml(T.goToTeam)}</button>
+      <button type="button" class="app-btn app-btn--ghost app-btn--block tm-cf-btn" data-cf-go>${escapeHtml(T.goToTeam)}</button>
     </div>`;
 }
 

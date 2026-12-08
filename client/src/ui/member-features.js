@@ -35,7 +35,7 @@ export function statusMessage(host, message, retry) {
   host.replaceChildren(line);
   if (retry) {
     const button = document.createElement('button');
-    button.className = 'tm-btn';
+    button.className = 'app-btn app-btn--secondary';
     button.type = 'button';
     button.textContent = COPY.memberFeatures.retry;
     button.onclick = retry;
@@ -59,7 +59,7 @@ export function emptyState(host, message, action) {
   if (action) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'tm-btn';
+    button.className = 'app-btn app-btn--secondary';
     button.textContent = action.label;
     button.onclick = action.onClick;
     box.append(button);
@@ -70,7 +70,7 @@ export function emptyState(host, message, action) {
 export function widgetLink(label, open) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'tm-btn tm-btn-pill';
+  button.className = 'app-btn app-btn--secondary';
   button.textContent = label;
   button.onclick = open;
   return button;

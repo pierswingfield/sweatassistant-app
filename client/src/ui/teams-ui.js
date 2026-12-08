@@ -272,6 +272,11 @@ function topOverlay() {
   return all[all.length - 1] || null;
 }
 
+/** Button variant class for a footer/action `kind`. 'danger' is only ever the final confirm of a destructive flow. */
+export function btnKind(kind) {
+  return { primary: 'app-btn--primary', ghost: 'app-btn--ghost', danger: 'app-btn--destructive-strong' }[kind] || 'app-btn--secondary';
+}
+
 /** Footer with buttons: [{ label, kind: 'primary'|'ghost'|'danger', onClick }]. */
 export function setFooter(page, buttons) {
   page.footer.innerHTML = '';
@@ -279,7 +284,7 @@ export function setFooter(page, buttons) {
   for (const b of buttons) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `tm-btn ${b.kind ? `tm-btn-${b.kind}` : ''} tm-btn-block`;
+    btn.className = `app-btn ${btnKind(b.kind)} app-btn--block`;
     btn.textContent = b.label;
     if (b.disabled) btn.disabled = true;
     // Tactile async footer (DESIGN.md §6.5.1): pending while onClick's work runs; an async onClick

@@ -71,7 +71,7 @@ export function pastClassItem(row, { status = false, onOpen, label, action, logg
   if (action) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'tm-btn tm-btn-ghost tm-btn-sm app-past-action';
+    button.className = 'app-btn app-btn--ghost app-btn--sm app-past-action';
     button.textContent = action.label;
     button.setAttribute('aria-label', `${action.label}: ${pastClassName(row)}, ${historyDate(row)}`);
     button.onclick = () => action.run(button);
@@ -161,7 +161,7 @@ export function openClassHistory({ pickClass = false, onSaved } = {}) {
       }
       if (cursor) {
         const older = document.createElement('button');
-        older.className = 'tm-btn';
+        older.className = 'app-btn app-btn--secondary';
         older.type = 'button';
         older.textContent = COPY.memberFeatures.loadOlderClasses;
         older.onclick = () => load(true);

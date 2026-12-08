@@ -148,6 +148,10 @@
   --text-secondary: #b9ae9f;
   --text-tertiary: #948a7c;
   --text-disabled: #9a9082;
+  --control-fill: rgba(255, 238, 215, 0.14); /* DESIGN.proposed 2.2 neutral control fill (the --surface-2 spec value); 1.35 to 1.51 vs bg/surface */
+  --control-fill-hover: rgba(255, 238, 215, 0.19);
+  --surface-disabled: rgba(255, 238, 215, 0.08);
+  --accent-ink: #e4ab93; --success-ink: #6dcfa4; --danger-ink: #f19e96;
 
   --border: rgba(255, 238, 215, 0.10);
   --border-strong: rgba(255, 238, 215, 0.18);
@@ -242,6 +246,10 @@
     --text-secondary: #655b4c;
     --text-tertiary: #6e6352;
     --text-disabled: #6e6352;
+    --control-fill: rgba(84, 56, 24, 0.16);
+    --control-fill-hover: rgba(84, 56, 24, 0.20);
+    --surface-disabled: rgba(84, 56, 24, 0.08);
+    --accent-ink: #7f442f; --success-ink: #0c5c44; --danger-ink: #8a3736;
 
     --border: rgba(84, 56, 24, 0.13);
     --border-strong: rgba(84, 56, 24, 0.22);
@@ -327,6 +335,10 @@
   --text-secondary: #655b4c;
   --text-tertiary: #6e6352;
   --text-disabled: #6e6352;
+  --control-fill: rgba(84, 56, 24, 0.16);
+  --control-fill-hover: rgba(84, 56, 24, 0.20);
+  --surface-disabled: rgba(84, 56, 24, 0.08);
+  --accent-ink: #7f442f; --success-ink: #0c5c44; --danger-ink: #8a3736;
 
   --border: rgba(84, 56, 24, 0.13);
   --border-strong: rgba(84, 56, 24, 0.22);
@@ -1505,8 +1517,8 @@ html, body, * {
 /* CSSv2 4b: ONE button system (DESIGN.md 3.6). .app-btn is the full-width action button of cards, sheets and
    modals: primary via .primary/.warning, destructive via .danger/.cancel-confirm, secondary otherwise.
    Compact inline buttons are .app-btn-mini (secondary by default, same variants). Flat: no hover lift. */
-#app-helper-container .app-btn,
-.app-modal .app-btn {
+#app-helper-container .app-btn:not([class*="app-btn--"]),
+.app-modal .app-btn:not([class*="app-btn--"]) {
   width: 100%;
   display: flex; align-items: center; justify-content: center; gap: 6px;
   min-height: var(--tap-min); padding: 0 var(--space-4);
@@ -1516,8 +1528,8 @@ html, body, * {
   text-decoration: none; cursor: pointer; outline: none;
   transition: background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
-#app-helper-container .app-btn:hover,
-.app-modal .app-btn:hover { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--text-tertiary); }
+#app-helper-container .app-btn:not([class*="app-btn--"]):hover,
+.app-modal .app-btn:not([class*="app-btn--"]):hover { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--text-tertiary); }
 
 #app-helper-container .app-btn.primary,
 .app-modal .app-btn.primary,
@@ -1551,8 +1563,8 @@ html, body, * {
   }
 }
 
-#app-helper-container .app-btn:disabled,
-.app-modal .app-btn:disabled {
+#app-helper-container .app-btn:not([class*="app-btn--"]):disabled,
+.app-modal .app-btn:not([class*="app-btn--"]):disabled {
   background: var(--surface-2) !important;
   color: var(--text-tertiary) !important;
   cursor: not-allowed !important;
@@ -11913,29 +11925,11 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-card-meta { color: var(--text-secondary); font-size: var(--text-sm); }
 #app-helper-container .tm-card-sub { font-weight: 600; font-size: var(--text-md); color: var(--text); }
 
-/* Buttons (>= 44px tap targets) */
-#app-helper-container .tm-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: var(--tap-min); padding: 0 16px; border-radius: var(--radius-control, 12px);
-  background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
-  font: 600 var(--text-base)/1.1 var(--font-sans); cursor: pointer; text-decoration: none; white-space: nowrap;
-}
-#app-helper-container .tm-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 7%, var(--surface-2)); }
-#app-helper-container .tm-btn:disabled { opacity: .55; cursor: default; }
-#app-helper-container .tm-btn:focus-visible, #app-helper-container .tm-icon-btn:focus-visible,
+/* Buttons: the .app-btn--* family lives before BUTTON INTERACTION SYSTEM; focus ring for the other Teams controls. */
+#app-helper-container .tm-icon-btn:focus-visible,
 #app-helper-container .tm-li-link:focus-visible, #app-helper-container .tm-team-link:focus-visible,
 #app-helper-container .tm-chip:focus-visible, #app-helper-container .tm-seg button:focus-visible,
 #app-helper-container .tm-menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#app-helper-container .tm-btn-primary { background: var(--accent-fill); color: var(--on-accent-fill); border-color: var(--accent-fill); }
-#app-helper-container .tm-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-fill) 88%, var(--text)); }
-#app-helper-container .tm-btn-ghost { background: transparent; }
-#app-helper-container .tm-btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-:root:not([data-theme="light"]) #app-helper-container .tm-btn-danger { color: #1a1a1a; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) #app-helper-container .tm-btn-danger { color: #fff; } }
-#app-helper-container .tm-btn-danger-ghost { background: transparent; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
-#app-helper-container .tm-btn-sm { padding: 0 12px; font-size: var(--text-sm); }
-#app-helper-container .tm-btn-pill { border-radius: 999px; }
-#app-helper-container .tm-btn-block { width: 100%; }
 #app-helper-container .tm-icon-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-width: var(--tap-min); min-height: var(--tap-min); padding: 0 10px; border-radius: 999px;
@@ -12029,7 +12023,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 /* Empty state */
 #app-helper-container .tm-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 28px 20px; }
 #app-helper-container .tm-empty-body { max-width: 36ch; margin: 0; color: var(--text); font-size: var(--text-md); line-height: 1.5; }
-#app-helper-container .tm-empty .tm-btn { max-width: 320px; }
+#app-helper-container .tm-empty .app-btn { max-width: 320px; }
 
 /* Loading / error */
 #app-helper-container .tm-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 40px 0; color: var(--text-secondary); }
@@ -12176,7 +12170,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-mrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 14px; }
 #app-helper-container .tm-mrow > .tm-grow { flex: 1 1 140px; }
 #app-helper-container .tm-acts { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
-#app-helper-container .tm-acts .tm-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; white-space: normal; text-align: center; }
+#app-helper-container .tm-acts .app-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; white-space: normal; text-align: center; }
 #app-helper-container .tm-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--accent-fill); color: var(--on-accent-fill); font: 700 12px/1 var(--font-sans); vertical-align: 3px; }
 
 /* Switch (role=switch checkbox) */
@@ -12249,7 +12243,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-privacy { display: flex; flex-direction: column; gap: 12px; max-width: 720px; }
 #app-helper-container .tm-stack-cards { display: flex; flex-direction: column; gap: 12px; }
 #app-helper-container .tm-shares { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-#app-helper-container .tm-btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+#app-helper-container .tm-act-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
 /* Pages (modal-nav). Desktop: centred card. <= 768px: modal-nav's .app-page makes it full-screen. */
 .tm-ovl {
@@ -12269,7 +12263,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 .tm-ovl .tm-ovl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; overscroll-behavior: contain; }
 .tm-ovl .tm-ovl-footer { display: flex; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--border); background: var(--bg); }
 .tm-ovl .tm-ovl-footer[hidden] { display: none !important; }
-.tm-ovl .tm-ovl-footer .tm-btn { flex: 1 1 0; }
+.tm-ovl .tm-ovl-footer .app-btn { flex: 1 1 0; }
 @media (max-width: 768px) {
   .tm-ovl.app-page { opacity: 1; }
   .tm-ovl.app-page .tm-ovl-card { background: var(--bg) !important; }
@@ -12509,7 +12503,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-pitch-text b { color: var(--text); font-size: var(--text-md); font-weight: 600; }
 #app-helper-container .tm-pitch-privacy { position: relative; display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 4px; text-align: left; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.4; }
 #app-helper-container .tm-pitch-privacy svg { flex: 0 0 auto; margin-top: 2px; color: var(--accent); }
-#app-helper-container .tm-pitch .tm-btn { position: relative; max-width: 360px; }
+#app-helper-container .tm-pitch .app-btn { position: relative; max-width: 360px; }
 #app-helper-container .tm-pitch-join { position: relative; margin: 0; color: var(--text-secondary); font-size: var(--text-xs); }
 
 /* T8: Auto-Book moved off the mobile bottom nav. Bookings carries a tappable bar to it, and the Auto-Book
@@ -13733,6 +13727,46 @@ html.sa-cover .app-onboarding-container, html.sa-cover .app-login-container { he
 }
 
 /* =========================================================================================
+   BUTTON FAMILY (DESIGN.proposed 3.1, R3 Option A). `.app-btn.app-btn--<variant>`: no border on any variant
+   (2.7); separation is the fill alone (neutral --control-fill or a 22% token tint with its --*-ink text).
+   Legacy `.app-btn` (no modifier) keeps its own rules until S5/S6 migrate it.
+   ========================================================================================= */
+.app-btn[class*="app-btn--"] {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--tap-min); padding: 0 16px; border: 0; border-radius: var(--radius-control);
+  background: var(--control-fill); color: var(--text);
+  font: 600 14px/1.1 var(--font-sans); white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.app-btn.app-btn--primary { background: var(--accent-fill); color: var(--on-accent-fill); }
+.app-btn.app-btn--secondary { background: var(--control-fill); color: var(--text); }
+.app-btn.app-btn--tinted { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink); }
+.app-btn.app-btn--ghost { background: transparent; color: var(--accent); }
+.app-btn.app-btn--destructive { background: color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger-ink); }
+.app-btn.app-btn--destructive-strong { background: var(--danger); color: var(--on-danger); }
+.app-btn.app-btn--sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.app-btn.app-btn--sm::after { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+.app-btn.app-btn--lg { min-height: 48px; }
+.app-btn.app-btn--block { display: flex; width: 100%; }
+.app-btn.app-btn--icon { width: var(--tap-min); padding: 0; background: transparent; color: var(--text-secondary); }
+.app-btn.app-btn--icon svg { width: 22px; height: 22px; }
+@media (hover: hover) {
+  .app-btn.app-btn--secondary:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--control-fill-hover); }
+  .app-btn.app-btn--primary:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--accent-fill-hover); }
+  .app-btn.app-btn--tinted:hover:not(:disabled):not([aria-disabled="true"]) { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+  .app-btn.app-btn--ghost:hover:not(:disabled):not([aria-disabled="true"]) { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .app-btn.app-btn--destructive:hover:not(:disabled):not([aria-disabled="true"]) { background: color-mix(in srgb, var(--danger) 26%, transparent); }
+}
+.app-btn[class*="app-btn--"]:is(:disabled, [aria-disabled="true"]) {
+  background: var(--surface-disabled); color: var(--text-disabled); cursor: default;
+}
+.app-btn.app-btn--icon:is(:disabled, [aria-disabled="true"]) { background: transparent; }
+.app-btn[class*="app-btn--"]:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--accent); outline-offset: var(--focus-ring-offset, 2px); }
+/* Async outcome: tint-only, never a bordered green or red (3.1). */
+.app-btn[class*="app-btn--"].abtn-success { background: color-mix(in srgb, var(--success) 22%, transparent); --abtn-fg: var(--success-ink); }
+.app-btn[class*="app-btn--"].abtn-error { background: color-mix(in srgb, var(--danger) 22%, transparent); --abtn-fg: var(--danger-ink); }
+
+/* =========================================================================================
    BUTTON INTERACTION SYSTEM (DESIGN.md §6.5.1; ui/async-button.js). Appended last so it wins ties.
    1. No tap flash anywhere: WebKit's grey tap rectangle is off globally, touch focus draws no ring
       (keyboard keeps :focus-visible), taps never wait for double-tap zoom, labels never select.
@@ -13752,14 +13786,14 @@ html { -webkit-tap-highlight-color: transparent; }
 
 /* Tactile buttons: filled / outlined controls. */
 :is(.app-btn, .app-btn-primary, .app-btn-secondary, .app-btn-mini, .app-action-btn-mini, .app-btn-destructive,
-    .app-tt-seg, .app-mobile-seg.primary, .tm-btn, .app-native-btn, .home-widget-retry, .app-cal-feed-btn,
+    .app-tt-seg, .app-mobile-seg.primary, .app-btn, .app-native-btn, .home-widget-retry, .app-cal-feed-btn,
     .app-cal-add-btn, .app-qty-btn, .ab-footer-btn, .ab-rail-btn, .app-segmented-btn, .cr-checkout-submit,
     .set-gym-submit, .onb-submit-button, .app-share-btn, .home-favourite-cta, .fr-save, .fr-done):not(:disabled):not([aria-disabled="true"]):is(:active, .is-pressed) {
   scale: var(--press-scale);
   filter: var(--press-dim);
 }
 :is(.app-btn, .app-btn-primary, .app-btn-secondary, .app-btn-mini, .app-action-btn-mini, .app-btn-destructive,
-    .app-tt-seg, .app-mobile-seg.primary, .tm-btn, .app-native-btn, .home-widget-retry, .app-cal-feed-btn,
+    .app-tt-seg, .app-mobile-seg.primary, .app-btn, .app-native-btn, .home-widget-retry, .app-cal-feed-btn,
     .app-cal-add-btn, .app-qty-btn, .ab-footer-btn, .ab-rail-btn, .app-segmented-btn, .cr-checkout-submit,
     .set-gym-submit, .onb-submit-button, .app-share-btn, .home-favourite-cta, .fr-save, .fr-done).is-released:not(.abtn-error):not(.confirming) {
   animation: abtn-release var(--dur-release) var(--ease-spring);
@@ -13902,7 +13936,7 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .dibs-exercise-picker .dibs-exercise-search { display: block; width: 100%; min-width: 0; padding: 0; }
 #app-helper-container .dibs-exercise-search .app-search-list { position: static; max-height: min(32vh, 200px); margin-top: 6px; }
 .dibs-exercise-search .app-search-box { width: 100%; height: 46px; }
-#app-helper-container .tm-ovl:has(.dibs-exercise-picker) .tm-ovl-footer .tm-btn {
+#app-helper-container .tm-ovl:has(.dibs-exercise-picker) .tm-ovl-footer .app-btn {
   min-width: 0; white-space: normal; overflow-wrap: anywhere;
 }
 .dibs-workout-form, .dibs-logged-exercises { display: grid; gap: 14px; }
@@ -14083,9 +14117,9 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-exercise { display: grid; gap: 10px; padding: 10px 14px 12px; }
 #app-helper-container .app-exercise-head { display: flex; align-items: center; gap: 4px; min-height: 32px; margin-right: -8px; }
 #app-helper-container .app-exercise-name { flex: 1 1 auto; display: block; margin: 0; font: 600 var(--text-md)/1.3 var(--font-sans); overflow-wrap: anywhere; }
-#app-helper-container .app-exercise-head .tm-btn { min-height: 36px; border-color: transparent; color: var(--text-secondary); padding-inline: 8px; }
-#app-helper-container .app-exercise-head .tm-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 6%, transparent); }
-#app-helper-container .app-exercise-head .tm-btn[hidden] { display: none; }
+#app-helper-container .app-exercise-head .app-btn { min-height: 36px; border-color: transparent; color: var(--text-secondary); padding-inline: 8px; }
+#app-helper-container .app-exercise-head .app-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 6%, transparent); }
+#app-helper-container .app-exercise-head .app-btn[hidden] { display: none; }
 #app-helper-container .app-exercise-history { gap: 0; color: var(--accent) !important; font-size: var(--text-sm); }
 #app-helper-container .app-exercise-history svg { width: 16px; height: 16px; }
 #app-helper-container .app-exercise-remove { width: 36px; padding: 0 !important; }

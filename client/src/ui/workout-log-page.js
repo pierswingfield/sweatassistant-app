@@ -28,7 +28,7 @@ export function renderWorkoutLog(host = document.getElementById('app-workout-log
   host.classList.add('dibs-workout-landing');
   const action = document.createElement('button');
   action.type = 'button';
-  action.className = 'tm-btn tm-btn-primary tm-btn-block app-workout-log-action';
+  action.className = 'app-btn app-btn--primary app-btn--block app-workout-log-action';
   action.textContent = COPY.memberFeatures.chooseClass;
   const recent = document.createElement('section');
   recent.className = 'home-widget app-feature-section';
@@ -71,8 +71,8 @@ function exerciseFields(entry) {
   return `<section class="tm-card app-exercise" aria-label="${esc(entry.name)}">
     <div class="app-exercise-head">
       <h3 class="tm-li-title app-exercise-name">${esc(entry.name)}</h3>
-      <button type="button" class="tm-btn tm-btn-ghost tm-btn-sm app-exercise-history" data-history hidden>History${ICONS.chevron}</button>
-      <button class="tm-btn tm-btn-ghost app-exercise-remove" type="button" data-remove aria-label="Remove ${esc(entry.name)}">${REMOVE_ICON}</button>
+      <button type="button" class="app-btn app-btn--ghost app-btn--sm app-exercise-history" data-history hidden>History${ICONS.chevron}</button>
+      <button class="app-btn app-btn--ghost app-exercise-remove" type="button" data-remove aria-label="Remove ${esc(entry.name)}">${REMOVE_ICON}</button>
     </div>
     <div class="app-exercise-fields">
       ${field('Weight', number('weight', 0, entry.weight, hint.weight, 'step="any"'))}
@@ -150,7 +150,7 @@ function mountSuggestions(host, suggestion, { className, timeZone, isAdded, add 
   const when = source?.startAt ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone }).format(new Date(source.startAt)) : '';
   host.innerHTML = `<section class="tm-card dibs-suggestions" aria-label="Suggested exercises">
     <div class="tm-card-head"><h3 class="tm-card-title">Suggested exercises</h3>
-      ${source?.exercises?.length ? `<button type="button" class="tm-btn tm-btn-ghost tm-btn-sm dibs-repeat-last" data-repeat-last aria-label="${esc(`Repeat your last workout${when ? ` from ${when}` : ''}: ${source.exercises.map(e => e.name).join(', ')}`)}">Repeat last</button>` : ''}</div>
+      ${source?.exercises?.length ? `<button type="button" class="app-btn app-btn--ghost app-btn--sm dibs-repeat-last" data-repeat-last aria-label="${esc(`Repeat your last workout${when ? ` from ${when}` : ''}: ${source.exercises.map(e => e.name).join(', ')}`)}">Repeat last</button>` : ''}</div>
     ${groups.map(group => `<div class="dibs-suggest-group" data-group-box="${group.key}"><h4 class="dibs-suggest-label">${esc(group.title)}</h4>${chipsHtml(group.entries, group.key)}</div>`).join('')}
   </section>`;
   const entryOf = chip => groups.find(group => group.key === chip.dataset.group).entries[Number(chip.dataset.index)];
@@ -192,7 +192,7 @@ export function openWorkoutEditor(source, onSaved) {
         <div class="tm-sw-row"><span class="tm-grow tm-t">Log sets and reps</span>
         ${switchHtml('detailed', !!workout?.detailed, 'Log sets and reps')}</div></div>
         <div data-suggestion hidden></div><div class="app-exercise-empty" data-empty hidden>${mascotHtml({ size: 56 })}<p class="tm-muted">Add the exercises you did in this class.</p></div><div class="dibs-logged-exercises" data-exercises></div><div data-error></div>
-        <button type="button" class="tm-btn tm-btn-block" data-add>Add exercise</button>
+        <button type="button" class="app-btn app-btn--secondary app-btn--block" data-add>Add exercise</button>
         <button type="submit" hidden tabindex="-1">Save workout</button></form>`;
       const form = page.body.querySelector('form');
       const detailed = form.querySelector('[data-share-key="detailed"]');

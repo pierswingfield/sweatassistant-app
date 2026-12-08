@@ -34,7 +34,7 @@ export async function renderPrivacyPane() {
   try {
     [data, teams] = await Promise.all([teamsApi.privacy(), teamsApi.list().then((r) => r.teams || []).catch(() => [])]);
   } catch (err) {
-    host.innerHTML = `<section class="tm-card tm-error" role="alert"><p>${escapeHtml(errorText(err, T.loadFailed))}</p><button type="button" class="tm-btn">${escapeHtml(T.retry)}</button></section>`;
+    host.innerHTML = `<section class="tm-card tm-error" role="alert"><p>${escapeHtml(errorText(err, T.loadFailed))}</p><button type="button" class="app-btn app-btn--secondary">${escapeHtml(T.retry)}</button></section>`;
     host.querySelector('button').addEventListener('click', renderPrivacyPane);
     return;
   }
@@ -50,12 +50,12 @@ export async function renderPrivacyPane() {
           ${t.paused ? `<span class="tm-pill tm-pill-warn">${escapeHtml(when ? fmt(T.hiddenPill, { when }) : T.hiddenPillIndefinite)}</span>` : `<span class="tm-pill tm-pill-success">${escapeHtml(T.visible)}</span>`}
         </div>
         <div class="tm-shares"><span class="tm-muted tm-sm">${escapeHtml(t.paused ? hiddenSummary(t.share) : sharingSummaryText(t.share))}</span></div>
-        <div class="tm-btn-row">
-          <button type="button" class="tm-btn tm-btn-sm tm-grow" data-edit>${escapeHtml(T.editSharing)}</button>
+        <div class="tm-act-row">
+          <button type="button" class="app-btn app-btn--secondary app-btn--sm tm-grow" data-edit>${escapeHtml(T.editSharing)}</button>
           ${t.paused
-            ? `<button type="button" class="tm-btn tm-btn-sm tm-btn-primary tm-grow" data-unhide>${escapeHtml(T.unhideNow)}</button>`
-            : `<button type="button" class="tm-btn tm-btn-sm tm-grow" data-pause>${escapeHtml(T.pause)}</button>`}
-          <button type="button" class="tm-btn tm-btn-sm tm-btn-danger-ghost" data-leave>${escapeHtml(T.leave)}</button>
+            ? `<button type="button" class="app-btn app-btn--sm app-btn--primary tm-grow" data-unhide>${escapeHtml(T.unhideNow)}</button>`
+            : `<button type="button" class="app-btn app-btn--secondary app-btn--sm tm-grow" data-pause>${escapeHtml(T.pause)}</button>`}
+          <button type="button" class="app-btn app-btn--sm app-btn--destructive" data-leave>${escapeHtml(T.leave)}</button>
         </div>
       </section>`;
     }).join('')}</div>` : `<section class="tm-card"><p class="tm-muted">${escapeHtml(T.privacyNone)}</p></section>`}

@@ -18,7 +18,7 @@ export function openExercisePicker(onAdd, state) {
   filters.className = 'app-filter-fields dibs-exercise-filters';
   filters.innerHTML = `<label class="tm-field"><span class="tm-field-label">Body area</span><select class="tm-input" data-area></select></label>
     <label class="tm-field"><span class="tm-field-label">Equipment</span><select class="tm-input" data-equipment></select></label>
-    <button type="button" class="tm-btn tm-btn-ghost tm-btn-sm app-filter-clear" hidden>Clear filters</button>`;
+    <button type="button" class="app-btn app-btn--ghost app-btn--sm app-filter-clear" hidden>Clear filters</button>`;
   const area = filters.querySelector('[data-area]');
   const equipment = filters.querySelector('[data-equipment]');
   const clearFilters = filters.querySelector('button');

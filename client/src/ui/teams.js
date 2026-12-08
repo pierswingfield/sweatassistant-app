@@ -146,7 +146,7 @@ function paintList(el, teams) {
       : '';
     const until = t.pausedUntil ? pauseWhen(t.pausedUntil) : null;
     const untilHtml = t.paused ? `<br><span class="tm-muted tm-xs">${escapeHtml(until ? fmt(T.hiddenUntil, { when: until }) : T.hiddenIndefinite)}</span>` : '';
-    const hidden = t.paused ? `<div class="tm-hidden-banner">${ICONS.hidden}<span class="tm-grow"><b>${escapeHtml(T.hiddenFromTeam)}</b>${untilHtml}</span><button type="button" class="tm-btn tm-btn-sm" data-unhide="${escapeHtml(t.id)}">${escapeHtml(T.unhide)}</button></div>` : '';
+    const hidden = t.paused ? `<div class="tm-hidden-banner">${ICONS.hidden}<span class="tm-grow"><b>${escapeHtml(T.hiddenFromTeam)}</b>${untilHtml}</span><button type="button" class="app-btn app-btn--secondary app-btn--sm" data-unhide="${escapeHtml(t.id)}">${escapeHtml(T.unhide)}</button></div>` : '';
     return teamCardHtml(m, cardUi, { extras: `${pinControl}${hidden}` });
   };
   const pinned = ordered.filter((t) => t.pinned);
@@ -154,7 +154,7 @@ function paintList(el, teams) {
   el.innerHTML = `<div class="tm-list-page">
     <div class="tm-page-head">
       <h3 class="t-page-title tm-page-title">${escapeHtml(T.myTeamsTitle)}</h3>
-      <button type="button" class="tm-btn tm-btn-primary tm-btn-pill" data-create>${escapeHtml(T.createTeam)}</button>
+      <button type="button" class="app-btn app-btn--primary" data-create>${escapeHtml(T.createTeam)}</button>
     </div>
     <div class="tm-teams-grid">
       ${hasPinned ? `<p class="tm-list-section">${escapeHtml(T.pinnedSection)}</p>${pinned.map(card).join('')}<p class="tm-list-section">${escapeHtml(T.allSection)}</p>` : ''}
@@ -240,7 +240,7 @@ async function renderTeamPage(el, teamId, { stale, returnMemberRef }) {
     if (stale()) return;
     el.setAttribute('aria-busy', 'false');
     if (err.status === 404) {
-      el.innerHTML = `<section class="tm-card tm-error" role="alert"><p>${escapeHtml(T.teamGone)}</p><button type="button" class="tm-btn">${escapeHtml(T.backToTeams)}</button></section>`;
+      el.innerHTML = `<section class="tm-card tm-error" role="alert"><p>${escapeHtml(T.teamGone)}</p><button type="button" class="app-btn app-btn--secondary">${escapeHtml(T.backToTeams)}</button></section>`;
       el.querySelector('button').addEventListener('click', () => goTeams({ view: 'list' }, { replace: true }));
       return;
     }
@@ -288,7 +288,7 @@ function paintTeamPage(el, teamId, data, dash, { stale, returnMemberRef }) {
           <div data-poke-action></div>
           <div data-w-pokes hidden></div>
         </section>
-        ${data.paused ? `<div class="tm-hidden-banner">${ICONS.hidden}<span class="tm-grow"><b>${escapeHtml(T.hiddenFromTeam)}</b><br><span class="tm-muted tm-xs">${escapeHtml(until)}</span></span><button type="button" class="tm-btn tm-btn-sm" data-unhide>${escapeHtml(T.unhide)}</button></div>` : ''}
+        ${data.paused ? `<div class="tm-hidden-banner">${ICONS.hidden}<span class="tm-grow"><b>${escapeHtml(T.hiddenFromTeam)}</b><br><span class="tm-muted tm-xs">${escapeHtml(until)}</span></span><button type="button" class="app-btn app-btn--secondary app-btn--sm" data-unhide>${escapeHtml(T.unhide)}</button></div>` : ''}
         <section class="tm-card tm-today-w" data-w-today hidden></section>
         <section class="tm-card tm-week-w" data-w-week></section>
         <section class="tm-card tm-together-w" data-w-together hidden></section>

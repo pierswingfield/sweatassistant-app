@@ -171,8 +171,6 @@
   --nav-active-bg: color-mix(in srgb, var(--accent) 14%, transparent);
   --nav-active-line: color-mix(in srgb, var(--accent) 30%, transparent);
 
-  --on-auto-pill: #d9c4e2;
-
   --waitlist-btn-bg: #3a2a22;
   --waitlist-bar-bg: var(--waitlist-btn-bg);
   --waitlist-bar-fg: var(--on-waitlist-btn);
@@ -186,9 +184,6 @@
   --feat-autoupgrade: #b9a2f5;
   --feat-quickbook: #e5b03e;
   --orange: #f97316;
-  --auto: #c9aed6;
-  --auto-banner: #5a3e63;
-  --on-auto: #ffffff;
 
   /* Discipline tags */
   --disc-ride: #5ec6c6;
@@ -268,8 +263,6 @@
     --nav-active-bg: color-mix(in srgb, var(--accent) 8%, transparent);
     --nav-active-line: color-mix(in srgb, var(--accent) 15%, transparent);
 
-    --on-auto-pill: #E2D1DD;
-
     --waitlist-btn-bg: #825f58;
     --waitlist-bar-bg: #FEF1E9;
     --waitlist-bar-fg: var(--no-credits-warning-color);
@@ -282,9 +275,6 @@
     --feat-autoupgrade: #7c5cdb;
     --feat-quickbook: #c2870a;
     --orange: #ea580c;
-    --auto: #6d4c7d;
-    --auto-banner: #5a3e63;
-    --on-auto: #ffffff;
 
     --disc-ride: #2f8f8f;
     --disc-barre: #c25d7a;
@@ -357,8 +347,6 @@
   --nav-active-bg: color-mix(in srgb, var(--accent) 8%, transparent);
   --nav-active-line: color-mix(in srgb, var(--accent) 15%, transparent);
 
-  --on-auto-pill: #E2D1DD;
-
   --waitlist-btn-bg: #825f58;
   --waitlist-bar-bg: #FEF1E9;
   --waitlist-bar-fg: var(--no-credits-warning-color);
@@ -371,9 +359,6 @@
   --feat-autoupgrade: #7c5cdb;
   --feat-quickbook: #c2870a;
   --orange: #ea580c;
-  --auto: #6d4c7d;
-  --auto-banner: #5a3e63;
-  --on-auto: #ffffff;
 
   --disc-ride: #2f8f8f;
   --disc-barre: #c25d7a;
@@ -4272,14 +4257,6 @@ html, body, * {
     color: var(--text-secondary);
   }
 
-  .ab-banner-body {
-    padding: 12px 16px !important;
-  }
-
-  .ab-banner-footer {
-    min-height: var(--tap-min, 44px);
-    flex-shrink: 0;
-  }
 
   /* Hide the "PWA" version badge on mobile — not essential */
 
@@ -4665,20 +4642,6 @@ html, body, * {
 @keyframes tab-refresh-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-
-#app-helper-container .ab-banner .app-tab-refresh-btn {
-  top: 14px;
-  right: 14px;
-  transform: none;
-  color: color-mix(in srgb, var(--on-auto) 55%, transparent);
-  border-color: color-mix(in srgb, var(--on-auto) 18%, transparent);
-}
-
-#app-helper-container .ab-banner .app-tab-refresh-btn:hover {
-  color: var(--on-auto);
-  background: color-mix(in srgb, var(--on-auto) 10%, transparent);
-  border-color: color-mix(in srgb, var(--on-auto) 35%, transparent);
 }
 
 /* ---- Buy Credits — tightened vertical rhythm ----
@@ -5589,7 +5552,7 @@ html, body, * {
 
 /* ═══════════════════════════════════════════════════════════════
    AUTO-BOOK — redesigned banner, queue cards & history
-   (purple auto-brand + pastel discipline tags + inline SVG icons)
+   (clay, no colour of its own; pastel discipline tags + inline SVG icons)
    ═══════════════════════════════════════════════════════════════ */
 
 .ab-ico { display: inline-block; vertical-align: -2px; flex-shrink: 0; }
@@ -5622,91 +5585,38 @@ html, body, * {
   gap: 14px;
 }
 
-/* ── Banner (filled plum, centred, segmented footer) ───────────── */
-
-/* Auto-book banner variant — sits over the plum background */
-
-/* Auto-Book banner: no gap between body and footer (mobile block made the
-   banner a flex column and the base `gap: 20px` applied). */
+/* ── Next-release summary card (R7): a --surface card, clay bolt tile, countdown hero, one 44px Pause. Auto-Book has no colour of its own (D1). ── */
 #app-helper-container .app-countdown-banner.ab-banner {
-  position: relative;
-  display: block;
-  padding: 0;
-  overflow: hidden;
-  background: var(--auto-banner);
-  border: 1px solid color-mix(in srgb, #000 18%, var(--auto-banner));
-  color: var(--on-auto);
-  gap: 0;
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; overflow: hidden;
+  background: var(--surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-card); color: var(--text);
 }
-.ab-banner-body {
-  padding: 18px 24px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  text-align: center;
+.ab-banner-body { display: flex; align-items: center; gap: 12px; padding: 0 !important; }
+.ab-banner-tile {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink);
 }
-.ab-banner-headline {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.ab-banner-label {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform:none;
-  color: color-mix(in srgb, var(--on-auto) 78%, transparent);
-}
-#app-helper-container .ab-banner-time {
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--on-auto);
-}
-#app-helper-container .ab-banner.is-urgent .ab-banner-time,
-#app-helper-container .ab-banner.is-paused .ab-banner-time {
-  color: color-mix(in srgb, var(--warning) 55%, var(--on-auto));
-}
-#app-helper-container .ab-banner.is-active .ab-banner-time {
-  color: color-mix(in srgb, var(--success) 55%, var(--on-auto));
-}
-.ab-banner-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform:none;
-  color: color-mix(in srgb, var(--on-auto) 70%, transparent);
-}
+.ab-banner-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; flex: 1; }
+.ab-banner-label { font: 400 13px/18px var(--font-sans); color: var(--text-secondary); }
+#app-helper-container .ab-banner-time { font: 600 28px/1.1 var(--font-serif); color: var(--text); font-variant-numeric: tabular-nums; }
+#app-helper-container .ab-banner.is-urgent .ab-banner-time { color: var(--text); }
+#app-helper-container .ab-banner.is-active .ab-banner-time { color: var(--success); }
+.ab-banner-status { display: inline-flex; align-items: center; gap: 6px; font: 400 13px/18px var(--font-sans); color: var(--text-secondary); }
 .ab-status-icon { display: inline-flex; align-items: center; }
-.ab-banner-footer {
-  display: flex;
-  border-top: 1px solid color-mix(in srgb, var(--on-auto) 18%, transparent);
+.ab-banner-pill {
+  flex: none; align-self: flex-start; padding: 2px 10px; border-radius: 999px; font: 600 12px/20px var(--font-sans);
+  background: color-mix(in srgb, var(--warning) 10%, transparent); color: var(--text);
 }
-.ab-footer-btn {
-  flex: 1;
-  min-height: var(--tap-min);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 10px 12px;
-  background: transparent;
-  border: none;
-  border-right: 1px solid color-mix(in srgb, var(--on-auto) 16%, transparent);
-  color: var(--on-auto);
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform:none;
-  cursor: pointer;
-  transition: background var(--dur-base) var(--ease-out);
-}
-.ab-footer-btn:last-child { border-right: none; }
-.ab-footer-btn:hover { background: color-mix(in srgb, var(--on-auto) 12%, transparent); }
-.ab-footer-btn.state-paused { background: color-mix(in srgb, var(--on-auto) 18%, transparent); }
-.ab-footer-btn:disabled { opacity: 0.6; cursor: default; }
+.ab-banner-pill[hidden] { display: none; }
+/* Paused: the figure stays but turns secondary and the tile greys, so the card reads as on hold without opacity. */
+#app-helper-container .ab-banner.is-paused .ab-banner-time { color: var(--text-secondary); }
+#app-helper-container .ab-banner.is-paused .ab-banner-tile { background: var(--control-fill); color: var(--text-secondary); }
+.ab-banner-footer { display: flex; flex-direction: column; align-self: stretch; gap: 8px; }
+.ab-banner-footer:empty { display: none; }
+/* Nothing queued: the queue's empty state is the only statement, so the summary card is hidden. */
+#app-helper-container .app-countdown-banner.ab-banner.is-idle { display: none !important; }
+.ab-queue-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ab-queue-count { font: 400 13px/18px var(--font-sans); color: var(--text-secondary); }
+.ab-empty { padding: 32px 16px; }
 
 /* ── Queue / Booking card (three-column: brand rail + content + action rail) ── */
 #app-helper-container .app-autobook-card.ab-card {
@@ -6022,7 +5932,7 @@ html, body, * {
   font-weight: 700;
   text-transform:none;
 }
-.ab-countdown.state-pending { color: var(--auto); }
+.ab-countdown.state-pending { color: var(--accent-ink); }
 .ab-countdown.state-active { color: var(--success); }
 .ab-spots-pill {
   display: inline-flex;
@@ -6033,8 +5943,8 @@ html, body, * {
   font-weight: 600;
   text-transform:none;
   white-space: nowrap;
-  color: var(--auto);
-  background: color-mix(in srgb, var(--auto) 11%, transparent);
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
 }
 .ab-credit-warning {
   display: inline-flex;
@@ -6155,7 +6065,7 @@ html, body, * {
 .ab-rail-toggle { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .ab-rail-toggle:active { opacity: 0.6; }
 .ab-rail-toggle:focus { outline: none; }
-.ab-rail-toggle:focus-visible { outline: 2px solid var(--auto); outline-offset: -2px; }
+.ab-rail-toggle:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 .ab-rail-toggle-ico { display: inline-grid; width: 20px; height: 20px; }
 .ab-rail-toggle-ico > .ab-ico { grid-area: 1 / 1; transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
 .ab-rail-toggle .ab-ico-chev { opacity: 0; transform: translateX(-4px); }
@@ -6240,8 +6150,8 @@ html, body, * {
   font-weight: 600;
   text-transform:none;
   white-space: nowrap;
-  color: var(--auto);
-  background: color-mix(in srgb, var(--auto) 11%, transparent);
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
   border: 1px solid transparent;
   cursor: pointer;
   transition: all var(--dur-base) var(--ease-out);
@@ -6249,8 +6159,8 @@ html, body, * {
 }
 
 #app-helper-container .ab-spot-upgrade-chip:hover {
-  background: color-mix(in srgb, var(--auto) 20%, transparent);
-  border-color: color-mix(in srgb, var(--auto) 30%, transparent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 #app-helper-container .ab-spot-upgrade-chip.state-active {
@@ -6365,7 +6275,7 @@ html, body, * {
 }
 .ab-history-toggle:hover { background: var(--surface-2); }
 .ab-history-toggle-label { display: flex; align-items: center; gap: 10px; }
-.ab-history-icon { display: inline-flex; color: var(--auto); }
+.ab-history-icon { display: inline-flex; color: var(--accent-ink); }
 .ab-history-chevron { display: inline-flex; color: var(--text-tertiary); transition: transform var(--dur-base) var(--ease-out); }
 .ab-history-toggle.is-open .ab-history-chevron { transform: rotate(180deg); }
 .ab-history-list {
@@ -8003,7 +7913,7 @@ html, body, * {
 #app-helper-container #app-panel-my-bookings .app-section-header { align-items: baseline; }
 #app-helper-container #app-waitlists-section { margin-top: 2rem !important; }
 
-/* My Bookings only: spot-upgrade chip in brand clay (Auto-Book keeps purple).
+/* My Bookings only: spot-upgrade chip in brand clay .
    Tonal: light tint + subtle border; text is clay mixed toward --text for AA. */
 #app-helper-container #app-panel-my-bookings .ab-spot-upgrade-chip:not(.state-active):not(.state-warning):not(.state-stopped) {
   color: color-mix(in srgb, var(--accent) 55%, var(--text));
@@ -8017,22 +7927,8 @@ html, body, * {
 /* Rail open: "Opens in 3 days" -> "3 days" */
 .ab-card.is-rail-open:not(.is-rail-swiped) .ab-cd-prefix { display: none; }
 
-/* Paused: headline becomes the status; label + status line hidden. */
-#app-helper-container .ab-banner.is-paused .ab-banner-label,
-#app-helper-container .ab-banner.is-paused .ab-banner-status,
-#app-helper-container .ab-banner.is-idle .ab-banner-label,
-#app-helper-container .ab-banner.is-idle .ab-banner-status { display: none !important; } /* nothing queued: the headline says it once */
-#app-helper-container .ab-banner.is-paused .ab-banner-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-/* Paused queue: visually disabled, purple-shifted, still fully interactive. */
-.ab-queue-list.is-paused .ab-card > .ab-card-main {
-  opacity: 0.78;
-  filter: saturate(0.45);
-  background: color-mix(in srgb, var(--auto) 9%, transparent);
-}
+/* Paused queue: rows swap their live countdown for the release time and carry no state colour of their own; the card above says Paused once. */
+.ab-queue-list.is-paused .ab-card > .ab-card-main { opacity: 0.78; filter: saturate(0.45); }
 .ab-queue-list.is-paused .ab-card-avatar { filter: grayscale(0.85); }
 
 /* Timetable filters sit flat on the page (no card chrome, light + dark). Side
@@ -10093,7 +9989,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 /* Reservation states in the guest map: your own seat is clay, a guest seat is info-blue dashed. */
 .app-spot.is-self { background: color-mix(in srgb, var(--accent) 16%, transparent); border: 2px solid var(--accent); color: var(--accent); }
 .app-spot.is-guest { background: color-mix(in srgb, var(--info) 17%, transparent); border: 2px dashed var(--info); color: var(--info); }
-/* Auto-Upgrade "current seat" keeps the reserved violet. */
+/* Auto-Upgrade "current seat": clay dashed. */
 .app-spot.is-current { background: color-mix(in srgb, var(--accent) 10%, transparent); border: 2px dashed var(--accent); color: var(--accent-ink); }
 .app-spot.is-current.is-current-preferred { background: var(--accent-fill); border: 2px dashed var(--surface); color: var(--on-accent-fill); }
 .app-spot-badge {
@@ -13233,14 +13129,14 @@ html { -webkit-tap-highlight-color: transparent; }
 /* Tactile buttons: filled / outlined controls. */
 :is(.app-btn,
     .app-tt-seg, .app-mobile-seg.primary, .app-btn, .app-native-btn, .home-widget-retry, .app-cal-feed-btn,
-    .app-cal-add-btn, .app-qty-btn, .ab-footer-btn, .ab-rail-btn, .app-segmented-btn, .cr-checkout-submit,
+    .app-cal-add-btn, .app-qty-btn, .ab-rail-btn, .app-segmented-btn, .cr-checkout-submit,
     .set-gym-submit, .onb-submit-button, .app-share-btn, .fr-save, .fr-done):not(:disabled):not([aria-disabled="true"]):is(:active, .is-pressed) {
   scale: var(--press-scale);
   filter: var(--press-dim);
 }
 :is(.app-btn,
     .app-tt-seg, .app-mobile-seg.primary, .app-btn, .app-native-btn, .home-widget-retry, .app-cal-feed-btn,
-    .app-cal-add-btn, .app-qty-btn, .ab-footer-btn, .ab-rail-btn, .app-segmented-btn, .cr-checkout-submit,
+    .app-cal-add-btn, .app-qty-btn, .ab-rail-btn, .app-segmented-btn, .cr-checkout-submit,
     .set-gym-submit, .onb-submit-button, .app-share-btn, .fr-save, .fr-done).is-released:not(.abtn-error):not(.confirming) {
   animation: abtn-release var(--dur-release) var(--ease-spring);
 }
@@ -13617,7 +13513,7 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-feature-empty { padding: var(--space-6) var(--space-4); gap: var(--space-3); }
 #app-helper-container .app-feature-empty .tm-empty-body { color: var(--text-secondary); }
 /* Error state (DESIGN 3.9): a card with an icon, one 15px sentence and a secondary Retry. */
-#app-helper-container .app-state-error { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 16px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card, 16px); }
+#app-helper-container .app-state-error { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 16px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
 #app-helper-container .app-state-error-text { margin: 0; max-width: 36ch; color: var(--text); font-size: 15px; line-height: 1.5; }
 #app-helper-container .app-state-error-icon { width: 24px; height: 24px; background: var(--danger-ink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zM7.25 4.5h1.5v4.5h-1.5zM7.25 10.25h1.5v1.5h-1.5z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zM7.25 4.5h1.5v4.5h-1.5zM7.25 10.25h1.5v1.5h-1.5z'/%3E%3C/svg%3E") center / contain no-repeat; }
 #app-helper-container .app-exercise-empty { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 4px; }

@@ -76,12 +76,12 @@ describe('quick wins (S2)', () => {
     for (const v of ['border-radius: var(--radius-control', 'background: var(--surface-inset)', 'border: 1px solid var(--border-strong)', 'font: 400 16px var(--font-sans)']) expect(rule[0]).toContain(v);
   });
 
-  it('Auto-Book says "Nothing queued" once: the idle banner hides its label and status line', () => {
+  it('Auto-Book says it is empty once: the idle summary card is hidden and the queue empty state offers Open timetable', () => {
     const ab = read(join(SRC, 'ui', 'autobook.js'));
-    expect(ab.match(/COPY\.autoBook\.nothingQueued/g) || []).toHaveLength(1);
+    expect(ab).not.toMatch(/COPY\.autoBook\.nothingQueued/);
     expect(ab).toMatch(/classList\.toggle\('is-idle'/);
-    const idle = css().match(/\.ab-banner\.is-idle \.ab-banner-label,[^{]*\.ab-banner\.is-idle \.ab-banner-status\s*\{\s*display:\s*none/);
-    expect(idle, 'idle banner hides label and status').not.toBeNull();
+    expect(ab).toMatch(/data-ab-open-timetable/);
+    expect(css()).toMatch(/\.ab-banner\.is-idle \{\s*display:\s*none\s*!important/);
   });
 });
 
@@ -609,5 +609,29 @@ describe('timetable (S17)', () => {
   });
   it('rail chips are borderless', () => {
     expect(s17css()).not.toMatch(/\.fr-chip[^{]*\{[^}]*border:\s*1px/);
+  });
+});
+
+describe('Auto-Book (S18, D1: no violet)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  it('the violet tokens are gone and nothing references them', () => {
+    const c = css();
+    for (const t of ['--auto', '--auto-banner', '--on-auto', '--on-auto-pill']) {
+      expect(c, t).not.toMatch(new RegExp(`${t}\\s*:`));
+      expect(c, t).not.toMatch(new RegExp(`var\\(${t}[,)]`));
+    }
+    expect(c).not.toMatch(/#5a3e63/i);
+  });
+  it('the summary card is a --surface card, not a filled block', () => {
+    const m = css().match(/#app-helper-container \.app-countdown-banner\.ab-banner \{[^}]*\}/g).pop();
+    expect(m).toMatch(/background:\s*var\(--surface\)/);
+  });
+  it('Pause and Resume are .app-btn buttons, Resume the primary', () => {
+    const ab = read(join(SRC, 'ui', 'autobook.js'));
+    expect(ab).toMatch(/app-btn--block \$\{isPaused \? 'app-btn--primary' : 'app-btn--secondary'\}/);
+    expect(ab).not.toMatch(/ab-footer-btn/);
+  });
+  it('queue dates keep their case', () => {
+    expect(read(join(SRC, 'ui', 'autobook.js'))).not.toMatch(/dateStr\.toUpperCase/);
   });
 });

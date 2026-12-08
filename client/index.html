@@ -479,24 +479,27 @@
             <span class="app-hbar-back-txt" data-copy-text="static.back">Back</span>
           </button>
           <h3 class="ab-mobile-title app-hbar-title" data-copy-text="static.navAutoBook">Auto-Book</h3>
-          <div class="app-hbar-actions"></div>
+          <div class="app-hbar-actions">
+            <button type="button" class="app-tab-refresh-btn app-btn app-btn--icon" data-refresh-tab="auto-book" aria-label="Refresh auto-book queue" data-copy-aria-label="static.refreshAutobookQueue" title="Refresh" data-copy-title="static.refresh">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
         </div>
-        <!-- Global Release Countdown banner -->
+        <!-- Next release summary: a surface card, clay bolt tile, countdown hero, one account-wide Pause -->
         <div class="app-countdown-banner ab-banner">
-          <button class="app-tab-refresh-btn" data-refresh-tab="auto-book" aria-label="Refresh auto-book queue" data-copy-aria-label="static.refreshAutobookQueue" title="Refresh" data-copy-title="static.refresh">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-          </button>
           <div class="ab-banner-body">
-            <div class="ab-banner-headline">
+            <span class="ab-banner-tile" aria-hidden="true"></span>
+            <div class="ab-banner-text">
               <span class="ab-banner-label" data-copy-text="static.nextBookingIn">Next booking in</span>
               <span id="app-autobook-countdown" class="ab-banner-time">—</span>
+              <div class="ab-banner-status" id="app-countdown-status-indicator">
+                <span class="ab-status-icon" aria-hidden="true"></span>
+                <span class="ab-status-text" data-copy-text="static.readyToBook">Ready to book</span>
+              </div>
             </div>
-            <div class="ab-banner-status" id="app-countdown-status-indicator">
-              <span class="ab-status-icon" aria-hidden="true"></span>
-              <span class="ab-status-text" data-copy-text="static.readyToBook">Ready to book</span>
-            </div>
+            <span class="ab-banner-pill" data-copy-text="static.pausedPill" hidden>Paused</span>
           </div>
-          <!-- Pause / Favourites / Simulate controls injected here by renderAutoBookControls -->
+          <!-- Pause / Simulate controls injected here by renderAutoBookControls -->
           <div class="ab-banner-footer" id="app-autobook-controls-bar"></div>
         </div>
 
@@ -504,14 +507,7 @@
         <div class="ab-body">
           <!-- Queue -->
           <div class="ab-queue-section">
-            <h2 class="ab-page-title ui-title-container">
-              <svg class="ui-title-icon" fill="currentColor" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <g data-name="Layer 2" id="Layer_2">
-                  <path d="M18,11a1,1,0,0,1-1,1,5,5,0,0,0-5,5,1,1,0,0,1-2,0,5,5,0,0,0-5-5,1,1,0,0,1,0-2,5,5,0,0,0,5-5,1,1,0,0,1,2,0,5,5,0,0,0,5,5A1,1,0,0,1,18,11Z"/>
-                  <path d="M19,24a1,1,0,0,1-1,1,2,2,0,0,0-2,2,1,1,0,0,1-2,0,2,2,0,0,0-2-2,1,1,0,0,1,0-2,2,2,0,0,0,2-2,1,1,0,0,1,2,0,2,2,0,0,0,2,2A1,1,0,0,1,19,24Z"/>
-                  <path d="M28,17a1,1,0,0,1-1,1,4,4,0,0,0-4,4,1,1,0,0,1-2,0,4,4,0,0,0-4-4,1,1,0,0,1,0-2,4,4,0,0,0,4-4,1,1,0,0,1,2,0,4,4,0,0,0,4,4A1,1,0,0,1,28,17Z"/>
-                </g>
-              </svg><span data-copy-text="static.autoBookQueue">Auto-Book Queue</span></h2>
+            <h2 class="ab-page-title ab-queue-heading"><span data-copy-text="static.queuedClasses">Queued classes</span><span class="ab-queue-count" id="app-autobook-queue-count"></span></h2>
             <div class="app-queue-list ab-queue-list" id="app-autobook-queue-container">
               <!-- Scheduled bookings will be rendered here as list cards -->
             </div>

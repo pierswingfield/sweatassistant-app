@@ -818,6 +818,7 @@ export const COPY = Object.freeze({
   }),
   shell: Object.freeze({
     offline: "You're offline",
+    offlinePill: 'Offline',
     offlineSavedData: "Offline — last updated {time}.",
     noMembership: 'No membership',
     noMembershipBadge: '0',

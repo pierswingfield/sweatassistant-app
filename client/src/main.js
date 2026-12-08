@@ -1174,7 +1174,22 @@ function syncHeaderGyms() {
   const box = document.getElementById('app-header-credits');
   if (!box) return;
   const chips = [...box.querySelectorAll('.app-header-gym-badge[data-gym]')];
-  headerGyms.syncGyms(chips.map((c) => c.getAttribute('data-gym')), anyGymProblem(chips.map((c) => c.getAttribute('data-gym'))));
+  const attention = anyGymProblem(chips.map((c) => c.getAttribute('data-gym')));
+  headerGyms.syncGyms(chips.map((c) => c.getAttribute('data-gym')), attention);
+  syncSettingsTabDot(attention);
+}
+
+/** R6: a gym that needs a fresh login puts a warning dot on the Settings tab (where Your Gyms lives). */
+function syncSettingsTabDot(attention) {
+  document.querySelectorAll('.app-nav-btn[data-tab="settings"]').forEach((btn) => {
+    let dot = btn.querySelector('.app-tab-dot');
+    if (!attention) { dot?.remove(); return; }
+    if (dot) return;
+    dot = document.createElement('span');
+    dot.className = 'app-tab-dot';
+    dot.innerHTML = `<span class="app-tab-dot-label">${COPY.shell.hgymAttention}</span>`;
+    btn.appendChild(dot);
+  });
 }
 
 async function updateCreditBadgeInner(availableCredits = null) {
@@ -1297,21 +1312,15 @@ function showOfflineBanner(reason) {
       })
       : COPY.shell.offline;
   }
-  if (banner.style.display === 'flex') return;
-  banner.style.display = 'flex';
-  void banner.offsetHeight;
-  banner.classList.add('show');
+  const pill = document.getElementById('app-offline-pill');
+  if (pill) pill.hidden = false;
 }
 
 function hideOfflineBanner() {
   const banner = document.getElementById('app-offline-banner');
-  if (!banner) return;
-  banner.classList.remove('show');
-  setTimeout(() => {
-    if (!isOffline) {
-      banner.style.display = 'none';
-    }
-  }, 350);
+  const pill = document.getElementById('app-offline-pill');
+  if (pill) { pill.hidden = true; pill.setAttribute('aria-expanded', 'false'); }
+  if (banner) banner.hidden = true;
 }
 
 // Real reachability check. ANY HTTP response from our own server (even 401/5xx)
@@ -1374,14 +1383,40 @@ function initConnectivity() {
   if (!container) return;
   if (document.getElementById('app-offline-banner')) return;
 
+  // R6 (07 item 1): the header carries a warning dot plus an "Offline" pill; tapping it opens a small
+  // popover with "Last updated {time}" and Retry. The popover lives on the container, not in the clipped header.
+  const pill = document.createElement('button');
+  pill.type = 'button';
+  pill.className = 'app-offline-pill';
+  pill.id = 'app-offline-pill';
+  pill.hidden = true;
+  pill.setAttribute('aria-expanded', 'false');
+  pill.setAttribute('aria-controls', 'app-offline-banner');
+  pill.innerHTML = `<span class="app-offline-dot" aria-hidden="true"></span><span>${COPY.shell.offlinePill}</span>`;
+  const actions = document.getElementById('app-header-user-status');
+  if (actions) actions.insertBefore(pill, actions.firstChild); else container.insertBefore(pill, container.firstChild);
+
   const banner = document.createElement('div');
   banner.className = 'app-offline-banner';
   banner.id = 'app-offline-banner';
-  banner.style.display = 'none';
+  banner.hidden = true;
   banner.setAttribute('role', 'status');
   banner.setAttribute('aria-live', 'polite');
-  banner.innerHTML = '<span class="offline-icon" aria-hidden="true">⚠</span><span class="offline-text"></span><button type="button" class="app-offline-retry">Retry</button>';
+  banner.innerHTML = '<span class="offline-text"></span><button type="button" class="app-offline-retry">Retry</button>';
   container.insertBefore(banner, container.firstChild);
+
+  const closePop = () => { banner.hidden = true; pill.setAttribute('aria-expanded', 'false'); };
+  pill.addEventListener('click', () => {
+    const open = banner.hidden;
+    banner.hidden = !open;
+    pill.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!banner.hidden && !banner.contains(e.target) && !pill.contains(e.target)) closePop();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !banner.hidden) { closePop(); pill.focus(); }
+  });
 
   banner.querySelector('.app-offline-retry')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;

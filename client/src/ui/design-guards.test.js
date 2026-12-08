@@ -876,3 +876,35 @@ describe('S25: My Bookings on the swipe cards (R5)', () => {
     expect(block()).not.toMatch(/is-waitlist[^{]*\{[^}]*(--info|--row-waitlist)/);
   });
 });
+
+describe('S26: header, nav, offline pill, tab dot (R6)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  const block = () => css().slice(css().indexOf('S26 HEADER + NAV'));
+  it('the header is 48px at rest and grows by 14px to 62px while the gym chips are out', () => {
+    expect(block()).toMatch(/\.app-header \{[^}]*min-height: calc\(48px \+ var\(--hgym-x, 0px\)\)/);
+    const js = read(join(SRC, 'ui', 'header-gyms.js'));
+    expect(js).toMatch(/OPEN_EXTRA_PX = 14/);
+    expect(js).not.toMatch(/TALL_RATIO/);
+  });
+  it('the account menu is a vertical nav: 84px wide, icon over a 12px caption, 56px items', () => {
+    expect(block()).toMatch(/\.app-acct-menu \{ width: 84px;/);
+    expect(block()).toMatch(/\.app-acct-item \{[^}]*flex-direction: column;[^}]*min-height: 56px;[^}]*font: 600 12px/);
+    expect(block()).toMatch(/\.app-acct-ico \{ order: -1;/);
+  });
+  it('the offline strip is gone: a header pill plus a popover with Retry', () => {
+    const main = read(join(SRC, 'main.js'));
+    expect(main).toMatch(/app-offline-pill/);
+    expect(main).not.toMatch(/banner\.style\.display = 'flex'/);
+    expect(COPY.shell.offlinePill).toBe('Offline');
+    expect(block()).toMatch(/\.app-offline-pill \{[^}]*border: 0;/);
+  });
+  it('a gym that needs a login puts a dot on the Settings tab', () => {
+    const main = read(join(SRC, 'main.js'));
+    expect(main).toMatch(/\n  syncSettingsTabDot\(attention\);/);
+    expect(block()).toMatch(/\.app-tab-dot \{/);
+  });
+  it('bottom nav icons are 24px and the account initials ring is 28px', () => {
+    expect(css()).toMatch(/\.app-bn-icon \{\s*width: 24px;\s*height: 24px;/);
+    expect(css()).toMatch(/\.app-account-initials \{ width: 28px; height: 28px;/);
+  });
+});

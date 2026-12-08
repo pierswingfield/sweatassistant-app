@@ -1619,84 +1619,12 @@ html, body, * {
 
 /* Table Warning Banner Styling */
 
-/* Offline connectivity banner */
-#app-helper-container .app-offline-banner {
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 16px;
-  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
-  border-bottom: 1px solid color-mix(in srgb, var(--warning) 25%, transparent);
-  color: var(--warning);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  flex-shrink: 0;
-  transition: max-height var(--dur-page) var(--ease-out),
-              opacity var(--dur-page) var(--ease-out);
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-}
-
-#app-helper-container .app-offline-banner.show {
-  max-height: 56px;
-  opacity: 1;
-  margin-bottom: 12px;
-}
-
-#app-helper-container .app-offline-banner .offline-icon {
-  flex-shrink: 0;
-  font-size: 16px;
-  line-height: 1;
-}
-
 /* 
    ===== Home tab =====
     */
 
-#app-helper-container .app-offline-banner .offline-text {
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-
-#app-helper-container .app-offline-retry {
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 3px 9px;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-/* U6-7: the mobile shell is document-flow so Safari can collapse its browser chrome.
-   Keep the offline status in the top overlay, above the header, so it does not
-   cover the first rows of page content. */
-
 /*  Mobile overrides (max-width: 768px): Timetable, tooltips and mobile class cards  */
 @media (max-width: 768px) {
-  #app-helper-container .app-offline-banner {
-    position: fixed;
-    z-index: 401;
-    top: 0;
-    left: 0;
-    right: 0;
-    width: auto;
-  }
-
-  #app-helper-container .app-offline-banner.show {
-    margin-bottom: 0;
-  }
-
   /* Home shares the app-body gutter; its header stays clear of the fixed app header. */
 
   #app-helper-container #app-panel-home { padding-inline: 0 !important; }
@@ -6380,8 +6308,8 @@ html, body, * {
   }
 
   #app-helper-container .app-bn-icon {
-    width: 25px;
-    height: 25px;
+    width: 24px;
+    height: 24px;
     flex-shrink: 0;
   }
 
@@ -10890,7 +10818,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   padding-left: max(36px, var(--sa-l)); padding-right: max(36px, var(--sa-r));
 }
 #app-helper-container .app-body { padding-left: max(36px, var(--sa-l)); padding-right: max(36px, var(--sa-r)); }
-#app-helper-container .app-offline-banner { padding-left: max(16px, var(--sa-l)); padding-right: max(16px, var(--sa-r)); }
 :is(#app-helper-container, body) .ui-version-stamp { right: max(12px, var(--sa-r)); }
 #app-helper-container .app-toast { padding-left: max(20px, var(--sa-l)); padding-right: max(20px, var(--sa-r)); }
 @media (max-width: 900px) {
@@ -12100,7 +12027,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .ab-card-footer > .ab-chip-group { margin-right: 6px; }
 #app-helper-container #app-bookings-list .ab-chip-group, #app-helper-container #app-waitlists-list .ab-chip-group { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; overscroll-behavior-x: contain; padding-block: 2px; }
 #app-helper-container .bk-view-toolbar { margin-top: 0; margin-bottom: 5px; }
-#app-helper-container .app-account-initials { width: 24px; height: 24px; display: inline-grid; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; font: 650 12px/1 var(--font-sans); letter-spacing: -.03em; background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 1px 0 #ffffff22; }
+#app-helper-container .app-account-initials { width: 28px; height: 28px; display: inline-grid; place-items: center; border: 1.5px solid currentColor; border-radius: 50%; font: 650 12px/1 var(--font-sans); letter-spacing: -.03em; background: color-mix(in srgb, currentColor 7%, transparent); box-shadow: inset 0 1px 0 #ffffff22; }
 #app-helper-container .app-account-nav-name { max-width: 10ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 768px) {
   #app-helper-container .app-header { box-shadow: 0 4px 12px #0000000d; }
@@ -13928,3 +13855,58 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container #app-panel-my-bookings .ab-card.is-swipe-active > .ab-card-rail .ab-rail-btn { border-radius: 6px; }
 #app-helper-container #app-panel-my-bookings .ab-card.is-swipe-active > .ab-card-rail .ab-rail-btn:first-child { border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card); }
 #app-helper-container #app-panel-my-bookings .ab-card.is-swipe-active > .ab-card-rail .ab-rail-btn:last-child { border-bottom-left-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card); }
+
+/* =========================================================================================
+   S26 HEADER + NAV (R6; owner round 4 c/d/e, mockups/R5-R6-bookings-nav.html). Appended last on purpose.
+   ========================================================================================= */
+/* Header: a 48px bar at rest; while the gym chips slide out it grows by 14px to 62px (header-gyms.js sets
+   --hgym-x; main.js subtracts it, so content never moves). Gym chips are 36px tall, count 13px/600. */
+@media (max-width: 768px) {
+  #app-helper-container .app-header { --hgym-pb0: 5px; padding-top: 6px; padding-bottom: 5px; min-height: calc(48px + var(--hgym-x, 0px)); }
+  #app-helper-container .app-header-gym-badge[data-gym] { min-height: 36px; }
+  #app-helper-container .app-header-gym-badge .app-hgb-pill { font-size: 13px; font-weight: 600; }
+}
+
+/* Offline (07 item 1): a warning dot plus "Offline" pill in the header; tap for "Last updated" and Retry. */
+.app-offline-pill {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 12px; margin-right: 8px;
+  border: 0; border-radius: 999px; background: var(--control-fill); color: var(--text);
+  font: 600 13px/1 var(--font-sans); cursor: pointer; position: relative;
+}
+.app-offline-pill[hidden] { display: none; }
+.app-offline-pill::before { content: ''; position: absolute; inset: -4px 0; } /* 44px hit area */
+.app-offline-pill:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--accent); outline-offset: 2px; }
+.app-offline-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); flex: none; }
+#app-helper-container .app-offline-banner {
+  position: fixed; z-index: 450; top: calc(var(--app-header-h, 48px) + 8px); right: 12px; max-width: min(320px, calc(100vw - 24px));
+  display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 16px;
+  background: var(--surface-raised, var(--surface)); color: var(--text); border-radius: 16px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .22), 0 1px 4px rgba(0, 0, 0, .14);
+  font: 500 14px/1.35 var(--font-sans);
+}
+#app-helper-container .app-offline-banner[hidden] { display: none; }
+#app-helper-container .app-offline-banner .offline-text { min-width: 0; }
+#app-helper-container .app-offline-retry {
+  flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink);
+  font: 600 14px/1 var(--font-sans); cursor: pointer;
+}
+#app-helper-container .app-offline-retry:disabled { opacity: .5; }
+
+/* Tab dot (07 item 3): a gym that needs a fresh login marks the Settings tab. */
+.app-nav-btn[data-tab="settings"] { position: relative; }
+.app-tab-dot { position: absolute; top: 6px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--warning); box-shadow: 0 0 0 2px var(--header-solid, var(--bg)); pointer-events: none; }
+.app-nav-btn:not(.app-bottom-nav-btn)[data-tab="settings"] .app-tab-dot { top: 4px; left: auto; right: 2px; }
+.app-tab-dot-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Account menu (owner round 4 e): a vertical version of the bottom nav, icon over caption, 84px wide,
+   56px-tall items; the open page is the accent colour on the nav's soft lens, no outline. */
+.app-acct-menu { width: 84px; box-sizing: border-box; padding: 4px; gap: 0; border-radius: 20px; }
+.app-acct-item {
+  flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px;
+  border-radius: 16px; font: 600 12px/1.1 var(--font-sans); letter-spacing: 0; text-align: center; white-space: normal;
+}
+.app-acct-ico { order: -1; width: 24px; height: 24px; }
+.app-acct-glyph { width: 24px; height: 24px; }
+.app-acct-item.is-current { background: color-mix(in srgb, var(--lg-lens) 70%, transparent); outline: none; }
+.app-acct-item.is-current, .app-acct-item.is-current .app-acct-ico { color: var(--nav-ink-active); font-weight: 600; }

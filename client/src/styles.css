@@ -13955,9 +13955,14 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container :is(.app-tt-seg, .app-mobile-seg).primary.seg-warning-solid {
   background: color-mix(in srgb, var(--info) 22%, transparent) !important; color: var(--info-ink) !important; border: 0 !important;
 }
-#app-helper-container :is(.app-tt-seg, .app-mobile-seg).primary:is(.seg-danger, .seg-danger-strong):not(.is-topup),
+#app-helper-container :is(.app-tt-seg, .app-mobile-seg).primary:is(.seg-danger):not(.is-topup),
 #app-helper-container .app-tt-seg.primary.seg-danger:not(.is-topup):hover {
   background: color-mix(in srgb, var(--danger) 22%, transparent) !important; color: var(--danger-ink) !important; border: 0 !important;
+}
+/* A penalty (late, paid) cancel is the one solid destructive fill on the row list, so it never reads as a free cancel. */
+#app-helper-container :is(.app-tt-seg, .app-mobile-seg).primary.seg-danger-strong,
+#app-helper-container .app-tt-seg.primary.seg-danger-strong:hover {
+  background: var(--danger) !important; color: var(--on-danger) !important; border: 0 !important;
 }
 #app-helper-container :is(.app-tt-seg, .app-mobile-seg).primary.seg-danger.is-topup {
   background: color-mix(in srgb, var(--accent) 22%, transparent) !important; color: var(--accent-ink) !important; border: 0 !important;

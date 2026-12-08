@@ -598,6 +598,12 @@ describe('timetable (S17)', () => {
     expect(m.length).toBeGreaterThan(0);
     for (const r of m) expect(r).not.toMatch(/background:\s*var\(--(accent-fill|cta-[\w-]+)\)/);
   });
+  it('the penalty cancel is a solid danger fill, not the free-cancel tint', () => {
+    const c = s17css();
+    expect(c).toMatch(/\.seg-danger-strong[^{]*\{[^}]*background:\s*var\(--danger\)[^}]*color:\s*var\(--on-danger\)/);
+    const tinted = (c.match(/[^}]*\{[^}]*color-mix\(in srgb, var\(--danger\) 22%[^}]*\}/g) || []).join('');
+    expect(tinted).not.toMatch(/seg-danger-strong/);
+  });
   it('the empty state offers Clear filters', () => {
     expect(tt()).toMatch(/data-tt-clear-filters/);
   });

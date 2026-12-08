@@ -908,3 +908,23 @@ describe('S26: header, nav, offline pill, tab dot (R6)', () => {
     expect(css()).toMatch(/\.app-account-initials \{ width: 28px; height: 28px;/);
   });
 });
+
+describe('S27: retired tokens (R0)', () => {
+  it('--feat-autoupgrade and the --cta-* family are gone from client and server sources', () => {
+    const roots = [SRC, join(SRC, '..', '..', 'server')];
+    const all = [];
+    const skip = new Set(['node_modules', 'public', 'fixtures']);
+    const scan = (dir) => {
+      for (const name of readdirSync(dir)) {
+        if (skip.has(name)) continue;
+        const p = join(dir, name);
+        if (statSync(p).isDirectory()) scan(p);
+        else if (/\.(css|js|html)$/.test(name) && !/design-guards\.test\.js$/.test(name)) all.push(p);
+      }
+    };
+    roots.forEach(scan);
+    all.push(INDEX_HTML);
+    const offenders = all.filter((f) => /--feat-autoupgrade|--cta-/.test(read(f))).map((f) => f.slice(SRC.length + 1));
+    expect(offenders).toEqual([]);
+  });
+});

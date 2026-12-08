@@ -161,7 +161,7 @@ function updateQueueDisplayForEvent(eventId, update) {
   if (update.status === 'prefetching') {
     statusColor = 'var(--text-tertiary)';
   } else if (update.status === 'planning') {
-    statusColor = 'var(--feat-autoupgrade)';
+    statusColor = 'var(--accent)';
     if (update.plannedSlots) fallbackText = formatCopyText(COPY.autoBook.planningSlots).replace('{slots}', update.plannedSlots.join(', '));
   } else if (update.status === 'attempting') {
     statusColor = 'var(--warning)';

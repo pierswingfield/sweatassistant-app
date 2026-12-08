@@ -454,7 +454,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
     if (!editing) {
       const editBtn = document.createElement('button');
       editBtn.className = 'app-btn';
-      editBtn.style.cssText = 'width:100%;margin-bottom:14px;background:color-mix(in srgb, var(--feat-autoupgrade) 12%, transparent);border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 30%, transparent);color:var(--feat-autoupgrade);';
+      editBtn.style.cssText = 'width:100%;margin-bottom:14px;background:color-mix(in srgb, var(--accent) 12%, transparent);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);color:var(--accent);';
       editBtn.textContent = editLabel;
       editBtn.onclick = () => { editing = true; render(); };
       container.appendChild(editBtn);
@@ -502,7 +502,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
 
     const saveBtn = document.createElement('button');
     saveBtn.className = 'app-btn';
-    saveBtn.style.cssText = `flex:${onDisable && !hideClear ? '1' : '2'};background:var(--feat-autoupgrade);color:#fff;`;
+    saveBtn.style.cssText = `flex:${onDisable && !hideClear ? '1' : '2'};background:var(--accent-fill);color:var(--on-accent-fill);`;
     saveBtn.textContent = mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ${saveLabel}` : saveLabel;
     saveBtn.onclick = () => onSave([...selectedSlots], [...selectedRows], container);
 

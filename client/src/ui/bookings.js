@@ -1280,8 +1280,8 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
           el.style.color = guestPendingCancel ? 'var(--danger)' : 'var(--info)';
           el.title = `${COPY.bookings.guestMapGuest}: ${slot.label || slotId}${guestPendingCancel ? ' (will be removed)' : ''}`;
         } else if (isSelected) {
-          el.style.background = 'var(--feat-autoupgrade)';
-          el.style.border = '2px solid color-mix(in srgb,var(--feat-autoupgrade) 70%,#000)';
+          el.style.background = 'var(--accent)';
+          el.style.border = '2px solid color-mix(in srgb,var(--accent) 70%,#000)';
           el.style.color = '#fff';
         } else if (isCurrent) {
           // Your seat, deselected → pending release

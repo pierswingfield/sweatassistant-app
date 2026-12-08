@@ -4290,12 +4290,12 @@ export async function openBookingModal(c, mode, opts = {}) {
           <p>${isLive ? formatCopyText(COPY.bookingFlow.fcfsAutoBookOpen) : formatCopyText(COPY.bookingFlow.fcfsAutoBook)}</p>
           ${showAttendeeSelector ? `<label class="app-bk-compact-qty"><span>${COPY.bookingFlow.spotsToBook}</span>
             <select id="compact-autobook-qty" class="app-select">${attendeeOptions.map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>` : ''}
-          <button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${COPY.bookingFlow.titleAutoBook}</button>
+          <button class="app-btn" id="btn-save-simple-autobook" style="background:var(--accent-fill); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${COPY.bookingFlow.titleAutoBook}</button>
         </div>` : `
         <div style="padding: 24px; text-align: center; color: var(--text-secondary);">
           <p style="margin-bottom: 16px;">${isAutoBookMode ? formatCopyText(COPY.timetable.noFloorMap) : formatCopyText(COPY.bookingFlow.fcfsBook)}</p>
           ${isAutoBookMode
-            ? `<button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${formatCopyText(COPY.timetable.scheduleAnySeat)}</button>`
+            ? `<button class="app-btn" id="btn-save-simple-autobook" style="background:var(--accent-fill); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${formatCopyText(COPY.timetable.scheduleAnySeat)}</button>`
             : `<button class="app-btn" id="btn-book-any" style="background:var(--accent-fill);color:var(--on-accent-fill);">${formatCopyText(COPY.timetable.bookAnyAvailable, { noun: nounCap })}</button>`
           }
         </div>
@@ -4915,7 +4915,7 @@ export async function openBookingModal(c, mode, opts = {}) {
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeKeepSearchingLabel}</span>
                 </label>`, selectedQty, c.gymId);
             })()}
-            <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--feat-autoupgrade);color:var(--on-accent-fill);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
+            <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--accent-fill);color:var(--on-accent-fill);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
             ${opts.autoBookEdit?.onRemove ? `<button type="button" class="app-btn" id="btn-remove-autobook" style="width:100%;background:transparent;border:1px solid var(--danger);color:var(--danger);">${COPY.timetable.removeAutoBook}</button>` : ''}
             <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
             <div class="app-ab-release" style="font-size:12px;text-align:center;color:${isLive ? 'var(--success)' : 'var(--text-tertiary)'};">
@@ -4957,7 +4957,7 @@ export async function openBookingModal(c, mode, opts = {}) {
           const dirty = autoBookEditDirty(editBaseline(), editCurrent());
           saveCta.dataset.dirty = dirty ? '1' : '0';
           if (dirty) {
-            saveCta.style.cssText = 'width:100%;background:var(--feat-autoupgrade);color:var(--on-accent-fill);display:flex;align-items:center;justify-content:center;gap:6px;';
+            saveCta.style.cssText = 'width:100%;background:var(--accent-fill);color:var(--on-accent-fill);display:flex;align-items:center;justify-content:center;gap:6px;';
             saveCta.innerHTML = `${sparklesIcon(14, 'currentColor')} ${COPY.timetable.saveChanges}`;
             saveCta.classList.remove('is-secondary');
           } else {
@@ -5186,7 +5186,7 @@ export async function openBookingModal(c, mode, opts = {}) {
           ? `<div class="app-hint app-hint--upgrade">${COPY.timetable.quickBookBannerHtml}</div>`
           : (hasExistingPrefs
             ? `<div class="app-hint app-hint--upgrade">${formatCopyText(COPY.timetable.editingQuickBookMapHtml, { studio: escapeHtml(studioName) })}</div>`
-            : `<div style="font-size:12px;color:var(--text-tertiary);background:color-mix(in srgb,var(--feat-autoupgrade) 7%,transparent);border:1px solid color-mix(in srgb,var(--feat-autoupgrade) 15%,transparent);border-radius:8px;padding:10px 12px;line-height:1.5;">${formatCopyText(COPY.timetable.quickBookFirstSetupHtml, { studio: escapeHtml(studioName) })}</div>`);
+            : `<div style="font-size:12px;color:var(--text-tertiary);background:color-mix(in srgb,var(--accent) 7%,transparent);border:1px solid color-mix(in srgb,var(--accent) 15%,transparent);border-radius:8px;padding:10px 12px;line-height:1.5;">${formatCopyText(COPY.timetable.quickBookFirstSetupHtml, { studio: escapeHtml(studioName) })}</div>`);
 
         const qbToggleEl = body.querySelector('#app-map-hint');
         if (qbToggleEl && mapEditing && !opts.setupFlow && !opts.oneOffSpots && !qbToggleEl.querySelector('.ab-map-hint')) {
@@ -5768,9 +5768,9 @@ export async function openDebugModal(event) {
       tabBar.querySelectorAll('.app-debug-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabId);
         const isActive = btn.dataset.tab === tabId;
-        btn.style.background = isActive ? 'color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent)' : 'transparent';
-        btn.style.borderColor = isActive ? 'color-mix(in srgb, var(--feat-autoupgrade) 40%, transparent)' : 'var(--border)';
-        btn.style.color = isActive ? 'var(--feat-autoupgrade)' : 'var(--text-secondary)';
+        btn.style.background = isActive ? 'color-mix(in srgb, var(--accent) 20%, transparent)' : 'transparent';
+        btn.style.borderColor = isActive ? 'color-mix(in srgb, var(--accent) 40%, transparent)' : 'var(--border)';
+        btn.style.color = isActive ? 'var(--accent)' : 'var(--text-secondary)';
       });
 
       // Slots tab: show layout vs availability breakdown
@@ -5788,8 +5788,8 @@ export async function openDebugModal(event) {
         }).join('');
 
         contentArea.innerHTML = `
-          <div style="background:color-mix(in srgb, var(--feat-autoupgrade) 8%, transparent);border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent);border-radius:10px;padding:14px;margin-bottom:12px;">
-            <h5 style="color:var(--feat-autoupgrade);margin:0 0 10px 0;font-size:13px;font-weight:700;">Spot Availability</h5>
+          <div style="background:color-mix(in srgb, var(--accent) 8%, transparent);border:1px solid color-mix(in srgb, var(--accent) 20%, transparent);border-radius:10px;padding:14px;margin-bottom:12px;">
+            <h5 style="color:var(--accent);margin:0 0 10px 0;font-size:13px;font-weight:700;">Spot Availability</h5>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 0;font-size:12px;">
               <span class="u-text-2">Layout spots:</span><span class="u-strong">${totalLayout}</span><span></span>
               <span class="u-text-2">Available:</span><span style="color:var(--success);font-weight:600;">${totalAvail}</span><span></span>
@@ -5800,7 +5800,7 @@ export async function openDebugModal(event) {
           </div>
           ${unmapped.length > 0 ? `<div style="font-size:12px;color:var(--warning);background:color-mix(in srgb, var(--warning) 8%, transparent);border:1px solid color-mix(in srgb, var(--warning) 20%, transparent);border-radius:6px;padding:8px 12px;margin-bottom:12px;">⚠ ${unmapped.length} available slot${unmapped.length>1?'s are':' is'} not on the layout map — IDs: ${escapeHtml(unmapped.join(', '))}</div>` : ''}
           ${rows.length > 0 ? `<table style="width:100%;border-collapse:collapse;"><thead><tr style="font-size:12px;color:var(--text-tertiary);"><th class="u-cell">Row</th><th class="u-cell">Total</th><th class="u-cell">Available</th><th class="u-cell">Occupied</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : ''}
-          <div style="margin-top:12px;"><h5 style="color:var(--feat-autoupgrade);margin:0 0 6px 0;font-size:12px;font-weight:600;">Available Slot IDs</h5><pre style="background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:0;">${escapeHtml(JSON.stringify(availableSlots))}</pre></div>
+          <div style="margin-top:12px;"><h5 style="color:var(--accent);margin:0 0 6px 0;font-size:12px;font-weight:600;">Available Slot IDs</h5><pre style="background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:0;">${escapeHtml(JSON.stringify(availableSlots))}</pre></div>
         `;
         return;
       }
@@ -5832,8 +5832,8 @@ export async function openDebugModal(event) {
         const typeInfo = metadata.eventTypes.find(t => sameId(t.id, event.classTypeId) && (!event.gymId || t.gymId === event.gymId));
 
         computedHtml = `
-          <div class="app-debug-computed" style="background:color-mix(in srgb, var(--feat-autoupgrade) 8%, transparent); border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent); border-radius:10px; padding:14px; margin-bottom:16px;">
-            <h5 style="color:var(--feat-autoupgrade); margin:0 0 10px 0; font-size:13px; font-weight:700;">Key Computed Values</h5>
+          <div class="app-debug-computed" style="background:color-mix(in srgb, var(--accent) 8%, transparent); border:1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius:10px; padding:14px; margin-bottom:16px;">
+            <h5 style="color:var(--accent); margin:0 0 10px 0; font-size:13px; font-weight:700;">Key Computed Values</h5>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; font-size:12px;">
               <span class="u-text-2">isLive:</span><span class="u-strong">${isLive}</span>
               <span class="u-text-2">classReleaseTime:</span><span class="u-strong">${classRelease ? classRelease.toISO() : 'unknown'}</span>
@@ -5863,7 +5863,7 @@ export async function openDebugModal(event) {
         ${computedHtml}
         ${relationsMapHtml}
         <div class="app-debug-json-block">
-          <h5 style="color:var(--feat-autoupgrade); margin:0 0 8px 0; font-size:12px; font-weight:600; ">${tabLabel}</h5>
+          <h5 style="color:var(--accent); margin:0 0 8px 0; font-size:12px; font-weight:600; ">${tabLabel}</h5>
           <pre style="background:var(--surface-inset); border:1px solid var(--border); border-radius:8px; padding:14px; font-size:12px; line-height:1.5; color:var(--text); max-height:440px; overflow:auto; white-space:pre-wrap; word-break:break-all; margin:0;">${escapeHtml(JSON.stringify(redactSensitivePayload(jsonData), null, 2))}</pre>
         </div>
       `;
@@ -5871,8 +5871,8 @@ export async function openDebugModal(event) {
 
     // Helper: build human-readable relations map
     function buildRelationsMapHtml(rels, evt) {
-      let html = '<div class="app-debug-relations-map" style="background:color-mix(in srgb, var(--feat-autoupgrade) 8%, transparent); border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent); border-radius:10px; padding:14px; margin-bottom:16px;">';
-      html += '<h5 style="color:var(--feat-autoupgrade); margin:0 0 10px 0; font-size:13px; font-weight:700;">Relations Map</h5>';
+      let html = '<div class="app-debug-relations-map" style="background:color-mix(in srgb, var(--accent) 8%, transparent); border:1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius:10px; padding:14px; margin-bottom:16px;">';
+      html += '<h5 style="color:var(--accent); margin:0 0 10px 0; font-size:13px; font-weight:700;">Relations Map</h5>';
 
       // Studios
       const studioList = rels.studios || [];
@@ -5947,7 +5947,7 @@ export async function openDebugModal(event) {
         <!-- Tab bar -->
         <div class="app-debug-tab-bar" style="display:flex; gap:4px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px; flex-wrap:wrap;">
           ${tabs.map(t => `
-            <button class="app-debug-tab-btn" data-tab="${t.id}" style="background:${t.id === activeTab ? 'color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent)' : 'transparent'}; border:1px solid ${t.id === activeTab ? 'color-mix(in srgb, var(--feat-autoupgrade) 40%, transparent)' : 'var(--border)'}; color:${t.id === activeTab ? 'var(--feat-autoupgrade)' : 'var(--text-secondary)'}; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; transition:all 0.15s;">
+            <button class="app-debug-tab-btn" data-tab="${t.id}" style="background:${t.id === activeTab ? 'color-mix(in srgb, var(--accent) 20%, transparent)' : 'transparent'}; border:1px solid ${t.id === activeTab ? 'color-mix(in srgb, var(--accent) 40%, transparent)' : 'var(--border)'}; color:${t.id === activeTab ? 'var(--accent)' : 'var(--text-secondary)'}; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; transition:all 0.15s;">
               ${t.label}
             </button>
           `).join('')}

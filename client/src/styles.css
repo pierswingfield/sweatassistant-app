@@ -164,8 +164,6 @@
   --accent-fill: #c9785c;
   --accent-fill-hover: #d58768;
   --on-accent-fill: #1a1411;
-  --cta-wait: #e4b7a2;
-  --cta-auto: #d9967a;
   --on-cta: #1a1411;
   --nav-active: var(--accent);
   --nav-active-bg: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -181,7 +179,6 @@
 
   /* Feature identity */
   --feat-autobook: #d68b6f;
-  --feat-autoupgrade: #b9a2f5;
   --feat-quickbook: #e5b03e;
   --orange: #f97316;
 
@@ -256,8 +253,6 @@
     --accent-fill: #b5593d;
     --accent-fill-hover: #9e4a30;
     --on-accent-fill: #ffffff;
-    --cta-wait: #8a4430;
-    --cta-auto: #6f3524;
     --on-cta: #ffffff;
     --nav-active: var(--accent);
     --nav-active-bg: color-mix(in srgb, var(--accent) 8%, transparent);
@@ -272,7 +267,6 @@
     --on-header-credits: #FEF1E9;
 
     --feat-autobook: #c9785c;
-    --feat-autoupgrade: #7c5cdb;
     --feat-quickbook: #c2870a;
     --orange: #ea580c;
 
@@ -340,8 +334,6 @@
   --accent-fill: #b5593d;
   --accent-fill-hover: #9e4a30;
   --on-accent-fill: #ffffff;
-  --cta-wait: #8a4430;
-  --cta-auto: #6f3524;
   --on-cta: #ffffff;
   --nav-active: var(--accent);
   --nav-active-bg: color-mix(in srgb, var(--accent) 8%, transparent);
@@ -356,7 +348,6 @@
   --on-header-credits: #FEF1E9;
 
   --feat-autobook: #c9785c;
-  --feat-autoupgrade: #7c5cdb;
   --feat-quickbook: #c2870a;
   --orange: #ea580c;
 
@@ -1734,8 +1725,8 @@ html, body, * {
   }
 
   #app-helper-container .app-table .app-mobile-row.row-scheduled .app-mobile-class-card {
-    background: color-mix(in srgb, var(--feat-autoupgrade) 4%, transparent);
-    border-color: color-mix(in srgb, var(--feat-autoupgrade) 25%, transparent);
+    background: color-mix(in srgb, var(--accent) 4%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 25%, transparent);
   }
 
   /* Mobile context menu — fixed positioning escapes card stacking contexts; touch-optimised sizing */
@@ -2334,13 +2325,13 @@ html, body, * {
 }
 
 .app-mobile-menu-item[data-variant="debug"] {
-  background: color-mix(in srgb, var(--feat-autoupgrade) 15%, transparent);
-  border-color: color-mix(in srgb, var(--feat-autoupgrade) 35%, transparent);
-  color: var(--feat-autoupgrade);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--accent);
 }
 .app-mobile-menu-item[data-variant="debug"]:hover,
 .app-mobile-menu-item[data-variant="debug"]:active {
-  background: color-mix(in srgb, var(--feat-autoupgrade) 25%, transparent);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 /* Debug list classes */
@@ -3111,7 +3102,7 @@ html, body, * {
   bottom: 74px;
   right: 24px;
   z-index: 10000;
-  background: var(--feat-autoupgrade);
+  background: var(--accent-fill);
   color: var(--on-accent-fill);
   border-radius: 50%;
   width: 44px;
@@ -3119,16 +3110,16 @@ html, body, * {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--feat-autoupgrade) 40%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 40%, transparent);
   cursor: pointer;
   transition: all var(--dur-page) var(--ease-out);
   border: 1px solid color-mix(in srgb, var(--on-accent-fill) 15%, transparent);
 }
 
 #app-helper-container .app-global-refresh-btn:hover {
-  background: color-mix(in srgb, var(--feat-autoupgrade) 85%, #000);
+  background: color-mix(in srgb, var(--accent) 85%, #000);
   transform: scale(1.08);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--feat-autoupgrade) 55%, transparent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 
@@ -4546,7 +4537,7 @@ html, body, * {
 }
 
 #app-helper-container .app-debug-btn:hover {
-  background: color-mix(in srgb, var(--feat-autoupgrade) 45%, transparent) !important;
+  background: color-mix(in srgb, var(--accent) 45%, transparent) !important;
   box-shadow: none !important;
 }
 
@@ -5237,7 +5228,7 @@ html, body, * {
 /* Waitlist — the accent lightened toward the surface. */
 .app-tt-seg.primary.seg-warning-solid,
 .app-mobile-seg.primary.seg-warning-solid {
-  background: var(--cta-wait) !important;
+  background: color-mix(in srgb, var(--accent-fill) 55%, var(--bg)) !important;
   color: var(--on-cta) !important;
   border: none !important;
 }
@@ -5245,7 +5236,7 @@ html, body, * {
 /* Auto-Book — the accent deepened. */
 .app-tt-seg.primary.seg-autoupgrade,
 .app-mobile-seg.primary.seg-autoupgrade {
-  background: var(--cta-auto) !important;
+  background: color-mix(in srgb, var(--accent-fill) 80%, #000) !important;
   color: var(--on-cta) !important;
   border: none !important;
 }
@@ -5270,7 +5261,7 @@ html, body, * {
 /* An already-scheduled Auto-Book is a STATE, not an action to take — it must
    not wear the primary fill that means "do this next". */
 .app-tt-seg.primary.seg-autoupgrade.scheduled,
-.app-mobile-seg.primary.seg-autoupgrade.scheduled { background: color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent) !important; color: var(--feat-autoupgrade) !important; border: none !important; }
+.app-mobile-seg.primary.seg-autoupgrade.scheduled { background: color-mix(in srgb, var(--accent) 20%, transparent) !important; color: var(--accent) !important; border: none !important; }
 
 /* Restore the divider line on the caret (config) button regardless of which variant
    set border:none above — must come after all variant rules so it wins. */
@@ -5999,7 +5990,7 @@ html, body, * {
 .guest-map-legend { display:flex; flex-wrap:wrap; gap:6px 10px; margin:0 0 7px; font-size:12px; color:var(--text-secondary); }
 .guest-map-legend span { display:inline-flex; align-items:center; gap:4px; }
 .guest-map-legend span::before { content:''; width:8px; height:8px; border-radius:3px; border:1px solid var(--border); background:var(--surface-inset); }
-.guest-map-legend .is-self::before { background:color-mix(in srgb, var(--feat-autoupgrade) 22%, transparent); border-color:var(--feat-autoupgrade); }
+.guest-map-legend .is-self::before { background:color-mix(in srgb, var(--accent) 22%, transparent); border-color:var(--accent); }
 .guest-map-legend .is-guest::before { background:color-mix(in srgb, var(--info) 22%, transparent); border-color:var(--info); border-style:dashed; }
 .guest-map-legend .is-available::before { background:color-mix(in srgb, var(--success) 18%, transparent); border-color:color-mix(in srgb, var(--success) 55%, transparent); }
 
@@ -6180,9 +6171,9 @@ html, body, * {
   background: color-mix(in srgb, var(--warning) 15%, transparent);
 }
 .app-upgrade-status-chip.state-upgrade {
-  color: var(--feat-autoupgrade);
-  border-color: color-mix(in srgb, var(--feat-autoupgrade) 30%, transparent);
-  background: color-mix(in srgb, var(--feat-autoupgrade) 15%, transparent);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
 }
 .app-upgrade-status-chip.state-stopped {
   color: var(--text-tertiary);
@@ -8782,7 +8773,7 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 
   .app-ovl.app-page .app-bk-helper {
     display: flex; align-items: center; gap: 8px; margin: 0 0 2px; padding: 6px 4px 6px 12px;
-    background: color-mix(in srgb, var(--feat-autoupgrade) 8%, var(--bg)); border: 1px solid color-mix(in srgb, var(--feat-autoupgrade) 18%, transparent); border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg)); border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); border-radius: 10px;
     font-size: 13px; line-height: 1.4; color: var(--text-secondary);
   }
 
@@ -8855,7 +8846,7 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 .app-preferred-summary-overlay.has-action { flex-direction: column; gap: 8px; }
 .app-preferred-summary-edit {
   pointer-events: auto; background: none; border: 0; padding: 4px 8px; cursor: pointer;
-  font: inherit; font-size: 13px; font-weight: 600; color: var(--feat-autoupgrade); text-decoration: underline;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: underline;
 }
 .app-preferred-summary-identity {
   display: flex;
@@ -8923,7 +8914,7 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
   .app-au-needs .t { display: inline-flex; gap: 6px; align-items: center; flex: 1; }
   .app-ovl .app-au-setup { width: auto !important; flex: 0 0 auto; white-space: nowrap; }
 
-  .app-bk-class-release { font-size: 13px; font-weight: 600; color: var(--feat-autoupgrade); }
+  .app-bk-class-release { font-size: 13px; font-weight: 600; color: var(--accent); }
 
   .app-bk-class-release[hidden] { display: none; }
 
@@ -9080,7 +9071,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 }
 
 /* Auto-Upgrade setup modal (bookings.js openUpgradeConfigModal) */
-.app-upgrade-explainer { position: relative; font-size: 13px; line-height: 1.5; color: var(--text); background: var(--surface-inset); border: 1px solid var(--border); border-left: 3px solid var(--feat-autoupgrade); border-radius: 10px; padding: 12px 36px 12px 12px; margin-bottom: 12px; }
+.app-upgrade-explainer { position: relative; font-size: 13px; line-height: 1.5; color: var(--text); background: var(--surface-inset); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 12px 36px 12px 12px; margin-bottom: 12px; }
 .app-upgrade-explainer p { margin: 6px 0 0; color: var(--text-secondary); }
 .app-upgrade-explainer-close { position: absolute; top: 4px; right: 6px; width: 28px; height: 28px; border: 0; background: transparent; color: var(--text-secondary); font-size: 20px; line-height: 1; cursor: pointer; }
 .app-upgrade-current { font-size: 13px; color: var(--text-secondary); margin: 10px 0; }
@@ -9822,7 +9813,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 .u-caption { font-size: 12px; color: var(--text-tertiary); line-height: 1.45; }
 .u-field-label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
 .app-hint { font-size: 12px; line-height: 1.5; border-radius: var(--radius-sm); padding: 8px 10px; }
-.app-hint--upgrade { color: var(--feat-autoupgrade); background: color-mix(in srgb, var(--feat-autoupgrade) 8%, transparent); border: 1px solid color-mix(in srgb, var(--feat-autoupgrade) 18%, transparent); }
+.app-hint--upgrade { color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); }
 .app-hint--danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent); padding: 10px; }
 .app-check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--text-secondary); user-select: none; }
 .app-inset-card { display: flex; flex-direction: column; gap: 12px; background: var(--surface-inset); padding: 14px; border-radius: var(--radius-control); border: 1px solid var(--border); }
@@ -9859,11 +9850,11 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 :is(#app-helper-container, body) .set-bool-false { color:var(--danger); font-weight:700; }
 :is(#app-helper-container, body) .set-value-text { color:var(--text); font-weight:600; }
 :is(#app-helper-container, body) .set-credits-empty { color:var(--text-secondary); font-style:italic; text-align:center; font-size:12px; }
-:is(#app-helper-container, body) .set-credit-row { background:color-mix(in srgb, var(--feat-autoupgrade) 8%, transparent); border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent); border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+:is(#app-helper-container, body) .set-credit-row { background:color-mix(in srgb, var(--accent) 8%, transparent); border:1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
 :is(#app-helper-container, body) .set-credit-stack { display:flex; flex-direction:column; gap:2px; }
 :is(#app-helper-container, body) .set-credit-name { color:var(--text); font-size:13px; }
 :is(#app-helper-container, body) .set-credit-handle { font-size:12px; color:var(--text-secondary); }
-:is(#app-helper-container, body) .set-credit-badge { background:var(--feat-autoupgrade); color:var(--on-accent-fill); border-radius:12px; padding:4px 10px; font-size:12px; font-weight:700; box-shadow:0 2px 4px color-mix(in srgb, var(--feat-autoupgrade) 30%, transparent); border:1px solid color-mix(in srgb, var(--text) 10%, transparent); }
+:is(#app-helper-container, body) .set-credit-badge { background: var(--accent-fill); color:var(--on-accent-fill); border-radius:12px; padding:4px 10px; font-size:12px; font-weight:700; box-shadow:0 2px 4px color-mix(in srgb, var(--accent) 30%, transparent); border:1px solid color-mix(in srgb, var(--text) 10%, transparent); }
 :is(#app-helper-container, body) .set-studio-row { background:color-mix(in srgb, var(--text) 2%, transparent); border:1px solid color-mix(in srgb, var(--text) 6%, transparent); border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
 :is(#app-helper-container, body) .set-studio-stack { display:flex; flex-direction:column; gap:2px; flex:1; }
 :is(#app-helper-container, body) .set-studio-name { font-weight:600; color:var(--text); font-size:12px; line-height:1.4; }
@@ -9880,7 +9871,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 :is(#app-helper-container, body) .set-accordion-arrow { font-size:12px; color:var(--text-secondary); transition:transform var(--dur-base); }
 :is(#app-helper-container, body) .set-changelog-body { max-height:200px; overflow-y:auto; padding:8px; background:var(--surface-inset); border-top:1px solid color-mix(in srgb, var(--text) 5%, transparent); }
 :is(#app-helper-container, body) .set-field-stack { display:flex; flex-direction:column; gap:8px; }
-:is(#app-helper-container, body) .set-field-checkbox { width:16px; height:16px; cursor:pointer; accent-color:var(--feat-autoupgrade); }
+:is(#app-helper-container, body) .set-field-checkbox { width:16px; height:16px; cursor:pointer; accent-color:var(--accent); }
 :is(#app-helper-container, body) .set-field-input { flex:1; background:var(--surface-inset); border:1px solid color-mix(in srgb, var(--text) 10%, transparent); border-radius:5px; padding:4px 8px; font-size:12px; color:var(--text); font-family:inherit; }
 :is(#app-helper-container, body) .set-field-row { display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed color-mix(in srgb, var(--text) 5%, transparent); }
 :is(#app-helper-container, body) .set-field-label { color:var(--text-secondary); font-size:12px; font-weight:500; flex:0 0 160px; }
@@ -9893,7 +9884,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 :is(#app-helper-container, body) .set-changes-empty { padding:12px; text-align:center; color:var(--text-tertiary); font-style:italic; font-size:12px; }
 :is(#app-helper-container, body) .set-change-row { display:flex; align-items:center; gap:8px; padding:6px 10px; border-bottom:1px solid color-mix(in srgb, var(--text) 4%, transparent); font-size:12px; }
 :is(#app-helper-container, body) .set-change-time { color:var(--text-tertiary); flex-shrink:0; }
-:is(#app-helper-container, body) .set-change-path { color:var(--feat-autoupgrade); flex-shrink:0; }
+:is(#app-helper-container, body) .set-change-path { color:var(--accent); flex-shrink:0; }
 :is(#app-helper-container, body) .set-change-desc { color:var(--text-secondary); flex:1; }
 :is(#app-helper-container, body) .set-change-new { color:var(--text); }
 :is(#app-helper-container, body) .set-modal-title { margin:0; font-size:16px; font-weight:700; color:var(--text); }
@@ -9909,8 +9900,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 :is(#app-helper-container, body) .set-floor-empty { padding:20px; text-align:center; color:var(--text-secondary); }
 :is(#app-helper-container, body) .set-floor-title { margin:0 0 8px; color:var(--text); font-weight:500; }
 :is(#app-helper-container, body) .set-floor-help { font-size:12px; margin:0 0 20px; }
-:is(#app-helper-container, body) .set-floor-save { background:var(--feat-autoupgrade); color:var(--on-accent-fill); }
-:is(#app-helper-container, body) .set-floor-banner { font-size:12px; color:var(--feat-autoupgrade); background:color-mix(in srgb, var(--feat-autoupgrade) 8%, transparent); border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 18%, transparent); border-radius:8px; padding:8px 10px; margin-bottom:12px; line-height:1.5; }
+:is(#app-helper-container, body) .set-floor-save { background: var(--accent-fill); color:var(--on-accent-fill); }
+:is(#app-helper-container, body) .set-floor-banner { font-size:12px; color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); border:1px solid color-mix(in srgb, var(--accent) 18%, transparent); border-radius:8px; padding:8px 10px; margin-bottom:12px; line-height:1.5; }
 :is(#app-helper-container, body) .set-gyms-empty { padding:10px 0; }
 :is(#app-helper-container, body) .set-gyms-error { padding:12px; }
 :is(#app-helper-container, body) .set-gyms-desc { margin-top:0; }
@@ -9960,7 +9951,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 :is(#app-helper-container, body) .bk-editor-panel { display:flex; flex-direction:column; gap:10px; background:var(--surface-inset); padding:14px; border-radius:12px; border:1px solid var(--border); }
 :is(#app-helper-container, body) .bk-editor-actions { display:flex; gap:8px; }
 :is(#app-helper-container, body) .bk-editor-close { flex:1; background:color-mix(in srgb,var(--text) 6%,transparent); border:1px solid color-mix(in srgb,var(--text) 12%,transparent); color:var(--text); }
-:is(#app-helper-container, body) .bk-editor-save { flex:2; background:var(--feat-autoupgrade); color:var(--on-accent-fill); }
+:is(#app-helper-container, body) .bk-editor-save { flex:2; background: var(--accent-fill); color:var(--on-accent-fill); }
 :is(#app-helper-container, body) .bk-map-error { color:var(--danger); padding:20px 0; text-align:center; }
 :is(#app-helper-container, body) .bk-waitlist-pill { gap:5px; color:var(--warning); background:color-mix(in srgb,var(--warning) 12%,transparent); }
 :is(#app-helper-container, body) .bk-loading-pad { padding: 40px 0; }
@@ -9968,7 +9959,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 :is(#app-helper-container, body) .bk-upgrade-error { font-size:12px; color:var(--danger); background:color-mix(in srgb,var(--danger) 10%,transparent); border:1px solid color-mix(in srgb,var(--danger) 20%,transparent); border-radius:8px; padding:10px; margin-bottom:10px; line-height:1.5; }
 :is(#app-helper-container, body) .bk-guest-unavailable { font-size:12px; padding:8px 10px; }
 :is(#app-helper-container, body) .bk-upgrade-hint { font-size:12px; color:var(--text-tertiary); line-height:1.45; margin-bottom:8px; }
-:is(#app-helper-container, body) .bk-upgrade-submit { flex:2; background:var(--feat-autoupgrade); color:#fff; }
+:is(#app-helper-container, body) .bk-upgrade-submit { flex:2; background: var(--accent-fill); color:var(--on-accent-fill); }
 :is(#app-helper-container, body) .bk-upgrade-disable { flex:1; background:color-mix(in srgb, var(--danger) 10%, transparent); border:1px solid color-mix(in srgb, var(--danger) 20%, transparent); color:var(--danger); }
 :is(#app-helper-container, body) .bk-upgrade-banner { font-size:12px; color:var(--text-secondary); background:var(--surface-inset); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px; line-height:1.5; }
 
@@ -10133,8 +10124,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 :is(#app-helper-container, body) .ui-modal-wide { max-width: 800px; width: 800px; }
 :is(#app-helper-container, body) .ui-loading-container { padding: 40px 0; }
 :is(#app-helper-container, body) .ui-terminal-modal { max-width: 560px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; }
-:is(#app-helper-container, body) .ui-terminal-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: color-mix(in srgb, var(--feat-autoupgrade) 15%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent); cursor: pointer; }
-:is(#app-helper-container, body) .ui-terminal-title { font-weight: 700; font-size: 12px; color: var(--feat-autoupgrade); }
+:is(#app-helper-container, body) .ui-terminal-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: color-mix(in srgb, var(--accent) 15%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); cursor: pointer; }
+:is(#app-helper-container, body) .ui-terminal-title { font-weight: 700; font-size: 12px; color: var(--accent); }
 :is(#app-helper-container, body) .ui-terminal-controls { display: flex; gap: 8px; align-items: center; }
 :is(#app-helper-container, body) .ui-terminal-clear { background: none; border: 1px solid color-mix(in srgb, var(--text) 15%, transparent); color: var(--text-secondary); font-size: 12px; padding: 2px 8px; border-radius: 4px; cursor: pointer; }
 :is(#app-helper-container, body) .ui-terminal-toggle { color: var(--text-secondary); font-size: 14px; }

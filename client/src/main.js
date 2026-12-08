@@ -363,7 +363,7 @@ export function debugLog(message, type = 'info') {
     error: 'var(--danger)',
     warning: 'var(--warning)',
     network: 'var(--info)',
-    action: 'var(--feat-autoupgrade)'
+    action: 'var(--accent)'
   };
   const color = colors[type] || colors.info;
   const prefix = type === 'network' ? '→' : type === 'action' ? '⚡' : type === 'error' ? '✕' : type === 'success' ? '✓' : '•';

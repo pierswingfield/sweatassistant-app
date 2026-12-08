@@ -234,3 +234,47 @@ describe('legacy compact buttons and variants (S6, R3)', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('sheet chrome (S7, R4)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  const rule = (sel) => { const m = css().match(new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`)); return m ? m[1] : ''; };
+
+  it('fr-sheet and tm-ovl are gone from CSS, JS and index.html', () => {
+    const bad = [];
+    for (const f of [...files, INDEX_HTML]) {
+      const t = read(f);
+      for (const m of t.matchAll(/fr-sheet|(?<![\w-])tm-ovl/g)) bad.push(`${f.replace(SRC, '')}:${lineOf(t, m.index)} ${m[0]}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('the one header is 56px, glass, with a separator hairline; the footer is glass too', () => {
+    const header = rule('.app-ovl .app-ovl-header');
+    expect(header).toMatch(/min-height:\s*56px/);
+    expect(header).toMatch(/background:\s*var\(--lg-fill\)/);
+    expect(header).toMatch(/border-bottom:\s*1px solid var\(--separator\)/);
+    const footer = rule('.app-ovl .app-ovl-footer');
+    expect(footer).toMatch(/background:\s*var\(--lg-fill\)/);
+    expect(footer).toMatch(/border-top:\s*1px solid var\(--separator\)/);
+  });
+
+  it('the close control has no border and the sheet card uses --radius-sheet on its top corners', () => {
+    expect(rule('.app-ovl .app-ovl-close, .app-ovl .app-ovl-header .fr-close')).toMatch(/border:\s*0/);
+    expect(css()).toMatch(/\.app-ovl--sheet \.app-ovl-card \{[^}]*border-radius:\s*var\(--radius-sheet\) var\(--radius-sheet\) 0 0/);
+  });
+
+  it('the grabber is 36 x 4, radius 2, 8px from the top', () => {
+    const g = rule('.app-ovl-grab');
+    expect(g).toMatch(/top:\s*8px/);
+    expect(g).toMatch(/width:\s*36px/);
+    expect(g).toMatch(/height:\s*4px/);
+    expect(g).toMatch(/border-radius:\s*2px/);
+  });
+
+  it('the filter and share sheets are built on the chrome (grabber, header, body, footer)', () => {
+    for (const name of ['filter-rail.js', 'share-sheet.js']) {
+      const t = read(join(SRC, 'ui', name));
+      for (const cls of ['app-ovl--sheet', 'app-ovl-card', 'app-ovl-grab', 'app-ovl-header', 'app-ovl-body', 'app-ovl-footer']) expect(t, `${name} ${cls}`).toContain(cls);
+    }
+  });
+});

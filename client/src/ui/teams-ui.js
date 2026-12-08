@@ -219,22 +219,23 @@ let pageSeq = 0;
  */
 export function openTeamsPage({ id, title, back = true, wide = false, onClose = null, backLabel = '' } = {}) {
   const overlay = document.createElement('div');
-  overlay.className = `app-ovl tm-ovl${wide ? ' tm-ovl-wide' : ''}`;
+  overlay.className = `app-ovl${wide ? ' app-ovl--wide' : ''}`;
+  overlay.dataset.teamsPage = '1';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.innerHTML = `
-    <div class="app-ovl-card tm-ovl-card">
-      <div class="app-ovl-header tm-ovl-header${backLabel ? ' app-hbar tm-ovl-hbar' : ''}">
-        <h3 data-nav-title class="tm-ovl-title${backLabel ? ' app-hbar-title' : ''}"></h3>
-        <button type="button" class="tm-ovl-close${backLabel ? ' app-hbar-back' : ''}" data-nav-close aria-label="${escapeHtml(COPY.credits.closeModal)}">${backLabel ? `<span class="tm-ovl-x" aria-hidden="true">×</span>${BACK_ARROW}<span class="app-hbar-back-txt">${escapeHtml(backLabel)}</span>` : '×'}</button>
+    <div class="app-ovl-card">
+      <div class="app-ovl-header${backLabel ? ' app-hbar app-ovl-hbar' : ''}">
+        <h3 data-nav-title class="app-ovl-title${backLabel ? ' app-hbar-title' : ''}"></h3>
+        <button type="button" class="app-ovl-close${backLabel ? ' app-hbar-back' : ''}" data-nav-close aria-label="${escapeHtml(COPY.credits.closeModal)}">${backLabel ? `<span class="app-ovl-x" aria-hidden="true">×</span>${BACK_ARROW}<span class="app-hbar-back-txt">${escapeHtml(backLabel)}</span>` : '×'}</button>
       </div>
-      <div class="app-ovl-body tm-ovl-body"></div>
-      <div class="tm-ovl-footer" hidden></div>
+      <div class="app-ovl-body"></div>
+      <div class="app-ovl-footer" hidden></div>
     </div>`;
   const titleEl = overlay.querySelector('[data-nav-title]');
   titleEl.textContent = title || '';
-  const body = overlay.querySelector('.tm-ovl-body');
-  const footer = overlay.querySelector('.tm-ovl-footer');
+  const body = overlay.querySelector('.app-ovl-body');
+  const footer = overlay.querySelector('.app-ovl-footer');
   let closed = false;
   let after = null;
   const onKey = (e) => { if (e.key === 'Escape' && overlay === topOverlay()) close(); };
@@ -268,7 +269,7 @@ export function openTeamsPage({ id, title, back = true, wide = false, onClose = 
 }
 
 function topOverlay() {
-  const all = document.querySelectorAll('.tm-ovl');
+  const all = document.querySelectorAll('.app-ovl[data-teams-page]');
   return all[all.length - 1] || null;
 }
 

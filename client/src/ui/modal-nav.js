@@ -74,7 +74,7 @@ function applyInert() {
   for (const child of Array.from(document.body.children)) {
     if (/^(SCRIPT|STYLE|LINK)$/.test(child.tagName)) continue;
     if (child.querySelector?.('#app-toast-container') || child.id === 'app-toast-container') continue;
-    if (child.classList?.contains('app-overlap-modal') || child.classList?.contains('fr-sheet-overlay')) continue; // dialog layers sit above pages
+    if (child.classList?.contains('app-overlap-modal') || child.classList?.contains('app-ovl--sheet')) continue; // dialog layers sit above pages
     const inert = !!top && child !== top;
     if (inert) { child.setAttribute('inert', ''); child.dataset.appNavInert = '1'; }
     else if (child.dataset.appNavInert) { child.removeAttribute('inert'); delete child.dataset.appNavInert; }

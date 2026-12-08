@@ -8088,20 +8088,9 @@ html, body, * {
 .fr-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .fr-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; background: var(--surface-inset); font-size: 12px; font-weight: 700; }
 
-.fr-sheet-overlay { position: fixed; inset: 0; z-index: 10050; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity var(--dur-slow) var(--ease-out); }
-.fr-sheet-overlay.open { opacity: 1; pointer-events: auto; }
-.fr-sheet { width: 100%; height: 86dvh; max-height: 86dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); border-radius: 22px 22px 0 0; border-top: 1px solid var(--border-strong); padding-bottom: env(safe-area-inset-bottom); overflow: hidden; transform: translateY(100%); transition: transform var(--dur-page) cubic-bezier(0.2, 0.9, 0.3, 1); will-change: transform; }
-.fr-sheet-overlay.open .fr-sheet { transform: translateY(0); }
-.fr-sheet * { box-sizing: border-box; }
-.fr-sheet > * { flex-shrink: 0; }
-.fr-sheet > .fr-body { flex: 1 1 auto; min-height: 0; }
-.fr-grab { width: 36px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 8px auto 0; }
-.fr-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
-.fr-title { font-size: 18px; font-weight: 700; }
+.app-ovl--sheet * { box-sizing: border-box; }
 .fr-badge { font-size: 12px; padding: 2px 9px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 28%, transparent); }
-.fr-reset { margin-left: auto; background: none; border: 0; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 4px; }
 .fr-reset:disabled { opacity: .35; cursor: default; }
-.fr-close { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); cursor: pointer; padding: 0; }
 .fr-body { overflow-y: auto; padding: 0 16px 12px; overscroll-behavior: contain; }
 .fr-sec { border-top: 1px solid var(--border); }
 .fr-sec-head { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 0; background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; }
@@ -8118,7 +8107,6 @@ html, body, * {
 .fr-opt-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-count { font-size: 12px; padding: 1px 7px; border-radius: 9px; background: var(--surface-inset); }
 .fr-list { max-height: 264px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); border-radius: 12px; padding: 0 8px 8px; }
-.fr-foot { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); }
 .fr-save, .fr-done { flex: 1; height: 46px; border-radius: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text); }
 .fr-done { background: var(--accent-fill); border-color: transparent; color: var(--on-accent-fill); }
 
@@ -8162,7 +8150,7 @@ html, body, * {
 .fr-logo-plate--selector { flex: 1 1 0; min-width: 0; max-width: 100%; width: 100%; padding: 0 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .fr-logo-plate .gym-logo-pair.gym-logo--full,
 .fr-logo-plate .gym-logo-flat { max-width: 100%; height: 15px; width: auto; object-fit: contain; }
-.fr-sheet button, .fr-opt, .fr-gymrow { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.app-ovl--sheet button, .fr-opt, .fr-gymrow { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .fr-grid { padding: 0; gap: 8px; }
 .fr-opt { min-height: 44px; padding: 6px 8px; gap: 6px; }
 .fr-wgroup { margin: 0; }
@@ -8176,7 +8164,6 @@ html, body, * {
 /* --- U2-5 round 4: scrolling fix, square tiles, no tickboxes, tighter bar --- */
 /* Flex children of a scroll container shrink instead of overflowing unless told
    not to — that squashed every section to fit and left nothing to scroll. */
-.fr-sheet { height: 86dvh; max-height: 86dvh; }
 .fr-body > *, .fr-list > *, .fr-igroup-body > * { flex-shrink: 0; }
 
 /* Selected = filled + accented; not selected = dimmed. No tickboxes. */
@@ -8254,8 +8241,8 @@ html, body, * {
 
 /* Buttons and inputs do not inherit the page font by default; without this the
    rail and sheet rendered in Arial, which has no 200 weight for the hairline text. */
-.fr-rail, .fr-sheet { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-.fr-rail button, .fr-sheet button, .fr-sheet input { font-family: inherit; }
+.fr-rail, .app-ovl--sheet { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.fr-rail button, .app-ovl--sheet button, .app-ovl--sheet input { font-family: inherit; }
 
 /* `#app-helper-container * { margin: 0 }` outranks single-class margins, so the
    rail's spacing needs the id in its selector. */
@@ -8425,8 +8412,8 @@ html, body, * {
   .app-modal.app-page .app-modal-body > * { flex-shrink: 0; }
 
   .app-ovl.app-page .app-ovl-header {
-    min-height: 52px; gap: 4px;
-    padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(8px + var(--sa-r)) 8px calc(16px + var(--sa-l)) !important;
+    min-height: calc(56px + env(safe-area-inset-top, 0px)); gap: 4px;
+    padding: env(safe-area-inset-top, 0px) calc(4px + var(--sa-r)) 0 calc(16px + var(--sa-l)) !important;
   }
 
   .app-ovl.app-page .app-ovl-body {
@@ -8483,36 +8470,23 @@ html, body, * {
   #app-helper-container .app-settings-sidebar-header { padding: 8px 24px 8px; }
 }
 
-/* Filter sheet: light theme. Dark keeps its original #0d1020 surface; light uses
-   the page tokens (opaque --bg / --border-strong) and a softer scrim + shadow. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) .fr-sheet-overlay { background: rgba(31, 27, 22, 0.38); }
-  :root:not([data-theme="dark"]) .fr-sheet { background: var(--bg); box-shadow: 0 -8px 32px rgba(31, 27, 22, 0.18); }
-}
-:root[data-theme="light"] .fr-sheet-overlay { background: rgba(31, 27, 22, 0.38); }
-:root[data-theme="light"] .fr-sheet { background: var(--bg); box-shadow: 0 -8px 32px rgba(31, 27, 22, 0.18); }
 
 /* ---- Filter sheet polish (appended last: source order + !important) ---- */
 /* Drag handle: centred at the top of the sheet (a global margin reset had zeroed its auto margins). */
-.fr-sheet .fr-grab { align-self: center; margin: 8px 0 0 !important; }
 /* Header: title + count on the left, Reset all + close pushed to the right. */
-.fr-sheet .fr-head { justify-content: flex-start; }
-.fr-sheet .fr-head .fr-badge { margin-right: auto !important; }
-.fr-sheet .fr-head .fr-reset { margin-left: 0 !important; }
 /* "Clear" gets the row's own 14px inner inset on the right and air above/below. */
-.fr-sheet .fr-sec-clear { margin: 8px 14px 8px 0 !important; }
+.app-ovl--sheet .fr-sec-clear { margin: 8px 14px 8px 0 !important; }
 /* Group separator removed: it only duplicated the last grid row's bottom border. */
-.fr-sheet .fr-wgroup + .fr-wgroup { border-top: 0 !important; }
+.app-ovl--sheet .fr-wgroup + .fr-wgroup { border-top: 0 !important; }
 /* Type scale (px): title 18 / section 15 / search + item names 15-16 / labels 13 / meta 12.
    The search stays 16 (iOS zooms the page on focus below 16); list items rise to 15 to sit close to it. */
-.fr-sheet .fr-title { font-size: 18px; }
-.fr-sheet .fr-sec-title { font-size: 15px; }
-.fr-sheet .fr-search { font-size: 16px; }
-.fr-sheet .fr-opt, .fr-sheet .fr-gymrow, .fr-sheet .fr-pill, .fr-sheet .fr-igroup-head, .fr-sheet .fr-opt-name { font-size: 15px; }
-.fr-sheet .fr-opt-stack .fr-opt-name { font-size: 13px; }
-.fr-sheet .fr-sec-sum, .fr-sheet .fr-hint, .fr-sheet .fr-reset, .fr-sheet .fr-sec-clear,
-.fr-sheet .fr-save, .fr-sheet .fr-done { font-size: 13px; }
-.fr-sheet .fr-badge, .fr-sheet .fr-count, .fr-sheet .fr-wgroup-head, .fr-sheet .fr-list-head { font-size: 12px; }
+.app-ovl--sheet .fr-sec-title { font-size: 15px; }
+.app-ovl--sheet .fr-search { font-size: 16px; }
+.app-ovl--sheet .fr-opt, .app-ovl--sheet .fr-gymrow, .app-ovl--sheet .fr-pill, .app-ovl--sheet .fr-igroup-head, .app-ovl--sheet .fr-opt-name { font-size: 15px; }
+.app-ovl--sheet .fr-opt-stack .fr-opt-name { font-size: 13px; }
+.app-ovl--sheet .fr-sec-sum, .app-ovl--sheet .fr-hint, .app-ovl--sheet .fr-reset, .app-ovl--sheet .fr-sec-clear,
+.app-ovl--sheet .fr-save, .app-ovl--sheet .fr-done { font-size: 13px; }
+.app-ovl--sheet .fr-badge, .app-ovl--sheet .fr-count, .app-ovl--sheet .fr-wgroup-head, .app-ovl--sheet .fr-list-head { font-size: 12px; }
 
 /* Sticky filter block: same 8px above the filter bar and below the date strip, whether the
    header is showing or hidden. The body's own top padding is cancelled with a negative margin
@@ -9359,7 +9333,7 @@ body.app-scroll-locked { overflow: hidden; overscroll-behavior: none; }
     transform: translateX(100%); transition: transform var(--dur-slow) var(--ease-out);
   }
 
-  .app-ovl.app-page .app-ovl-header [data-nav-title] { flex: 1; min-width: 0; text-align: center; outline: none; }
+  .app-ovl.app-page .app-ovl-header [data-nav-title] { flex: 1; min-width: 0; text-align: left; outline: none; }
 
   .app-ovl.app-page .app-ovl-header [data-nav-close] {
     flex: 0 0 44px; width: 44px; height: 44px; font-size: 28px !important; display: inline-flex; align-items: center; justify-content: center;
@@ -9708,17 +9682,17 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 /* ===== END Mobile scroll-collapse ===== */
 
 /* Workouts grid: equal, shrinkable columns; long names wrap instead of pushing the grid off-screen. */
-.fr-sheet .fr-grid.fr-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; width: 100%; box-sizing: border-box; }
-.fr-sheet .fr-grid3 .fr-opt-stack { min-width: 0; overflow: hidden; }
-.fr-sheet .fr-grid3 .fr-opt-stack .fr-opt-name { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.15; text-align: center; }
+.app-ovl--sheet .fr-grid.fr-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; width: 100%; box-sizing: border-box; }
+.app-ovl--sheet .fr-grid3 .fr-opt-stack { min-width: 0; overflow: hidden; }
+.app-ovl--sheet .fr-grid3 .fr-opt-stack .fr-opt-name { white-space: normal !important; overflow-wrap: anywhere; line-height: 1.15; text-align: center; }
 /* Two-column option grids (locations): shrinkable columns, so a long name ellipsises instead of widening the grid. */
-.fr-sheet .fr-grid:not(.fr-grid3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.fr-sheet .fr-grid > .fr-opt { min-width: 0; }
+.app-ovl--sheet .fr-grid:not(.fr-grid3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app-ovl--sheet .fr-grid > .fr-opt { min-width: 0; }
 /* Instructor list: always ONE column. A single linked/selected gym renders a flat .fr-grid (which was
    two 1fr columns, so a long name pushed the list into horizontal scroll); the multi-gym groups were
    already one column (.fr-igroup-body is flex). The list itself never scrolls sideways. */
-.fr-sheet .fr-list { overflow-x: hidden; }
-.fr-sheet .fr-list .fr-grid { grid-template-columns: minmax(0, 1fr) !important; }
+.app-ovl--sheet .fr-list { overflow-x: hidden; }
+.app-ovl--sheet .fr-list .fr-grid { grid-template-columns: minmax(0, 1fr) !important; }
 
 /* Credits & Membership nav is debug-only: hidden by default (incl. before JS runs, so no flash on iOS PWA
    launch); revealed only when <html data-credits-tab="on"> (early hint, then main.js's authoritative gate). */
@@ -9869,13 +9843,12 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 .share-sheet .share-preview-box p { margin: 0 0 8px; }
 .share-sheet .share-preview-box ul { margin: 0 0 8px; padding-left: 20px; }
 .share-sheet .share-preview-box li { margin: 2px 0; }
-.share-sheet .share-foot { padding: 10px 16px 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.share-sheet .share-foot { flex-direction: column; gap: 8px; }
 .share-sheet .share-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 .share-sheet .share-cta.is-single { grid-template-columns: 1fr; }
 .share-sheet .share-cta button { width: 100%; height: 46px; border-radius: 12px; font-weight: 600; font-size: 14px; }
 .share-sheet .share-cta button:disabled { opacity: .4; cursor: default; }
 .share-sheet .share-cancel { height: 44px; background: none; border: 0; color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; }
-.share-sheet.fr-sheet { height: auto; max-height: 86dvh; }
 
 /* F-12: favourite heart on every row. Mobile card: 44px hit area, visual stays compact. */
 .app-timetable-heart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
@@ -12025,31 +11998,81 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-shares { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 #app-helper-container .tm-act-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
-/* Pages (modal-nav). Desktop: centred card. <= 768px: modal-nav's .app-page makes it full-screen. */
-.tm-ovl {
+/* SHEET CHROME (S7, DESIGN.proposed.md 3.7). One chrome for every page and bottom sheet:
+   .app-ovl > .app-ovl-card > .app-ovl-header / .app-ovl-body / .app-ovl-footer, plus .app-ovl-grab on a
+   sheet. Pages (modal-nav, .show) are a centred card at 769px+ and full screen below; sheets
+   (.app-ovl--sheet, pushLayer, .open) rise from the bottom and are a centred card at 769px+.
+   Header and footer are glass, with --separator hairlines toward the body. */
+.app-ovl {
   position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px;
-  background: color-mix(in srgb, var(--bg) 60%, transparent); opacity: 0; transition: opacity .18s ease;
+  background: color-mix(in srgb, var(--bg) 60%, transparent); opacity: 0; transition: opacity var(--dur-base) ease;
 }
-.tm-ovl.show { opacity: 1; }
-.tm-ovl .tm-ovl-card {
-  display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: min(86vh, 860px);
-  background: var(--bg); border: 1px solid var(--border-strong); border-radius: 24px; box-shadow: var(--shadow-card); overflow: hidden;
+.app-ovl.show { opacity: 1; }
+.app-ovl .app-ovl-card {
+  position: relative; display: flex; flex-direction: column; width: 100%; max-width: 520px; max-height: min(86vh, 860px);
+  background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-sheet); overflow: hidden;
 }
-.tm-ovl.tm-ovl-wide .tm-ovl-card { max-width: 640px; }
-.tm-ovl .tm-ovl-header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 20px; border-bottom: 1px solid var(--border); }
-.tm-ovl .tm-ovl-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 19px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tm-ovl .tm-ovl-close { flex: 0 0 44px; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font-size: 26px; line-height: 1; cursor: pointer; }
-.tm-ovl .tm-ovl-close:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
-.tm-ovl .tm-ovl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; overscroll-behavior: contain; }
-.tm-ovl .tm-ovl-footer { display: flex; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--border); background: var(--bg); }
-.tm-ovl .tm-ovl-footer[hidden] { display: none !important; }
-.tm-ovl .tm-ovl-footer .app-btn { flex: 1 1 0; }
+.app-ovl .app-ovl-card * { box-sizing: border-box; }
+.app-ovl.app-ovl--wide .app-ovl-card { max-width: 640px; }
+.app-ovl .app-ovl-header {
+  position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 4px; min-height: 56px; padding: 0 4px 0 16px;
+  background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  border-bottom: 1px solid var(--separator);
+}
+.app-ovl .app-ovl-title {
+  flex: 1 1 auto; min-width: 0; margin: 0; font: 600 var(--text-lg)/1.3 var(--font-serif); color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
+}
+.app-ovl .app-ovl-close, .app-ovl .app-ovl-header .fr-close {
+  flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent;
+  color: var(--text-secondary); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.app-ovl .app-ovl-close:hover, .app-ovl .app-ovl-header .fr-close:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.app-ovl .app-ovl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px; overscroll-behavior: contain; }
+.app-ovl .app-ovl-footer {
+  flex: 0 0 auto; display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  border-top: 1px solid var(--separator);
+}
+.app-ovl .app-ovl-footer[hidden] { display: none !important; }
+.app-ovl .app-ovl-footer .app-btn { flex: 1 1 0; }
+.app-ovl-grab {
+  position: absolute; top: 8px; left: 50%; z-index: 2; width: 36px; height: 4px; margin: 0 0 0 -18px; border-radius: 2px;
+  background: var(--border-strong);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-ovl .app-ovl-header, .app-ovl .app-ovl-footer { background: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-ovl .app-ovl-header, .app-ovl .app-ovl-footer { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Sheet variant: a short choice rising from the bottom (filters, share). No blur on the scrim. */
+.app-ovl.app-ovl--sheet { z-index: 10050; align-items: flex-end; padding: 0; pointer-events: none; transition: opacity var(--dur-slow) var(--ease-out); }
+.app-ovl.app-ovl--sheet.open { opacity: 1; pointer-events: auto; }
+.app-ovl--sheet .app-ovl-card {
+  max-width: none; height: 86dvh; max-height: 86dvh; border-width: 1px 0 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  transform: translateY(100%); transition: transform var(--dur-page) cubic-bezier(0.2, 0.9, 0.3, 1); will-change: transform;
+}
+.app-ovl--sheet.open .app-ovl-card { transform: translateY(0); }
+.app-ovl--sheet .app-ovl-card > * { flex-shrink: 0; }
+.app-ovl--sheet .app-ovl-card > .app-ovl-body { flex: 1 1 auto; min-height: 0; }
+.app-ovl--sheet .app-ovl-header { padding-top: 8px; }
+.app-ovl--sheet .app-ovl-header .fr-title { font: 600 var(--text-lg)/1.3 var(--font-serif); margin-right: auto; }
+.app-ovl--sheet .app-ovl-header .fr-badge { margin-right: auto; }
+.app-ovl--sheet .app-ovl-header .fr-title + .fr-badge { margin-left: 0; }
+.app-ovl--sheet .app-ovl-header .fr-reset { margin: 0; min-height: 44px; padding: 0 12px; background: none; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+.share-sheet.app-ovl-card { height: auto; max-height: 86dvh; }
+@media (min-width: 769px) {
+  .app-ovl.app-ovl--sheet { align-items: center; justify-content: center; padding: 16px; }
+  .app-ovl--sheet .app-ovl-card { max-width: 520px; height: auto; max-height: 86vh; border-width: 1px; border-radius: var(--radius-sheet); transform: translateY(16px); }
+  .app-ovl--sheet.open .app-ovl-card { transform: none; }
+}
 @media (max-width: 768px) {
-  .tm-ovl.app-page { opacity: 1; }
-  .tm-ovl.app-page .tm-ovl-card { background: var(--bg) !important; }
-  .tm-ovl.app-page .tm-ovl-header { border-bottom: 0; }
-  .tm-ovl.app-page .tm-ovl-footer { padding: 10px max(16px, var(--sa-r, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, var(--sa-l, 0px)); flex-wrap: wrap; }
-  .tm-ovl.app-page .tm-ovl-close[data-nav="back"] { color: var(--accent); }
+  .app-ovl.app-page { opacity: 1; }
+  .app-ovl.app-page .app-ovl-card { background: var(--bg) !important; border: 0; border-radius: 0; box-shadow: none; }
+  .app-ovl.app-page .app-ovl-footer { padding: 12px max(16px, var(--sa-r, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, var(--sa-l, 0px)); flex-wrap: wrap; }
+  .app-ovl.app-page .app-ovl-close[data-nav="back"] { color: var(--text-secondary); }
 }
 @media (max-width: 768px) {
   #app-helper-container .tm-privacy { padding: 0 8px 16px; }
@@ -12491,31 +12514,16 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-cf-btn svg { width: 20px; height: 20px; }
 #app-helper-container .tm-invite-row { color: var(--accent); font-weight: 600; gap: 12px; }
 /* The ready page has no visible title (the dialog stays labelled for assistive tech). */
-.tm-ovl.is-untitled .tm-ovl-title { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-.tm-ovl.is-untitled .tm-ovl-header { border-bottom-color: transparent; }
+.app-ovl.is-untitled .app-ovl-title { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.app-ovl.is-untitled .app-ovl-header { border-bottom-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   #app-helper-container .tm-cf { animation: none; }
   #app-helper-container .tm-cf-emo, #app-helper-container .tm-gymcard { transition: none; }
 }
 
-/* T10 title centring. A page header is [title][close] (or [back][title] on mobile, where the close
-   button becomes Back via order:-1). With one 44px control on one side the title sat 22px+ off the
-   page centre. Balance it with a 44px spacer on the other side and symmetric padding. Headers with
-   extra controls (three or more children) are left alone. */
-@media (max-width: 768px) {
-  .app-ovl.app-page .app-ovl-header:not(:has(> :nth-child(3))) { padding-left: calc(8px + var(--sa-l, 0px)) !important; padding-right: calc(8px + var(--sa-r, 0px)) !important; }
-  .app-ovl.app-page .app-ovl-header:not(:has(> :nth-child(3)))::before { content: ""; flex: 0 0 44px; }
-  .app-ovl.app-page .app-ovl-header:not(:has(> :nth-child(3))):has(> [data-nav="back"])::before { display: none; }
-  .app-ovl.app-page .app-ovl-header:not(:has(> :nth-child(3))):has(> [data-nav="back"])::after { content: ""; flex: 0 0 44px; }
-}
-@media (min-width: 769px) {
-  .tm-ovl .tm-ovl-header { padding-left: 12px; }
-  .tm-ovl .tm-ovl-header::before { content: ""; flex: 0 0 44px; }
-  .tm-ovl .tm-ovl-title { text-align: center; }
-}
 @media (min-width: 769px) {
   /* The ready page hides its title; keep the close button on the right. */
-  .tm-ovl.is-untitled .tm-ovl-close { margin-left: auto !important; }
+  .app-ovl.is-untitled .app-ovl-close { margin-left: auto !important; }
 }
 
 
@@ -12766,7 +12774,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container #app-settings-pane-about .app-settings-card { margin: 0; }
 #app-helper-container .app-about-privacy { margin-top: 0; }
 
-#app-helper-container .tm-ovl-body > .tm-list + [data-sec] { margin-top: 24px; }
+#app-helper-container .app-ovl-body > .tm-list + [data-sec] { margin-top: 24px; }
 
 /* Teams refinement: a stable logo/time column and explicit day disclosure. */
 #app-helper-container .tm-tw-time, #app-helper-container .tm-workout-time { display: flex; flex-direction: column; align-items: center; text-align: center; white-space: nowrap; line-height: 1.25; }
@@ -12832,15 +12840,15 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 .app-about-privacy h4 { display: flex; align-items: center; gap: 10px; }
 .app-about-privacy h4 svg { width: 24px; height: 24px; color: var(--accent); }
 #app-helper-container .app-about-privacy p { margin: 12px 0 16px; }
-.tm-cf-ovl .tm-ovl-header { box-shadow: 0 3px 9px color-mix(in srgb, var(--tone-ink) 7%, transparent); z-index: 1; }
+.tm-cf-ovl .app-ovl-header { box-shadow: 0 3px 9px color-mix(in srgb, var(--tone-ink) 7%, transparent); z-index: 1; }
 #app-helper-container .tm-cf-ovl.is-name-editing .tm-cf-ideas { display: none; }
 #app-helper-container .tm-cf-ovl.is-name-editing .tm-cf { gap: 12px; }
 #app-helper-container .tm-cf-ovl.is-name-editing .tm-tav { --tav-orb: 84px; }
 #app-helper-container .tm-cf-ovl.is-name-editing .tm-tav .tm-mascot { --s: 79px !important; width: 79px; height: 79px; }
 #app-helper-container .tm-cf-ovl .tm-cf-guide { flex-shrink: 0; }
 @media (max-width: 768px) {
-  .tm-cf-ovl.app-page .tm-ovl-body { padding-bottom: 12px !important; }
-  .tm-cf-ovl.app-page.is-name-editing .tm-ovl-footer { padding-bottom: 12px; }
+  .tm-cf-ovl.app-page .app-ovl-body { padding-bottom: 12px !important; }
+  .tm-cf-ovl.app-page.is-name-editing .app-ovl-footer { padding-bottom: 12px; }
 }
 @media (max-width: 359px) {
   #app-helper-container .app-about-tour { gap: 14px; padding: 18px; align-items: flex-start; }
@@ -13115,44 +13123,44 @@ html:has(> body > .app-login-container:not([style*="display: none"])) body::afte
    equals the stuck spot; the tint is layered over --bg so it is opaque while content scrolls beneath.
    ========================================================================== */
 
-:is(#app-helper-container, .tm-ovl) .app-hbar {
+:is(#app-helper-container, .app-ovl) .app-hbar {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px;
   min-height: 52px; padding: 6px max(16px, var(--sa-l, 0px)) 6px max(16px, var(--sa-r, 0px)); box-sizing: border-box;
   border-bottom: 1px solid var(--border); background: var(--surface-inset); flex-shrink: 0;
   font-size: 16px;
 }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-back {
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-back {
   grid-column: 1; grid-row: 1; display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 38vw;
   background: transparent; border: 0; padding: 8px 0; min-height: 44px; margin: 0;
   color: var(--accent); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer;
 }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-back svg { flex: 0 0 auto; width: 22px; height: 22px; }
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-back svg { flex: 0 0 auto; width: 22px; height: 22px; }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-back-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-back-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-title {
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-title {
   grid-column: 2; grid-row: 1; justify-self: center; max-width: 100%; min-width: 0; margin: 0; padding: 0;
   font-size: 16px; font-weight: 700; line-height: 1.2; color: var(--text); text-align: center;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar.js-hbar .app-hbar-title { justify-self: start; }
+:is(#app-helper-container, .app-ovl) .app-hbar.js-hbar .app-hbar-title { justify-self: start; }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-actions { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-actions { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-actions:empty { display: none; }
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-actions:empty { display: none; }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-act {
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-act {
   position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 8px;
   border: 1px solid var(--border-strong); border-radius: 12px; background: transparent; color: var(--text);
   font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-act svg { width: 16px; height: 16px; flex: 0 0 auto; }
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-act svg { width: 16px; height: 16px; flex: 0 0 auto; }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; font-size: 12px; }
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; font-size: 12px; }
 /* Bars that only exist on mobile (the Settings pane bar and the Auto-Book page bar). */
 #app-helper-container .app-settings-mobile-header.app-hbar,
 #app-helper-container .ab-mobile-header.app-hbar { display: none !important; }
@@ -13161,9 +13169,9 @@ html:has(> body > .app-login-container:not([style*="display: none"])) body::afte
   #app-helper-container .ab-mobile-header.app-hbar { display: grid !important; margin: 0 0 12px; }
   #app-helper-container .app-settings-mobile-header.app-hbar { margin: 0; }
   
-:is(#app-helper-container, .tm-ovl) .app-hbar .app-hbar-act-txt { font-size: 14px; }
+:is(#app-helper-container, .app-ovl) .app-hbar .app-hbar-act-txt { font-size: 14px; }
   
-:is(#app-helper-container, .tm-ovl) .app-hbar-sticky {
+:is(#app-helper-container, .app-ovl) .app-hbar-sticky {
     position: sticky; top: 0; z-index: 300;
     background: linear-gradient(var(--surface-inset), var(--surface-inset)), var(--bg);
     transform: translate3d(0, 0, 0);
@@ -13187,25 +13195,25 @@ html:has(> body > .app-login-container:not([style*="display: none"])) body::afte
   #app-container.app-hdr-hidden .app-hbar-sticky { transform: translate3d(0, calc(-1 * var(--hdr-hide-d, var(--app-header-h, 41px))), 0); }
   #app-container.app-tt-moving .app-hbar-sticky { will-change: transform; }
   /* Team class page (modal-nav): back control shows arrow + label, the close cross is desktop only. */
-  .tm-ovl.app-page .tm-ovl-hbar { display: grid !important; padding: 6px max(16px, var(--sa-r, 0px)) 6px max(16px, var(--sa-l, 0px)) !important; }
-  .tm-ovl.app-page .tm-ovl-hbar::before, .tm-ovl.app-page .tm-ovl-hbar::after { content: none !important; display: none !important; }
-  .tm-ovl.app-page .app-ovl-header.tm-ovl-hbar .tm-ovl-close[data-nav-close][data-nav="back"] { flex: none; width: auto; height: auto; font-size: 16px !important; border-radius: 0; }
-  .tm-ovl.app-page .tm-ovl-hbar .tm-ovl-close::before { content: none !important; }
-  .tm-ovl.app-page .tm-ovl-hbar .app-hbar-back-txt { font-size: 16px; }
-  .tm-ovl.app-page .tm-ovl-hbar .tm-ovl-x { display: none; }
-  .tm-ovl.app-page .tm-ovl-hbar .tm-ovl-title { font-size: 16px; }
+  .app-ovl.app-page .app-ovl-hbar { display: grid !important; padding: 6px max(16px, var(--sa-r, 0px)) 6px max(16px, var(--sa-l, 0px)) !important; }
+  .app-ovl.app-page .app-ovl-hbar::before, .app-ovl.app-page .app-ovl-hbar::after { content: none !important; display: none !important; }
+  .app-ovl.app-page .app-ovl-header.app-ovl-hbar .app-ovl-close[data-nav-close][data-nav="back"] { flex: none; width: auto; height: auto; font-size: 16px !important; border-radius: 0; }
+  .app-ovl.app-page .app-ovl-hbar .app-ovl-close::before { content: none !important; }
+  .app-ovl.app-page .app-ovl-hbar .app-hbar-back-txt { font-size: 16px; }
+  .app-ovl.app-page .app-ovl-hbar .app-ovl-x { display: none; }
+  .app-ovl.app-page .app-ovl-hbar .app-ovl-title { font-size: 16px; }
 }
 @media (min-width: 769px) {
-  .tm-ovl-hbar .app-hbar-arrow, .tm-ovl-hbar .app-hbar-back-txt { display: none; }
-  .tm-ovl-hbar { display: flex; }
-  .tm-ovl-hbar .tm-ovl-title { font-size: 19px; }
+  .app-ovl-hbar .app-hbar-arrow, .app-ovl-hbar .app-hbar-back-txt { display: none; }
+  .app-ovl-hbar { display: flex; }
+  .app-ovl-hbar .app-ovl-title { font-size: 19px; }
 }
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) { 
-:is(#app-helper-container, .tm-ovl) .app-hbar-sticky { transition: none !important; } }
+:is(#app-helper-container, .app-ovl) .app-hbar-sticky { transition: none !important; } }
 #app-helper-container .tm-dash-top.app-hbar { margin: 0 0 8px; }
 @media (min-width: 769px) { #app-helper-container .tm-dash-top.app-hbar { background: transparent; border-bottom: 0; padding-left: 0; padding-right: 0; } }
 
-:is(#app-helper-container, .tm-ovl) .app-hbar.hbar-squeezed .app-hbar-title { visibility: hidden; }
+:is(#app-helper-container, .app-ovl) .app-hbar.hbar-squeezed .app-hbar-title { visibility: hidden; }
 
 /* Home greeting bar: one type step up (--text-lg -> --text-xl, DESIGN.md 4.1 section-heading size)
    with breathing room above and below. Beats the base .home-page-header / .app-tab-header padding. */
@@ -13274,7 +13282,7 @@ html.sa-cover .app-onb-top { padding-top: calc(var(--sa-top) + var(--sa-edge) + 
 html.sa-cover .app-login-container .app-login-card { padding-top: calc(var(--sa-top) + var(--sa-edge) + 12px); }
 @media (max-width: 768px) {
   html.sa-cover .app-modal.app-page .app-modal-header { padding-top: calc(var(--sa-top) + var(--sa-edge) + 8px) !important; }
-  html.sa-cover .app-ovl.app-page .app-ovl-header { padding-top: calc(var(--sa-top) + var(--sa-edge) + 8px) !important; }
+  html.sa-cover .app-ovl.app-page .app-ovl-header { padding-top: calc(var(--sa-top) + var(--sa-edge)) !important; min-height: calc(56px + var(--sa-top) + var(--sa-edge)); }
 }
 /* iOS 27 sizes a black-translucent standalone window (innerHeight/dvh) to the screen MINUS the status bar
    (812 of 874 measured in the Simulator) unless the DOCUMENT overflows it. <body> is #app-helper-container, a
@@ -13633,8 +13641,8 @@ html { -webkit-tap-highlight-color: transparent; }
 #app-helper-container .ui-account-email { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
 
 /* Account class history, workout logs, and Team stickers */
-.dibs-feature-page .tm-ovl-body { display: block; }
-.dibs-feature-page .tm-ovl-body > * + * { margin-top: 12px; }
+.dibs-feature-page .app-ovl-body { display: block; }
+.dibs-feature-page .app-ovl-body > * + * { margin-top: 12px; }
 #app-helper-container :is(.dibs-workout-landing, .dibs-workout-editor, .dibs-exercise-picker) > * + * { margin-top: 12px; }
 .dibs-pokes[hidden], .bk-view-toggle[hidden] { display: none !important; }
 .dibs-chart { display: block; width: 100%; max-height: 240px; color: var(--accent); }
@@ -13711,7 +13719,7 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .dibs-exercise-picker .dibs-exercise-search { display: block; width: 100%; min-width: 0; padding: 0; }
 #app-helper-container .dibs-exercise-search .app-search-list { position: static; max-height: min(32vh, 200px); margin-top: 6px; }
 .dibs-exercise-search .app-search-box { width: 100%; height: 46px; }
-#app-helper-container .tm-ovl:has(.dibs-exercise-picker) .tm-ovl-footer .app-btn {
+#app-helper-container .app-ovl:has(.dibs-exercise-picker) .app-ovl-footer .app-btn {
   min-width: 0; white-space: normal; overflow-wrap: anywhere;
 }
 .dibs-workout-form, .dibs-logged-exercises { display: grid; gap: 14px; }
@@ -14006,7 +14014,7 @@ button.dibs-sticker { cursor: pointer; }
 /* Desktop feature pages: mobile-first single-column rows; the pop-up may grow past 640px so the
    editor can lay exercise cards two-up. The fixed day/time column means dates never truncate. */
 @media (min-width: 1024px) {
-  .tm-ovl.app-feature-page .tm-ovl-card { max-width: 760px; }
+  .app-ovl.app-feature-page .app-ovl-card { max-width: 760px; }
   #app-helper-container .app-feature-page .dibs-logged-exercises { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
 #app-helper-container .app-exercise-stats .personal-chart-period { font-size: var(--text-xs); }
@@ -14019,8 +14027,8 @@ button.dibs-sticker { cursor: pointer; }
    ========================================================================== */
 @media (max-width: 768px) {
   .app-search.open { flex-wrap: wrap; row-gap: 0; padding-top: 4px; padding-bottom: 4px; padding-left: max(12px, var(--sa-l)); padding-right: max(4px, var(--sa-r)); }
-  .app-search.open .app-search-box, .fr-sheet .fr-search-box { height: 44px; padding: 0 12px; gap: 10px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-control); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent); color: var(--text-secondary); }
-  .app-search.open .app-search-box:focus-within, .fr-sheet .fr-search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .app-search.open .app-search-box, .app-ovl--sheet .fr-search-box { height: 44px; padding: 0 12px; gap: 10px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-control); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 4%, transparent); color: var(--text-secondary); }
+  .app-search.open .app-search-box:focus-within, .app-ovl--sheet .fr-search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .app-search .ss-glass, .fr-search-box .ss-glass { padding: 0; display: inline-flex; }
   .app-search .ss-glass svg, .fr-search-box .ss-glass svg { width: 18px; height: 18px; }
   .app-search-input { padding: 0; }
@@ -14212,9 +14220,9 @@ button.dibs-sticker { cursor: pointer; }
 
 /* Filter drawer, Instructors: the WP7 search field (shared rules above), and one 12px rhythm:
    section header -> field (the body's 12px padding) = field -> results box (margin below). */
-.fr-sheet .fr-search-box { display: flex; align-items: center; width: 100%; box-sizing: border-box; }
-.fr-sheet .fr-search-box .fr-search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; }
-.fr-sheet .fr-search-box + .fr-list, #app-helper-container .fr-sheet .fr-search-box + .fr-list { margin-top: 12px; padding-top: 8px; }   /* the helper reset zeroes margins */
+.app-ovl--sheet .fr-search-box { display: flex; align-items: center; width: 100%; box-sizing: border-box; }
+.app-ovl--sheet .fr-search-box .fr-search { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; }
+.app-ovl--sheet .fr-search-box + .fr-list, #app-helper-container .app-ovl--sheet .fr-search-box + .fr-list { margin-top: 12px; padding-top: 8px; }   /* the helper reset zeroes margins */
 
 /* Stickers (Teams hero and Home): labels sit close together and wrap to at most two lines (min-width 56px fits the
    longest two-line split), never truncated; gap 3px keeps them near without touching. When the hero holds stickers

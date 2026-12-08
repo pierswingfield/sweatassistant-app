@@ -253,7 +253,7 @@ export function renderFilterRail(ctx) {
   };
 
   if (sheetEl) {
-    const sheet = sheetEl.querySelector('.fr-sheet');
+    const sheet = sheetEl.querySelector('.app-ovl-card');
     const gymsKey = (ctx.state.gyms || []).join(',');
     if (gymsKey !== lastPaintedGymsKey || !sheet?.querySelector('.fr-body')) {
       paintSheet(ctx);
@@ -269,7 +269,7 @@ export function isFilterSheetOpen() {
 
 export function syncFilterSheetState(ctx) {
   if (!sheetEl || !sheetEl.classList.contains('open')) return;
-  const sheet = sheetEl.querySelector('.fr-sheet');
+  const sheet = sheetEl.querySelector('.app-ovl-card');
   if (!sheet) return;
   const gymsKey = (ctx.state.gyms || []).join(',');
   if (gymsKey !== lastPaintedGymsKey || !sheet.querySelector('.fr-body')) {
@@ -351,8 +351,8 @@ function openSheet(ctx, focusKey = null) {
   }
   if (!sheetEl) {
     sheetEl = document.createElement('div');
-    sheetEl.className = 'fr-sheet-overlay';
-    sheetEl.innerHTML = `<div class="fr-sheet" role="dialog" aria-modal="true" aria-label="${COPY.filters.filters}"></div>`;
+    sheetEl.className = 'app-ovl app-ovl--sheet';
+    sheetEl.innerHTML = `<div class="app-ovl-card" role="dialog" aria-modal="true" aria-label="${COPY.filters.filters}"></div>`;
     sheetEl.addEventListener('click', (e) => { if (e.target === sheetEl) closeSheet(); });
     document.body.appendChild(sheetEl);
     // Mobile: hardware/iOS back closes the sheet, and body scroll is locked while it is open.
@@ -472,7 +472,7 @@ function reveal(el, alignTopIfTall) {
 }
 
 function paintSheet(ctx) {
-  const sheet = sheetEl.querySelector('.fr-sheet');
+  const sheet = sheetEl.querySelector('.app-ovl-card');
   const scrollTop = sheet.querySelector('.fr-body')?.scrollTop || 0;
   const listTop = sheet.querySelector('.fr-list')?.scrollTop || 0;
   const { state } = ctx;
@@ -528,20 +528,20 @@ function paintSheet(ctx) {
   const favRow = !ctx.canBookmark ? '' : `<div class="fr-sec fr-sec-plain"><button type="button" class="fr-favrow${favOn ? ' on' : ''}" data-fr-fav="1" aria-pressed="${favOn}"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" fill="${favOn ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 13.5S2.5 10 2.5 6.2A2.7 2.7 0 0 1 8 5a2.7 2.7 0 0 1 5.5 1.2C13.5 10 8 13.5 8 13.5Z"/></svg><span>${COPY.filters.favouritesOnly}</span></button></div>`;
 
   sheet.innerHTML = `
-    <div class="fr-grab" aria-hidden="true"></div>
-    <div class="fr-head">
+    <div class="app-ovl-grab" aria-hidden="true"></div>
+    <div class="app-ovl-header fr-head">
       <div class="fr-title">${COPY.filters.filters}</div><span class="fr-badge" aria-live="polite">${ctx.resultCount} ${ctx.resultCount === 1 ? COPY.filters.class : COPY.filters.classes}</span>
       <button type="button" class="fr-reset" data-fr-reset="1"${total ? '' : ' disabled'}>${COPY.filters.resetAll}</button>
       <button type="button" class="fr-close" data-fr-close="1" aria-label="${COPY.filters.closeFilters}">&#x2715;</button>
     </div>
-    <div class="fr-body">
+    <div class="app-ovl-body fr-body">
       ${favRow}
       ${gymBlock}
       ${section('locations', COPY.filters.locations, ...sums.locations, locInner, 'locations')}
       ${section('workouts', COPY.filters.workouts, ...sums.workouts, workInner, 'eventTypes')}
       ${section('instructors', COPY.filters.instructors, ...sums.instructors, instInner, 'instructors')}
     </div>
-    <div class="fr-foot"><button type="button" class="fr-save" data-fr-save="1">${COPY.filters.saveAsDefault}</button><button type="button" class="fr-done" data-fr-close="1">${ctx.resultCount === 0 ? COPY.filters.noClassesAdjust : COPY.filters.showClasses}</button></div>`;
+    <div class="app-ovl-footer fr-foot"><button type="button" class="fr-save" data-fr-save="1">${COPY.filters.saveAsDefault}</button><button type="button" class="fr-done" data-fr-close="1">${ctx.resultCount === 0 ? COPY.filters.noClassesAdjust : COPY.filters.showClasses}</button></div>`;
 
   sheet.querySelector('.fr-body').scrollTop = scrollTop;
   const list = sheet.querySelector('.fr-list');
@@ -673,7 +673,7 @@ function updateSheetState(sheet, ctx) {
 
 export function wireDragToDismiss(sheet, onDismiss) {
   if (!sheet) return;
-  const handle = sheet.querySelector('.fr-grab');
+  const handle = sheet.querySelector('.app-ovl-grab');
   const head = sheet.querySelector('.fr-head');
   let startY = 0;
   let currentY = 0;

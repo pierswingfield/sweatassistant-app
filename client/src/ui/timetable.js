@@ -4203,9 +4203,12 @@ export async function openBookingModal(c, mode, opts = {}) {
     const guestPlacesFor = (qty) => guestSlotCount({ qty, selfLimit: selfLimitForMode, guestLimit: guestLimitForMode });
     const showAutoBookAttendeeSelector = autoBookAttendeeOptions.length > 1;
     // Shown only for a group (more than one of your own spots); wording follows the gym's swap capability.
-    const groupUpgradeNote = (qty, gymId) => (qty - guestPlacesFor(qty)) > 1
-      ? `<div class="u-caption">${canForGym('atomicSwap', gymId) ? COPY.timetable.autoUpgradeGroupAtomic : COPY.timetable.autoUpgradeGroupCancelRebook}</div>`
-      : '';
+    // 07 item 17: an info icon on the Auto-Upgrade row; the sentence appears on tap (progressive disclosure).
+    const withGroupUpgradeInfo = (rowHtml, qty, gymId) => {
+      if ((qty - guestPlacesFor(qty)) <= 1) return rowHtml;
+      const text = canForGym('atomicSwap', gymId) ? COPY.timetable.autoUpgradeGroupAtomic : COPY.timetable.autoUpgradeGroupCancelRebook;
+      return `<div class="app-au-line">${rowHtml}<button type="button" class="app-btn app-btn--icon app-btn--ghost app-au-info" aria-expanded="false" aria-controls="app-au-group-note" aria-label="${COPY.bookingFlow.groupUpgradeInfo}">${icon('info', 16)}</button></div><div class="u-caption app-au-note" id="app-au-group-note" hidden>${text}</div>`;
+    };
 
     // Determine if booking window is already open
     const classReleaseTime = getClassReleaseTime(c);
@@ -4366,6 +4369,14 @@ export async function openBookingModal(c, mode, opts = {}) {
     const floorContainer = body.querySelector('#app-floor-plan-container');
     // WN-19: on a phone the controls leave the scrolling body for a footer on the card's bottom edge.
     const controls = body.querySelector('#app-ovl-controls-container');
+    controls.addEventListener('click', (e) => {
+      const info = e.target.closest?.('.app-au-info');
+      if (!info) return;
+      const note = controls.querySelector(`#${info.getAttribute('aria-controls')}`);
+      if (!note) return;
+      note.hidden = !note.hidden;
+      info.setAttribute('aria-expanded', String(!note.hidden));
+    });
     pinBookingFooter(modal, controls);
     // Unrotated maps keep a minimum spot size: wider than the box = pan sideways (rotated maps and the
     // blurred summary preview are width-locked and never scroll).
@@ -4570,9 +4581,8 @@ export async function openBookingModal(c, mode, opts = {}) {
 
     // Hoisted so the read-only map's edit toggle can refresh banners/controls
     let updateSimpleBookControls = null;
-    let simpleSelectedHtml = ''; // regular flow: the chosen spots, shown in the footer bar instead of the body
     // Auto-Upgrade without saved spots: a visible, tappable way to fix it (never a silently greyed box).
-    const upgradeNeedsRowHtml = () => `<div class="app-au-needs"><span class="t">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.spotSetup.needsSpots}</span><button type="button" class="app-btn app-au-setup" data-au-setup>${COPY.spotSetup.setUpSpots}</button></div>`;
+    const upgradeNeedsRowHtml = () => `<div class="app-au-row app-au-needs"><span class="t">${COPY.spotSetup.needsSpots}</span><button type="button" class="app-btn app-btn--secondary app-btn--sm app-au-setup" data-au-setup>${COPY.spotSetup.setUpSpots}</button></div>`;
     let openSetupChild = () => {};
     let updateQuickBookControls = null;
     let updateAutoBookControls = null;
@@ -4642,7 +4652,8 @@ export async function openBookingModal(c, mode, opts = {}) {
         } else if (priority > 0) {
           // Selected
           bubble.classList.add('is-selected');
-          bubble.textContent = String(priority);
+          // Preference flows rank picks (1, 2, ...); a plain booking names the spot, matching its footer chip (S16).
+          bubble.textContent = isSimpleBookMode ? label : String(priority);
           // Occupied but selected = danger ring
           if (!isAvailable) bubble.classList.add('is-conflict');
         } else if (inRow) {
@@ -4762,18 +4773,9 @@ export async function openBookingModal(c, mode, opts = {}) {
 
       // Update summary
       if (summaryEl && isSimpleBookMode) {
-        // Regular choose-a-spot flow: the choice is "Selected spots" in the pinned bar, never in the body
+        // Regular choose-a-spot flow: the choice is chips in the pinned footer (S16), never in the body
         // ("Preferred" belongs to the spot-map editor and Auto-Upgrade).
         summaryEl.style.display = 'none';
-        const { labels: pickedLabels, unresolved: pickedUnresolved } = resolveSpotLabels(state.selectedSlots, layoutSlots, {
-          format: (slot) => formatSpotLabel(c.gymId, slot),
-        });
-        const shown = pickedLabels.slice(0, 3).map(escapeHtml).join(', ');
-        const more = pickedLabels.length > 3 ? ` ${formatCopyText(COPY.timetable.moreCount, { count: pickedLabels.length - 3 })}` : '';
-        const unresolvedText = pickedUnresolved > 0 ? `${pickedLabels.length ? ', ' : ''}${pickedUnresolved} ${pickedLabels.length ? 'more' : ''}`.trim() : '';
-        simpleSelectedHtml = (pickedLabels.length || pickedUnresolved)
-          ? `${formatCopyText(COPY.timetable.selectedSpotsLabel, { noun: seatNoun(groupName, studioNoun) })}: <strong class="u-strong">${shown}${more}${unresolvedText ? escapeHtml(unresolvedText) : ''}</strong>.`
-          : '';
       } else if (summaryEl) {
         const { labels: spotLabels, unresolved: unresolvedSpots } = resolveSpotLabels(state.selectedSlots, layoutSlots, {
           format: (slot) => formatSpotLabel(c.gymId, slot),
@@ -4886,11 +4888,10 @@ export async function openBookingModal(c, mode, opts = {}) {
                   <input type="checkbox" class="app-ms-checkbox" id="autobook-auto-upgrade" disabled>
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeConfigurePrompt}</span>
                 </label>`;
-              return `
-                <label class="app-check-row">
+              return withGroupUpgradeInfo(`<label class="app-check-row">
                   <input type="checkbox" class="app-ms-checkbox" id="autobook-auto-upgrade" ${(state.autoUpgrade ?? isAutoUpgradeDefaultEnabled(c.gymId)) ? 'checked' : ''}>
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeKeepSearchingLabel}</span>
-                </label>${groupUpgradeNote(selectedQty, c.gymId)}`;
+                </label>`, selectedQty, c.gymId);
             })()}
             <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--feat-autoupgrade);color:var(--on-accent-fill);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
             ${opts.autoBookEdit?.onRemove ? `<button type="button" class="app-btn" id="btn-remove-autobook" style="width:100%;background:transparent;border:1px solid var(--danger);color:var(--danger);">${COPY.timetable.removeAutoBook}</button>` : ''}
@@ -4998,47 +4999,63 @@ export async function openBookingModal(c, mode, opts = {}) {
         updateSimpleBookControls();
       }, { gymId: c.gymId });
 
+      // S16 (R1, DESIGN.proposed 3.7 "Booking page footer"): the chosen spots as removable chips with the
+      // credits at the right, the Auto-Upgrade row, ONE primary that names the pick, then PR #33's text Cancel.
+      // Each banner state lives on the primary (07 items 2 and 9): "Not enough credits" here, Offline and
+      // Reconnect from booking-chrome.js.
+      const primaryLabel = () => {
+        const n = state.selectedSlots.length;
+        if (n === 1) {
+          const slot = layoutSlots.find((ls) => String(ls.id) === String(state.selectedSlots[0]));
+          return formatCopyText(COPY.bookingFlow.bookPick, { label: formatSpotLabel(c.gymId, slot || state.selectedSlots[0]) });
+        }
+        const noun = seatNoun(groupName, studioNoun);
+        return n > 1 ? formatCopyText(COPY.bookingFlow.bookCount, { count: n, noun }) : formatCopyText(COPY.bookingFlow.bookNone, { noun });
+      };
       updateSimpleBookControls = () => {
         const slotsSelected = state.selectedSlots.length || 0;
         const isDataLoaded = isCreditInventoryLoaded(cache, c.gymId, isMetered(c.gymId));
         const hasEnoughCredits = slotsSelected === 0 || availableCredits >= slotsSelected;
-        const needsMoreCredits = slotsSelected > availableCredits ? slotsSelected - availableCredits : 0;
-        const creditWarning = needsMoreCredits > 0 && isDataLoaded
-          ? `${formatCopyText(COPY.timetable.simpleBookCreditShortfall, { count: needsMoreCredits, plural: needsMoreCredits !== 1 ? 's' : '' })}`
+        const short = isDataLoaded && !hasEnoughCredits;
+        const noun = seatNoun(groupName, studioNoun);
+        const chips = state.selectedSlots.map((id) => {
+          const slot = layoutSlots.find((ls) => String(ls.id) === String(id));
+          const label = formatSpotLabel(c.gymId, slot || id);
+          return `<button type="button" class="app-bk-chip" data-remove-slot="${escapeHtml(String(id))}" aria-label="${escapeHtml(formatCopyText(COPY.bookingFlow.removePick, { label }))}">${escapeHtml(label)}${icon('close', 14)}</button>`;
+        }).join('');
+        // Unknown balance (not loaded, or a membership / free balance of Infinity) says nothing, never 0 (invariant 6).
+        const credits = isDataLoaded && Number.isFinite(availableCredits)
+          ? `<span class="app-bk-credits${short ? ' is-short' : ''}">${formatCopyText(availableCredits === 1 ? COPY.bookingFlow.creditLeft : COPY.bookingFlow.creditsLeft, { count: availableCredits })}</span>`
           : '';
+        const upgradeRow = (() => {
+          if (!layoutSlots.length || !canForGym('autoUpgrade', c.gymId)) return '';
+          // tryAutoRegisterUpgrade bails without a preferred map, so the switch is replaced, never shown off.
+          if (!hasExistingPrefs) return upgradeNeedsRowHtml();
+          return `<label class="app-au-row">
+              <span class="app-au-text"><span class="app-au-label">${COPY.bookingFlow.autoUpgradeLabel}</span><span class="app-au-help">${escapeHtml(formatCopyText(COPY.bookingFlow.autoUpgradeHelp, { noun }))}</span></span>
+              <span class="app-switch"><input type="checkbox" role="switch" id="simplebook-auto-upgrade" ${isAutoUpgradeDefaultEnabled(c.gymId) ? 'checked' : ''}><span class="app-slider"></span></span>
+            </label>`;
+        })();
 
         controls.innerHTML = `
-          <div class="app-booking-controls${isSpotFlowStep ? ' is-spot-flow' : ''}" style="display:flex;flex-direction:column;gap:12px;background:var(--surface-inset);padding:14px;border-radius:12px;border:1px solid var(--border);">
-            <div class="app-bk-prompt" style="font-size:12px;color:var(--text-secondary);${simpleSelectedHtml ? '' : 'font-style:italic;'}">${simpleSelectedHtml || formatCopyText(COPY.timetable.simpleBookPrompt, { noun: state.qty > 1 ? `${seatNoun(groupName, studioNoun)}(s)` : seatNoun(groupName, studioNoun) })}${
-              // A membership, free or not-yet-known balance is Infinity: say nothing rather than "Infinity credits".
-              !isDataLoaded || Number.isFinite(availableCredits) ? formatCopyText(COPY.timetable.simpleBookCredits, { count: `<strong>${isDataLoaded ? availableCredits : '?'}</strong>`, plural: availableCredits !== 1 ? 's' : '' }) : ''}</div>
-            ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}
-            ${(() => {
-              const hasLayout = layoutSlots.length > 0;
-              const hasPrefs = hasExistingPrefs;
-              if (!hasLayout || !canForGym('autoUpgrade', c.gymId)) return '';
-              if (!hasPrefs && isMobile()) return upgradeNeedsRowHtml();
-              if (!hasPrefs) return `
-                <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-tertiary);user-select:none;cursor:not-allowed;font-weight:500;">
-                  <input type="checkbox" class="app-ms-checkbox" id="simplebook-auto-upgrade" disabled>
-                  <span style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">${trendingUpIcon(12, 'currentColor', 2)} ${formatCopyText(COPY.timetable.autoUpgradeConfigureFirstHtml, { studio: escapeHtml(studioName) })}</span>
-                </label>`;
-              return `
-                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:var(--text-secondary);user-select:none;font-weight:500;">
-                  <input type="checkbox" class="app-ms-checkbox" id="simplebook-auto-upgrade" ${isAutoUpgradeDefaultEnabled(c.gymId) ? 'checked' : ''}>
-                  <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeKeepSearchingLabel}</span>
-                </label>`;
-            })()}
-            <div style="display:flex;gap:8px;">
-              <button class="app-btn" id="btn-book-simple" style="flex:1;background:var(--accent-fill);color:var(--on-accent-fill);" ${!isDataLoaded || !hasEnoughCredits ? 'disabled' : ''}>${formatCopyText(COPY.timetable.bookSelectedPlain, { noun: nounCap })}</button>
+          <div class="app-booking-controls app-bk-foot${isSpotFlowStep ? ' is-spot-flow' : ''}">
+            <div class="app-bk-picks">
+              <div class="app-bk-chips">${chips || `<span class="app-bk-prompt">${formatCopyText(COPY.timetable.simpleBookPrompt, { noun })}</span>`}</div>
+              ${credits}
             </div>
+            ${upgradeRow}
+            <button class="app-btn app-btn--primary app-btn--lg app-btn--block" id="btn-book-simple" ${!isDataLoaded || short ? 'disabled' : ''}>${short ? COPY.bookingFlow.notEnoughCredits : escapeHtml(primaryLabel())}</button>
             <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
           </div>
         `;
 
-        controls.querySelector('[data-au-setup]')?.addEventListener('click', () => openSimpleSetup());
+        controls.querySelectorAll('[data-remove-slot]').forEach((chip) => chip.addEventListener('click', () => {
+          const idx = state.selectedSlots.indexOf(chip.dataset.removeSlot);
+          if (idx !== -1) state.selectedSlots.splice(idx, 1);
+          render();
+        }));
         controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
-        const configLink = controls.querySelector('#simplebook-configure-link');
+        const configLink = controls.querySelector('[data-au-setup]');
         if (configLink) {
           configLink.onclick = (e) => {
             e.preventDefault();
@@ -5071,7 +5088,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             setTimeout(() => {
               if (btn.dataset.confirmState === 'confirm') {
                 delete btn.dataset.confirmState;
-                btn.textContent = formatCopyText(COPY.timetable.bookSelected, { noun: nounCap });
+                btn.textContent = primaryLabel();
                 btn.style.background = '';
               }
             }, 4000);
@@ -5124,7 +5141,7 @@ export async function openBookingModal(c, mode, opts = {}) {
           } catch (err) {
             showToast(formatCopyText(COPY.timetable.bookingFailed, { error: err.message }), 'error');
             btn.disabled = false;
-            btn.textContent = formatCopyText(COPY.timetable.bookSelected, { noun: nounCap });
+            btn.textContent = primaryLabel();
             return failResult(err);
           }
         });
@@ -5194,11 +5211,10 @@ export async function openBookingModal(c, mode, opts = {}) {
                   <input type="checkbox" class="app-ms-checkbox" id="quickbook-auto-upgrade" disabled>
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeConfigurePrompt}</span>
                 </label>`;
-              return `
-                <label class="app-check-row">
+              return withGroupUpgradeInfo(`<label class="app-check-row">
                   <input type="checkbox" class="app-ms-checkbox" id="quickbook-auto-upgrade" ${isAutoUpgradeDefaultEnabled(c.gymId) ? 'checked' : ''}>
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeKeepSearchingLabel}</span>
-                </label>${groupUpgradeNote(selectedQty, c.gymId)}`;
+                </label>`, selectedQty, c.gymId);
             })()}
             <button class="app-btn" id="btn-submit-quickbook" style="width:100%;background:var(--accent-fill);color:var(--on-accent-fill);">${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.quickBook}</button>
             <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>

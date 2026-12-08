@@ -497,3 +497,47 @@ describe('floor plan (S15, R1, D12)', () => {
     expect(css()).not.toMatch(/\.app-auto-chosen-spot/);
   });
 });
+
+describe('booking footer (S16, R1, 07 items 2, 9, 17)', () => {
+  const tt = () => read(join(SRC, 'ui/timetable.js'));
+  const simpleBook = () => {
+    const s = tt();
+    const a = s.indexOf('updateSimpleBookControls = () => {');
+    const b = s.indexOf('updateSimpleBookControls();\n    } else if (isQuickBookMode)');
+    expect(a > 0 && b > a, 'simple Book controls block').toBe(true);
+    return s.slice(a, b);
+  };
+  const footerMarkup = () => simpleBook().match(/controls\.innerHTML = `[\s\S]*?\n {8}`;/)[0];
+
+  it('pins chips with credits, the Auto-Upgrade row, ONE primary, then the PR #33 text Cancel, in that order', () => {
+    const m = footerMarkup();
+    const order = ['app-bk-picks', '${upgradeRow}', 'id="btn-book-simple"', 'data-bk-cancel'].map((k) => m.indexOf(k));
+    expect(order.every((i) => i >= 0), 'all four parts present').toBe(true);
+    expect([...order].sort((x, y) => x - y)).toEqual(order);
+    expect(m.match(/app-btn--primary/g)).toHaveLength(1);
+    expect(m).toMatch(/class="app-bk-cancel" data-bk-cancel/);
+    expect(simpleBook()).toMatch(/class="app-bk-chip" data-remove-slot=/);
+    expect(simpleBook()).not.toMatch(/btn-quick-book|quickBookAction/); // no extra Quick-Book button
+  });
+
+  it('no banner strips in the footer: credits short relabels the primary, the guard relabels it too', () => {
+    expect(simpleBook()).not.toMatch(/app-hint--danger|simpleBookCreditShortfall/);
+    expect(simpleBook()).toMatch(/COPY\.bookingFlow\.notEnoughCredits/);
+    const chrome = read(join(SRC, 'ui/booking-chrome.js'));
+    expect(chrome).not.toMatch(/app-bk-notice/);
+    expect(read(join(SRC, 'styles.css'))).not.toMatch(/\.app-bk-notice/);
+    expect(chrome).toMatch(/COPY\.bookingFlow\.reconnectToBook/);
+    expect(chrome).toMatch(/COPY\.bookingFlow\.offlineAction/);
+  });
+
+  it('without a preferred map the footer offers "Auto-Upgrade needs your preferred spots" and Set up spots', () => {
+    expect(simpleBook()).toMatch(/if \(!hasExistingPrefs\) return upgradeNeedsRowHtml\(\);/);
+    expect(tt()).toMatch(/const upgradeNeedsRowHtml = \(\) => `[^`]*COPY\.spotSetup\.needsSpots[^`]*app-btn--secondary app-btn--sm[^`]*COPY\.spotSetup\.setUpSpots/);
+    expect(read(join(SRC, 'copy.js'))).toMatch(/needsSpots: 'Auto-Upgrade needs your preferred spots'/);
+  });
+
+  it('the Auto-Upgrade group hint is behind an info icon, not a standing sentence', () => {
+    expect(tt()).not.toMatch(/groupUpgradeNote/);
+    expect(tt()).toMatch(/app-au-info" aria-expanded="false" aria-controls=/);
+  });
+});

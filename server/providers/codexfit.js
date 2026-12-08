@@ -17,7 +17,7 @@ const { DateTime } = require('luxon');
 const { GymProvider, classifyProviderThrottle } = require('./base');
 const bookingWindow = require('./booking-window');
 const { resolveZone, toZonedISO } = require('./timezone');
-const { studioHasRowGroups, studioMobileRotation, studioSpotNoun } = require('./spot-map');
+const { spotCopy, studioHasRowGroups, studioMobileRotation, studioSpotNoun } = require('./spot-map');
 const { makeMetadata, makeProfile, makeEvent, makeSlot, makeLayoutObject, makeBookingResult, makeBooking, makeHistoryEntry, prune } = require('./normalize');
 const cart = require('./codexfit-cart');
 const favourites = require('../favourites');
@@ -246,7 +246,7 @@ class CodexFitProvider extends GymProvider {
       // failed ("JAB rejected your password"), not a gym-less "Invalid
       // credentials" that reads as if the whole app is broken.
       const gymName = (this.gym && this.gym.shortName) || 'The gym';
-      const reason = errorData.message || `login failed with status ${res.status}`;
+      const reason = errorData.message || `Couldn't log in to your gym. Try again.`;
       throw Object.assign(new Error(`${gymName} rejected your login: ${reason}`), { status: res.status, code: [400,401,403,422].includes(res.status) ? 'GYM_CREDENTIAL_REJECTED' : 'GYM_PROVIDER_UNAVAILABLE' });
     }
 
@@ -322,7 +322,7 @@ class CodexFitProvider extends GymProvider {
     const gen = this._profileGen.get(key) || 0;
     const p = (async () => {
       const res = await this.request('/profile', { token: session.accessToken });
-      if (!res.ok) throw httpError(`profile fetch failed: ${res.status}`, res.status);
+      if (!res.ok) throw httpError(`Couldn't load your gym profile. Try again.`, res.status);
       const value = unwrapProfileEnvelope(await res.json());
       if ((this._profileGen.get(key) || 0) === gen) {
         this._profileMemo.set(key, { value, expires: Date.now() + PROFILE_MEMO_TTL_MS });
@@ -523,7 +523,7 @@ class CodexFitProvider extends GymProvider {
     // Best-effort per chunk; if every chunk fails, surface the failure rather than an empty timetable.
     const results = await Promise.allSettled(ranges.map(([a, b]) =>
       fetcher(`/events?filter[between]=${a},${b}&sort=start_at`).then((res) => {
-        if (!res.ok) throw httpError(`fetchTimetable /events failed: ${res.status}`, res.status);
+        if (!res.ok) throw httpError(`Couldn't load the timetable. Try again.`, res.status);
         return res.json();
       })));
     if (results.length && results.every((r) => r.status === 'rejected')) throw results[0].reason;
@@ -553,7 +553,7 @@ class CodexFitProvider extends GymProvider {
     const res = session
       ? await this.request(`/events/${eventId}`, { token: session.accessToken })
       : await this.publicRequest(`/events/${eventId}`);
-    if (!res.ok) throw httpError(`fetchEventDetails failed: ${res.status}`, res.status);
+    if (!res.ok) throw httpError(`Couldn't load class details. Try again.`, res.status);
     const data = await res.json();
     const payload = data.data || data;
     const relations = data.relations || payload.relations || {};
@@ -610,7 +610,7 @@ class CodexFitProvider extends GymProvider {
     const res = session
       ? await this.request('/studios', { token: session.accessToken })
       : await this.publicRequest('/studios');
-    if (!res.ok) throw httpError(`fetchStudioLayout failed: ${res.status}`, res.status);
+    if (!res.ok) throw httpError(`Couldn't load the studio map. Try again.`, res.status);
     const data = await res.json();
     const list = Array.isArray(data) ? data : (data.data || []);
     const studio = list.find((s) => String(s.id) === String(studioId));
@@ -641,7 +641,7 @@ class CodexFitProvider extends GymProvider {
       const res = session
         ? await this.request(path, { token: session.accessToken })
         : await this.publicRequest(path);
-      if (!res.ok) throw httpError(`fetchMetadata ${path} failed: ${res.status}`, res.status);
+      if (!res.ok) throw httpError(`Couldn't load gym details. Try again.`, res.status);
       const data = await res.json();
       return Array.isArray(data) ? data : (data.data || []);
     };
@@ -693,7 +693,7 @@ class CodexFitProvider extends GymProvider {
     const res = (session && session.accessToken === MOCK_TOKEN)
       ? await this.request('/heartbeat', { token: session.accessToken })
       : await this.publicRequest('/heartbeat');
-    if (!res.ok) throw httpError(`heartbeat failed: ${res.status}`, res.status);
+    if (!res.ok) throw httpError(`Couldn't check your gym connection. Try again.`, res.status);
     const body = await res.json();
     const data = (body && body.data) || {};
     const out = {};
@@ -889,7 +889,7 @@ class CodexFitProvider extends GymProvider {
       return makeBookingResult({
         ok: false,
         status: res.status,
-        error: upstreamMessage(data) || `HTTP ${res.status}`,
+        error: upstreamMessage(data) || `The gym did not respond. Try again.`,
         code: throttle.limited ? 'PROVIDER_RATE_LIMITED' : undefined,
         retryAfterMs: throttle.limited ? throttle.retryAfterMs : undefined,
         raw: data,
@@ -923,7 +923,7 @@ class CodexFitProvider extends GymProvider {
    */
   async getCancelPenalty(bookingId, session) {
     const res = await this.request('/bookings?limit=100&page=1', { token: session.accessToken });
-    if (!res.ok) throw httpError(`getCancelPenalty failed: ${res.status}`, res.status);
+    if (!res.ok) throw httpError(`Couldn't check the cancellation policy. Try again.`, res.status);
     const data = await res.json();
     const list = Array.isArray(data) ? data : (data.data || []);
     const booking = list.find((b) => String(b.id) === String(bookingId));
@@ -995,7 +995,7 @@ class CodexFitProvider extends GymProvider {
    */
   async listBookings(session) {
     const res = await this.request('/bookings?limit=100&page=1', { token: session.accessToken });
-    if (!res.ok) throw httpError(`listBookings failed: ${res.status}`, res.status);
+    if (!res.ok) throw httpError(`Couldn't load your bookings. Try again.`, res.status);
     const data = await res.json();
     const list = Array.isArray(data) ? data : (data.data || []);
     const relations = (!Array.isArray(data) && data.relations) || {};
@@ -1052,7 +1052,7 @@ class CodexFitProvider extends GymProvider {
     let limited = false;
     for (let page = 1; page <= MAX_PAGES; page++) {
       const res = await this.requestV2(`/bookings?filter[type]=past&page[size]=${PAGE_SIZE}&page[number]=${page}`, { token: session.accessToken });
-      if (!res.ok) throw httpError(`listBookingHistory failed: ${res.status}`, res.status);
+      if (!res.ok) throw httpError(`Couldn't load your booking history. Try again.`, res.status);
       const data = await res.json();
       const list = Array.isArray(data) ? data : (data.data || []);
       const relations = (!Array.isArray(data) && data.relations) || {};
@@ -1089,7 +1089,7 @@ class CodexFitProvider extends GymProvider {
    */
   async getMilestones(session) {
     const res = await this.requestV2('/milestones', { token: session.accessToken });
-    if (!res.ok) throw httpError(`getMilestones failed: ${res.status}`, res.status);
+    if (!res.ok) throw httpError(`Couldn't load your milestones. Try again.`, res.status);
     const data = await res.json();
     const kind = (data.kinds || []).find((k) => k.kind === 'attended_events') || {};
     const ov = data.overview || {};
@@ -1116,7 +1116,7 @@ class CodexFitProvider extends GymProvider {
    */
   async listWaitlists(session) {
     const res = await this.request('/waitlists?page=1', { token: session.accessToken });
-    if (!res.ok) throw httpError(`listWaitlists failed: ${res.status}`, res.status);
+    if (!res.ok) throw httpError(`Couldn't load your waitlists. Try again.`, res.status);
     const data = await res.json();
     const list = Array.isArray(data) ? data : (data.data || []);
     return list
@@ -1166,7 +1166,7 @@ class CodexFitProvider extends GymProvider {
       return makeBookingResult({
         ok: false,
         status: res.status,
-        error: upstreamMessage(data) || `HTTP ${res.status}`,
+        error: upstreamMessage(data) || `The gym did not respond. Try again.`,
         code: throttle.limited ? 'PROVIDER_RATE_LIMITED' : undefined,
         retryAfterMs: throttle.limited ? throttle.retryAfterMs : undefined,
         raw: data,
@@ -1188,13 +1188,13 @@ class CodexFitProvider extends GymProvider {
     const list = Array.isArray(listData) ? listData : (listData.data || []);
     const booking = list.find((b) => String(b.id) === String(bookingId));
     if (!booking || !booking.event) {
-      return makeBookingResult({ ok: false, error: `Booking ${bookingId} not found — cannot determine event for rebooking.` });
+      return makeBookingResult({ ok: false, error: `Couldn't find that booking. Refresh My Bookings and try again.` });
     }
     const eventId = booking.event.id;
 
     const cancelOk = await this.cancelBooking(bookingId, session);
     if (!cancelOk) {
-      return makeBookingResult({ ok: false, error: 'Failed to cancel current booking before rebooking target spot.' });
+      return makeBookingResult({ ok: false, error: spotCopy('Couldn\'t cancel your current {spotNoun}. Refresh My Bookings and try again.') });
     }
 
     const rebookResult = await this.bookSlot(eventId, [targetSlotId], session);
@@ -1202,7 +1202,7 @@ class CodexFitProvider extends GymProvider {
       // Documented race window realized: original spot is gone AND the new
       // one failed. Nothing more this adapter can do — the caller (WP-S2)
       // needs to detect this and notify the user they lost their spot.
-      return makeBookingResult({ ok: false, error: `Cancelled original booking but failed to rebook target spot: ${rebookResult.error}`, raw: rebookResult.raw });
+      return makeBookingResult({ ok: false, error: spotCopy(`Your previous booking was cancelled, but the new {spotNoun} could not be booked. Check My Bookings.`), raw: rebookResult.raw });
     }
     return rebookResult;
   }
@@ -1217,7 +1217,7 @@ class CodexFitProvider extends GymProvider {
   async listBundles(session) {
     const res = await this.request('/bundles', { token: session.accessToken });
     if (!res.ok) {
-      const err = new Error(`Failed to load bundles (HTTP ${res.status})`);
+      const err = new Error(`Couldn't load credit bundles. Try again.`);
       err.status = res.status;
       throw err;
     }
@@ -1317,7 +1317,7 @@ class CodexFitProvider extends GymProvider {
       ? await this.request(path, { token: session.accessToken, method: 'PUT', body: { data: identifier } })
       : await this.request(path, { token: session.accessToken, method: 'DELETE' });
     if (!res.ok) {
-      const err = new Error(`Failed to update bookmark (HTTP ${res.status})`);
+      const err = new Error(`Couldn't update bookmark. Try again.`);
       err.status = res.status;
       throw err;
     }
@@ -1348,7 +1348,7 @@ class CodexFitProvider extends GymProvider {
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const err = new Error(data.message || `Failed to update profile (HTTP ${res.status})`);
+      const err = new Error(data.message || `Couldn't update your profile. Try again.`);
       err.status = res.status;
       throw err;
     }

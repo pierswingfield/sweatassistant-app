@@ -40,6 +40,19 @@ function studioSpotNoun(gym, studio) {
   return hit ? hit.noun.trim() : undefined;
 }
 
+const DEFAULT_SPOT_NOUN = 'spot';
+
+/**
+ * Fill {spotNoun} / {SpotNoun} in server-authored member copy. `noun` is the studio's own word
+ * (studioSpotNoun); without it the neutral default applies, the same fallback the client uses.
+ */
+function spotCopy(template, noun) {
+  const word = (typeof noun === 'string' && noun.trim()) || DEFAULT_SPOT_NOUN;
+  return String(template)
+    .replace(/\{SpotNoun\}/g, word.charAt(0).toUpperCase() + word.slice(1))
+    .replace(/\{spotNoun\}/g, word);
+}
+
 /**
  * Whether spot labels in this studio carry the provider's spot type / section
  * (e.g. "B 13" vs "13"). Default OFF; a gym opts studios in with
@@ -87,4 +100,4 @@ function studioXStretch(gym, studio) {
   return Number.isFinite(k) && k >= 1 && k <= 1.5 ? k : 1;
 }
 
-module.exports = { studioSpotNoun, studioHasRowGroups, studioShowsSpotType, studioMobileRotation, studioFrontSide, studioXStretch };
+module.exports = { spotCopy, studioSpotNoun, studioHasRowGroups, studioShowsSpotType, studioMobileRotation, studioFrontSide, studioXStretch };

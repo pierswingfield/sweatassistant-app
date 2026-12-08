@@ -75,7 +75,7 @@ async function fetchBounded(url, fetchImpl) {
     const type = (res.headers.get('content-type') || '').split(';', 1)[0].toLowerCase();
     const advertised = Number(res.headers.get('content-length'));
     if (res.status === 429 || res.status >= 500) {
-      const e = new Error('Photo upstream throttled or unavailable.'); e.transient = true; throw e;
+      const e = new Error('Instructor photo is temporarily unavailable. Try again shortly.'); e.transient = true; throw e;
     }
     if (!res.ok || !ALLOWED_CONTENT_TYPES.has(type) || (Number.isFinite(advertised) && advertised > MAX_UPSTREAM_BYTES)) {
       throw new Error('Photo upstream response was not an allowed image.');

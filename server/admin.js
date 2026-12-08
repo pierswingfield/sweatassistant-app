@@ -37,7 +37,7 @@ function audit(req, action, targetUserId, detail) {
 const JWT_SECRET = require('./secrets').adminJwtSecret();
 
 function adminUnavailable(res) {
-  return res.status(503).json({ message: 'Admin access is not configured (ADMIN_PASSWORD not set).' });
+  return res.status(503).json({ message: 'Admin login isn\'t set up.' });
 }
 
 function authenticateAdmin(req, res, next) {
@@ -377,7 +377,7 @@ router.post('/users/:id/link-gym', authenticateAdmin, (req, res) => {
   const userId = parseInt(req.params.id, 10);
   const { gymId } = req.body;
   if (isNaN(userId) || !gymId) {
-    return res.status(400).json({ message: 'userId and gymId are required.' });
+    return res.status(400).json({ message: 'Select both a user and a gym.' });
   }
   try {
     db.linkGym(userId, gymId);

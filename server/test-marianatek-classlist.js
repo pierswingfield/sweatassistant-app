@@ -73,8 +73,8 @@ check('(b) pages 2..N are fetched concurrently, bounded by the cap', async () =>
 check('(c) a failed page fails the whole fetch and nothing partial is returned', async () => {
   const up = stubUpstream({ failPage: 5 }); const p = fresh();
   try {
-    await assert.rejects(() => p.fetchTimetable(W, S), /fetchTimetable failed: 500/);
-    await assert.rejects(() => p.fetchMetadata(W, S), /failed: 500/);
+    await assert.rejects(() => p.fetchTimetable(W, S), /load the timetable/);
+    await assert.rejects(() => p.fetchMetadata(W, S), /load the timetable/);
     assert.strictEqual(p._classFlights.size, 0, 'failed flights are not retained as results');
   } finally { up.restore(); }
   const ok = stubUpstream(); // recovery: next call is a real full fetch, not a cached partial

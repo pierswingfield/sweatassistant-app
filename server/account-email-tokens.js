@@ -18,7 +18,7 @@ const hash = (token) => crypto.createHash('sha256').update(String(token)).digest
 
 /** Mint a token. Returns { token, id, expiresAt }; `token` is shown once (put it in the mail). */
 function issue(userId, purpose, { newEmail = null, now = Date.now() } = {}) {
-  if (!PURPOSES.has(purpose)) throw new Error('Unknown token purpose');
+  if (!PURPOSES.has(purpose)) throw new Error('This link isn\'t valid. Request a new one.');
   const token = crypto.randomBytes(32).toString('base64url');
   const expiresAt = now + ttlFor(purpose);
   const id = db.transaction(() => {
@@ -74,7 +74,7 @@ function countRecent(userId, purpose, sinceMs) {
  * random and its new_email is the empty string.
  */
 function recordAttempt(userId, purpose, { now = Date.now() } = {}) {
-  if (!PURPOSES.has(purpose)) throw new Error('Unknown token purpose');
+  if (!PURPOSES.has(purpose)) throw new Error('This link isn\'t valid. Request a new one.');
   db.prepare('INSERT INTO account_email_tokens (user_id, purpose, token_hash, new_email, expires_at, used_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .run(userId, purpose, hash(crypto.randomBytes(32).toString('base64url')), '', now, now, now);
 }

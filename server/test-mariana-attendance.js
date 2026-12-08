@@ -67,7 +67,7 @@ check('MarianaTek surfaces an upstream achievements failure', async () => {
   try {
     await assert.rejects(
       () => provider.getMilestones({ accessToken: 'fixture-error' }),
-      /getMilestones failed: 503/
+      /load your milestones/
     );
   } finally {
     provider.request = original;

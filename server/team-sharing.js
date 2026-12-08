@@ -55,13 +55,13 @@ function validateShare(input) {
     if (key === 'gyms') {
       if (v === 'all') { value.gyms = 'all'; continue; }
       if (!Array.isArray(v) || !v.every((g) => typeof g === 'string')) {
-        return { ok: false, error: 'share.gyms must be "all" or a list of gym ids' };
+        return { ok: false, error: 'Choose which gyms to share, then try again.' };
       }
       const known = knownGymIds();
       value.gyms = [...new Set(v)].filter((g) => known.has(g));
       continue;
     }
-    if (typeof v !== 'boolean') return { ok: false, error: `share.${key} must be true or false` };
+    if (typeof v !== 'boolean') return { ok: false, error: `Invalid sharing setting. Refresh and try again.` };
     value[key] = v;
   }
   return { ok: true, value };

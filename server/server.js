@@ -40,6 +40,7 @@ const config = require('./config');
 const { securityHeaders } = require('./security-headers');
 const competing = require('./competing-bookings');
 const { getGymConfig } = require('./gyms.config');
+const { spotCopy } = require('./providers/spot-map');
 
 // The old CodexFit proxy + cart routes that lived here (WP-D9's removed
 // `/api/proxy/*`, and C2-1's retired v1 cart flow) are both gone now — every
@@ -126,7 +127,7 @@ const forgotIpLimiter = rateLimit({
   max: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: 'Too many requests. Please try again later.' },
+  message: { message: 'Too many requests. Try again shortly. Please try again later.' },
   skip: () => !resetLimiterOn(),
 });
 const resetIpLimiter = rateLimit({
@@ -183,7 +184,7 @@ const calendarFeedLimiter = rateLimit({
   max: 60,
   standardHeaders: true,
   legacyHeaders: false,
-  message: 'Too many requests.',
+  message: 'Too many requests. Try again shortly.',
   skip: (req) => process.env.NODE_ENV !== 'production',
 });
 
@@ -595,7 +596,7 @@ app.post('/api/account/email', authenticateToken, (req, res) => {
     return res.status(400).json({ message: 'Enter a valid email address.', code: 'INVALID_EMAIL' });
   }
   const me = db.getUserById(req.userId);
-  if (!me) return res.status(401).json({ message: 'Unauthorized' });
+  if (!me) return res.status(401).json({ message: 'Log in to continue.' });
   if (clean === String(me.email).toLowerCase()) {
     return res.status(400).json({ message: 'That is already your email address.', code: 'SAME_EMAIL' });
   }
@@ -664,7 +665,7 @@ app.post('/api/auth/not-me/preview', notMeIpLimiter, (req, res) => {
 app.post('/api/auth/not-me', notMeIpLimiter, async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const turnstile = require('./turnstile');
-  if (!turnstile.available()) return res.status(503).json({ message: 'This feature is unavailable right now.', code: 'NOT_ME_UNAVAILABLE' });
+  if (!turnstile.available()) return res.status(503).json({ message: 'This feature is unavailable right now. Try again later.', code: 'NOT_ME_UNAVAILABLE' });
   const { token, turnstileToken } = req.body || {};
   const check = await turnstile.verify(turnstileToken, req.ip);
   if (!check.ok) {
@@ -685,7 +686,7 @@ app.post('/api/auth/not-me', notMeIpLimiter, async (req, res) => {
 // Single-use, 60 s ticket for the auto-book EventSource (replaces the session JWT in the URL).
 app.post('/api/auth/sse-ticket', authenticateToken, (req, res) => {
   const minted = auth.mintSseTicket(req);
-  if (!minted) return res.status(503).json({ message: 'Too many open stream tickets, try again shortly.' });
+  if (!minted) return res.status(503).json({ message: 'Too many active connections. Try again shortly.' });
   res.set('Cache-Control', 'no-store');
   res.json(minted);
 });
@@ -710,10 +711,10 @@ app.get('/api/push/vapid-public-key', (req, res) => {
 app.post('/api/push/subscribe', authenticateToken, (req, res) => {
   const { subscription } = req.body;
   if (!subscription) {
-    return res.status(400).json({ message: 'Subscription object required' });
+    return res.status(400).json({ message: 'Couldn\'t enable notifications on this device. Try again.' });
   }
   if (typeof subscription.endpoint !== 'string' || !subscription.endpoint) {
-    return res.status(400).json({ message: 'Subscription endpoint required' });
+    return res.status(400).json({ message: 'Couldn\'t enable notifications on this device. Try again.' });
   }
   const { created } = db.addPushSubscription(req.userId, subscription);
   res.json({ success: true, created });
@@ -729,7 +730,7 @@ app.post('/api/push/subscribe', authenticateToken, (req, res) => {
 app.post('/api/push/unsubscribe', authenticateToken, (req, res) => {
   const { endpoint } = req.body;
   if (!endpoint) {
-    return res.status(400).json({ message: 'Subscription endpoint required' });
+    return res.status(400).json({ message: 'Couldn\'t enable notifications on this device. Try again.' });
   }
   db.deletePushSubscription(req.userId, endpoint);
   res.json({ success: true });
@@ -845,7 +846,7 @@ function competingContextFor(userId) {
 app.post('/api/overlap-check', authenticateToken, (req, res) => {
   const { eventId, startAt, durationMin, className, gymId: reqGymId } = req.body || {};
   if (!eventId || !startAt) {
-    return res.status(400).json({ message: 'eventId and startAt are required' });
+    return res.status(400).json({ message: 'Class details are missing. Refresh and try again.' });
   }
   try {
     const gymId = reqGymId || req.headers['x-gym-id'] || null;
@@ -893,7 +894,7 @@ app.get('/api/auto-book', authenticateToken, (req, res) => {
 app.post('/api/auto-book', authenticateToken, bookingMutationLimiter, async (req, res) => {
   const { eventId, studioId, className, instructorName, instructorImageUrl, studioName, locationName, startAt, preferences, skipImmediate, groupName, creditShortfall, releaseAt, durationMin, confirmOverlap, studioPreferenceDraft = null, gymId: reqGymId } = req.body;
   if (!eventId || !preferences) {
-    return res.status(400).json({ message: 'eventId and preferences are required' });
+    return res.status(400).json({ message: spotCopy('Choose a class and your {spotNoun} preferences, then try again.') });
   }
   const gymId = reqGymId || req.headers['x-gym-id'] || null;
   try {
@@ -917,7 +918,7 @@ app.post('/api/auto-book', authenticateToken, bookingMutationLimiter, async (req
     });
     const pendingCount = db.countPendingAutoBookings(req.userId, gymId);
     if (pendingCount >= MAX_PENDING_AUTO_BOOKINGS_PER_GYM) {
-      return res.status(429).json({ message: `Auto-book queue limit reached (${MAX_PENDING_AUTO_BOOKINGS_PER_GYM} pending entries). Please remove some entries before adding more.` });
+      return res.status(429).json({ message: `Auto-Book queue is full (${MAX_PENDING_AUTO_BOOKINGS_PER_GYM} queued). Remove one before adding another.` });
     }
     // C5-3: competing bookings. An exact duplicate (same gym + event, already
     // pending) is rejected: a second entry can never help — at best a no-op, at
@@ -988,7 +989,7 @@ app.post('/api/simulate-release', authenticateToken, bookingMutationLimiter, (re
   try {
     console.log(`[Server] Simulated release triggered by user ${req.userId}`);
     scheduler.runAllPendingBookings(req.userId);
-    res.json({ success: true, message: 'Simulated release fired — check auto-book history shortly.' });
+    res.json({ success: true, message: 'Test release started — check Auto-Book history shortly.' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -1093,7 +1094,7 @@ app.get('/api/auto-upgrade', authenticateToken, (req, res) => {
 app.post('/api/auto-upgrade', authenticateToken, bookingMutationLimiter, async (req, res) => {
   const { eventId, studioId, bookingId, currentSlotId, className, instructorName, studioName, locationName, startAt, preferences, groupName, creditShortfall, gymId: reqGymId, members: reqMembers } = req.body;
   if (eventId == null || bookingId == null || currentSlotId == null || !preferences) {
-    return res.status(400).json({ message: 'Missing required auto-upgrade fields' });
+    return res.status(400).json({ message: spotCopy('Choose your {spotNoun} preferences and try again.') });
   }
   const gymId = reqGymId || req.headers['x-gym-id'] || null;
   try {
@@ -1104,7 +1105,7 @@ app.post('/api/auto-upgrade', authenticateToken, bookingMutationLimiter, async (
     // Quota: cap active monitors per user
     const activeCount = db.countActiveAutoUpgrades(req.userId, gymId);
     if (activeCount >= MAX_ACTIVE_AUTO_UPGRADES_PER_GYM) {
-      return res.status(429).json({ message: `Auto-upgrade monitor limit reached (${MAX_ACTIVE_AUTO_UPGRADES_PER_GYM} active monitors). Please cancel some before adding more.` });
+      return res.status(429).json({ message: `Auto-Upgrade limit reached (${MAX_ACTIVE_AUTO_UPGRADES_PER_GYM} active). Cancel one before adding another.` });
     }
 
     // GROUP monitor: several reservations moved together. Guests are refused server-side
@@ -1113,7 +1114,7 @@ app.post('/api/auto-upgrade', authenticateToken, bookingMutationLimiter, async (
     if (Array.isArray(reqMembers) && reqMembers.length > 1) {
       const resolvedGym = gymId || db.resolveActiveGymId(req.userId);
       if (reqMembers.some(m => m == null || m.bookingId == null || m.slotId == null)) {
-        return res.status(400).json({ message: 'Each group member needs a bookingId and slotId.' });
+        return res.status(400).json({ message: spotCopy('Each person in the group needs a booking and a {spotNoun}.') });
       }
       if (reqMembers.some(m => m.isGuest) || db.hasGuestBookingGroupForEvent(req.userId, resolvedGym, eventId)) {
         return res.status(400).json({ code: 'GUEST_GROUP_UNSUPPORTED', message: "Auto-Upgrade isn't available yet for bookings that include a guest." });
@@ -1122,7 +1123,7 @@ app.post('/api/auto-upgrade', authenticateToken, bookingMutationLimiter, async (
       // bookings for this gym + event, so a foreign or other-event id can never reach a cancel.
       let liveBookings;
       try { liveBookings = await poller.listBookingsWithRelogin(req.userId, resolvedGym); }
-      catch (err) { return res.status(502).json({ message: `Could not verify your bookings: ${err.message}` }); }
+      catch (err) { return res.status(502).json({ message: `Couldn't verify your bookings. Refresh and try again.` }); }
       const mine = (liveBookings || []).filter(b => b && !b.isWaitlist && String(b.eventId) === String(eventId));
       const seen = new Set();
       const verified = [];
@@ -1140,14 +1141,14 @@ app.post('/api/auto-upgrade', authenticateToken, bookingMutationLimiter, async (
       members = verified;
       // Duplicate check BEFORE any state change (a 409 must leave existing monitors untouched).
       const dup = db.findLiveGroupAutoUpgradeForBookings(req.userId, resolvedGym, members.map(m => m.bookingId));
-      if (dup) return res.status(409).json({ code: 'DUPLICATE_AUTO_UPGRADE', existingId: dup.id, message: 'These spots already have an auto-upgrade monitor.' });
+      if (dup) return res.status(409).json({ code: 'DUPLICATE_AUTO_UPGRADE', existingId: dup.id, message: spotCopy('These {spotNoun}s already have Auto-Upgrade enabled.') });
       // Existing single-seat monitors on these bookings are replaced by the group.
       db.replaceSingleAutoUpgradesForBookings(req.userId, resolvedGym, members.map(m => m.bookingId));
     } else {
       // A lone-seat monitor must not start on a reservation a live group already moves.
       const g = db.findLiveAutoUpgradeForBookings(req.userId, gymId || db.resolveActiveGymId(req.userId), [bookingId]);
       if (g && db.getAutoUpgradeMembers(g.id).length > 1) {
-        return res.status(409).json({ code: 'DUPLICATE_AUTO_UPGRADE', existingId: g.id, message: 'This spot is already part of a group auto-upgrade monitor.' });
+        return res.status(409).json({ code: 'DUPLICATE_AUTO_UPGRADE', existingId: g.id, message: spotCopy('This {spotNoun} is already part of a group Auto-Upgrade.') });
       }
     }
 
@@ -1161,7 +1162,7 @@ app.post('/api/auto-upgrade', authenticateToken, bookingMutationLimiter, async (
     );
     if (live) {
       if (String(live.booking_id) !== String(bookingId)) db.relinkAutoUpgradeBooking(live.id, req.userId, bookingId);
-      return res.status(409).json({ code: 'DUPLICATE_AUTO_UPGRADE', existingId: live.id, message: 'This spot already has an auto-upgrade monitor.' });
+      return res.status(409).json({ code: 'DUPLICATE_AUTO_UPGRADE', existingId: live.id, message: spotCopy('This {spotNoun} already has Auto-Upgrade enabled.') });
     }
 
     const id = db.addAutoUpgrade(req.userId, eventId, members ? members[0].bookingId : bookingId, members ? members[0].slotId : currentSlotId, className, instructorName, studioName, locationName, startAt, preferences, studioId ?? null, groupName ?? null, gymId, members);
@@ -1183,7 +1184,7 @@ app.post('/api/auto-upgrade', authenticateToken, bookingMutationLimiter, async (
 app.put('/api/auto-upgrade/:id', authenticateToken, (req, res) => {
   const id = parseInt(req.params.id);
   const { preferences, bookingId } = req.body;
-  if (!preferences) return res.status(400).json({ message: 'Missing preferences' });
+  if (!preferences) return res.status(400).json({ message: spotCopy('Choose your {spotNoun} preferences and try again.') });
   try {
     const entry = db.getUserAutoUpgrades(req.userId, 'all').find(row => Number(row.id) === id);
     if (!entry) return res.status(404).json({ code: 'AUTO_UPGRADE_NOT_FOUND', message: 'Auto-Upgrade entry not found.' });
@@ -1280,7 +1281,7 @@ app.get('/api/calendar/:token.ics', calendarFeedLimiter, (req, res) => {
     res.set('ETag', snap.etag);
     res.send(snap.ics);
   } catch (err) {
-    res.status(500).type('text/plain').send('Error generating calendar.');
+    res.status(500).type('text/plain').send('Couldn\'t create your calendar feed. Try again.');
   }
 });
 

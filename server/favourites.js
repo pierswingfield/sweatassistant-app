@@ -60,15 +60,15 @@ function slotOfEvent(event, gym) {
 
 /** Validate + normalise a request body into a slot (+ trimmed optional labels). */
 function validateSlot(body) {
-  if (!body || typeof body !== 'object') return { ok: false, error: 'A favourite needs studioId, dayOfWeek and startTime.' };
+  if (!body || typeof body !== 'object') return { ok: false, error: 'Choose a studio, day and time to save a favourite.' };
   const studioId = body.studioId == null ? '' : String(body.studioId).trim();
-  if (!studioId || studioId.length > 64) return { ok: false, error: 'studioId is required.' };
+  if (!studioId || studioId.length > 64) return { ok: false, error: 'Choose a studio.' };
   const dow = typeof body.dayOfWeek === 'number' ? body.dayOfWeek : (/^\d$/.test(String(body.dayOfWeek)) ? Number(body.dayOfWeek) : NaN);
-  if (!Number.isInteger(dow) || dow < 0 || dow > 6) return { ok: false, error: 'dayOfWeek must be 0 (Sunday) to 6.' };
+  if (!Number.isInteger(dow) || dow < 0 || dow > 6) return { ok: false, error: 'Choose a valid day of the week.' };
   const startTime = String(body.startTime == null ? '' : body.startTime);
   const hh = Number(startTime.slice(0, 2));
   const mm = Number(startTime.slice(2));
-  if (!/^\d{4}$/.test(startTime) || hh > 23 || mm > 59) return { ok: false, error: 'startTime must be HHmm.' };
+  if (!/^\d{4}$/.test(startTime) || hh > 23 || mm > 59) return { ok: false, error: 'Enter a valid start time.' };
   const value = { studioId, dayOfWeek: dow, startTime };
   for (const f of LABEL_FIELDS) {
     if (body[f] != null && String(body[f]).trim()) value[f] = String(body[f]).trim().slice(0, LABEL_MAX);

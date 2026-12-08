@@ -98,7 +98,7 @@ async function run() {
   assert.ok(ics.includes(`PRODID:-//${NAME}//`) && ics.includes(`X-WR-CALNAME:${NAME}`), 'calendar PRODID / X-WR-CALNAME carry the name');
   assert.ok(!/sweat/i.test(ics), 'calendar output has no Sweat');
   assert.strictEqual(sent.length, 1, 'one push sent');
-  assert.ok(sent[0].notification.title.includes(NAME) && sent[0].notification.body.includes(NAME), 'push title and body carry the name');
+  assert.ok(sent[0].notification.title.includes(NAME), 'push title carries the name');
   assert.ok(!/sweat/i.test(JSON.stringify(sent)), 'push payload has no Sweat');
   console.log('PASS calendar feed and push payload carry the configured name');
 }

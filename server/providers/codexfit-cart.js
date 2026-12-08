@@ -123,7 +123,7 @@ async function finaliseCart(provider, token, uuid, analytics) {
     token, method: 'POST', body: { analytics: analytics || {} },
   });
   const data = await readJson(res);
-  if (!res.ok && res.status !== 202) throw cartError('Checkout failed', res, data);
+  if (!res.ok && res.status !== 202) throw cartError('Checkout did not go through. Check your payment details and try again.', res, data);
   return data.data || data;
 }
 

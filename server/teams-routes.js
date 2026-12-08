@@ -47,7 +47,7 @@ function handle(fn, okStatus = 200) {
     } catch (err) {
       if (err instanceof teams.TeamError) return res.status(err.status).json({ code: err.code, message: err.message, ...(err.nextAvailableAt ? { nextAvailableAt: err.nextAvailableAt } : {}) });
       console.error('[Teams] unexpected error:', err && err.message);
-      res.status(500).json({ message: 'Something went wrong.' });
+      res.status(500).json({ message: 'Couldn\'t complete that request. Try again.' });
     }
   };
 }
@@ -130,7 +130,7 @@ router.post('/teams/:id/pokes', authenticateToken, privateResponse, (req, res) =
     if (!result.repeated) setImmediate(() => dispatchPoke(result.poke.id));
   } catch (err) {
     if (err instanceof teams.TeamError) return res.status(err.status).json({ code: err.code, message: err.message, ...(err.nextAvailableAt ? { nextAvailableAt: err.nextAvailableAt } : {}) });
-    res.status(500).json({ message: 'Something went wrong.' });
+    res.status(500).json({ message: 'Couldn\'t complete that request. Try again.' });
   }
 });
 router.get('/teams/:id', authenticateToken, handle((req) => teams.getTeam(req.userId, req.params.id)));

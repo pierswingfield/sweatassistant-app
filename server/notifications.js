@@ -183,7 +183,7 @@ function buildCreditWarning(ctx) {
   const who = withInstructor(ctx.instructorName);
   let body;
   if (ctx.kind === 'autoupgrade') {
-    body = `Auto-Upgrade is enabled for ${dt} ${grp}${who}, but I need a spare credit to make the booking. Buy more credits.`;
+    body = `Auto-Upgrade is on for ${dt} ${grp}${who}, but you need a spare credit. Top up credits.`;
   } else {
     const spots = ctx.spots || 1;
     const Y = Math.max(1, ctx.creditsShort || 1);
@@ -209,7 +209,7 @@ function buildProviderThrottled(ctx) {
   const gymName = (getGymConfig(ctx.gymId) || {}).name || 'The gym';
   return {
     title: `${gymName}: Booking Paused`,
-    body: `${gymName} is rate-limiting requests right now, so I've paused Auto-Book for this gym and will resume automatically once it clears.`,
+    body: `${gymName} is busy right now, so Auto-Book is paused and will resume automatically.`,
   };
 }
 
@@ -349,7 +349,7 @@ function buildSample(type) {
       return buildCancellationReminder({ ...base, startAt: DateTime.now().setZone(zoneFor(sampleGymId)).plus({ hours: 24 }).toISO() });
     case 'bookingWindow': return buildBookingWindow({ gymId: sampleGymId, tip: 'You have 3 classes set to Auto-Book.' });
     case 'bookingWindow-none': return buildBookingWindow({ gymId: sampleGymId, tip: "Don't forget to set up Auto-Book!" });
-    case 'bookingWindow-nocredits': return buildBookingWindow({ gymId: sampleGymId, tip: '⚠️ You have 3 classes set to Auto-Book, but you don\'t have enough credits.' });
+    case 'bookingWindow-nocredits': return buildBookingWindow({ gymId: sampleGymId, tip: 'You have 3 classes set to Auto-Book, but not enough credits.' });
     case 'providerThrottled': return buildProviderThrottled({ gymId: sampleGymId });
     case 'classCancelled': return buildClassCancelled(base);
     case 'teamRequest': return buildTeamRequest({ teamName: 'Tuesday Riders', pending: 1 });
@@ -362,7 +362,7 @@ function buildSample(type) {
 // Generic "is push working" notification. The only push that names the APP
 // rather than a gym, so its text comes from the instance config.
 function buildGenericTest() {
-  return { title: `${appName}: Test Notification`, body: `Your ${appName} server is ready to notify you!` };
+  return { title: `${appName}: Test Notification`, body: `Notifications are ready on this device.` };
 }
 
 // `onlyEndpoint` confines the confirmation to the device that just subscribed.
@@ -374,7 +374,7 @@ async function sendGenericTest(userId, { onlyEndpoint = null } = {}) {
 
 async function sendSample(userId, type) {
   const built = buildSample(type);
-  if (!built) throw new Error('Unknown notification type: ' + type);
+  if (!built) throw new Error(`Couldn't display this notification (unknown type: ${type}).`);
   await pushService.sendNotification(userId, built.title, built.body, { type, sample: true });
 }
 

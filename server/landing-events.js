@@ -132,7 +132,7 @@ const limiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => ipKeyGenerator(clientIp(req)),
-  message: 'Too many requests.',
+  message: 'Too many requests. Try again shortly. Try again shortly.',
   skip: () => process.env.NODE_ENV !== 'production' && process.env.RATE_LIMIT_TEST_FORCE !== '1',
 });
 

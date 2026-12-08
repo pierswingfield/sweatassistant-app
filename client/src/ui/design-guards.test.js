@@ -578,3 +578,30 @@ describe('copy placeholders (S16b)', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('timetable (S17)', () => {
+  const tt = () => read(join(SRC, 'ui/timetable.js'));
+  const fr = () => read(join(SRC, 'ui', 'filter-rail.js'));
+  const s17css = () => { const c = read(join(SRC, 'styles.css')); return c.slice(c.lastIndexOf('S17 Timetable')); };
+  it('date strip day names keep their case (Inter, not shouted)', () => {
+    expect(tt()).not.toMatch(/class="wk-name">\$\{[^}]*toUpperCase/);
+  });
+  it('the filter sheet has no per-section Clear pill and no header badge', () => {
+    expect(fr()).not.toMatch(/fr-sec-clear|fr-badge/);
+  });
+  it('booked and waitlisted rows use the row tint tokens', () => {
+    expect(s17css()).toMatch(/is-booked[^{]*\{[^}]*var\(--row-booked\)/);
+    expect(s17css()).toMatch(/is-waitlisted[^{]*\{[^}]*var\(--row-waitlist\)/);
+  });
+  it('row actions are tinted, never a solid accent or cta fill', () => {
+    const m = s17css().match(/\.app-mobile-seg\.primary[^{]*\{[^}]*\}/g) || [];
+    expect(m.length).toBeGreaterThan(0);
+    for (const r of m) expect(r).not.toMatch(/background:\s*var\(--(accent-fill|cta-[\w-]+)\)/);
+  });
+  it('the empty state offers Clear filters', () => {
+    expect(tt()).toMatch(/data-tt-clear-filters/);
+  });
+  it('rail chips are borderless', () => {
+    expect(s17css()).not.toMatch(/\.fr-chip[^{]*\{[^}]*border:\s*1px/);
+  });
+});

@@ -420,7 +420,7 @@ function renderWeekStrip(carousel, daysWithEvents) {
       const disabled = past || !withEvents.has(iso);
       const cls = ['app-wk-day', iso === selectedTimetableDate ? 'active' : '', iso === todayIso ? 'is-today' : '', past ? 'is-past' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ');
       cells.push(`<button type="button" class="${cls}" data-day="${iso}" ${disabled ? 'disabled' : ''} aria-pressed="${iso === selectedTimetableDate}" aria-label="${d.setLocale('en-GB').toFormat('cccc d LLLL')}">`
-        + `<span class="wk-num">${d.day}</span><span class="wk-name">${d.setLocale('en-GB').toFormat('ccc').toUpperCase()}</span></button>`);
+        + `<span class="wk-num">${d.day}</span><span class="wk-name">${d.setLocale('en-GB').toFormat('ccc')}</span></button>`);
     }
     pages.push(`<div class="app-wk-page">${cells.join('')}</div>`);
   }
@@ -2222,10 +2222,14 @@ export async function renderTimetableGrid(reason = 'interaction') {
       return;
     }
     ttGrid.innerHTML = `
-      <div style="text-align: center; color: var(--text-secondary); padding: 40px; font-style: italic;">
-        ${COPY.timetable.noClasses}
+      <div class="app-tt-empty" role="status">
+        <span class="app-tt-empty-ico" aria-hidden="true">${icon('calendar', 40)}</span>
+        <p>${COPY.timetable.noClasses}</p>
+        ${document.getElementById('app-btn-clear-all-filters') ? `<button type="button" class="app-btn app-btn--primary" data-tt-clear-filters="1">${COPY.timetable.clearFilters}</button>` : ''}
       </div>
     `;
+    const clearAll = ttGrid.querySelector('[data-tt-clear-filters]');
+    if (clearAll) clearAll.onclick = () => document.getElementById('app-btn-clear-all-filters')?.click();
     announceTimetableRendered();
     return;
   }
@@ -2481,13 +2485,14 @@ function buildEventRow(event, autoBookedIds) {
   if (window.matchMedia('(max-width: 768px)').matches) {
     return buildMobileClassRow(event, {
       timeStr, hasTimezone, groupName, strippedClassName, instrName, locName,
-      isBookmarked, heartChar, heartClass, rowClass, teamChip
+      isBookmarked, heartChar, heartClass, rowClass, teamChip,
+      rowState: isBooked ? 'booked' : (isOnWaitlist ? 'waitlisted' : '')
     }, actionModel); // skip desktop rendering for this row
   }
   // === END MOBILE TIMETABLE BLOCK ===
 
   const row = document.createElement('tr');
-  row.className = rowClass;
+  row.className = rowClass + (isBooked ? ' row-booked' : (isOnWaitlist ? ' row-waitlisted' : ''));
   row.setAttribute('data-gym', event.gymId || getDefaultGymId());
   // Identity and layout kind on the row itself. Without these a rendered row
   // cannot be traced back to its event from the DOM, which made verifying
@@ -2810,7 +2815,7 @@ function buildActionModel(event, ctx) {
   if (!hasCredit) {
     if (isMetered(event.gymId)) {
       return {
-        primary: { label: COPY.timetable.buyCredits, variant: 'danger', run: () => window.switchTab('buy-credits') },
+        primary: { label: COPY.timetable.buyCredits, variant: 'danger', topup: true, run: () => window.switchTab('buy-credits') },
         secondary: null, config: null,
       };
     }
@@ -3281,7 +3286,7 @@ function buildDesktopActions(model, event, debugMode, isBookmarked = false) {
   group.className = 'app-tt-seg-group' + (model.config && model.showConfigButton !== false ? ' has-caret' : '');
 
   const pbtn = document.createElement('button');
-  pbtn.className = `app-tt-seg primary seg-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '');
+  pbtn.className = `app-tt-seg primary seg-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '') + (model.primary.topup ? ' is-topup' : '');
   setSegLabel(pbtn, model.primary.label);
   if (model.primary.title) { pbtn.title = model.primary.title; pbtn.setAttribute('aria-label', model.primary.title); }
   if (model.primary.disabled) pbtn.disabled = true;
@@ -3462,7 +3467,7 @@ function injectMobileFilterHamburger() {
 function buildMobileClassRow(event, ctx, model) {
   const {
     timeStr, hasTimezone, groupName, strippedClassName, instrName, locName,
-    isBookmarked, heartChar, heartClass, rowClass, teamChip = ''
+    isBookmarked, heartChar, heartClass, rowClass, teamChip = '', rowState = ''
   } = ctx;
 
   const tr = document.createElement('tr');
@@ -3472,7 +3477,7 @@ function buildMobileClassRow(event, ctx, model) {
   td.colSpan = 6;
 
   const card = document.createElement('div');
-  card.className = `app-mobile-class-card${hasTimezone ? ' has-tz' : ''}`;
+  card.className = `app-mobile-class-card${hasTimezone ? ' has-tz' : ''}${rowState ? ` is-${rowState}` : ''}`;
   card.setAttribute('data-gym', event.gymId || getDefaultGymId());
 
   // Row 3 shows the studio's FULL location name ("Oxford Circus"), not the gym's contracted alias ("OC").
@@ -3510,6 +3515,7 @@ function buildMobileClassRow(event, ctx, model) {
           <span class="app-mobile-location">${escapeHtml(displayLoc)}</span>
           ${instrName ? `<span class="app-mobile-dot">&middot;</span><span class="app-mobile-instructor app-instructor-hover" ${instructorHoverAttrs(event.instructors?.[0], event.gymId, instrName)}>${escapeHtml(instrName)}</span>` : ''}
         </div>
+        ${rowState ? `<div class="app-mobile-status" data-state="${rowState}"><span class="app-mobile-status-ico" aria-hidden="true">${icon(rowState === 'booked' ? 'checkCircle' : 'clock', 16)}</span>${rowState === 'booked' ? COPY.timetable.booked : COPY.timetable.waitlisted}</div>` : ''}
         ${teamChip}
       </div>
     </div>
@@ -3554,7 +3560,7 @@ function buildMobileClassRow(event, ctx, model) {
   // Primary action — a full-height segment flush to the card edge (mirrors the
   // desktop primary segment and the My Bookings rail, but laid out horizontally).
   const pbtn = document.createElement('button');
-  pbtn.className = `app-mobile-seg primary seg-${mobilePrimary.variant}` + (mobilePrimary.scheduled ? ' scheduled' : '');
+  pbtn.className = `app-mobile-seg primary seg-${mobilePrimary.variant}` + (mobilePrimary.scheduled ? ' scheduled' : '') + (mobilePrimary.topup ? ' is-topup' : '');
   if (mobilePrimary.scheduled && mobilePrimary.variant === 'autoupgrade') {
     // "Scheduled" is too wide for 52px — abbreviate it.
     setSegLabel(pbtn, COPY.timetable.scheduledShort);

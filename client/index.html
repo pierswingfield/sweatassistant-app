@@ -931,67 +931,67 @@
   </div>
 
   <!-- 3. INTERACTIVE BOOKING / SLOT SELECTION MODAL -->
-  <div id="app-booking-modal" class="app-modal" style="display: none;">
-    <div class="app-modal-overlay"></div>
-    <div class="app-modal-card">
-      <div class="app-modal-header">
+  <div id="app-booking-modal" class="app-ovl app-ovl--modal" style="display: none;">
+    <div class="app-ovl-scrim"></div>
+    <div class="app-ovl-card">
+      <div class="app-ovl-header">
         <h4 id="app-booking-modal-title" data-copy-text="static.selectStudioSeat"></h4>
-        <button id="app-booking-modal-close" class="app-modal-close-btn">&times;</button>
+        <button id="app-booking-modal-close" class="app-ovl-close">&times;</button>
       </div>
-      <div class="app-modal-body" id="app-booking-modal-body">
+      <div class="app-ovl-body" id="app-booking-modal-body">
         <!-- Floor minimap slots and preference grids injected here -->
       </div>
     </div>
   </div>
 
   <!-- 4. PROFILE EXPLORER MODAL -->
-  <div id="app-profile-explorer-modal" class="app-modal" style="display: none;">
-    <div class="app-modal-overlay"></div>
-    <div class="app-modal-content ui-profile-modal">
-      <div class="app-modal-header">
+  <div id="app-profile-explorer-modal" class="app-ovl app-ovl--modal" style="display: none;">
+    <div class="app-ovl-scrim"></div>
+    <div class="app-ovl-card ui-profile-modal">
+      <div class="app-ovl-header">
         <h4 id="app-profile-explorer-title" data-copy-text="static.profileExplorer"></h4>
-        <button id="app-profile-explorer-close" class="app-modal-close-btn">&times;</button>
+        <button id="app-profile-explorer-close" class="app-ovl-close">&times;</button>
       </div>
-      <div class="app-modal-body ui-profile-body" id="app-profile-explorer-body">
+      <div class="app-ovl-body ui-profile-body" id="app-profile-explorer-body">
       </div>
     </div>
   </div>
 
   <!-- 4b. GYMS MODAL (WP-C2: link a gym / re-authenticate / change account password) -->
-  <div id="app-gym-modal" class="app-modal" style="display: none;">
-    <div class="app-modal-overlay"></div>
-    <div class="app-modal-card ui-modal-card">
-      <div class="app-modal-header">
+  <div id="app-gym-modal" class="app-ovl app-ovl--modal" style="display: none;">
+    <div class="app-ovl-scrim"></div>
+    <div class="app-ovl-card ui-modal-card">
+      <div class="app-ovl-header">
         <h4 id="app-gym-modal-title" data-copy-text="static.addGym"></h4>
-        <button id="app-gym-modal-close" class="app-modal-close-btn">&times;</button>
+        <button id="app-gym-modal-close" class="app-ovl-close">&times;</button>
       </div>
-      <div class="app-modal-body" id="app-gym-modal-body"></div>
+      <div class="app-ovl-body" id="app-gym-modal-body"></div>
     </div>
   </div>
 
   <!-- 5. DEBUG MODAL -->
-  <div id="app-debug-modal" class="app-modal" style="display: none;">
-    <div class="app-modal-overlay"></div>
-    <div class="app-modal-content ui-modal-wide">
-      <div class="app-modal-header">
+  <div id="app-debug-modal" class="app-ovl app-ovl--modal" style="display: none;">
+    <div class="app-ovl-scrim"></div>
+    <div class="app-ovl-card ui-modal-wide">
+      <div class="app-ovl-header">
         <h4 id="app-debug-modal-title" data-copy-text="static.debugClassDiagnostics"></h4>
-        <button id="app-debug-modal-close" class="app-modal-close-btn">&times;</button>
+        <button id="app-debug-modal-close" class="app-ovl-close">&times;</button>
       </div>
-      <div class="app-modal-body" id="app-debug-modal-body">
+      <div class="app-ovl-body" id="app-debug-modal-body">
         <div class="app-skeleton-panel" role="status" aria-label="Loading debug data..." data-copy-aria-label="static.loadingDebugData"><span class="app-skeleton-line is-strong" style="--skeleton-width:62%"></span><span class="app-skeleton-line" style="--skeleton-width:88%"></span><span class="app-skeleton-line" style="--skeleton-width:74%"></span></div>
       </div>
     </div>
   </div>
 
   <!-- 6. NOTIFICATION PREFERENCES MODAL -->
-  <div id="app-notif-prefs-modal" class="app-modal">
-    <div class="app-modal-overlay"></div>
-    <div class="app-modal-content ui-terminal-modal">
-      <div class="app-modal-header">
+  <div id="app-notif-prefs-modal" class="app-ovl app-ovl--modal">
+    <div class="app-ovl-scrim"></div>
+    <div class="app-ovl-card ui-terminal-modal">
+      <div class="app-ovl-header">
         <h4 data-copy-text="static.notificationPreferences"></h4>
-        <button id="app-notif-prefs-close" class="app-modal-close-btn">&times;</button>
+        <button id="app-notif-prefs-close" class="app-ovl-close">&times;</button>
       </div>
-      <div class="app-modal-body ui-profile-body" id="app-notif-prefs-body">
+      <div class="app-ovl-body ui-profile-body" id="app-notif-prefs-body">
         <!-- Rendered dynamically by settings.js -->
       </div>
     </div>

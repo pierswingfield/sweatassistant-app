@@ -2252,7 +2252,7 @@ function initHeaderAutoHide() {
     setHidden(false);
   };
   const modalOpen = () =>
-    !!document.querySelector('.app-modal[style*="display: flex"], .app-modal[style*="display: block"], .app-modal.open, .app-modal.active');
+    !!document.querySelector('.app-ovl[style*="display: flex"], .app-ovl[style*="display: block"], .app-ovl.open, .app-ovl.active');
 
   // Landscape only (the bars are hidden there): don't yank the filters away while the search field has focus or a dropdown is open.
   const filtersEngaged = () => {
@@ -2329,8 +2329,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Collect all visible modal candidates with their z-index
     const candidates = [];
 
-    // Static .app-modal elements (booking, profile explorer, debug)
-    document.querySelectorAll('.app-modal').forEach(m => {
+    // Static .app-ovl elements (booking, profile explorer, debug)
+    document.querySelectorAll('.app-ovl').forEach(m => {
       if (m.classList.contains('show') || m.style.display === 'flex') {
         const z = parseInt(getComputedStyle(m).zIndex) || 0;
         candidates.push({ el: m, z, type: 'static' });
@@ -2339,7 +2339,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Dynamic overlay divs (spot maps, auto-book favourites — direct children of body)
     document.body.querySelectorAll(':scope > div').forEach(d => {
-      if (d.classList.contains('app-modal')) return;
+      if (d.classList.contains('app-ovl')) return;
       const s = d.style;
       if (s.position === 'fixed' && s.display !== 'none' && s.zIndex) {
         const z = parseInt(s.zIndex) || 0;
@@ -2355,7 +2355,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (top.type === 'static') {
       // Click the close button to trigger existing cleanup handlers (state reset, etc.)
-      const closeBtn = top.el.querySelector('.app-modal-close-btn');
+      const closeBtn = top.el.querySelector('.app-ovl-close');
       if (closeBtn) {
         closeBtn.click();
       } else {

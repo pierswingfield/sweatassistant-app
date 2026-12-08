@@ -271,7 +271,7 @@ async function openProfileExplorerModal(gymId = null, gymName = null) {
 
 function setupExplorerModalClose(modal) {
   const closeBtn = document.getElementById('app-profile-explorer-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
   const closer = () => {
     modal.classList.remove('show');
     setTimeout(() => { modal.style.display = 'none'; }, 300);
@@ -1241,7 +1241,7 @@ function gymModal() {
     setTimeout(() => { modal.style.display = 'none'; }, 300);
   };
   document.getElementById('app-gym-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
   // navOpts: { id, back, canClose } for the mobile page shell (ui/modal-nav.js).
   const open = (navOpts = {}) => {
     openNavPage(modal, { focusField: 'input, select', ...navOpts });
@@ -2229,7 +2229,7 @@ function setupNotificationPrefs() {
     closeBtn.dataset.listener = 'true';
     const close = () => { modal.classList.remove('show'); };
     closeBtn.addEventListener('click', close);
-    modal.querySelector('.app-modal-overlay').addEventListener('click', close);
+    modal.querySelector('.app-ovl-scrim').addEventListener('click', close);
   }
 
   // Debug test-notification buttons
@@ -2484,7 +2484,7 @@ function setupSettingsListeners() {
       konamiProgress = 0;
     };
     explorerClose.addEventListener('click', closeExplorer);
-    const overlay = explorerModal.querySelector('.app-modal-overlay');
+    const overlay = explorerModal.querySelector('.app-ovl-scrim');
     if (overlay) {
       overlay.addEventListener('click', closeExplorer);
     }

@@ -67,22 +67,22 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
 
   const el = document.createElement('div');
   el.id = 'app-spot-setup';
-  el.className = 'app-modal app-setup-page';
+  el.className = 'app-ovl app-ovl--modal app-setup-page';
   el.style.display = 'flex';
   el.innerHTML = `
-    <div class="app-modal-overlay"></div>
-    <div class="app-modal-card">
-      <div class="app-modal-header">
+    <div class="app-ovl-scrim"></div>
+    <div class="app-ovl-card">
+      <div class="app-ovl-header">
         <h4 data-nav-title></h4>
-        <button type="button" class="app-modal-close-btn" data-nav-close aria-label="${COPY.credits.closeModal}">&times;</button>
+        <button type="button" class="app-ovl-close" data-nav-close aria-label="${COPY.credits.closeModal}">&times;</button>
       </div>
-      <div class="app-modal-body app-setup-body"></div>
-      <div class="app-modal-footer app-setup-footer"></div>
+      <div class="app-ovl-body app-setup-body"></div>
+      <div class="app-ovl-footer app-setup-footer"></div>
     </div>`;
   document.body.appendChild(el);
   const body = el.querySelector('.app-setup-body');
   const footer = el.querySelector('.app-setup-footer');
-  const closeBtn = el.querySelector('.app-modal-close-btn');
+  const closeBtn = el.querySelector('.app-ovl-close');
   let layer = null;
   let after = null;       // what to do once the A1 layer has finished popping
   let saved = null;       // { slots, rows } once saved

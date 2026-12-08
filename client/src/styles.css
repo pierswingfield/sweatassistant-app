@@ -440,9 +440,9 @@
 #app-helper-container .app-section-header h3,
 #app-helper-container .home-widget-title,
 #app-helper-container .app-gym-settings-heading h3,
-.app-modal-header h3,
-.app-modal-header h4,
-#app-booking-modal .app-modal-header h4,
+.app-ovl-header h3,
+.app-ovl-header h4,
+#app-booking-modal .app-ovl-header h4,
 .app-ovl-header [data-nav-title],
 .home-greeting-name {
   font-family: var(--font-serif);
@@ -1500,7 +1500,7 @@ html, body, * {
    modals: primary via .primary/.warning, destructive via .app-btn--destructive, secondary otherwise.
    Compact inline buttons are .app-btn--sm. Flat: no hover lift. */
 #app-helper-container .app-btn:not([class*="app-btn--"]),
-.app-modal .app-btn:not([class*="app-btn--"]) {
+.app-ovl--modal .app-btn:not([class*="app-btn--"]) {
   width: 100%;
   display: flex; align-items: center; justify-content: center; gap: 6px;
   min-height: var(--tap-min); padding: 0 var(--space-4);
@@ -1511,21 +1511,21 @@ html, body, * {
   transition: background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
 #app-helper-container .app-btn:not([class*="app-btn--"]):hover,
-.app-modal .app-btn:not([class*="app-btn--"]):hover { background: var(--control-fill-hover); }
+.app-ovl--modal .app-btn:not([class*="app-btn--"]):hover { background: var(--control-fill-hover); }
 
 #app-helper-container .app-btn.primary,
-.app-modal .app-btn.primary,
+.app-ovl--modal .app-btn.primary,
 #app-helper-container .app-btn.warning,
-.app-modal .app-btn.warning {
+.app-ovl--modal .app-btn.warning {
   background: var(--accent-fill); color: var(--on-accent-fill); border-color: transparent;
 }
 #app-helper-container .app-btn.primary:hover,
-.app-modal .app-btn.primary:hover,
+.app-ovl--modal .app-btn.primary:hover,
 #app-helper-container .app-btn.warning:hover,
-.app-modal .app-btn.warning:hover { background: var(--accent-fill-hover); border-color: transparent; }
+.app-ovl--modal .app-btn.warning:hover { background: var(--accent-fill-hover); border-color: transparent; }
 
 #app-helper-container .app-btn:not([class*="app-btn--"]):disabled,
-.app-modal .app-btn:not([class*="app-btn--"]):disabled {
+.app-ovl--modal .app-btn:not([class*="app-btn--"]):disabled {
   background: var(--surface-2) !important;
   color: var(--text-tertiary) !important;
   cursor: not-allowed !important;
@@ -1659,7 +1659,7 @@ html, body, * {
 #app-debug-terminal { max-width: calc(100vw - 24px); box-sizing: border-box; }
 
 /* Keyboard focus must scroll clear of a sticky modal footer (booking modal's is ~173px). */
-.app-modal-body { scroll-padding-bottom: 190px; }
+.app-ovl-body { scroll-padding-bottom: 190px; }
 
 /* Large text: a widget title never overlaps its action; the action drops below instead (Phase 6, 200% text check). */
 #app-helper-container .home-widget-heading { flex-wrap: wrap; }
@@ -1781,7 +1781,7 @@ html, body, * {
     box-sizing: border-box;
   }
 
-  .app-modal-body .app-floor-scroll {
+  .app-ovl-body .app-floor-scroll {
     margin-left: -18px;
     margin-right: -18px;
     width: calc(100% + 36px);
@@ -2090,32 +2090,19 @@ html, body, * {
   #app-helper-container .app-mobile-seg.primary.seg-autoupgrade .app-seg-ico,
   #app-helper-container .app-mobile-seg.primary.seg-autoupgrade .app-cta-2l { margin: 0 !important; }
 
-  .app-modal.app-page.show { transform: none; }
+  .app-ovl.app-page.show { transform: none; }
 
-  .app-modal.app-page > .app-modal-overlay { display: none !important; }
+  .app-ovl.app-page > .app-ovl-scrim { display: none !important; }
 
-  .app-modal.app-page .app-modal-header::before { content: ''; flex: 0 0 44px; }
+  .app-ovl.app-page .app-ovl-close[data-nav="back"] { order: -1; font-size: 0; }
 
-  .app-modal.app-page .app-modal-header:has(> [data-nav="back"])::before { display: none; }
-
-  .app-modal.app-page .app-modal-header:has(> [data-nav="back"])::after { content: ''; flex: 0 0 44px; }
-
-  .app-modal.app-page .app-modal-header h3,
-  .app-modal.app-page .app-modal-header h4 {
-    flex: 1; min-width: 0; text-align: center;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    outline: none;
-  }
-
-  .app-modal.app-page .app-modal-close-btn[data-nav="back"] { order: -1; font-size: 0; }
-
-  .app-modal.app-page .app-modal-close-btn[data-nav="back"]::before { content: '\2039'; font-size: 32px; line-height: 1; }
+  .app-ovl.app-page .app-ovl-close[data-nav="back"]::before { content: '\2039'; font-size: 32px; line-height: 1; }
 
   /* >= 16px stops iOS zooming on focus. */
 
-  .app-modal.app-page input,
-  .app-modal.app-page select,
-  .app-modal.app-page textarea { font-size: 16px !important; }
+  .app-ovl.app-page input,
+  .app-ovl.app-page select,
+  .app-ovl.app-page textarea { font-size: 16px !important; }
 
   .app-ovl.app-page.show { transform: none; }
 
@@ -2135,7 +2122,7 @@ html, body, * {
 
   /* No dismissal while a charge is in flight. */
 
-  .app-modal.app-page.is-busy .app-modal-close-btn { visibility: hidden; }
+  .app-ovl.app-page.is-busy .app-ovl-close { visibility: hidden; }
 
   #app-timetable-filters-container.app-searching .fr-rail { display: none !important; }
 
@@ -2143,14 +2130,14 @@ html, body, * {
 
   [data-app-nav-inert] { visibility: hidden !important; }
 
-  .app-modal.app-page #app-gym-modal-body .app-input,
-  .app-modal.app-page #app-gym-modal-body .app-select { min-height: 48px; }
+  .app-ovl.app-page #app-gym-modal-body .app-input,
+  .app-ovl.app-page #app-gym-modal-body .app-select { min-height: 48px; }
 
   /* ONE scrollbar per page: inner boxes with their own max-height + overflow (raw JSON <pre>, change log)
      flow into the page body instead of becoming a second scroller. */
 
-  .app-page .app-modal-body [style*="max-height"][style*="overflow"],
-  .app-page .app-modal-body pre { max-height: none !important; overflow-y: visible !important; }
+  .app-page .app-ovl-body [style*="max-height"][style*="overflow"],
+  .app-page .app-ovl-body pre { max-height: none !important; overflow-y: visible !important; }
 
   /* Auto-Upgrade rows: a real 44px tap target. */
 
@@ -2334,7 +2321,7 @@ html, body, * {
 /* Offline state — disable action buttons globally */
 .app-offline .app-btn,
 .app-offline button[data-action],
-.app-offline .app-modal .app-btn,
+.app-offline .app-ovl--modal .app-btn,
 .app-offline .ab-rail-btn {
   pointer-events: none !important;
   opacity: 0.45 !important;
@@ -2352,92 +2339,9 @@ html, body, * {
   cursor: pointer !important;
 }
 
-/* Glassmorphic Modal styling */
-.app-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100lvh;
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-  z-index: 2000000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-page) var(--ease-out);
-}
-
-.app-modal.show {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.app-modal-content {
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sheet);
-  width: 960px;
-  max-width: 95vw;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: var(--shadow-sheet);
-  animation: modalSlideIn var(--dur-page) var(--ease-out);
-  position: relative;
-  z-index: 1;
-}
-
 @keyframes modalSlideIn {
   from { transform: translateY(20px) scale(0.95); }
   to { transform: translateY(0) scale(1); }
-}
-
-.app-modal-header {
-  padding: 14px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-inset);
-}
-
-.app-modal-header h3,
-.app-modal-header h4 {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text);
-  margin: 0;
-}
-
-.app-modal-close,
-.app-modal-close-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 24px;
-  cursor: pointer;
-  line-height: 1;
-  transition: color var(--dur-base);
-}
-
-.app-modal-close:hover,
-.app-modal-close-btn:hover {
-  color: var(--text);
-}
-
-.app-modal-body {
-  padding: 12px 18px;
-  overflow-y: auto;
-  font-size: 13px;
-  color: var(--text-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;               /* allow the body to grow and shrink */
-  max-height: 80vh;      /* optional safety max-height */
 }
 
 /* --- SHARED SPOT-MAP FLOOR PLAN — pannable, min-gap, edge-to-edge on mobile ---
@@ -2977,7 +2881,7 @@ html, body, * {
 /* Interactive JSON Explorer */
 
 /* Class Debug Modal Size Overrides */
-#app-debug-modal .app-modal-content {
+#app-debug-modal .app-ovl-card {
   width: 860px;
   max-width: 95vw;
   height: 650px;
@@ -3824,7 +3728,7 @@ html, body, * {
   }
 
   /* Adjust modals on small screens */
-  .app-modal-card {
+  .app-ovl--modal > .app-ovl-card {
     width: 95vw !important;
     max-height: 90vh !important;
   }
@@ -5139,67 +5043,6 @@ html, body, * {
   text-transform:none;
 }
 
-/* --- 8. BOOKING MODAL — Token-driven card & overlay --- */
-.app-modal-card {
-  position: relative;
-  z-index: 1;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 24px;
-  width: 520px;
-  max-width: 90vw;
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: var(--shadow-card);
-  animation: modalSlideIn var(--dur-page) var(--ease-out);
-}
-
-.app-modal-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: color-mix(in srgb, var(--bg) 60%, transparent);
-}
-
-#app-booking-modal .app-modal-header,
-#app-debug-modal .app-modal-header {
-  padding: 14px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--separator);
-  background: var(--surface-inset);
-  flex-shrink: 0;
-}
-
-#app-booking-modal .app-modal-header h4,
-#app-debug-modal .app-modal-header h4 {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
-  margin: 0;
-}
-
-.app-modal-close-btn {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 24px;
-  cursor: pointer;
-  line-height: 1;
-  transition: color var(--dur-base), transform var(--dur-base);
-  padding: 4px;
-}
-
-.app-modal-close-btn:hover {
-  color: var(--text);
-  transform: rotate(90deg);
-}
-
 /* --- 9. AUTO-BOOK COUNTDOWN --- */
 #app-helper-container .app-countdown-banner {
   display: flex;
@@ -6390,18 +6233,18 @@ html, body, * {
 }
 .ab-clash-warning svg { flex-shrink: 0; margin-top: 1px; }
 
-/* U1-6: overlap confirmation. The shell is the shared .app-modal card; the
+/* U1-6: overlap confirmation. The shell is the shared .app-ovl card; the
    class cards inside are the ordinary Auto-Book queue card (see overlap-modal.js).
    Sits above the auto-book config modal it is opened from (same z-index, later in
    the DOM). */
-.app-overlap-modal .app-modal-card {
+.app-overlap-modal.app-ovl--modal .app-ovl-card {
   width: 460px;
   /* --surface is translucent in the dark theme (glass over a blurred page). This
      dialog opens ON TOP of another modal, so composite it over the page colour to
      keep the text behind from bleeding through. Identical in light, where it is opaque. */
   background: linear-gradient(var(--surface), var(--surface)), var(--bg);
 }
-.app-overlap-modal .app-modal-body { gap: 14px; }
+.app-overlap-modal .app-ovl-body { gap: 14px; }
 .app-overlap-modal .ab-credit-warning.ab-clash-warning { align-self: stretch; margin-top: 0; }
 .app-overlap-group { display: flex; flex-direction: column; gap: 6px; }
 .app-overlap-label {
@@ -7285,7 +7128,7 @@ html, body, * {
 
   #app-helper-container .app-mobile-bottom-line .app-mobile-location { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-tertiary); font-size: 13px !important; }
 
-  .app-modal.app-page {
+  .app-ovl.app-page {
     top: 0 !important; left: 0 !important;
     width: 100%;
     height: var(--vvh, 100dvh);
@@ -8032,15 +7875,9 @@ html, body, * {
     padding-left: max(16px, var(--sa-l)); padding-right: max(16px, var(--sa-r));
   }
 
-  .app-modal.app-page .app-modal-header {
-    flex-shrink: 0;
-    min-height: 52px;
-    padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(8px + var(--sa-r)) 8px calc(8px + var(--sa-l)) !important;
-    gap: 4px;
-    background: var(--bg) !important;
-  }
+  .app-ovl.app-page .app-ovl-header { flex-shrink: 0; gap: 4px; }
 
-  .app-modal.app-page .app-modal-body {
+  .app-ovl.app-page .app-ovl-body {
     flex: 1 1 auto;
     min-height: 0;
     max-height: none !important;
@@ -8054,7 +7891,7 @@ html, body, * {
 
   /* `#app-helper-container * { margin: 0 }` outranks plain class rules, hence !important. */
 
-  .app-page .app-modal-body .app-floor-scroll { margin-left: -16px !important; margin-right: -16px !important; width: calc(100% + 32px); }
+  .app-page .app-ovl-body .app-floor-scroll { margin-left: -16px !important; margin-right: -16px !important; width: calc(100% + 32px); }
 
   .app-bk-helper p { margin: 0; flex: 1; }
 
@@ -8403,13 +8240,13 @@ html, body, * {
 
   #app-helper-container .app-mobile-seg.primary .app-cta-2l { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; }
 
-  .app-modal.app-page .app-modal-close-btn {
+  .app-ovl.app-page .app-ovl-close {
     flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px;
     padding: 0; display: inline-flex; align-items: center; justify-content: center;
     transform: none !important;
   }
 
-  .app-modal.app-page .app-modal-body > * { flex-shrink: 0; }
+  .app-ovl.app-page .app-ovl-body > * { flex-shrink: 0; }
 
   .app-ovl.app-page .app-ovl-header {
     min-height: calc(56px + env(safe-area-inset-top, 0px)); gap: 4px;
@@ -8421,14 +8258,14 @@ html, body, * {
     padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* The purchase body is not a .app-modal-body; make it the scroller of the page. */
+  /* The purchase body is not a .app-ovl-body; make it the scroller of the page. */
 
-  .app-modal.app-page .app-purchase-body {
+  .app-ovl.app-page .app-purchase-body {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
     padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  .app-modal.app-page #app-gym-modal-body .app-setting-label { display: block; margin: 12px 0 6px; font-size: 14px; }
+  .app-ovl.app-page #app-gym-modal-body .app-setting-label { display: block; margin: 12px 0 6px; font-size: 14px; }
 }
 
 /* Sticky block rhythm: equal 8px above the filter rail, between the filter rail and
@@ -8500,8 +8337,8 @@ html, body, * {
 @media (max-width: 768px) {
   #app-helper-container #app-panel-class-timetable { margin-top: -12px; margin-top: calc(-1 * (var(--hdr-gap) + var(--hdr-extra))) !important; }
 
-  .app-modal.app-page > .app-modal-card,
-  .app-modal.app-page > .app-modal-content {
+  .app-ovl.app-page > .app-ovl-card,
+  .app-ovl.app-page > .app-ovl-card {
     width: 100% !important;
     max-width: none;
     height: 100%;
@@ -8942,7 +8779,7 @@ body::before {
 
   /* Link / re-auth / password form: normal top-aligned flow, not a stretched flex column. */
 
-  .app-modal.app-page #app-gym-modal-body { display: block !important; }
+  .app-ovl.app-page #app-gym-modal-body { display: block !important; }
 
 
   #app-helper-container .app-header .app-logo { display: none !important; }
@@ -9187,7 +9024,7 @@ svg.gym-logo-inline { display: block; opacity: 1 !important; transition: none !i
   /* Password change keeps its existing action layout. Gym login submits scroll
      after the Remember disclosure, so the keyboard cannot turn them into an overlay. */
 
-  .app-modal.app-page #app-pw-submit { position: sticky; bottom: 0; flex-shrink: 0; min-height: 48px; margin-top: 8px; }
+  .app-ovl.app-page #app-pw-submit { position: sticky; bottom: 0; flex-shrink: 0; min-height: 48px; margin-top: 8px; }
 
   .app-ovl.app-page > .app-ovl-card {
     max-width: none !important; width: 100% !important; height: 100% !important; max-height: none !important;
@@ -9196,7 +9033,7 @@ svg.gym-logo-inline { display: block; opacity: 1 !important; transition: none !i
 
   /* Overlap is a full-screen page (shared .app-page shell): header X closes, actions are a sticky footer. */
 
-  .app-overlap-modal.app-page .app-modal-card { width: 100% !important; }
+  .app-overlap-modal.app-page .app-ovl-card { width: 100% !important; }
 
   /* Heart: in the first row, right after the class-type chip; only rendered for a favourited class. 44px hit
      area via negative margin so the row keeps its height. */
@@ -9314,7 +9151,7 @@ svg.gym-logo-inline { display: block; opacity: 1 !important; transition: none !i
    (source order beats ties) and !important where it must beat inline widths.
    ============================================================================ */
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
-  .app-modal.app-page { transform: none; transition: opacity var(--dur-base) var(--ease-out) !important; }
+  .app-ovl.app-page { transform: none; transition: opacity var(--dur-base) var(--ease-out) !important; }
 }
 /* The page body is a flex column that scrolls: children must keep their own height. Without this the
    floor plan (overflow:hidden) shrank to a sliver and the spots collapsed on top of each other. */
@@ -9325,7 +9162,7 @@ body.app-scroll-locked { overflow: hidden; overscroll-behavior: none; }
 /*  Mobile overrides (max-width: 768px): Modals, overlays and the spot map  */
 @media (max-width: 768px) {
 
-  /* Favourites is built by autobook.js with inline styles (no .app-modal shell). */
+  /* Favourites is built by autobook.js with inline styles (no .app-ovl shell). */
   .app-ovl.app-page {
     inset: 0 !important; width: 100% !important; height: var(--vvh, 100dvh) !important;
     padding: 0 !important; align-items: stretch !important; justify-content: stretch !important;
@@ -9357,10 +9194,10 @@ body.app-scroll-locked { overflow: hidden; overscroll-behavior: none; }
 
   /* Pin pages to the VISUAL viewport (iOS keyboard): no app showing around the accessory bar. */
 
-  .app-modal.app-page,
+  .app-ovl.app-page,
   .app-ovl.app-page { top: var(--vvt, 0px) !important; bottom: auto !important; }
 
-  .app-modal.app-page .app-bk-identity {
+  .app-ovl.app-page .app-bk-identity {
     display: flex; align-items: center; gap: 12px; flex-shrink: 0;
     padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--border);
   }
@@ -9452,16 +9289,16 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 @media (max-width: 768px) {
 
   /* Sticky Close footer on single-step info pages (added by modal-nav closeFooter). */
-  .app-page .app-modal-footer {
-    display: flex; flex-shrink: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-    background: var(--bg); border-top: 1px solid var(--border);
+  .app-page .app-ovl-footer {
+    display: flex; flex-shrink: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--lg-fill); border-top: 1px solid var(--separator);
   }
-  .app-page .app-modal-footer .app-page-close { width: 100%; min-height: 48px; font-size: 16px; font-weight: 600; }
+  .app-page .app-ovl-footer .app-page-close { width: 100%; min-height: 48px; font-size: 16px; font-weight: 600; }
   .app-spm-gym .app-gym-logo-banner { display: inline-flex; }
 
   .app-gym-form-logo { display: block; margin-bottom: 16px; }
 
-  .app-modal.app-page .app-bk-helper {
+  .app-ovl.app-page .app-bk-helper {
     display: flex; align-items: center; gap: 8px; margin: 0 0 2px; padding: 6px 4px 6px 12px;
     background: color-mix(in srgb, var(--feat-autoupgrade) 8%, var(--bg)); border: 1px solid color-mix(in srgb, var(--feat-autoupgrade) 18%, transparent); border-radius: 10px;
     font-size: 13px; line-height: 1.4; color: var(--text-secondary);
@@ -9469,11 +9306,11 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 
   .app-booking-controls.is-spot-flow { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; gap: 8px !important; }
 
-  .app-modal.app-page .app-bk-classcard {
+  .app-ovl.app-page .app-bk-classcard {
     display: block; margin: 0 0 10px; padding: 10px 12px; background: var(--surface-inset); border: 1px solid var(--border); border-radius: 12px;
   }
 
-  .app-modal.app-page .app-stepper {
+  .app-ovl.app-page .app-stepper {
     display: flex; gap: 8px; list-style: none; margin: 0; padding: 8px 16px; flex-shrink: 0;
     background: var(--bg); border-bottom: 1px solid var(--border); font-size: 13px;
   }
@@ -9502,7 +9339,6 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 @media (max-width: 768px) {
   .app-gym-form-logo { display: block; }
 }
-.app-modal-footer { display: none; }
 
 /* ===== Spot-map booking flow, batch 1: identity strip, class card, helper (mobile only) ===== */
 .app-bk-identity, .app-bk-classcard, .app-bk-helper { display: none; }
@@ -9589,7 +9425,7 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 .app-setup-check { width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 34px; }
 .app-setup-loading { display: flex; justify-content: center; padding: 40px 0; }
 
-.app-setup-page .app-modal-footer.app-setup-footer { display: flex !important; flex-direction: column; gap: 8px; padding: 12px 18px 16px; }
+.app-setup-page .app-ovl-footer.app-setup-footer { display: flex !important; flex-direction: column; gap: 8px; padding: 12px 18px 16px; }
 .app-setup-link { background: none; border: 0; min-height: 44px; font: inherit; font-size: 15px; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .app-setup-count { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-align: center; }
 .app-setup-reason { font-size: 12px; color: var(--text-tertiary); text-align: center; min-height: 0; }
@@ -9603,13 +9439,13 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
   /* Auto-Upgrade needs spots: an explained state with a real button. */
   .app-au-needs { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; font-size: 13px; color: var(--text-secondary); }
   .app-au-needs .t { display: inline-flex; gap: 6px; align-items: center; flex: 1; }
-  .app-modal .app-au-setup { width: auto !important; flex: 0 0 auto; min-height: 44px; padding: 8px 14px; font-size: 14px; white-space: nowrap; }
+  .app-ovl .app-au-setup { width: auto !important; flex: 0 0 auto; min-height: 44px; padding: 8px 14px; font-size: 14px; white-space: nowrap; }
 
   .app-bk-class-release { font-size: 13px; font-weight: 600; color: var(--feat-autoupgrade); }
 
   .app-bk-class-release[hidden] { display: none; }
 
-  .app-modal.app-page .app-bk-notice {
+  .app-ovl.app-page .app-bk-notice {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
     padding: 10px 16px; font-size: 13px; color: var(--danger);
     background: color-mix(in srgb, var(--danger) 10%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
@@ -9617,7 +9453,7 @@ html.app-scroll-locked { overflow: hidden !important; background: var(--bg) !imp
 
   .app-bk-notice-action { min-height: 44px; padding: 8px 14px; }
 
-  .app-modal.app-page .app-bk-compact { display: flex; flex-direction: column; gap: 16px; padding: 8px 0; }
+  .app-ovl.app-page .app-bk-compact { display: flex; flex-direction: column; gap: 16px; padding: 8px 0; }
 
   .app-bk-compact .app-btn { min-height: 48px; font-size: 16px; font-weight: 600; position: sticky; bottom: 0; }
 }
@@ -9904,9 +9740,9 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 .app-flow-back:hover { color: var(--text); }
 .app-flow-back[hidden] { display: none; }
 /* Setup page on desktop: the body scrolls inside the card and the footer never overlaps it. */
-.app-setup-page .app-modal-card { max-height: 90vh; }
+.app-ovl--modal.app-setup-page .app-ovl-card { max-height: 90vh; }
 .app-setup-page .app-setup-body { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
-.app-setup-page .app-modal-footer.app-setup-footer { flex-shrink: 0; }
+.app-setup-page .app-ovl-footer.app-setup-footer { flex-shrink: 0; }
 
 #app-helper-container .app-spotmap-clear { width: 100%; min-height: 44px; margin: 18px 0 0; background: color-mix(in srgb, var(--text) 6%, transparent); border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
 .app-spotmap-clear:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -9921,7 +9757,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 /* Edit-spots modal (bookings.js openEditBookingModal): info notes render only with content,
    and the Close / Save Changes panel is pinned to the bottom of the card on every viewport
    (the modal body is the scroller; the footer is sticky inside it). Source order after the
-   base .app-modal-body rule; the mobile block above already pins it at <=768px. */
+   base .app-ovl-body rule; the mobile block above already pins it at <=768px. */
 .bk-edit-note {
   font-size: 12px; color: var(--text-secondary); background: var(--surface-inset);
   border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.5;
@@ -9942,9 +9778,9 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
    (iOS focus-zoom guard), which made the "Slots to book" select and the guest email field oversized
    next to the rest of the form. The viewport meta (maximum-scale=1) already stops the iOS focus zoom,
    so these use the app's standard 13px form-control size. Placeholder inherits. */
-.app-modal.app-page #autobook-qty,
-.app-modal.app-page #quickbook-qty,
-.app-modal.app-page .app-guest-field .app-input,
+.app-ovl.app-page #autobook-qty,
+.app-ovl.app-page #quickbook-qty,
+.app-ovl.app-page .app-guest-field .app-input,
 .app-guest-field .app-input { font-size: 13px !important; }
 
 /* 
@@ -10330,7 +10166,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
     transform: translate(-50%, -50%);
   }
   /* Modal close: a real 44px box (it is a text glyph, so padding is the honest fix). */
-  .app-modal-close-btn:not([data-nav="back"]) {
+  .app-ovl-close:not([data-nav="back"]) {
     min-width: var(--tap-min); min-height: var(--tap-min);
     display: inline-flex; align-items: center; justify-content: center; padding: 0;
   }
@@ -10353,7 +10189,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 
 /* 4a.3 Inputs: 16px on touch so iOS never zooms on focus; 44px height. */
 @media (max-width: 768px) {
-  :is(#app-helper-container, .app-modal, .app-ovl, .app-page) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  :is(#app-helper-container, .app-ovl, .app-ovl, .app-page) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
     font-size: 16px;
   }
 }
@@ -10860,7 +10696,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   /* WN-19: the controls are a card-level footer (booking-chrome.js pinBookingFooter), outside the scrolling body, so
      the panel's bottom edge is the card's bottom edge at every scroll position; only the safe-area inset sits inside it.
      A very tall footer (Auto-Book with guests) scrolls itself rather than squeezing the map off the page. */
-  .app-modal.app-page .app-bk-footer {
+  .app-ovl.app-page .app-bk-footer {
     flex-shrink: 0; max-height: 60%; overflow-y: auto; overscroll-behavior: contain;
     padding: 12px max(16px, var(--sa-r)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, var(--sa-l));
     background: var(--surface-inset); border-top: 1px solid var(--border);
@@ -10869,23 +10705,23 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   /* Text-only Cancel under the primary action: no outline, no fill; closes the page like the header Back. */
   .app-bk-footer .app-bk-cancel { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 0; background: none; color: var(--text-secondary); font: 600 14px/1.2 var(--font-sans); cursor: pointer; }
   .app-bk-footer .app-bk-cancel:active { color: var(--text); }
-  .app-modal.app-page .app-bk-footer .app-spotmap-actions { position: static; margin: 0; padding: 0; background: transparent; box-shadow: none; }
+  .app-ovl.app-page .app-bk-footer .app-spotmap-actions { position: static; margin: 0; padding: 0; background: transparent; box-shadow: none; }
   #app-booking-modal .app-bk-footer #app-edit-controls { position: static !important; margin: 0 !important; padding: 0 !important; background: transparent; box-shadow: none; }
   .app-bk-footer :is(.app-booking-controls, .app-inset-card, .bk-editor-panel) { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
-  .app-modal.app-page #app-booking-modal-body:has(+ .app-bk-footer) { padding-bottom: 16px !important; }
+  .app-ovl.app-page #app-booking-modal-body:has(+ .app-bk-footer) { padding-bottom: 16px !important; }
   /* The class card above the map already shows the release countdown / "Booking is open"; say it once. */
-  .app-modal.app-page:has(.app-bk-class-release) .app-bk-footer .app-ab-release { display: none; }
+  .app-ovl.app-page:has(.app-bk-class-release) .app-bk-footer .app-ab-release { display: none; }
   /* No min-height on the map box: openBookingModal sizes it to the spots (WN-23), so a wide map has no blank bands. */
 }
 .app-spot:not(.app-spot--map):not(.is-chosen) { width: auto; min-width: 28px; padding: 0 3px; white-space: nowrap; }
 
 /* Cart / checkout modal card: 420px on desktop; on a phone it is the full-screen page like every other modal. */
 .app-purchase-card { width: 420px; max-width: 92vw; }
-@media (max-width: 768px) { .app-modal.app-page .app-purchase-card { width: 100%; max-width: none; } }
+@media (max-width: 768px) { .app-ovl.app-page .app-purchase-card { width: 100%; max-width: none; } }
 
 /* Studio occupancy card (WN-2): 420px on desktop; the full-screen page on a phone (no inline width, which beat the page rule). */
 .app-occupancy-card { width: 420px; max-width: 95vw; }
-@media (max-width: 768px) { .app-modal.app-page .app-occupancy-card { width: 100%; max-width: none; } }
+@media (max-width: 768px) { .app-ovl.app-page .app-occupancy-card { width: 100%; max-width: none; } }
 
 
 /* ============================================================================
@@ -10925,7 +10761,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 @keyframes app-success-settle { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.14); opacity: 1; } 100% { transform: scale(1); } }
 #app-helper-container .app-toast.success.show .app-toast-icon { animation: app-success-settle var(--dur-slow) var(--ease-out) var(--dur-base) backwards; }
 
-/* Desktop modal: fade + small scale (already the .app-modal-card entrance) uses the page token. */
+/* Desktop modal: fade + small scale (already the .app-ovl-card entrance) uses the page token. */
 @keyframes modalSlideIn { from { transform: translateY(12px) scale(0.97); } to { transform: none; } }
 
 /* ---- Reduced motion: one place. State changes are instant or opacity-only; spinners (progress,
@@ -10935,12 +10771,12 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   .app-tab-content.tab-enter-fwd, .app-tab-content.tab-enter-back,
   .app-stagger-in > *, .app-timetable-heart.is-pop svg, .app-spot.is-pop,
   #app-helper-container .app-toast.success.show .app-toast-icon,
-  .app-container, .app-modal-card, .app-modal-content, .app-pulse-icon .core, .app-pulse-icon .radar,
+  .app-container, .app-ovl-card, .app-ovl-card, .app-pulse-icon .core, .app-pulse-icon .radar,
   .app-skeleton-line, .app-skeleton-seat { animation: none !important; }
   .app-timetable-heart:active { transform: none; }
   .app-spot.is-editable:active { transform: translate(-50%, -50%); }
   .app-timetable-heart.loading { transform: none; }
-  .app-modal.app-page, .app-ovl.app-page { transform: none !important; transition: opacity var(--dur-fast) linear !important; }
+  .app-ovl.app-page, .app-ovl.app-page { transform: none !important; transition: opacity var(--dur-fast) linear !important; }
   #app-helper-container .app-toast { transform: none !important; transition: opacity var(--dur-fast) linear !important; }
 }
 
@@ -11534,8 +11370,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 }
 @media (max-width: 768px) {
   /* Full-screen modal pages (modal-nav): headers already add the insets; body and footer follow. */
-  .app-modal.app-page .app-modal-body, .app-modal.app-page .app-purchase-body,
-  .app-ovl.app-page .app-ovl-body, .app-page .app-modal-footer {
+  .app-ovl.app-page .app-ovl-body, .app-ovl.app-page .app-purchase-body,
+  .app-ovl.app-page .app-ovl-body, .app-page .app-ovl-footer {
     padding-left: max(16px, var(--sa-l)) !important; padding-right: max(16px, var(--sa-r)) !important;
   }
 }
@@ -12020,7 +11856,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   background: var(--lg-fill); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
   border-bottom: 1px solid var(--separator);
 }
-.app-ovl .app-ovl-title {
+.app-ovl .app-ovl-title, .app-ovl .app-ovl-header :is(h2, h3, h4) {
   flex: 1 1 auto; min-width: 0; margin: 0; font: 600 var(--text-lg)/1.3 var(--font-serif); color: var(--text);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left;
 }
@@ -12074,6 +11910,16 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   .app-ovl.app-page .app-ovl-footer { padding: 12px max(16px, var(--sa-r, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, var(--sa-l, 0px)); flex-wrap: wrap; }
   .app-ovl.app-page .app-ovl-close[data-nav="back"] { color: var(--text-secondary); }
 }
+/* Modals (S8): the former modal shell (booking, setup, Add a gym, occupancy, purchase, overlap, profile,
+   debug, notification prefs, policy) are .app-ovl.app-ovl--modal on the same chrome. The modifier keeps
+   only what is specific to them: the full-viewport layer above the app, a separate click-away scrim,
+   and the content defaults their markup was written against. */
+.app-ovl.app-ovl--modal { width: 100vw; height: 100lvh; padding: 0; z-index: 2000000; background: transparent; pointer-events: none; transition: opacity var(--dur-page) var(--ease-out); }
+.app-ovl.app-ovl--modal.show { pointer-events: auto; }
+.app-ovl--modal > .app-ovl-scrim { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.app-ovl--modal > .app-ovl-card { z-index: 1; width: 520px; max-width: 90vw; max-height: 85vh; animation: modalSlideIn var(--dur-page) var(--ease-out); }
+.app-ovl--modal .app-ovl-body { display: flex; flex-direction: column; gap: 10px; max-height: 80vh; font-size: 13px; color: var(--text-secondary); }
+.app-ovl--modal:not(.app-page) .app-ovl-footer { display: none; }
 @media (max-width: 768px) {
   #app-helper-container .tm-privacy { padding: 0 8px 16px; }
 }
@@ -12979,7 +12825,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   :is(#app-helper-container, body) .app-choice-panel input[type=checkbox] { appearance: auto; -webkit-appearance: auto; }
   :is(#app-helper-container, body) .app-choice-panel input[type=checkbox]::after { display: none; }
 }
-.app-policy-modal .app-modal-content { width:min(850px,95vw); height:90vh; display:flex; flex-direction:column; }
+.app-policy-modal.app-ovl--modal .app-ovl-card { width:min(850px,95vw); height:90vh; display:flex; flex-direction:column; }
 .app-policy-modal article { width:100%; flex:1; overflow:auto; min-height:0; padding:1rem; line-height:1.6; }
 .app-policy-modal table { border-collapse:collapse; width:100%; font-size:.85rem; }
 .app-policy-modal td,.app-policy-modal th { padding:.5rem; border:1px solid var(--border,#888); text-align:left; vertical-align:top; }
@@ -12997,7 +12843,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   .home-connection-action { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 768px) {
-  .app-modal.app-page #app-link-gym-submit { position: static; min-height: 48px; margin-top: var(--space-2); }
+  .app-ovl.app-page #app-link-gym-submit { position: static; min-height: 48px; margin-top: var(--space-2); }
   #app-helper-container .app-gym-conn-inline-row.is-reconnecting { flex-wrap: wrap; gap: var(--space-3); }
   #app-helper-container .app-gym-conn-inline-row.is-reconnecting .app-card-desc { flex: 1 0 100%; margin: 0; white-space: normal; overflow: visible; text-overflow: clip; }
   #app-helper-container .app-gym-conn-inline-row.is-reconnecting .app-settings-btn-row { margin: 0; }
@@ -13047,11 +12893,11 @@ html:has(> body > .app-login-container:not([style*="display: none"])) body::afte
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 120px, #000 calc(100% - 120px), transparent 100%);
           mask-image: linear-gradient(to bottom, transparent 0, #000 120px, #000 calc(100% - 120px), transparent 100%);
 }
-/* Closed .app-modal overlays are opacity:0 but still full-screen fixed layers at z 2000000 with a
+/* Closed .app-ovl overlays are opacity:0 but still full-screen fixed layers at z 2000000 with a
    translucent background. Safari 26 samples a fixed layer touching the top/bottom edge for its bar
    tint, so a closed modal could win over the visible screen and leave a mismatched grey band.
    visibility:hidden takes them out of that (and the a11y tree); the delay keeps the fade-out. */
-.app-modal:not(.show) {
+.app-ovl:not(.show):not(.open) {
   visibility: hidden;
   transition: opacity var(--dur-page) var(--ease-out), visibility 0s linear var(--dur-page);
 }
@@ -13281,7 +13127,6 @@ html.sa-cover #app-helper-container .app-toast { padding-top: calc(var(--sa-top)
 html.sa-cover .app-onb-top { padding-top: calc(var(--sa-top) + var(--sa-edge) + 8px); }
 html.sa-cover .app-login-container .app-login-card { padding-top: calc(var(--sa-top) + var(--sa-edge) + 12px); }
 @media (max-width: 768px) {
-  html.sa-cover .app-modal.app-page .app-modal-header { padding-top: calc(var(--sa-top) + var(--sa-edge) + 8px) !important; }
   html.sa-cover .app-ovl.app-page .app-ovl-header { padding-top: calc(var(--sa-top) + var(--sa-edge)) !important; min-height: calc(56px + var(--sa-top) + var(--sa-edge)); }
 }
 /* iOS 27 sizes a black-translucent standalone window (innerHeight/dvh) to the screen MINUS the status bar
@@ -13586,13 +13431,13 @@ html { -webkit-tap-highlight-color: transparent; }
 /* Icon / glyph buttons: the GLYPH reacts, never the (invisible, 44px) hit box, so nothing flashes. */
 #app-helper-container .app-mobile-seg.ellipsis:active,
 #app-helper-container .app-mobile-seg.ellipsis.is-pressed { background: transparent !important; filter: none; }
-:is(.app-mobile-seg.ellipsis, .app-mobile-ellipsis, .app-tt-seg-more, .app-modal-close-btn, .app-tab-refresh-btn, .app-hbar-back, .tm-icon-btn) > :is(svg, .ab-ico) {
+:is(.app-mobile-seg.ellipsis, .app-mobile-ellipsis, .app-tt-seg-more, .app-ovl-close, .app-tab-refresh-btn, .app-hbar-back, .tm-icon-btn) > :is(svg, .ab-ico) {
   transition: opacity var(--dur-fast) var(--ease-out);
 }
-:is(.app-mobile-seg.ellipsis, .app-mobile-ellipsis, .app-modal-close-btn, .app-tab-refresh-btn, .app-hbar-back, .tm-icon-btn):is(:active, .is-pressed) > :is(svg, .ab-ico) {
+:is(.app-mobile-seg.ellipsis, .app-mobile-ellipsis, .app-ovl-close, .app-tab-refresh-btn, .app-hbar-back, .tm-icon-btn):is(:active, .is-pressed) > :is(svg, .ab-ico) {
   scale: var(--press-scale-icon); opacity: .55;
 }
-:is(.app-mobile-seg.ellipsis, .app-mobile-ellipsis, .app-modal-close-btn, .app-tab-refresh-btn, .app-hbar-back, .tm-icon-btn).is-released > :is(svg, .ab-ico) {
+:is(.app-mobile-seg.ellipsis, .app-mobile-ellipsis, .app-ovl-close, .app-tab-refresh-btn, .app-hbar-back, .tm-icon-btn).is-released > :is(svg, .ab-ico) {
   animation: abtn-release-icon var(--dur-release) var(--ease-spring);
 }
 @keyframes abtn-release-icon { from { scale: var(--press-scale-icon); } to { scale: 1; } }

@@ -208,12 +208,12 @@ if (typeof window !== 'undefined') ensureListeners();
 // Single-step info pages get a fixed-bottom Close button (hidden by CSS above 768px, so desktop
 // is unaffected even though the element persists on pre-built modals).
 function ensureCloseFooter(el, entry) {
-  const card = el.querySelector('.app-modal-card, .app-modal-content');
+  const card = el.querySelector('.app-ovl-card');
   if (!card) return;
-  let foot = card.querySelector(':scope > .app-modal-footer');
+  let foot = card.querySelector(':scope > .app-ovl-footer');
   if (!foot) {
     foot = document.createElement('div');
-    foot.className = 'app-modal-footer';
+    foot.className = 'app-ovl-footer';
     foot.innerHTML = '<button type="button" class="app-btn app-page-close"></button>';
     foot.firstChild.textContent = COPY.credits.closeModal;
     card.appendChild(foot);
@@ -261,7 +261,7 @@ export function openPage(el, opts = {}) {
   el.classList.add('app-page');
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  const title = el.querySelector('.app-modal-header h3, .app-modal-header h4, [data-nav-title]');
+  const title = el.querySelector('.app-ovl-header h3, .app-ovl-header h4, [data-nav-title]');
   if (title) {
     if (!title.id) title.id = `${id}-title`;
     el.setAttribute('aria-labelledby', title.id);
@@ -284,7 +284,7 @@ export function openPage(el, opts = {}) {
     (field || title)?.focus({ preventScroll: true });
   }, 10);
 
-  const closeBtn = el.querySelector('.app-modal-close-btn, [data-nav-close]');
+  const closeBtn = el.querySelector('.app-ovl-close, [data-nav-close]');
   if (closeBtn) {
     if (opts.back) closeBtn.dataset.nav = 'back';
     else delete closeBtn.dataset.nav;
@@ -295,7 +295,7 @@ export function openPage(el, opts = {}) {
     el.addEventListener('click', (ev) => {
       const e2 = stack.find((s) => s.el === el);
       if (!e2) return;
-      if (ev.target.closest('.app-modal-close-btn, [data-nav-close]') || ev.target.classList.contains('app-modal-overlay')) {
+      if (ev.target.closest('.app-ovl-close, [data-nav-close]') || ev.target.classList.contains('app-ovl-scrim')) {
         ev.stopImmediatePropagation();
         ev.preventDefault();
         // A sub-step layer above this page (e.g. an in-page editor) owns the header Back arrow.
@@ -318,7 +318,7 @@ function retireDesktop(el) {
 // Desktop flow steps get a visible back arrow in the header (mobile reuses the close button as Back).
 export function setDesktopBack(el, show) {
   if (!el || isMobile()) return;
-  const header = el.querySelector('.app-modal-header');
+  const header = el.querySelector('.app-ovl-header');
   if (!header) return;
   let btn = header.querySelector('.app-flow-back');
   if (!btn) {
@@ -360,7 +360,7 @@ function pushDesktopLayer(opts) {
       const top = desktopLayers[desktopLayers.length - 1];
       if (!top.opts.captureHeader) return;
       // Desktop: the x always means close; only the visible back arrow steps back.
-      if (ev.target.closest && ev.target.closest('.app-modal.show .app-flow-back')) {
+      if (ev.target.closest && ev.target.closest('.app-ovl.show .app-flow-back')) {
         ev.stopImmediatePropagation();
         ev.preventDefault();
         top.handle.close();

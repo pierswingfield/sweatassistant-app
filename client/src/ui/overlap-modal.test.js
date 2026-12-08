@@ -111,7 +111,7 @@ describe('confirmOverlap dialog', () => {
   });
 
   it('Cancel, the close button and the backdrop all resolve false', async () => {
-    for (const sel of ['.app-overlap-actions [data-overlap-cancel]', '.app-modal-close-btn', '[data-overlap-dismiss]']) {
+    for (const sel of ['.app-overlap-actions [data-overlap-cancel]', '.app-ovl-close', '[data-overlap-dismiss]']) {
       const p = open();
       dlg().querySelector(sel).click();
       expect(await p).toBe(false);

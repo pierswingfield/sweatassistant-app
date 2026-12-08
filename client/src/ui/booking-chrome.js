@@ -27,10 +27,10 @@ function dismissHelper(id) {
 export function applyBookingChrome(modal, { titleText, gymId, locationName, studioName, stepper = null, stepBookLabel = null }) {
   clearBookingFooter(modal);
   if (!isMobile() || !modal) return;
-  const title = modal.querySelector('.app-modal-header h4');
+  const title = modal.querySelector('.app-ovl-header h4');
   if (title && titleText) title.textContent = titleText;
-  const card = modal.querySelector('.app-modal-card');
-  const header = card?.querySelector('.app-modal-header');
+  const card = modal.querySelector('.app-ovl-card');
+  const header = card?.querySelector('.app-ovl-header');
   if (!card || !header) return;
   let strip = card.querySelector(':scope > .app-bk-identity');
   if (!strip) {
@@ -122,8 +122,8 @@ function startTicker() { if (!ticker) ticker = setInterval(tickReleases, 30000);
  */
 export function pinBookingFooter(modal, el) {
   if (!isMobile() || !modal?.classList.contains('app-page') || !el) return;
-  const card = modal.querySelector('.app-modal-card');
-  const body = card?.querySelector(':scope > .app-modal-body');
+  const card = modal.querySelector('.app-ovl-card');
+  const body = card?.querySelector(':scope > .app-ovl-body');
   if (!body) return;
   let foot = card.querySelector(':scope > .app-bk-footer');
   if (!foot) {
@@ -136,7 +136,7 @@ export function pinBookingFooter(modal, el) {
 
 /** Drop the previous flow's (or view's) footer; every flow that reuses the shell starts without one. */
 export function clearBookingFooter(modal) {
-  modal?.querySelector('.app-modal-card > .app-bk-footer')?.remove();
+  modal?.querySelector('.app-ovl-card > .app-bk-footer')?.remove();
 }
 
 // ── offline / reconnect guards (spec section 5) ─────────────────────────────
@@ -149,7 +149,7 @@ function guardState(gymId) {
 }
 function applyGuards(modal, gymId) {
   if (!modal.classList.contains('app-page')) return;
-  const card = modal.querySelector('.app-modal-card');
+  const card = modal.querySelector('.app-ovl-card');
   if (!card) return;
   const g = guardState(gymId);
   let n = card.querySelector(':scope > .app-bk-notice');
@@ -178,7 +178,7 @@ function applyGuards(modal, gymId) {
       };
       n.appendChild(b);
     }
-    const anchor = card.querySelector(':scope > .app-stepper') || card.querySelector(':scope > .app-bk-identity') || card.querySelector(':scope > .app-modal-header');
+    const anchor = card.querySelector(':scope > .app-stepper') || card.querySelector(':scope > .app-bk-identity') || card.querySelector(':scope > .app-ovl-header');
     anchor.insertAdjacentElement('afterend', n);
   }
   modal.querySelectorAll(PRIMARY).forEach((b) => { if (!b.disabled) { b.disabled = true; b.setAttribute('data-bk-guard', '1'); } });

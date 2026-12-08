@@ -56,7 +56,7 @@ describe('Your Spots editor draft', () => {
     const onCancelEdit = vi.fn();
     const page = openSpotSetup({ event, className: 'Ride', deferPersist: true, initialStep: 'editor', onCancelEdit });
     await tick();
-    page.querySelector('.app-modal-close-btn').click();
+    page.querySelector('.app-ovl-close').click();
     await tick(80);
     expect(onCancelEdit).toHaveBeenCalledWith(page);
   });

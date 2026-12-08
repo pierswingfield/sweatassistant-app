@@ -647,13 +647,13 @@ export function openPurchaseModal(b) {
   const unitLabel = `£${(unitPence / 100).toFixed(2)}`;
 
   const overlay = document.createElement('div');
-  overlay.className = 'app-modal app-purchase-modal';
+  overlay.className = 'app-ovl app-ovl--modal app-purchase-modal';
   overlay.innerHTML = `
-    <div class="app-modal-overlay"></div>
-    <div class="app-modal-card app-purchase-card">
-      <div class="app-modal-header cr-cart-header">
+    <div class="app-ovl-scrim"></div>
+    <div class="app-ovl-card app-purchase-card">
+      <div class="app-ovl-header cr-cart-header">
         <h4 class="app-checkout-title cr-cart-title">${COPY.credits.cart}</h4>
-        <button class="app-modal-close-btn" aria-label="${COPY.credits.closeModal}">×</button>
+        <button class="app-ovl-close" aria-label="${COPY.credits.closeModal}">×</button>
       </div>
       <div class="app-purchase-body cr-cart-body"></div>
     </div>
@@ -672,8 +672,8 @@ export function openPurchaseModal(b) {
     setTimeout(() => overlay.remove(), 300);
   };
 
-  overlay.querySelector('.app-modal-overlay').addEventListener('click', closeModal);
-  overlay.querySelector('.app-modal-close-btn').addEventListener('click', closeModal);
+  overlay.querySelector('.app-ovl-scrim').addEventListener('click', closeModal);
+  overlay.querySelector('.app-ovl-close').addEventListener('click', closeModal);
 
   const body = overlay.querySelector('.app-purchase-body');
   const titleEl = overlay.querySelector('.app-checkout-title');

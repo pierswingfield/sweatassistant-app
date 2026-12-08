@@ -11,7 +11,7 @@
 //      `confirmOverlap: true`; "Cancel" (button, Esc, backdrop, ×) resolves false
 //      and nothing was ever queued.
 //
-// Modal pattern: the `.app-modal` / `-overlay` / `-card` / `-header` / `-body`
+// Modal pattern: the `.app-ovl` / `-overlay` / `-card` / `-header` / `-body`
 // shell used by every dialog in index.html, built on demand because it carries
 // per-call content. There is no shared modal component yet (U2-1) and this does
 // not build one; it only does the accessibility work such a component would.
@@ -141,20 +141,20 @@ export function confirmOverlap({ subject, warnings, mode = 'autobook' }) {
     const uid = `app-overlap-${Date.now()}`;
 
     const root = document.createElement('div');
-    root.className = 'app-modal app-overlap-modal';
+    root.className = 'app-ovl app-ovl--modal app-overlap-modal';
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-labelledby', `${uid}-title`);
     root.setAttribute('aria-describedby', `${uid}-lead`);
     root.style.display = 'flex';
     root.innerHTML = `
-      <div class="app-modal-overlay" data-overlap-dismiss></div>
-      <div class="app-modal-card">
-        <div class="app-modal-header">
+      <div class="app-ovl-scrim" data-overlap-dismiss></div>
+      <div class="app-ovl-card">
+        <div class="app-ovl-header">
           <h4 id="${uid}-title">${escapeHtml(info.title)}</h4>
-          <button type="button" class="app-modal-close-btn" data-overlap-cancel aria-label="${COPY.overlap.cancel}">&times;</button>
+          <button type="button" class="app-ovl-close" data-overlap-cancel aria-label="${COPY.overlap.cancel}">&times;</button>
         </div>
-        <div class="app-modal-body">
+        <div class="app-ovl-body">
           <div class="ab-credit-warning ab-clash-warning" id="${uid}-lead">${icon('warning', 14)}<span>${escapeHtml(info.lead)}</span></div>
           <div class="app-overlap-group" role="group" aria-label="${escapeHtml(info.newLabel)}">
             <p class="app-overlap-label">${escapeHtml(info.newLabel)}</p>

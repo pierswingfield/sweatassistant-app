@@ -9,10 +9,10 @@ export function initPolicyLinks() {
     if (url.origin !== location.origin || !/^\/policies\/(terms|privacy)\.html$/.test(url.pathname)) return;
     event.preventDefault();
     const modal = document.createElement('div');
-    modal.className = 'app-modal app-policy-modal';
+    modal.className = 'app-ovl app-ovl--modal app-policy-modal';
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-label', link.textContent);
-    modal.innerHTML = `<div class="app-modal-content"><header class="app-modal-header"><h2>${escapeHtml(link.textContent)}</h2><button type="button" class="app-btn" aria-label="Close policy">Back</button></header><article tabindex="0" aria-label="Policy document">Loading…</article></div>`;
+    modal.innerHTML = `<div class="app-ovl-card"><header class="app-ovl-header"><h2>${escapeHtml(link.textContent)}</h2><button type="button" class="app-btn" aria-label="Close policy">Back</button></header><article tabindex="0" aria-label="Policy document">Loading…</article></div>`;
     document.body.append(modal);
     const close = () => { if (!closePage(modal)) { modal.remove(); link.focus(); } };
     const button = modal.querySelector('button');

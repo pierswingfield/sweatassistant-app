@@ -764,7 +764,7 @@ export function openBookingSpotActionsModal({ group, eventId, gymId, bookingId, 
     setTimeout(() => { modal.style.display = 'none'; }, 300);
   };
   document.getElementById('app-booking-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
 
   const actions = bookingSpotActions({
     canAutoUpgrade: canForGym('autoUpgrade', gymId),
@@ -811,7 +811,7 @@ export function openBookingCancellationModal(group, onChange = renderBookings) {
     setTimeout(() => { modal.style.display = 'none'; }, 300);
   };
   document.getElementById('app-booking-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
   body.innerHTML = `<div class="app-booking-action-chooser"><p class="app-card-desc">${COPY.bookings.cancelBookingPrompt}</p><button type="button" class="app-btn app-btn--destructive app-btn--block" id="confirm-booking-cancel">${COPY.bookings.cancel}</button></div>`;
   body.querySelector('#confirm-booking-cancel').onclick = asyncHandler(async () => {
     const button = body.querySelector('#confirm-booking-cancel');
@@ -964,7 +964,7 @@ export function openGroupedCancellationModal(group, onChange = renderBookings) {
     void syncAfterClose();
   };
   document.getElementById('app-booking-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
 
   const labelFor = (booking) => formatSpotLabel(gymId, {
     label: booking.slotLabel ?? booking.raw?.spot?.name ?? booking.studio_slot?.label
@@ -1093,7 +1093,7 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
   openNavPage(modal, { id: 'edit-spots', onClose: () => { if (modalRunId === editModalRunId) editModalRunId++; }, canClose: () => !editDirty() || confirm(COPY.bookingEditor.discardChanges) });
 
   const closeBtn = document.getElementById('app-booking-modal-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
   const closeModal = () => {
     if (closeNavPage(modal)) return;
     if (modalRunId === editModalRunId) editModalRunId++;
@@ -1612,7 +1612,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
   openNavPage(modal, { id: 'upgrade-config', canClose: discardOk });
 
   const closeBtn = document.getElementById('app-booking-modal-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
   
   const closeModal = () => {
     if (closeNavPage(modal)) return;

@@ -278,3 +278,30 @@ describe('sheet chrome (S7, R4)', () => {
     }
   });
 });
+
+describe('modals on the shared chrome (S8, R4)', () => {
+  it('app-modal is gone from CSS, JS and index.html', () => {
+    const bad = [];
+    for (const f of [...files, INDEX_HTML]) {
+      const t = read(f);
+      for (const m of t.matchAll(/(?<![\w-])app-modal/g)) bad.push(`${f.replace(SRC, '')}:${lineOf(t, m.index)} ${m[0]}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('every static modal root and every built modal root is .app-ovl.app-ovl--modal', () => {
+    const html = read(INDEX_HTML);
+    const roots = [...html.matchAll(/<div id="app-[a-z-]+-modal" class="([^"]*)"/g)];
+    expect(roots.length).toBeGreaterThanOrEqual(5);
+    for (const [, cls] of roots) expect(cls).toBe('app-ovl app-ovl--modal');
+    for (const name of ['spot-setup.js', 'credits.js', 'policies.js', 'overlap-modal.js', 'timetable.js']) {
+      expect(read(join(SRC, 'ui', name)), name).toMatch(/className = 'app-ovl app-ovl--modal/);
+    }
+  });
+
+  it('modal headers carry no legacy fill: the one chrome (glass) paints them', () => {
+    const css = read(join(SRC, 'styles.css'));
+    expect(css).not.toMatch(/#app-booking-modal \.app-ovl-header,\s*#app-debug-modal \.app-ovl-header \{/);
+    expect(css).not.toMatch(/\.app-ovl\.app-page \.app-ovl-header \{[^}]*background: var\(--bg\) !important/);
+  });
+});

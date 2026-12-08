@@ -3588,25 +3588,25 @@ function buildMobileClassRow(event, ctx, model) {
 // === MOBILE TIMETABLE — openOccupancyModal (added Jun 2026; delete this block to revert) ===
 async function openOccupancyModal(event) {
   const overlay = document.createElement('div');
-  overlay.className = 'app-modal';
+  overlay.className = 'app-ovl app-ovl--modal';
   overlay.style.display = 'flex';
   overlay.style.zIndex = '2000001';
 
   const modalOverlay = document.createElement('div');
-  modalOverlay.className = 'app-modal-overlay';
+  modalOverlay.className = 'app-ovl-scrim';
 
   const card = document.createElement('div');
-  card.className = 'app-modal-card app-occupancy-card';
+  card.className = 'app-ovl-card app-occupancy-card';
 
   const header = document.createElement('div');
-  header.className = 'app-modal-header';
+  header.className = 'app-ovl-header';
   header.innerHTML = `
     <h4>${COPY.timetable.studioOccupancy}</h4>
-    <button class="app-modal-close-btn">&times;</button>
+    <button class="app-ovl-close">&times;</button>
   `;
 
   const body = document.createElement('div');
-  body.className = 'app-modal-body';
+  body.className = 'app-ovl-body';
   body.innerHTML = `
     ${renderFloorPlanSkeleton(COPY.occupancy.loadingLayout)}
   `;
@@ -3624,7 +3624,7 @@ async function openOccupancyModal(event) {
     setTimeout(() => overlay.remove(), 300);
   };
 
-  header.querySelector('.app-modal-close-btn').onclick = closeModal;
+  header.querySelector('.app-ovl-close').onclick = closeModal;
   modalOverlay.onclick = closeModal;
 
   try {
@@ -3931,7 +3931,7 @@ export async function openGuestBookingModal(c) {
     setTimeout(() => { modal.style.display = 'none'; }, 300);
   };
   document.getElementById('app-booking-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
 
   try {
     const [entitlement, details] = await Promise.all([
@@ -4086,7 +4086,7 @@ export async function openBookingModal(c, mode, opts = {}) {
   openNavPage(modal, { id: 'booking', replaceEl: opts.replaceEl });
 
   const closeBtn = document.getElementById('app-booking-modal-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
 
   // Final preferred-map summary: its header Back arrow is a nav layer (see goBackToPreferredEditor).
   let summaryLayer = null;
@@ -4314,20 +4314,20 @@ export async function openBookingModal(c, mode, opts = {}) {
       ? `<div class="app-preferred-summary-identity"><strong>${escapeHtml(classCtx.className)}</strong>${classCtx.instructorName ? `<span>${escapeHtml(formatCopyText(COPY.bookingFlow.withInstructor, { instructor: classCtx.instructorName }))}</span>` : ''}</div>${isAutoBookMode && !opts.autoBookEdit ? '<p class="app-preferred-summary-impact">Changing these studio preferences also affects your other Auto-Books here.</p>' : ''}`
       : '';
     body.innerHTML = `
-      <div id="app-modal-info-banner" style="margin-bottom:10px;"></div>
+      <div id="app-ovl-info-banner" style="margin-bottom:10px;"></div>
       ${preferredSummaryIdentity}
       <div id="app-floor-plan-container" class="app-floor-plan-container${isPreferredSummaryFlow ? ' is-preferred-summary' : ''}" style="position:relative;height:${isPreferredSummaryFlow ? Math.min(initialMapHeight, SUMMARY_MAP_MAX_H) : initialMapHeight}px;background:var(--surface-inset);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;">
         <div id="app-floor-plan-grid" style="width:100%;height:${isPreferredSummaryFlow ? `${initialMapHeight}px` : '100%'};"></div>
       </div>
       ${isPreferredSummaryFlow ? '' : '<div id="app-map-hint"></div>'}
       <div id="app-slot-summary" style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;min-height:16px;${opts.setupFlow ? 'display:none;' : ''}"></div>
-      <div id="app-modal-controls-container"></div>
+      <div id="app-ovl-controls-container"></div>
     `;
 
     const floorGrid = body.querySelector('#app-floor-plan-grid');
     const floorContainer = body.querySelector('#app-floor-plan-container');
     // WN-19: on a phone the controls leave the scrolling body for a footer on the card's bottom edge.
-    const controls = body.querySelector('#app-modal-controls-container');
+    const controls = body.querySelector('#app-ovl-controls-container');
     pinBookingFooter(modal, controls);
     // Unrotated maps keep a minimum spot size: wider than the box = pan sideways (rotated maps and the
     // blurred summary preview are width-locked and never scroll).
@@ -4793,8 +4793,8 @@ export async function openBookingModal(c, mode, opts = {}) {
         const hasEnoughCredits = availableCredits >= creditsNeeded;
         const creditWarning = hasEnoughCredits ? '' : autoBookCreditWarning(missingCredits(availableCredits, creditsNeeded));
 
-        body.querySelector('#app-modal-info-banner').hidden = !!(opts.setupFlow || opts.oneOffSpots);
-        body.querySelector('#app-modal-info-banner').innerHTML = mapEditing
+        body.querySelector('#app-ovl-info-banner').hidden = !!(opts.setupFlow || opts.oneOffSpots);
+        body.querySelector('#app-ovl-info-banner').innerHTML = mapEditing
           ? `<div class="app-hint app-hint--upgrade">${formatCopyText(COPY.timetable.editingSharedMapHtml, { studio: escapeHtml(studioName), features: 'Quick-Book and Auto-Upgrade too' })}</div>`
           : `<div class="app-hint app-hint--upgrade">${formatCopyText(COPY.timetable.sharedMapForStudioHtml, { studio: escapeHtml(studioName) })}</div>`;
 
@@ -5102,8 +5102,8 @@ export async function openBookingModal(c, mode, opts = {}) {
           ? `${formatCopyText(COPY.timetable.quickBookCreditShortfall, { count: creditsNeeded - availableCredits, plural: creditsNeeded - availableCredits !== 1 ? 's' : '' })}`
           : '';
 
-        body.querySelector('#app-modal-info-banner').hidden = !!(opts.setupFlow || opts.oneOffSpots);
-        body.querySelector('#app-modal-info-banner').innerHTML = !mapEditing
+        body.querySelector('#app-ovl-info-banner').hidden = !!(opts.setupFlow || opts.oneOffSpots);
+        body.querySelector('#app-ovl-info-banner').innerHTML = !mapEditing
           ? `<div class="app-hint app-hint--upgrade">${COPY.timetable.quickBookBannerHtml}</div>`
           : (hasExistingPrefs
             ? `<div class="app-hint app-hint--upgrade">${formatCopyText(COPY.timetable.editingQuickBookMapHtml, { studio: escapeHtml(studioName) })}</div>`
@@ -5637,7 +5637,7 @@ export async function openDebugModal(event) {
   openNavPage(modal, { id: 'debug-class', closeFooter: true });
 
   const closeBtn = document.getElementById('app-debug-modal-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
 
   const closeModal = () => {
     modal.classList.remove('show');

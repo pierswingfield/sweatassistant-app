@@ -26,7 +26,7 @@ describe('setContinuePending', () => {
     expect(b.classList.contains('is-pending-connect')).toBe(false);
   });
   it('can fade Set up later while keeping its label', () => {
-    document.body.innerHTML = '<button class="app-btn-mini app-onb-skip-inline">Set up later</button>';
+    document.body.innerHTML = '<button class="app-btn app-btn--ghost app-onb-skip-inline">Set up later</button>';
     const b = document.querySelector('button');
     const o = { label: 'Set up later', pendingLabel: 'Set up later' };
     setContinuePending(b, true, o);

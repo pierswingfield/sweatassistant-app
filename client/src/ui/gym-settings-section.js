@@ -54,7 +54,7 @@ export function membershipHtml(gym, membership, credits) {
           <strong>${escapeHtml(membership.name || COPY.gymSettings.membershipName)}</strong>
           <div class="app-card-desc">${escapeHtml(membership.status || (membership.isActive ? COPY.gymSettings.membershipActive : COPY.credits.notActive))}${dates.length ? ` · ${escapeHtml(dates.join(' · '))}` : ''}</div>
         </div>
-        ${manageUrl ? `<a class="app-btn app-btn-mini" href="${escapeHtml(manageUrl)}" target="_blank" rel="noopener noreferrer">${COPY.gymSettings.openGymSite} ↗</a>` : ''}
+        ${manageUrl ? `<a class="app-btn app-btn--sm app-btn--secondary" href="${escapeHtml(manageUrl)}" target="_blank" rel="noopener noreferrer">${COPY.gymSettings.openGymSite} ↗</a>` : ''}
       </div>`;
   }
 
@@ -63,7 +63,7 @@ export function membershipHtml(gym, membership, credits) {
     return `
       <div class="app-gym-setting-summary">
         <div><strong>${total} ${total === 1 ? COPY.credits.creditAvailableOne : COPY.credits.creditAvailableMany}</strong><div class="app-card-desc">${COPY.gymSettings.activeCreditBundles}</div></div>
-        ${gym?.capabilities?.creditPurchase !== false ? `<button class="app-btn app-btn-mini" data-gym-action="buy-credits">${COPY.credits.buyCredits}</button>` : ''}
+        ${gym?.capabilities?.creditPurchase !== false ? `<button class="app-btn app-btn--sm app-btn--secondary" data-gym-action="buy-credits">${COPY.credits.buyCredits}</button>` : ''}
       </div>`;
   }
 
@@ -153,9 +153,9 @@ export function renderGymSettingsSection(container, model, handlers = {}) {
         <div class="app-gym-conn-inline-row${needsRelogin ? ' is-reconnecting' : ''}">
           <p class="app-card-desc">${gym.has_saved_login ? escapeHtml(gymEmail) : 'Session only'}</p>${status === 'syncing' ? '<p class="app-card-desc" role="status">Syncing…</p>' : ''}
           <div class="app-settings-btn-row">
-            <button class="app-btn app-btn-mini ${needsRelogin ? 'primary' : ''}" data-gym-action="reauth">${COPY.gymSettings.reauthenticate}</button>
-            ${gym.has_saved_login ? `<button class="app-btn app-btn-mini" data-gym-action="forget-login">Forget gym login</button>` : ''}
-            <button class="app-btn app-btn-mini variant-danger" data-gym-action="unlink">${COPY.gymSettings.unlink}</button>
+            <button class="app-btn app-btn--sm ${needsRelogin ? 'app-btn--primary' : 'app-btn--secondary'}" data-gym-action="reauth">${COPY.gymSettings.reauthenticate}</button>
+            ${gym.has_saved_login ? `<button class="app-btn app-btn--sm app-btn--secondary" data-gym-action="forget-login">Forget gym login</button>` : ''}
+            <button class="app-btn app-btn--sm app-btn--destructive" data-gym-action="unlink">${COPY.gymSettings.unlink}</button>
           </div>
         </div>
       </div>

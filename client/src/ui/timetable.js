@@ -1114,7 +1114,7 @@ export async function prefetchTimetableData(force = false) {
         <div style="padding: 40px 20px; text-align: center; color: var(--text-secondary);">
           <p style="font-size:16px;margin-bottom:8px">${COPY.timetable.noCachedTimetable}</p>
           <p style="font-size:13px;color:var(--text-tertiary)">${COPY.timetable.connectInternet}</p>
-          <button id="app-timetable-retry-btn" class="app-btn variant-danger" style="margin-top: 12px; display: inline-block; width: auto; padding: 8px 16px; border-radius: 8px;">${COPY.timetable.retry}</button>
+          <button id="app-timetable-retry-btn" class="app-btn app-btn--secondary" style="margin-top: 12px;">${COPY.timetable.retry}</button>
         </div>
       `;
       const retryBtn = document.getElementById('app-timetable-retry-btn');
@@ -2589,7 +2589,7 @@ export function equalizePrimaryCTAWidths(container = document) {
   // Measure natural content width for each button on this page/date
   // Auto-Book buttons are excluded: their CSS width is derived FROM --timetable-cta-w (+14px), so measuring them
   // fed that width back into the variable and grew every button on each render.
-  buttons.filter((b) => !b.classList.contains('variant-autoupgrade')).forEach((btn) => {
+  buttons.filter((b) => !b.classList.contains('seg-autoupgrade')).forEach((btn) => {
     btn.style.width = 'max-content';
     btn.style.minWidth = '0px';
     btn.style.maxWidth = 'none';
@@ -3259,7 +3259,7 @@ function buildDesktopActions(model, event, debugMode, isBookmarked = false) {
   group.className = 'app-tt-seg-group' + (model.config && model.showConfigButton !== false ? ' has-caret' : '');
 
   const pbtn = document.createElement('button');
-  pbtn.className = `app-tt-seg primary variant-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '');
+  pbtn.className = `app-tt-seg primary seg-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '');
   setSegLabel(pbtn, model.primary.label);
   if (model.primary.title) { pbtn.title = model.primary.title; pbtn.setAttribute('aria-label', model.primary.title); }
   if (model.primary.disabled) pbtn.disabled = true;
@@ -3269,7 +3269,7 @@ function buildDesktopActions(model, event, debugMode, isBookmarked = false) {
 
   if (model.config && model.showConfigButton !== false) {
     const caret = document.createElement('button');
-    caret.className = `app-tt-seg app-tt-seg-caret primary variant-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '');
+    caret.className = `app-tt-seg app-tt-seg-caret primary seg-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '');
     caret.innerHTML = '⚙';
     caret.title = model.config === 'autobook' ? COPY.timetable.configureAutoBookAria : COPY.timetable.configureQuickBookAria;
     caret.onclick = (e) => { e.stopPropagation(); openBookingModal(event, model.config); };
@@ -3283,7 +3283,7 @@ function buildDesktopActions(model, event, debugMode, isBookmarked = false) {
 
   if (model.secondary) {
     const sbtn = document.createElement('button');
-    sbtn.className = `app-tt-seg secondary variant-${model.secondary.variant}`;
+    sbtn.className = `app-tt-seg secondary seg-${model.secondary.variant}`;
     setSegLabel(sbtn, model.secondary.label);
     if (model.secondary.disabled) sbtn.disabled = true;
     else if (model.secondary.run) bindCta(sbtn, model.secondary.run, event, 'secondary');
@@ -3532,7 +3532,7 @@ function buildMobileClassRow(event, ctx, model) {
   // Primary action — a full-height segment flush to the card edge (mirrors the
   // desktop primary segment and the My Bookings rail, but laid out horizontally).
   const pbtn = document.createElement('button');
-  pbtn.className = `app-mobile-seg primary variant-${mobilePrimary.variant}` + (mobilePrimary.scheduled ? ' scheduled' : '');
+  pbtn.className = `app-mobile-seg primary seg-${mobilePrimary.variant}` + (mobilePrimary.scheduled ? ' scheduled' : '');
   if (mobilePrimary.scheduled && mobilePrimary.variant === 'autoupgrade') {
     // "Scheduled" is too wide for 52px — abbreviate it.
     setSegLabel(pbtn, COPY.timetable.scheduledShort);
@@ -5859,9 +5859,9 @@ export async function openDebugModal(event) {
       <div style="display:flex; flex-direction:column; gap:4px;">
         <!-- Quick-Book / Auto-Book / native page buttons -->
         <div id="app-debug-action-bar" style="display:flex; gap:8px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:4px; flex-wrap:wrap;">
-          <button id="app-debug-quick-book-btn" class="app-btn-mini variant-success-muted">Quick-Book</button>
-          <button id="app-debug-auto-book-btn" class="app-btn-mini variant-neutral">Auto-Book Config</button>
-          ${nativePageUrl ? `<a href="${escapeHtml(nativePageUrl)}" target="_blank" rel="noopener noreferrer" class="app-btn-mini" style="display:inline-flex; align-items:center; gap:5px; background:color-mix(in srgb, var(--info) 14%, transparent); border-color:color-mix(in srgb, var(--info) 30%, transparent); color:var(--info); text-decoration:none;">
+          <button id="app-debug-quick-book-btn" class="app-btn app-btn--sm app-btn--tinted">Quick-Book</button>
+          <button id="app-debug-auto-book-btn" class="app-btn app-btn--sm app-btn--secondary">Auto-Book Config</button>
+          ${nativePageUrl ? `<a href="${escapeHtml(nativePageUrl)}" target="_blank" rel="noopener noreferrer" class="app-btn app-btn--sm app-btn--secondary">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             Open native booking page
           </a>` : ''}
@@ -5911,7 +5911,7 @@ export async function openDebugModal(event) {
     body.innerHTML = `
       <div style="padding:20px; text-align:center;">
         <p style="color:var(--danger); margin-bottom:12px;">Error loading debug data: ${escapeHtml(err.message)}</p>
-        <button class="app-btn-mini variant-autoupgrade" id="app-debug-retry-btn">Retry</button>
+        <button class="app-btn app-btn--sm app-btn--tinted" id="app-debug-retry-btn">Retry</button>
       </div>
     `;
     const retryBtn = body.querySelector('#app-debug-retry-btn');

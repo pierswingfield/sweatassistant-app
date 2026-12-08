@@ -884,8 +884,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
       btns.style.cssText = 'display:flex;gap:6px;';
 
       const editBtn = document.createElement('button');
-      editBtn.className = 'app-btn-mini';
-      editBtn.style.cssText = 'font-size:12px;padding:4px 10px;';
+      editBtn.className = 'app-btn app-btn--sm app-btn--secondary';
       editBtn.textContent = hasPrefs ? COPY.spotMaps.editSpots : COPY.spotMaps.chooseSpots;
       editBtn.addEventListener('click', () => {
         // Desktop: transition between modals instead of stacking the editor over its
@@ -917,8 +916,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
 
       if (hasPrefs) {
         const removeBtn = document.createElement('button');
-        removeBtn.className = 'app-btn-mini';
-        removeBtn.style.cssText = 'font-size:12px;padding:4px 10px;background:color-mix(in srgb, var(--danger) 10%, transparent);border-color:color-mix(in srgb, var(--danger) 25%, transparent);color:var(--danger);';
+        removeBtn.className = 'app-btn app-btn--sm app-btn--destructive';
         removeBtn.textContent = COPY.spotMaps.remove;
         removeBtn.addEventListener('click', asyncHandler(async () => {
           // In-app two-tap confirm (same pattern as Unlink gym): first tap arms the button and shows what depends
@@ -1295,8 +1293,8 @@ export function connRowCreate(g) {
     <span role="cell" class="app-gym-conn-health"><span class="app-gym-conn-dot" aria-hidden="true"></span><span class="app-gym-conn-label"></span></span>
     <span role="cell" class="app-gym-conn-when"></span>
     <span role="cell" class="app-gym-conn-actions">
-      <button class="app-btn app-btn-mini" data-reauth-gym="${id}">${COPY.settings.reauthenticate}</button>
-      <button class="app-btn app-btn-mini variant-danger" data-unlink-gym="${id}">${COPY.settings.unlink}</button>
+      <button class="app-btn app-btn--sm app-btn--secondary" data-reauth-gym="${id}">${COPY.settings.reauthenticate}</button>
+      <button class="app-btn app-btn--sm app-btn--destructive" data-unlink-gym="${id}">${COPY.settings.unlink}</button>
     </span>`;
   return row;
 }
@@ -1525,7 +1523,7 @@ async function renderGymsCard() {
   if (!gymsRenderGuard.isCurrent(token)) return;
 
   actions.innerHTML = addable.length
-    ? `<button class="app-btn primary app-btn-mini" id="app-add-gym-btn">${COPY.settings.connectGymAction}</button>`
+    ? `<button class="app-btn app-btn--sm app-btn--primary" id="app-add-gym-btn">${COPY.settings.connectGymAction}</button>`
     : `<p class="app-card-desc set-seatmaps-title">${COPY.settings.noAvailableGyms}</p>`;
   const addBtn = document.getElementById('app-add-gym-btn');
   if (addBtn) addBtn.onclick = () => openLinkGymModal(null, null, addable);
@@ -1632,7 +1630,7 @@ export async function renderGymSettingsSection(requestedGymId = null, targetCont
         if (action === 'forget-login') {
           const modal = gymModal();
           modal.title.textContent = COPY.settings.forgetGymLoginTitle;
-          modal.body.innerHTML = `<p>${escapeHtml(appConfig.appName)} will remove your saved gym login details and keep your current session. You’ll need to log in again occasionally. Auto-Book, Auto-Upgrade and syncing will pause for this gym when its session expires.</p><div class="app-settings-btn-row"><button class="app-btn" data-keep-login>Keep saved login</button><button class="app-btn variant-danger" data-forget-login>Forget gym login</button></div><p data-forget-error role="alert"></p>`;
+          modal.body.innerHTML = `<p>${escapeHtml(appConfig.appName)} will remove your saved gym login details and keep your current session. You’ll need to log in again occasionally. Auto-Book, Auto-Upgrade and syncing will pause for this gym when its session expires.</p><div class="app-settings-btn-row"><button class="app-btn app-btn--secondary" data-keep-login>Keep saved login</button><button class="app-btn app-btn--destructive" data-forget-login>Forget gym login</button></div><p data-forget-error role="alert"></p>`;
           modal.open({ id: 'forget-gym-login', back: true });
           modal.body.querySelector('[data-keep-login]').onclick = modal.close;
           modal.body.querySelector('[data-forget-login]').onclick = asyncHandler(async () => {
@@ -1718,7 +1716,7 @@ export function openLinkGymModal(gymId, existing, addable = []) {
           >
     ${gymLoginChoiceHtml('app-link-gym-remember')}
     <div id="app-link-gym-error" style="display:none;color:var(--danger);font-size:12px;margin-bottom:10px;"></div>
-    <button class="app-btn primary set-gym-submit" id="app-link-gym-submit">
+    <button class="app-btn app-btn--primary app-btn--block set-gym-submit" id="app-link-gym-submit">
       ${isReauth ? COPY.settings.reauthenticate : COPY.settings.link}
     </button>
   `;
@@ -1828,7 +1826,7 @@ function openChangeEmailModal() {
     <input id="app-ce-password" type="password" class="app-input set-gym-password" autocomplete="current-password">
     <div id="app-ce-error" style="display:none;color:var(--danger);font-size:12px;margin-bottom:10px;" role="alert"></div>
     <div id="app-ce-done" class="app-card-desc" style="display:none;margin-bottom:10px;" role="status"></div>
-    <button class="app-btn primary set-gym-submit" id="app-ce-submit">${escapeHtml(COPY.settings.changeEmailSubmit)}</button>
+    <button class="app-btn app-btn--primary app-btn--block set-gym-submit" id="app-ce-submit">${escapeHtml(COPY.settings.changeEmailSubmit)}</button>
   `;
   let sent = false;
   open({
@@ -1883,7 +1881,7 @@ function openAccountPasswordModal() {
     <input id="app-pw-confirm" type="password" class="app-input set-gym-password" autocomplete="new-password"
           >
     <div id="app-pw-error" style="display:none;color:var(--danger);font-size:12px;margin-bottom:10px;"></div>
-    <button class="app-btn primary set-gym-submit" id="app-pw-submit">${COPY.settings.changePassword}</button>
+    <button class="app-btn app-btn--primary app-btn--block set-gym-submit" id="app-pw-submit">${COPY.settings.changePassword}</button>
   `;
   // Any typed value means unsaved work: ask before a mobile Back/X/Esc discards it.
   open({

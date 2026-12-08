@@ -799,6 +799,14 @@ export function getHomeFavouriteStatus(event, now = DateTime.now(), viewingZone)
  *   status  { kind, label } overriding the availability line (e.g. a class not in the loaded timetable)
  *   dateLabel  archival date and time including its year
  */
+// Action-model variants (timetable.js) -> button family. Repeated per-row actions are tinted (D7),
+// a disabled state or neutral variant is secondary, a cancel is the first-step destructive.
+function homeCtaVariantClass(variant) {
+  if (variant === 'danger' || variant === 'danger-strong') return 'app-btn--destructive';
+  if (variant === 'neutral' || variant === 'outline' || variant === 'in') return 'app-btn--secondary';
+  return 'app-btn--tinted';
+}
+
 export function renderHomeFavouriteCard(event, primaryActionForEvent, actionGlyph = null, options = {}) {
   const zone = zoneFor(event);
   const dt = DateTime.fromISO(String(event.startAt), { setZone: true }).setZone(zone);
@@ -851,8 +859,7 @@ export function renderHomeFavouriteCard(event, primaryActionForEvent, actionGlyp
   const action = primaryActionForEvent(event);
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'home-favourite-cta';
-  button.classList.add(`variant-${action.variant}`);
+  button.className = `home-favourite-cta app-btn app-btn--sm ${homeCtaVariantClass(action.variant)}`;
   const glyph = typeof actionGlyph === 'function' ? actionGlyph(action.label) : '';
   if (glyph) {
     const icon = document.createElement('span');

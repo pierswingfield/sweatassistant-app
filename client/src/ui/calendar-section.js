@@ -58,7 +58,7 @@ function feedCardHtml(status, context = 'settings') {
       </div>
       <div class="app-cal-feed-actions">
         ${enabled ? (context === 'onboarding' ? '' : `<button class="app-btn app-cal-feed-btn" data-calendar-action="refresh">${icon('refresh', 16)}<span>${COPY.calendar.refreshNow}</span></button>
-        <button class="app-btn app-cal-feed-btn variant-danger" data-calendar-action="disable">${icon('power', 16)}<span>${COPY.calendar.turnOffFeed}</span></button>`)
+        <button class="app-btn app-btn--destructive app-cal-feed-btn" data-calendar-action="disable">${icon('power', 16)}<span>${COPY.calendar.turnOffFeed}</span></button>`)
         : `<button class="app-btn app-cal-feed-btn" data-calendar-action="enable">${icon('power', 16)}<span>${COPY.calendar.turnOnFeed}</span></button>`}
       </div>
     </div>`;

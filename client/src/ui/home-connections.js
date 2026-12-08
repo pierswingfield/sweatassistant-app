@@ -13,7 +13,7 @@ export const homeConnectionsWidget = {
     el.innerHTML = `<ul class="home-connections-list">${gyms.map(gym => {
       const name = gym.gym_name || gym.name || gym.gym_id;
       const needsLogin = gym.status === 'needs_relogin';
-      return `<li class="home-connection-row"><span class="home-connection-mark" aria-hidden="true">${gymSquareChip(gym.gym_id)}</span><span><strong class="home-connection-name">${escapeHtml(name)}</strong><span class="home-connection-status">${needsLogin ? COPY.gymSettings.loginNeeded : 'Syncing…'}</span></span>${needsLogin ? `<button type="button" class="app-btn-mini home-connection-action" data-reconnect-gym="${escapeHtml(gym.gym_id)}" aria-label="Log in again to ${escapeHtml(name)}">Log in again</button>` : ''}</li>`;
+      return `<li class="home-connection-row"><span class="home-connection-mark" aria-hidden="true">${gymSquareChip(gym.gym_id)}</span><span><strong class="home-connection-name">${escapeHtml(name)}</strong><span class="home-connection-status">${needsLogin ? COPY.gymSettings.loginNeeded : 'Syncing…'}</span></span>${needsLogin ? `<button type="button" class="app-btn app-btn--sm app-btn--secondary home-connection-action" data-reconnect-gym="${escapeHtml(gym.gym_id)}" aria-label="Log in again to ${escapeHtml(name)}">Log in again</button>` : ''}</li>`;
     }).join('')}</ul>`;
     el.querySelectorAll('[data-reconnect-gym]').forEach(button => {
       button.addEventListener('click', async () => {

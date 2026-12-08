@@ -207,3 +207,30 @@ describe('legacy button names and disabled contrast (S4b, S5)', () => {
     expect(hits, 'unguarded .app-settings-card .app-btn rule').toEqual([]);
   });
 });
+
+describe('legacy compact buttons and variants (S6, R3)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  const sources = () => [...files, INDEX_HTML].map((f) => [f, read(f)]);
+
+  it('app-btn-mini, action-btn-mini, app-setup-primary and variant-* are gone from CSS, JS and index.html', () => {
+    const bad = [];
+    for (const [f, t] of sources()) {
+      for (const m of t.matchAll(/app-btn-mini|app-action-btn-mini|app-setup-primary|(?<![\w-])variant-[a-z]/g)) bad.push(`${f.replace(SRC, '')}:${lineOf(t, m.index)} ${m[0]}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('.home-favourite-cta is layout only: its rules set no fill, border or shadow', () => {
+    const offenders = [...css().matchAll(/([^{}]*\.home-favourite-cta[^{}]*)\{([^}]*)\}/g)]
+      .filter(([, sel, body]) => /(^|[;\s])(background|border|box-shadow)[a-z-]*\s*:/.test(body) && !/:focus-visible/.test(sel))
+      .map(([, sel]) => sel.trim());
+    expect(offenders).toEqual([]);
+  });
+
+  it('plain buttons (.app-btn without a modifier, .home-widget-retry) have no 1px border', () => {
+    const offenders = [...css().matchAll(/([^{}]*(?:\.app-btn:not\(\[class\*="app-btn--"\]\)|\.home-widget-retry|\.app-settings-card \.app-btn)[^{}]*)\{([^}]*)\}/g)]
+      .filter(([, , body]) => /border(-top|-right|-bottom|-left)?\s*:\s*[0-9.]+px\s+solid/.test(body.replace(/border:\s*0px/g, '')))
+      .map(([, sel]) => sel.trim().split('\n').pop());
+    expect(offenders).toEqual([]);
+  });
+});

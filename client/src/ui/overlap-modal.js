@@ -169,7 +169,7 @@ export function confirmOverlap({ subject, warnings, mode = 'autobook' }) {
           </div>
           <div class="app-overlap-actions">
             <button type="button" class="app-btn" data-overlap-cancel>${COPY.overlap.cancel}</button>
-            <button type="button" class="app-btn primary" data-overlap-confirm>${escapeHtml(info.confirmLabel)}</button>
+            <button type="button" class="app-btn app-btn--primary app-btn--block" data-overlap-confirm>${escapeHtml(info.confirmLabel)}</button>
           </div>
         </div>
       </div>`;

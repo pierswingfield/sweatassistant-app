@@ -133,7 +133,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
     body.querySelector('.app-setup-where').textContent = where;
     body.querySelector('.p1').textContent = formatCopyText(COPY.spotSetup.point1, { studio: studioName });
     setFooter(
-      btn('app-btn primary app-setup-primary', COPY.spotSetup.choose, () => showA1()),
+      btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.choose, () => showA1()),
       ...(className && onChooseForNow ? [btn('app-setup-link', COPY.spotSetup.chooseForNow, () => {
         markSetupDeferred(gymId, event.studioId);
         onChooseForNow?.(el);
@@ -167,7 +167,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
       msg.className = 'app-setup-error';
       msg.textContent = COPY.spotSetup.loadFailed;
       body.appendChild(msg);
-      setFooter(btn('app-btn primary app-setup-primary', COPY.spotSetup.retry, () => { after = () => showA1(); layer?.release(); }));
+      setFooter(btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.retry, () => { after = () => showA1(); layer?.release(); }));
       return;
     }
     if (!slots?.length) { // no map after all: nothing to set up; carry on without prefs
@@ -176,7 +176,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
       msg.className = 'app-setup-error';
       msg.textContent = COPY.spotSetup.loadFailed;
       body.appendChild(msg);
-      setFooter(btn('app-btn primary app-setup-primary', COPY.spotSetup.retry, () => {
+      setFooter(btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.retry, () => {
         after = () => showA1();
         layer?.release();
       }));
@@ -191,7 +191,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
     const errBox = document.createElement('div');
     errBox.className = 'app-setup-error';
     errBox.hidden = true;
-    const saveBtn = btn('app-btn primary app-setup-primary', COPY.spotSetup.save, () => save());
+    const saveBtn = btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.save, () => save());
     setFooter(errBox, count, reason, saveBtn);
 
     const refreshFooter = (n) => {
@@ -251,7 +251,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
       </div>`;
     body.querySelector('.app-setup-reassure').textContent = formatCopyText(COPY.spotSetup.savedBody, { studio: studioName });
     setFooter(
-      btn('app-btn primary app-setup-primary', className ? formatCopyText(COPY.spotSetup.continueTo, { className }).trim() : COPY.settings.done, () => onContinue?.(el, saved)),
+      btn('app-btn app-btn--primary app-btn--lg app-btn--block', className ? formatCopyText(COPY.spotSetup.continueTo, { className }).trim() : COPY.settings.done, () => onContinue?.(el, saved)),
       btn('app-setup-link', COPY.spotSetup.editSpots, () => showA1()),
     );
     const h = body.querySelector('.app-setup-headline'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });

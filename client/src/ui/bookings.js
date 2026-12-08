@@ -771,7 +771,7 @@ export function openBookingSpotActionsModal({ group, eventId, gymId, bookingId, 
     hasActiveUpgrade: existingUpgradeId !== null,
   });
   body.innerHTML = `<div class="app-booking-action-chooser">${actions.map(({ id, label, danger }) =>
-    `<button type="button" class="app-btn app-booking-action${danger ? ' variant-danger' : ''}" data-booking-action="${id}">${escapeHtml(label)}</button>`
+    `<button type="button" class="app-btn app-btn--block app-booking-action ${danger ? 'app-btn--destructive' : 'app-btn--secondary'}" data-booking-action="${id}">${escapeHtml(label)}</button>`
   ).join('')}</div>`;
 
   body.querySelectorAll('[data-booking-action]').forEach((button) => {
@@ -812,7 +812,7 @@ export function openBookingCancellationModal(group, onChange = renderBookings) {
   };
   document.getElementById('app-booking-modal-close').onclick = close;
   modal.querySelector('.app-modal-overlay').onclick = close;
-  body.innerHTML = `<div class="app-booking-action-chooser"><p class="app-card-desc">${COPY.bookings.cancelBookingPrompt}</p><button type="button" class="app-btn variant-danger" id="confirm-booking-cancel">${COPY.bookings.cancel}</button></div>`;
+  body.innerHTML = `<div class="app-booking-action-chooser"><p class="app-card-desc">${COPY.bookings.cancelBookingPrompt}</p><button type="button" class="app-btn app-btn--destructive app-btn--block" id="confirm-booking-cancel">${COPY.bookings.cancel}</button></div>`;
   body.querySelector('#confirm-booking-cancel').onclick = asyncHandler(async () => {
     const button = body.querySelector('#confirm-booking-cancel');
     button.disabled = true;

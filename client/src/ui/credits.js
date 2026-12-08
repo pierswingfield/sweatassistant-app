@@ -197,9 +197,9 @@ function summaryCardHtml(gym, membership, credits) {
   const websiteUrl = safeHttpsUrl(membership?.manageUrl) || safeHttpsUrl(gym.websiteUrl);
   const unknown = isBenefitUnknown(gym, membership, credits);
   const action = unknown ? '' : canPurchase
-    ? `<button class="app-btn app-btn-mini primary" data-open-credit-gym="${escapeHtml(gymId)}">${COPY.credits.buyCredits}</button>`
+    ? `<button class="app-btn app-btn--sm app-btn--primary" data-open-credit-gym="${escapeHtml(gymId)}">${COPY.credits.buyCredits}</button>`
     : websiteUrl
-      ? `<a class="app-btn app-btn-mini" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">${COPY.credits.manageAtGym}</a>`
+      ? `<a class="app-btn app-btn--sm app-btn--secondary" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">${COPY.credits.manageAtGym}</a>`
       : '';
 
   return `<article class="app-benefit-card${canPurchase ? ' is-actionable' : ''}" data-gym="${escapeHtml(gymId)}">
@@ -341,7 +341,7 @@ function renderMembershipSections(linked, memberships) {
           ${facts.length ? `<div class="app-membership-facts">${facts.map(escapeHtml).join(' · ')}</div>` : ''}
           <div class="app-membership-note">${formatCopyText(COPY.credits.managedByGym, { gym: escapeHtml(gym.shortName || gym.name || COPY.static.yourGymFallback) })}</div>
         </div>
-        ${websiteUrl ? `<a class="app-btn-mini app-membership-manage" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">${COPY.credits.openWebsite}</a>` : ''}
+        ${websiteUrl ? `<a class="app-btn app-btn--sm app-btn--secondary app-membership-manage" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">${COPY.credits.openWebsite}</a>` : ''}
       </div>
     </section>`;
   }).join('');

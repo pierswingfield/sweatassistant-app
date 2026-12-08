@@ -166,7 +166,7 @@ async function runFrom(startIndex, optionalOnly = false) {
   focusedStep = '';
   finishDestination = '/';
   // Apply the body id that unlocks all #app-helper-container-scoped CSS
-  // (font-family, .app-btn-mini, etc.) so modals opened during onboarding
+  // (font-family, .app-btn, etc.) so modals opened during onboarding
   // look identical to those opened from the main app.
   document.body.id = 'app-helper-container';
   try {
@@ -507,7 +507,7 @@ function stepInstall({ dismissable = false, onBack = null } = {}) {
     const body = `<p class="app-onb-lead">${lead}</p><div class="app-install-done" hidden><p class="app-onb-lead">${appCopy(O.installDoneOpenApp)}</p></div><div class="app-install-manual"${promptEvent ? ' hidden' : ''}>${installStepsHtml(ctx.platform)}</div>`;
     const primary = promptEvent
       ? `<button class="app-btn app-btn--primary app-btn--block app-onb-install" type="button"><span>${O.installButton}</span></button>` : '';
-    const dismiss = dismissable ? `<button class="app-btn-mini app-onb-skip-inline" type="button">${O.installNotNow}</button>` : '';
+    const dismiss = dismissable ? `<button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${O.installNotNow}</button>` : '';
 
     const sheet = renderSheet({
       title: appCopy(O.installTitle),
@@ -726,7 +726,7 @@ function stepGyms() {
 
       const continueBtnHtml = hasLinked
         ? `<button class="app-btn app-btn--primary app-btn--block app-onb-continue" type="button" ><span>${COPY.onboarding.continue}</span></button>`
-        : `<button class="app-btn-mini app-onb-skip-inline" type="button">${COPY.onboarding.setupLater}</button>`;
+        : `<button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${COPY.onboarding.setupLater}</button>`;
 
       const sheet = renderSheet({
         title: 'Your studios',
@@ -917,7 +917,7 @@ function stepNotifications() {
       hero: ICON.push,
       body: `<p class="app-onb-lead">${COPY.onboarding.notificationsDescription}</p>`,
       footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-notif-enable" type="button"><span>${COPY.onboarding.enableNotifications}</span></button>
-        <button class="app-btn-mini app-onb-skip-inline" type="button">${COPY.onboarding.maybeLater}</button>`,
+        <button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${COPY.onboarding.maybeLater}</button>`,
     });
 
     sheet.querySelector('.app-onb-skip-inline').addEventListener('click', (e) => pressAndAdvance(e.currentTarget, resolve));
@@ -965,7 +965,7 @@ async function stepCalendar() {
           <div class="app-onb-cal-links">
             ${webcalUrl ? `<a href="${escapeHtml(webcalUrl)}" class="app-btn app-btn--primary app-btn--block onb-webcal-button"><span>${ios ? COPY.onboarding.appleCalendarButton : COPY.onboarding.webcalButton}</span></a>` : ''}
             ${gcalUrl && !ios ? `<a href="${escapeHtml(gcalUrl)}" target="_blank" rel="noopener noreferrer" class="app-btn app-btn--secondary app-btn--block onb-webcal-button"><span>${COPY.onboarding.googleCalendarButton}</span></a>` : ''}
-            ${icsUrl ? `<button class="app-btn-mini app-onb-copy-ics onb-gym-select" type="button">${COPY.onboarding.copyFeedUrl}</button>` : ''}
+            ${icsUrl ? `<button class="app-btn app-btn--sm app-btn--secondary app-onb-copy-ics onb-gym-select" type="button">${COPY.onboarding.copyFeedUrl}</button>` : ''}
           </div>`,
         footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-continue" type="button"><span>${COPY.onboarding.done}</span></button>`,
       });
@@ -990,7 +990,7 @@ async function stepCalendar() {
       hero: ICON.calendar,
       body: `<p class="app-onb-lead">${COPY.onboarding.calendarEnableDescription.replace('{calendar}', ios ? 'Apple' : 'your')}</p>`,
       footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-cal-enable" type="button"><span>${COPY.onboarding.enableCalendar}</span></button>
-        <button class="app-btn-mini app-onb-skip-inline" type="button">${COPY.onboarding.setupLater}</button>`,
+        <button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${COPY.onboarding.setupLater}</button>`,
     });
 
     const enableBtn = sheet.querySelector('.app-onb-cal-enable');
@@ -1017,7 +1017,7 @@ async function stepSpotMaps() {
       hero: ICON.quickbook,
       body: `<p class="app-onb-lead">${COPY.onboarding.spotMapDescription}</p>`,
       footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-setup" type="button"><span>${COPY.onboarding.setUpNow}</span></button>
-        <button class="app-btn-mini app-onb-skip-inline" type="button">${COPY.onboarding.maybeLater}</button>`,
+        <button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${COPY.onboarding.maybeLater}</button>`,
     });
 
     sheet.querySelector('.app-onb-skip-inline').addEventListener('click', (e) => pressAndAdvance(e.currentTarget, resolve));
@@ -1100,7 +1100,7 @@ function stepFeatures() {
     const target = cards[name].querySelector('.app-onb-feature-action');
     const buttonText = done ? (name === 'calendar' ? COPY.onboarding.calendarSettings : COPY.onboarding.reviewSetup) : text;
     if (name === 'notifications' && done) target.textContent = COPY.onboarding.notificationEnabledNote;
-    else target.innerHTML = `<button class="app-btn-mini" type="button" data-feature-action="${name}" ${disabled ? 'disabled' : ''}>${buttonText}</button>`;
+    else target.innerHTML = `<button class="app-btn app-btn--secondary app-btn--block" type="button" data-feature-action="${name}" ${disabled ? 'disabled' : ''}>${buttonText}</button>`;
     setCardStatus(cards[name], done);
   };
 

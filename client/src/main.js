@@ -917,11 +917,11 @@ export async function updatePushStatusUI() {
     : null;
   if (subscription) {
     toggleBtn.textContent = COPY.notifications.disablePush;
-    toggleBtn.className = 'app-btn-mini success';
+    toggleBtn.className = 'app-btn app-btn--sm app-btn--secondary ui-enable-push';
     statusDesc.textContent = COPY.notifications.pushEnabled;
   } else {
     toggleBtn.textContent = COPY.notifications.enablePush;
-    toggleBtn.className = 'app-btn-mini';
+    toggleBtn.className = 'app-btn app-btn--sm app-btn--secondary ui-enable-push';
     statusDesc.textContent = COPY.notifications.pushHelp;
   }
 }

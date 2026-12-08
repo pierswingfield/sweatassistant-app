@@ -390,14 +390,14 @@
               </div>
 
               <!-- Bookmarked Filter Toggle -->
-              <button id="app-filter-favorites-only" class="app-btn-mini" style="height: 40px !important; padding: 0 16px !important; border-radius: 12px !important; font-weight: 600; cursor: pointer;">
+              <button id="app-filter-favorites-only" class="app-btn app-btn--sm app-btn--secondary">
                 <span data-copy-text="static.bookmarked">♡ Bookmarked</span>
               </button>
 
               <!-- Save/Clear controls -->
               <div style="display: flex; gap: 6px; flex-shrink: 0; align-items: center; height: 40px !important;">
-                <button id="app-btn-clear-all-filters" class="app-btn-mini" data-copy-text="static.clear" style="background: color-mix(in srgb, var(--danger) 15%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); color: var(--danger); height: 40px !important; padding: 0 16px !important; border-radius: 12px !important; font-weight: 600; cursor: pointer;" title="Clear All Filters"></button>
-                <button id="app-btn-save-default-filters" class="app-btn-mini" data-copy-text="static.save" style="background: color-mix(in srgb, var(--success) 15%, transparent); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); color: var(--success); height: 40px !important; padding: 0 16px !important; border-radius: 12px !important; font-weight: 600; cursor: pointer;" title="Save current filters as default">Save</button>
+                <button id="app-btn-clear-all-filters" class="app-btn app-btn--sm app-btn--destructive" data-copy-text="static.clear" title="Clear All Filters"></button>
+                <button id="app-btn-save-default-filters" class="app-btn app-btn--sm app-btn--tinted" data-copy-text="static.save" title="Save current filters as default">Save</button>
               </div>
 
             </div>
@@ -575,7 +575,7 @@
 
         <!-- DETAIL: a single gym's purchase flow. Hidden until a card opens it. -->
         <div id="app-credits-detail" hidden>
-          <button class="app-btn app-btn-mini ui-gyms-back" id="app-credits-back" data-copy-text="static.allGymsBack">← All gyms</button>
+          <button class="app-btn app-btn--sm app-btn--ghost ui-gyms-back" id="app-credits-back" data-copy-text="static.allGymsBack">← All gyms</button>
           <div id="app-credit-purchase-heading"></div>
 
         <!-- Credit bundle list (shown only when a linked gym supports purchases) -->
@@ -586,7 +586,7 @@
             </svg>
             <input type="text" id="app-bundle-search" data-copy-placeholder="static.searchBundles" placeholder="Search bundles (e.g. 5 pack, Clapham, Ride)...">
           </div>
-          <button id="app-toggle-bundle-filters" class="app-btn-mini" data-copy-text="static.categories">Categories</button>
+          <button id="app-toggle-bundle-filters" class="app-btn app-btn--sm app-btn--secondary" data-copy-text="static.categories">Categories</button>
           <div class="app-checkbox-filters" id="app-bundles-checkbox-filters" style="display: none; margin-left: auto; flex: 1; padding: 0 12px; background: transparent; border: none;">
             <label class="app-checkbox-label">
               <input type="checkbox" id="app-show-single-topup" />
@@ -791,7 +791,7 @@
                         <span data-copy-text="static.pushSubscriptionStatus">Push Subscription Status</span>
                         <small id="app-push-status-desc" data-copy-text="static.pushSubscriptionHelp">Click button to enable notifications on this device.</small>
                       </div>
-                      <button id="app-push-toggle-btn" class="app-btn-mini ui-enable-push" data-copy-text="static.enablePush">Enable Push</button>
+                      <button id="app-push-toggle-btn" class="app-btn app-btn--sm app-btn--secondary ui-enable-push" data-copy-text="static.enablePush">Enable Push</button>
                     </div>
                     <button id="app-notif-prefs-btn" class="app-btn ui-customize-notifications" data-copy-text="static.customizeNotifications">Customise Notifications</button>
                   </div>
@@ -799,15 +799,15 @@
                     <h4 class="is-warning" data-copy-text="static.testNotifications">🔔 Test Notifications</h4>
                     <p class="app-card-desc" data-copy-text="static.testNotificationsHelp">Send a sample of each notification to all your signed-in devices.</p>
                     <div class="ui-test-notif-stack" id="app-test-notif-buttons">
-                      <button class="app-btn-mini test-notif-btn ui-test-notif-btn" data-type="booking" data-copy-text="static.spotBooked">Spot Booked</button>
-                      <button class="app-btn-mini test-notif-btn ui-test-notif-btn" data-type="upgrade" data-copy-text="static.spotUpgraded">Spot Upgraded</button>
-                      <button class="app-btn-mini test-notif-btn ui-test-notif-btn" data-type="upgrade-cutoff" data-copy-text="static.spotUpgradedKeptOriginal">Spot Upgraded (kept original, &lt;12h)</button>
-                      <button class="app-btn-mini test-notif-btn ui-test-notif-btn" data-type="creditWarning" data-copy-text="static.creditWarningAutobook">Credit Warning (Auto-Book)</button>
-                      <button class="app-btn-mini test-notif-btn ui-test-notif-btn" data-type="creditWarning-upgrade" data-copy-text="static.creditWarningUpgrade">Credit Warning (Auto-Upgrade)</button>
-                      <button class="app-btn-mini test-notif-btn ui-test-notif-btn" data-type="cancellationReminder" data-copy-text="static.cancellationReminder">Cancellation Reminder</button>
-                      <button class="app-btn-mini test-notif-btn ui-test-notif-btn" data-type="bookingWindow" data-copy-text="static.bookingWindowAutoBook">Booking Window (has Auto-Book)</button>
-                      <button class="app-btn-mini test-notif-btn ui-test-notif-btn" data-type="bookingWindow-none" data-copy-text="static.bookingWindowNoAutobook">Booking Window (no Auto-Book)</button>
-                      <button class="app-btn-mini test-notif-btn ui-test-notif-btn" data-type="bookingWindow-nocredits" data-copy-text="static.bookingWindowInsufficientCredits">Booking Window (insufficient credits)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="booking" data-copy-text="static.spotBooked">Spot Booked</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="upgrade" data-copy-text="static.spotUpgraded">Spot Upgraded</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="upgrade-cutoff" data-copy-text="static.spotUpgradedKeptOriginal">Spot Upgraded (kept original, &lt;12h)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="creditWarning" data-copy-text="static.creditWarningAutobook">Credit Warning (Auto-Book)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="creditWarning-upgrade" data-copy-text="static.creditWarningUpgrade">Credit Warning (Auto-Upgrade)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="cancellationReminder" data-copy-text="static.cancellationReminder">Cancellation Reminder</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="bookingWindow" data-copy-text="static.bookingWindowAutoBook">Booking Window (has Auto-Book)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="bookingWindow-none" data-copy-text="static.bookingWindowNoAutobook">Booking Window (no Auto-Book)</button>
+                      <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="bookingWindow-nocredits" data-copy-text="static.bookingWindowInsufficientCredits">Booking Window (insufficient credits)</button>
                     </div>
                   </div>
                 </div>
@@ -849,12 +849,12 @@
                   <div class="app-settings-card ui-settings-danger">
                     <h4 class="is-danger" data-copy-text="static.accountSession">Account Session</h4>
                     <p class="app-card-desc" data-copy-html="static.accountSessionDescription">Clear local session tokens and log out of <span data-app-name>__APP_NAME__</span>.</p>
-                    <button id="app-logout-btn" class="app-btn variant-danger" data-copy-text="static.logout">Log Out</button>
+                    <button id="app-logout-btn" class="app-btn app-btn--destructive app-btn--block" data-copy-text="static.logout">Log Out</button>
                   </div>
                   <div class="app-settings-card ui-settings-alert">
                     <h4 class="is-danger" data-copy-text="static.deleteData">Delete All My Data</h4>
                     <p class="app-card-desc" data-copy-text="static.deleteDataHelp">Permanently delete this account, encrypted credentials, queues, preferences and push subscriptions. This cannot be undone.</p>
-                    <button id="app-delete-data-btn" class="app-btn variant-danger" data-copy-text="static.deleteData">Delete All My Data</button>
+                    <button id="app-delete-data-btn" class="app-btn app-btn--destructive app-btn--block" data-copy-text="static.deleteData">Delete All My Data</button>
                   </div>
                 </div>
               </div>

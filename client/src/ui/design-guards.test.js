@@ -695,3 +695,14 @@ describe('Settings and Developer items (S20, R12, D11)', () => {
     expect(c).toMatch(/Profile Explorer/);
   });
 });
+
+describe('S18b: Auto-Book refresh reachable on desktop', () => {
+  it('the refresh button sits in the queue head, not in the mobile-only page header', () => {
+    const h = readFileSync(INDEX_HTML, 'utf8');
+    const panel = h.slice(h.indexOf('id="app-panel-auto-book"'));
+    const header = panel.slice(0, panel.indexOf('ab-banner'));
+    expect(header).not.toMatch(/data-refresh-tab="auto-book"/);
+    const head = panel.slice(panel.indexOf('class="ab-queue-head"'), panel.indexOf('id="app-autobook-queue-container"'));
+    expect(head).toMatch(/data-refresh-tab="auto-book"/);
+  });
+});

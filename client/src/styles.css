@@ -5465,6 +5465,10 @@ html, body, * {
 #app-helper-container .app-countdown-banner.ab-banner.is-idle { display: none !important; }
 .ab-queue-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ab-queue-count { font: 400 13px/18px var(--font-sans); color: var(--text-secondary); }
+/* Desktop-only refresh (the page header is mobile-only; pull-to-refresh covers mobile and hides .app-tab-refresh-btn there). */
+.ab-queue-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ab-queue-head .ab-queue-heading { flex: 1 1 auto; min-width: 0; }
+#app-helper-container .app-tab-refresh-btn.ab-queue-refresh { position: static; transform: none; width: 44px; height: 44px; }
 .ab-empty { padding: 32px 16px; }
 
 /* ── Queue / Booking card (three-column: brand rail + content + action rail) ── */

@@ -4340,7 +4340,7 @@ export async function openBookingModal(c, mode, opts = {}) {
       if (mapHint) {
         const pan = document.createElement('div');
         pan.className = 'app-pan-hint';
-        pan.style.cssText = 'font-size:11px;color:var(--text-tertiary);font-style:italic;margin:0 0 10px;text-align:center;';
+        pan.style.cssText = 'font-size:12px;color:var(--text-tertiary);font-style:italic;margin:0 0 10px;text-align:center;';
         pan.textContent = COPY.spotMapEditor.dragToPan;
         mapHint.appendChild(pan);
       }
@@ -4747,14 +4747,14 @@ export async function openBookingModal(c, mode, opts = {}) {
           const fmt = (labels, noun) => {
             const shown = labels.slice(0, 3);
             const rest = labels.length > 3 ? ` <span style="color:var(--text-tertiary);">${formatCopyText(COPY.timetable.moreCount, { count: labels.length - 3 })}</span>` : '';
-            return `<span style="color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">${noun}</span> <span class="u-strong">${shown.map(escapeHtml).join(', ')}</span>${rest}`;
+            return `<span style="color:var(--text-secondary);font-size:12px;text-transform:none;letter-spacing:0.05em;">${noun}</span> <span class="u-strong">${shown.map(escapeHtml).join(', ')}</span>${rest}`;
           };
           const parts = [];
           if (spotLabels.length > 0) parts.push(fmt(spotLabels, COPY.timetable.spotLabel));
-          if (unresolvedSpots > 0) parts.push(`<span class="u-strong">${unresolvedSpots}</span> <span style="color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">${COPY.timetable.spotLabel}${spotLabels.length ? ' more' : ''}</span>`);
+          if (unresolvedSpots > 0) parts.push(`<span class="u-strong">${unresolvedSpots}</span> <span style="color:var(--text-secondary);font-size:12px;text-transform:none;letter-spacing:0.05em;">${COPY.timetable.spotLabel}${spotLabels.length ? ' more' : ''}</span>`);
           if (rowLabels.length > 0) parts.push(fmt(rowLabels, COPY.timetable.rowLabel));
           const sep = ' <span style="color:var(--text-tertiary);margin:0 4px;">›</span> ';
-          summaryEl.innerHTML = `<span style="color:var(--text-tertiary);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;margin-right:6px;">${COPY.timetable.preferredLabel}</span>${parts.join(sep)}`;
+          summaryEl.innerHTML = `<span style="color:var(--text-tertiary);font-size:12px;text-transform:none;letter-spacing:0.05em;margin-right:6px;">${COPY.timetable.preferredLabel}</span>${parts.join(sep)}`;
         }
       }
 
@@ -5722,7 +5722,7 @@ export async function openDebugModal(event) {
           </div>
           ${unmapped.length > 0 ? `<div style="font-size:12px;color:var(--warning);background:color-mix(in srgb, var(--warning) 8%, transparent);border:1px solid color-mix(in srgb, var(--warning) 20%, transparent);border-radius:6px;padding:8px 12px;margin-bottom:12px;">⚠ ${unmapped.length} available slot${unmapped.length>1?'s are':' is'} not on the layout map — IDs: ${escapeHtml(unmapped.join(', '))}</div>` : ''}
           ${rows.length > 0 ? `<table style="width:100%;border-collapse:collapse;"><thead><tr style="font-size:12px;color:var(--text-tertiary);"><th class="u-cell">Row</th><th class="u-cell">Total</th><th class="u-cell">Available</th><th class="u-cell">Occupied</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : ''}
-          <div style="margin-top:12px;"><h5 style="color:var(--feat-autoupgrade);margin:0 0 6px 0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Available Slot IDs</h5><pre style="background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:0;">${escapeHtml(JSON.stringify(availableSlots))}</pre></div>
+          <div style="margin-top:12px;"><h5 style="color:var(--feat-autoupgrade);margin:0 0 6px 0;font-size:12px;font-weight:600;text-transform:none;letter-spacing:0.5px;">Available Slot IDs</h5><pre style="background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:0;">${escapeHtml(JSON.stringify(availableSlots))}</pre></div>
         `;
         return;
       }
@@ -5785,7 +5785,7 @@ export async function openDebugModal(event) {
         ${computedHtml}
         ${relationsMapHtml}
         <div class="app-debug-json-block">
-          <h5 style="color:var(--feat-autoupgrade); margin:0 0 8px 0; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">${tabLabel}</h5>
+          <h5 style="color:var(--feat-autoupgrade); margin:0 0 8px 0; font-size:12px; font-weight:600; text-transform:none; letter-spacing:0.5px;">${tabLabel}</h5>
           <pre style="background:var(--surface-inset); border:1px solid var(--border); border-radius:8px; padding:14px; font-size:12px; line-height:1.5; color:var(--text); max-height:440px; overflow:auto; white-space:pre-wrap; word-break:break-all; margin:0;">${escapeHtml(JSON.stringify(redactSensitivePayload(jsonData), null, 2))}</pre>
         </div>
       `;

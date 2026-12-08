@@ -83,3 +83,32 @@ describe('quick wins (S2)', () => {
     expect(idle, 'idle banner hides label and status').not.toBeNull();
   });
 });
+
+describe('type floor and case (S3, D3)', () => {
+  const sources = () => files.map((f) => ({ f, text: read(f) }));
+  const rel = (f) => f.slice(SRC.length + 1);
+
+  it('no font-size or font shorthand below 12px (CSS and inline JS styles)', () => {
+    const offenders = [];
+    for (const { f, text } of sources()) {
+      for (const m of text.matchAll(/font-size:\s*(\d+(?:\.\d+)?)(px|em|rem)\b/g)) {
+        const v = parseFloat(m[1]);
+        const px = m[2] === 'px' ? v : v * 16;
+        // em is relative to an unknown parent, so only rem and px are checked for size
+        if (m[2] === 'em' ? v < 1 : px < 12) offenders.push(`${rel(f)}:${lineOf(text, m.index)} ${m[0]}`);
+      }
+      for (const m of text.matchAll(/font:\s*(?:[a-z]+\s+)*\d+\s+(\d+(?:\.\d+)?)px/g)) {
+        if (parseFloat(m[1]) < 12) offenders.push(`${rel(f)}:${lineOf(text, m.index)} ${m[0]}`);
+      }
+    }
+    expect(offenders, offenders.join('\n')).toEqual([]);
+  });
+
+  it('no text-transform: uppercase anywhere (sentence case)', () => {
+    const offenders = [];
+    for (const { f, text } of sources()) {
+      for (const m of text.matchAll(/text-transform:\s*uppercase|textTransform\s*=\s*['"]uppercase/g)) offenders.push(`${rel(f)}:${lineOf(text, m.index)}`);
+    }
+    expect(offenders, offenders.join('\n')).toEqual([]);
+  });
+});

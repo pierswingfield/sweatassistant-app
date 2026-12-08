@@ -141,7 +141,7 @@ function renderSubsHtml(subs, statuses) {
           <span class="set-studio-name">${escapeHtml(s.name || '—')}</span>
           <span class="set-credit-handle">${formatCopyText(COPY.profileExplorer.planHandle, { handle: escapeHtml(s.handle || '—') })}</span>
         </div>
-        <span style="background:${statusBg};border:1px solid ${statusBorder};color:${statusColor};border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">${escapeHtml(status)}</span>
+        <span style="background:${statusBg};border:1px solid ${statusBorder};color:${statusColor};border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;text-transform:none;letter-spacing:0.5px;">${escapeHtml(status)}</span>
       </div>
     `;
   }).join('');
@@ -842,7 +842,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
 
     const locHeader = document.createElement('div');
     locHeader.className = 'app-spm-loc';
-    locHeader.style.cssText = 'font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;padding:8px 0 6px 0;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;';
+    locHeader.style.cssText = 'font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:none;letter-spacing:0.5px;padding:8px 0 6px 0;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;';
     const chevron = document.createElement('span');
     chevron.textContent = '▼';
     chevron.style.cssText = 'transition:transform 0.2s;';

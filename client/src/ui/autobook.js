@@ -176,7 +176,7 @@ function updateQueueDisplayForEvent(eventId, update) {
     fallbackText = COPY.autoBook.joinedWaitlistStatus;
   } else if (update.status === 'failed') {
     statusColor = 'var(--danger)';
-    fallbackText = `❌ Failed: ${update.message || ''}`.trim();
+    fallbackText = `Booking failed. Try again.`.trim();
   }
 
   statusEl.style.color = statusColor;
@@ -696,7 +696,7 @@ function updateCountdowns() {
       // separate status line and "Next booking in" label are hidden by CSS.
       mainCountdown.innerHTML = `${icon('pause', 18)}<span>${COPY.autoBook.pausedHeadline}</span>`;
       paused = true;
-      statusGlyph = 'pause'; statusLabel = 'Auto-book paused';
+      statusGlyph = 'pause'; statusLabel = 'Auto-Book paused';
     } else {
       // The next release among the QUEUED classes — not a fixed weekly instant.
       // A rolling-continuous gym has no weekly release at all, and even on Psycle

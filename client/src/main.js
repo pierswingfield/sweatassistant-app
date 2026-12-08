@@ -1277,7 +1277,7 @@ function setOffline(reason) {
   isOffline = true;
   document.documentElement.classList.add('app-offline');
   showOfflineBanner(reason);
-  debugLog(`Offline: ${reason}`, 'warning');
+  debugLog(`You're offline. Check your connection.`, 'warning');
 }
 
 function setOnline() {

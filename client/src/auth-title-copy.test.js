@@ -14,7 +14,7 @@ describe('auth card heading', () => {
     expect(tag).not.toMatch(/data-copy-/);
   });
 
-  it('titles the signup screen "Create Account"', () => {
-    expect(COPY.auth.createAccount).toBe('Create Account');
+  it('titles the signup screen "Create an account"', () => {
+    expect(COPY.auth.createAccount).toBe('Create an account');
   });
 });

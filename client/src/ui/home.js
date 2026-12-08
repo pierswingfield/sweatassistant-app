@@ -703,7 +703,7 @@ function renderAutoBookQueue(el, count) {
     btn.className = 'home-autobook-row';
     btn.innerHTML = `<span class="home-autobook-icon" aria-hidden="true">${sparklesIcon(16)}</span><strong class="home-autobook-title"></strong><span class="home-autobook-status"><strong class="home-autobook-count"></strong></span>`;
     btn.querySelector('.home-autobook-title').textContent = COPY.home.autoBookQueue;
-    btn.querySelector('.home-autobook-count').textContent = n === 0 ? '0' : `${n} Pending`;
+    btn.querySelector('.home-autobook-count').textContent = n === 0 ? '0' : `${n} pending`;
     btn.setAttribute('aria-label', `${COPY.home.autoBookQueue}: ${btn.querySelector('.home-autobook-count').textContent}`);
     btn.addEventListener('click', () => goTo('auto-book'));
     section.appendChild(btn);

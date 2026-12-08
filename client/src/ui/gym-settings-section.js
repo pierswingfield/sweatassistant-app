@@ -149,7 +149,7 @@ export function renderGymSettingsSection(container, model, handlers = {}) {
     <div class="app-settings-grid app-gym-settings-grid">
       <div class="app-settings-card">
         <h4>${COPY.gymSettings.connection}</h4>
-        ${needsRelogin ? '' : `<div class="app-setting-row"><div class="app-setting-label"><span>Enable this gym</span><small>Hide the gym everywhere in the app, and disables Auto-Book, Auto Upgrade, calendar and notifications. Your bookings and waitlists aren't changed.</small></div><label class="app-switch"><input type="checkbox" data-gym-enabled aria-label="Enable ${escapeHtml(gymName)}" ${gym.account_enabled !== 0 && gym.account_enabled !== false ? 'checked' : ''}><span class="app-slider"></span></label></div>`}
+        ${needsRelogin ? '' : `<div class="app-setting-row"><div class="app-setting-label"><span>Enable this gym</span><small>Hides this gym across the app and turns off Auto-Book, Auto-Upgrade, calendar and notifications. Your bookings and waitlists won't change.</small></div><label class="app-switch"><input type="checkbox" data-gym-enabled aria-label="Enable ${escapeHtml(gymName)}" ${gym.account_enabled !== 0 && gym.account_enabled !== false ? 'checked' : ''}><span class="app-slider"></span></label></div>`}
         <div class="app-gym-conn-inline-row${needsRelogin ? ' is-reconnecting' : ''}">
           <p class="app-card-desc">${gym.has_saved_login ? escapeHtml(gymEmail) : 'Session only'}</p>${status === 'syncing' ? '<p class="app-card-desc" role="status">Syncing…</p>' : ''}
           <div class="app-settings-btn-row">

@@ -109,7 +109,7 @@
       <div class="app-login-logo">
         <img class="app-login-hero app-login-mascot" src="/characters/bike.png" alt="" aria-hidden="true" width="127" height="120" decoding="async">
         <h1 id="app-verify-title" data-copy-text="static.verifyEmailTitle">Confirm your email</h1>
-        <p id="app-verify-body" data-copy-html="static.verifyEmailBody">Tap the button to confirm this email address.</p>
+        <p id="app-verify-body" data-copy-html="static.verifyEmailBody"></p>
       </div>
       <div class="app-login-form">
         <button type="button" id="app-verify-action" class="app-btn app-btn--primary app-btn--block" data-copy-text="static.verifyEmailButton">Confirm email</button>
@@ -192,7 +192,7 @@
       <!-- MODE: sign in -->
       <form id="app-login-form" class="app-login-form">
         <div class="app-form-group">
-          <label for="app-login-email" data-copy-text="static.emailAddress">Email Address</label>
+          <label for="app-login-email" data-copy-text="static.emailAddress">Email address</label>
           <input type="email" id="app-login-email" required placeholder="name@example.com" data-copy-placeholder="static.exampleEmail" autocomplete="username">
         </div>
         <div class="app-form-group">
@@ -201,14 +201,14 @@
           <div id="app-login-error" class="app-login-error" role="alert" style="display:none;"></div>
         </div>
         <button type="submit" id="app-login-submit-btn" class="app-btn app-btn--primary app-btn--block">
-          <span data-copy-text="auth.logIn">Log In</span>
+          <span data-copy-text="auth.logIn">Log in</span>
         </button>
       </form>
 
       <!-- MODE: create account -->
       <form id="app-signup-form" class="app-login-form" style="display:none;">
         <div class="app-form-group">
-          <label for="app-signup-email" data-copy-text="static.emailAddress">Email Address</label>
+          <label for="app-signup-email" data-copy-text="static.emailAddress">Email address</label>
           <input type="email" id="app-signup-email" placeholder="name@example.com" data-copy-placeholder="static.exampleEmail" autocomplete="username">
         </div>
         <div class="app-form-group">
@@ -222,7 +222,7 @@
         </div>
         <div class="app-policy-agreement app-choice-panel"><input type="checkbox" id="app-signup-policy" required aria-labelledby="app-signup-policy-label"><span id="app-signup-policy-label"><label for="app-signup-policy">I agree to the</label> <a href="/policies/terms.html" data-policy-link>Terms and Conditions</a> <label for="app-signup-policy">and acknowledge the</label> <a href="/policies/privacy.html" data-policy-link>Privacy Policy</a>.</span></div>
         <button type="submit" id="app-signup-submit-btn" class="app-btn app-btn--primary app-btn--block">
-          <span data-copy-text="auth.createAccountButton">Create Account</span>
+          <span data-copy-text="auth.createAccountButton">Create an account</span>
         </button>
       </form>
 
@@ -284,7 +284,7 @@
     <!-- Top Navigation Bar -->
     <div class="app-nav-bar">
       <button class="app-nav-btn active" data-tab="home" data-copy-text="navigation.home">Home</button>
-      <button class="app-nav-btn" data-tab="class-timetable" data-copy-text="navigation.timetable">Class Timetable</button>
+      <button class="app-nav-btn" data-tab="class-timetable" data-copy-text="navigation.timetable">Class timetable</button>
       <button class="app-nav-btn" data-tab="my-bookings" data-copy-text="navigation.bookings">My Bookings</button>
       <button class="app-nav-btn" data-tab="auto-book">
         <svg class="ui-header-icon" fill="currentColor" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -318,7 +318,7 @@
       <section id="app-panel-class-timetable" class="app-tab-content" style="display: none;">
         <!-- Title scrolls away; only the filters + date strip below stay pinned -->
         <div class="app-tab-header">
-          <h3 class="t-page-title" data-copy-text="navigation.timetable">Class Timetable</h3>
+          <h3 class="t-page-title" data-copy-text="navigation.timetable">Class timetable</h3>
           <p><span data-timetable-subtitle data-copy-text="static.timetableSubtitle">Book classes directly or schedule them for release.</span></p>
           <button class="app-tab-refresh-btn" data-refresh-tab="class-timetable" aria-label="Refresh timetable" data-copy-aria-label="static.refreshTimetable" title="Refresh" data-copy-title="static.refresh">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -382,7 +382,7 @@
                 </button>
                 <div class="app-ms-menu" style="display: none;">
                   <div class="app-ms-menu-head">
-                    <span class="app-ms-menu-title" data-copy-text="static.workoutTypes">WORKOUT TYPES</span>
+                    <span class="app-ms-menu-title" data-copy-text="static.workoutTypes">Workout types</span>
                     <button class="app-ms-clear-btn app-ms-clear-style" data-copy-text="static.clear"></button>
                   </div>
                   <div class="app-ms-options-list app-ms-options-style"></div>
@@ -396,7 +396,7 @@
 
               <!-- Save/Clear controls -->
               <div style="display: flex; gap: 6px; flex-shrink: 0; align-items: center; height: 40px !important;">
-                <button id="app-btn-clear-all-filters" class="app-btn app-btn--sm app-btn--destructive" data-copy-text="static.clear" title="Clear All Filters"></button>
+                <button id="app-btn-clear-all-filters" class="app-btn app-btn--sm app-btn--destructive" data-copy-text="static.clear" title="Clear all filters"></button>
                 <button id="app-btn-save-default-filters" class="app-btn app-btn--sm app-btn--tinted" data-copy-text="static.save" title="Save current filters as default">Save</button>
               </div>
 
@@ -420,7 +420,7 @@
       <section id="app-panel-my-bookings" class="app-tab-content" style="display: none;">
         <div class="app-tab-header">
           <h3 class="t-page-title" data-copy-text="static.bookingsTitle">My Bookings &amp; Waitlists</h3>
-          <p data-copy-text="static.bookingsSubtitle">Manage your active slots, waiting list status, and seat upgrade preferences.</p>
+          <p data-copy-text="static.bookingsSubtitle">Manage your bookings, waitlists and {spotNoun} upgrade preferences.</p>
           <button class="app-tab-refresh-btn" data-refresh-tab="my-bookings" aria-label="Refresh bookings" data-copy-aria-label="static.refreshBookings" title="Refresh" data-copy-title="static.refresh">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
@@ -680,17 +680,17 @@
               <div class="app-settings-section-pane" id="app-settings-pane-about">
                 <section class="app-settings-card app-about-tour">
                   <span class="app-about-guide" aria-hidden="true"><img src="/characters/team-referee.webp" alt="" width="72" height="72"></span><div class="app-about-tour-copy"><h4>Make yourself at home</h4>
-                  <p class="app-card-desc">Meet your fitness concierge. A quick guide to getting started.</p>
+                  <p class="app-card-desc">A quick guide to getting started.</p>
                   <button id="app-replay-onboarding-btn" class="app-btn ui-replay-onboarding">Take the welcome tour <span aria-hidden="true">→</span></button></div>
                 </section>
                 <section class="app-settings-card app-about-purpose">
-                  <p class="app-about-eyebrow">Your fitness, in good company</p><h4>About <span data-app-name>__APP_NAME__</span></h4>
+                  <p class="app-about-eyebrow">About <span data-app-name>__APP_NAME__</span></p><h4>About <span data-app-name>__APP_NAME__</span></h4>
                   <p class="app-card-desc"><span data-app-name>__APP_NAME__</span> brings your connected gyms, bookings and preferred spots together. Auto-Book tries when classes open, Auto-Upgrade watches for better spots, and Teams helps you plan with friends.</p>
                   <p class="app-card-desc">An independent companion for your gyms. Booking rules, availability and cancellation policies are set by each studio.</p>
                 </section>
                 <section class="app-settings-card app-about-privacy"><p><a href="/policies/terms.html" data-policy-link>Terms and Conditions</a> · <a href="/policies/privacy.html" data-policy-link>Privacy Policy</a></p>
                   <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg>Privacy &amp; data</h4>
-                  <p class="app-card-desc">Your <span data-app-name>__APP_NAME__</span> account is separate from your gym logins. Gym sessions and any login details you choose to save are encrypted at rest and decrypted on our server for syncing and booking. You control Team sharing. Delete your account and live data from Account settings.</p>
+                  <p class="app-card-desc">Your <span data-app-name>__APP_NAME__</span> account is separate from your gym logins. Gym logins you choose to save are encrypted and only used to sync and book. You control Team sharing. Delete your account and live data from Account settings.</p>
                   <button type="button" class="app-btn" data-about-account>Account settings</button>
                 </section>
               </div>
@@ -725,8 +725,8 @@
                     <p class="app-card-desc" data-copy-text="static.performancePreferences">Performance preferences shared across every linked gym.</p>
                     <div class="app-setting-row">
                       <div class="app-setting-label">
-                        <span data-copy-text="static.prefetchRange">Timetable Prefetch Range</span>
-                        <small data-copy-text="static.prefetchHelp">Number of weeks to prefetch when loading the timetable (1–8).</small>
+                        <span data-copy-text="static.prefetchRange">Timetable range</span>
+                        <small data-copy-text="static.prefetchHelp">Number of weeks to load in the timetable (1–8).</small>
                       </div>
                       <select id="app-setting-prefetch-weeks" class="app-select">
                         <option value="1" data-copy-text="static.prefetchWeek1">1 week</option><option value="2" data-copy-text="static.prefetchWeek2">2 weeks</option><option value="3" data-copy-text="static.prefetchWeek3">3 weeks</option><option value="4" selected data-copy-text="static.prefetchWeek4">4 weeks</option>
@@ -737,10 +737,10 @@
                   <!-- TEMP: hidden unless debugMode (toggled by applyBackupMigrationGate in main.js) -->
                   <div class="app-settings-card" id="app-settings-backup-card" hidden style="display:none;">
                     <h4 data-copy-text="static.backupMigration">Backup & Migration</h4>
-                    <p class="app-card-desc" data-copy-text="static.configMigrationHelp">Import or export configuration JSON compatible with the Chrome extension.</p>
+                    <p class="app-card-desc" data-copy-text="static.configMigrationHelp">Import or export your settings file (compatible with the Chrome extension).</p>
                     <div class="app-settings-btn-row">
-                      <button id="app-settings-export-btn" class="app-btn" data-copy-text="static.exportConfig">Export Config JSON</button>
-                      <button id="app-settings-import-btn" class="app-btn" data-copy-text="static.importConfig">Import Config JSON</button>
+                      <button id="app-settings-export-btn" class="app-btn" data-copy-text="static.exportConfig">Export settings</button>
+                      <button id="app-settings-import-btn" class="app-btn" data-copy-text="static.importConfig">Import settings</button>
                       <input type="file" id="app-settings-import-file" style="display:none;" accept=".json">
                     </div>
                   </div>
@@ -785,15 +785,15 @@
                     <p class="app-card-desc" data-copy-text="static.registerPushHelp">Register this device to receive alerts on auto-bookings and upgrades.</p>
                     <div class="app-setting-row">
                       <div class="app-setting-label">
-                        <span data-copy-text="static.pushSubscriptionStatus">Push Subscription Status</span>
-                        <small id="app-push-status-desc" data-copy-text="static.pushSubscriptionHelp">Click button to enable notifications on this device.</small>
+                        <span data-copy-text="static.pushSubscriptionStatus">Push notifications</span>
+                        <small id="app-push-status-desc" data-copy-text="static.pushSubscriptionHelp"></small>
                       </div>
-                      <button id="app-push-toggle-btn" class="app-btn app-btn--sm app-btn--secondary ui-enable-push" data-copy-text="static.enablePush">Enable Push</button>
+                      <button id="app-push-toggle-btn" class="app-btn app-btn--sm app-btn--secondary ui-enable-push" data-copy-text="static.enablePush">Turn on notifications</button>
                     </div>
-                    <button id="app-notif-prefs-btn" class="app-btn ui-customize-notifications" data-copy-text="static.customizeNotifications">Customise Notifications</button>
+                    <button id="app-notif-prefs-btn" class="app-btn ui-customize-notifications" data-copy-text="static.customizeNotifications">Customise notifications</button>
                   </div>
                   <div class="app-settings-card" id="app-test-notif-card" style="display: none; border-color: color-mix(in srgb, var(--warning) 30%, transparent);">
-                    <h4 class="is-warning" data-copy-text="static.testNotifications">🔔 Test Notifications</h4>
+                    <h4 class="is-warning" data-copy-text="static.testNotifications">Test notifications</h4>
                     <p class="app-card-desc" data-copy-text="static.testNotificationsHelp">Send a sample of each notification to all your signed-in devices.</p>
                     <div class="ui-test-notif-stack" id="app-test-notif-buttons">
                       <button class="app-btn app-btn--sm app-btn--secondary test-notif-btn ui-test-notif-btn" data-type="booking" data-copy-text="static.spotBooked">Spot Booked</button>
@@ -846,12 +846,12 @@
                   <div class="app-settings-card ui-settings-danger">
                     <h4 class="is-danger" data-copy-text="static.accountSession">Account Session</h4>
                     <p class="app-card-desc" data-copy-html="static.accountSessionDescription">Clear local session tokens and log out of <span data-app-name>__APP_NAME__</span>.</p>
-                    <button id="app-logout-btn" class="app-btn app-btn--destructive app-btn--block" data-copy-text="static.logout">Log Out</button>
+                    <button id="app-logout-btn" class="app-btn app-btn--destructive app-btn--block" data-copy-text="static.logout">Log out</button>
                   </div>
                   <div class="app-settings-card ui-settings-alert">
-                    <h4 class="is-danger" data-copy-text="static.deleteData">Delete All My Data</h4>
+                    <h4 class="is-danger" data-copy-text="static.deleteData">Delete all my data</h4>
                     <p class="app-card-desc" data-copy-text="static.deleteDataHelp">Permanently delete this account, encrypted credentials, queues, preferences and push subscriptions. This cannot be undone.</p>
-                    <button id="app-delete-data-btn" class="app-btn app-btn--destructive app-btn--block" data-copy-text="static.deleteData">Delete All My Data</button>
+                    <button id="app-delete-data-btn" class="app-btn app-btn--destructive app-btn--block" data-copy-text="static.deleteData">Delete all my data</button>
                   </div>
                 </div>
               </div>

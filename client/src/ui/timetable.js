@@ -2822,7 +2822,7 @@ function buildActionModel(event, ctx) {
     };
   }
 
-  // Bookable now — ONE primary, always "Quick Book". `doQuickBook` routes all
+  // Bookable now — ONE primary, always "Quick-Book". `doQuickBook` routes all
   // three cases, so the label is the same everywhere and the row never asks the
   // user to understand which of them they are in:
   //
@@ -3145,7 +3145,7 @@ function runCta(btn, fn, event) {
 
 // Unicode (non-emoji) glyph that prefixes certain action labels.
 export function actionGlyph(label) {
-  if (label === 'Quick-Book' || label === 'Quick Book' || label === COPY.timetable.book) return '⚡︎';
+  if (label === 'Quick-Book' || label === COPY.timetable.book) return '⚡︎';
   if (label === COPY.timetable.autoBook || label === COPY.timetable.autoBook.replace('-', ' ') || label === COPY.timetable.scheduled || label === COPY.timetable.scheduledShort) return sparklesIcon(16, 'currentColor');
   return '';
 }
@@ -3877,7 +3877,7 @@ async function quickBookClass(eventId, prefs, btn, gymId = null) {
           : guestPool[0]) || null
         : null;
       const guestOutcome = guest && !guestCandidate
-        ? { attempted: false, ok: false, message: 'No remaining spot was available for your guest.' }
+        ? { attempted: false, ok: false, message: formatCopyText('No remaining {spotNoun} was available for your guest.', { spotNoun: qbNoun }) }
         : await bookGuestAfterPrimary(guestCandidate);
       haptic('success');
       api.notifyBookingSuccess(bookingNotifyPayload(event, { source: 'quickbook', gymId, slots: bookedSlotLabels })).catch(() => {});
@@ -5253,7 +5253,7 @@ export async function openBookingModal(c, mode, opts = {}) {
                 await api.updateStudioPreferences(c.studioId, { preferredSlots: slots, preferredRows: rows }, c.gymId);
                 cache.studioPreferences = { ...(cache.studioPreferences || {}), [`${c.gymId}:${c.studioId}`]: { preferredSlots: slots, preferredRows: rows } };
               } catch (mapError) {
-                showToast(`Your class was booked, but preferred spots were not saved: ${mapError.message}`, 'warning');
+                showToast(formatCopyText("Your class is booked, but your preferred {spotNoun}s didn't save. Edit them in your bookings.", { spotNoun: noun }), 'warning');
               }
             }
             closeModal();
@@ -5882,7 +5882,7 @@ export async function openDebugModal(event) {
         <!-- Quick-Book / Auto-Book / native page buttons -->
         <div id="app-debug-action-bar" style="display:flex; gap:8px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:4px; flex-wrap:wrap;">
           <button id="app-debug-quick-book-btn" class="app-btn app-btn--sm app-btn--tinted">Quick-Book</button>
-          <button id="app-debug-auto-book-btn" class="app-btn app-btn--sm app-btn--secondary">Auto-Book Config</button>
+          <button id="app-debug-auto-book-btn" class="app-btn app-btn--sm app-btn--secondary">Auto-Book settings</button>
           ${nativePageUrl ? `<a href="${escapeHtml(nativePageUrl)}" target="_blank" rel="noopener noreferrer" class="app-btn app-btn--sm app-btn--secondary">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             Open native booking page
@@ -5932,7 +5932,7 @@ export async function openDebugModal(event) {
     console.error('[Debug Modal] Failed to load event data:', err);
     body.innerHTML = `
       <div style="padding:20px; text-align:center;">
-        <p style="color:var(--danger); margin-bottom:12px;">Error loading debug data: ${escapeHtml(err.message)}</p>
+        <p style="color:var(--danger); margin-bottom:12px;">Couldn't load debug data. Tap Retry.</p>
         <button class="app-btn app-btn--sm app-btn--tinted" id="app-debug-retry-btn">Retry</button>
       </div>
     `;

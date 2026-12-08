@@ -13,7 +13,7 @@ const historyKey = row => JSON.stringify([row.gymId, row.eventId ? `e:${row.even
 const eligible = (row) => ['attended', 'unconfirmed'].includes(row.status);
 const option = (value, label) => `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
 const coverageCopy = {
-  pending: 'History is syncing', failed: 'History refresh failed', stale: 'History may be out of date', disabled: 'Gym unavailable',
+  pending: 'History is syncing', failed: "Couldn't refresh your history. Try again.", stale: 'History may be out of date', disabled: 'Gym unavailable',
 };
 
 export function historyDate({ startAt, timeZone }) {

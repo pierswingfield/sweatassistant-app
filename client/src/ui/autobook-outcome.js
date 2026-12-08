@@ -1,6 +1,7 @@
 // Toasts for a finished (or refused) Auto-Book queue request. Pure so the outcomes are testable.
 import { COPY, formatCopyText } from '../copy.js';
 import { autoBookCreditWarning } from './booking-copy.js';
+import { friendlyError } from '../error-mapper.js';
 
 /** Success first, then every server warning, the credit shortfall and any guest-eligibility note. */
 export function autoBookOutcomeToasts({ className, warnings = [], shortfall = 0, guestWarning = null } = {}) {
@@ -17,5 +18,6 @@ export function autoBookOutcomeToasts({ className, warnings = [], shortfall = 0,
 
 /** A refusal (409 DUPLICATE_AUTO_BOOK, quota, ...) is always an error toast. */
 export function autoBookFailureToast(err) {
-  return { type: 'error', text: formatCopyText(COPY.timetable.autoBookScheduleFailed, { error: (err && err.message) || '' }) };
+  // Authored refusals (duplicate, quota) keep their own sentence; anything technical falls back to the copy.
+  return { type: 'error', text: friendlyError(err, COPY.timetable.autoBookScheduleFailed) };
 }

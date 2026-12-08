@@ -153,7 +153,7 @@ describe('concept aliases and glyphs', () => {
     for (const raw of ['RESET', 'Reset']) expect(getDiscipline(raw)).toEqual({ key: 'yoga', label: 'Reset', icon: 'yoga' });
   });
   it('At Home, Barre, Base, Endurance and Speed each get their own glyph and label', () => {
-    expect(getDiscipline('At Home')).toEqual({ key: 'other', label: 'At Home', icon: 'home' });
+    expect(getDiscipline('At Home')).toEqual({ key: 'other', label: 'At home', icon: 'home' });
     expect(getDiscipline('BARRE')).toEqual({ key: 'barre', label: 'Barre', icon: 'barre' });
     expect(getDiscipline('Base')).toEqual({ key: 'strength', label: 'Base', icon: 'strength' });
     expect(getDiscipline('Endurance')).toEqual({ key: 'conditioning', label: 'Endurance', icon: 'conditioning' });

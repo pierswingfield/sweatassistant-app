@@ -438,4 +438,19 @@ describe('error mapper (S11, R13)', () => {
     const block = copy.slice(copy.indexOf('errors: Object.freeze'), copy.indexOf('api: Object.freeze'));
     expect(block).not.toMatch(/HTTP|\{\w+\}|Please|Could not/);
   });
+
+  it('no emoji in COPY (S13: copy has no emoji, pictographs only via the icon helper)', () => {
+    const copy = read(join(SRC, 'copy.js'));
+    const offenders = [];
+    for (const m of copy.matchAll(/\p{Extended_Pictographic}/gu)) {
+      // arrows, check marks and dingbats used as plain symbols are not emoji presentation
+      if (/[\u2190-\u21FF\u2713\u2714\u2197\uFF0B\u2022]/.test(m[0])) continue;
+      // Exempt: the Team emoji picker's own placeholder, and the developer-only edit banner
+      // (06 "Not rewritten": moves behind Debug Mode in S20, no rewrite).
+      const line = copy.slice(copy.lastIndexOf('\n', m.index) + 1, copy.indexOf('\n', m.index));
+      if (/emojiPlaceholder:|editBanner:/.test(line)) continue;
+      offenders.push(`copy.js:${lineOf(copy, m.index)} ${m[0]}`);
+    }
+    expect(offenders, offenders.join('\n')).toEqual([]);
+  });
 });

@@ -34,7 +34,7 @@ describe('renderGymSettingsSection', () => {
     expect(root.textContent).toContain('Connection');
     expect(root.textContent).toContain('7 credits available');
     expect(root.textContent).toContain('Set by your membership');
-    expect(root.textContent).toContain('Auto-Upgrade Engine');
+    expect(root.textContent).toContain('Auto-Upgrade');
     expect(root.textContent).toContain('Preferred Spot Maps');
     expect(root.textContent).toContain('Profile Explorer');
     // The calendar feed is ACCOUNT-level (ui/calendar-section.js), so a gym

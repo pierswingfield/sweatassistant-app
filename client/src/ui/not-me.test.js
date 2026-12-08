@@ -42,7 +42,7 @@ describe('showNotMePage', () => {
     const submit = vi.fn().mockResolvedValue(true);
     showNotMePage({ token: GOOD }, { preview, submit, siteKey: 'k', loadWidget: w.loadWidget });
     await flush();
-    expect(document.getElementById('app-notme-body').textContent).toContain('did NOT create an account using email address me@example.com');
+    expect(document.getElementById('app-notme-body').textContent).toContain('did not create an account with me@example.com');
     expect(submit).not.toHaveBeenCalled();
     expect(btn().disabled).toBe(true);
     btn().click();
@@ -51,7 +51,7 @@ describe('showNotMePage', () => {
     w.state.cb('ts-token');
     expect(btn().disabled).toBe(false);
     btn().click();
-    expect(btn().textContent).toBe('Press again to confirm');
+    expect(btn().textContent).toBe('Tap again to confirm');
     expect(submit).not.toHaveBeenCalled();
     btn().click();
     await flush();
@@ -72,7 +72,7 @@ describe('showNotMePage', () => {
     expect(btn().textContent).toBe('I did not create an account');
     w.state.cb('t2');
     btn().click();
-    expect(btn().textContent).toBe('Press again to confirm');
+    expect(btn().textContent).toBe('Tap again to confirm');
   });
 
   it('shows failure for a missing/invalid token and unavailable without a site key', async () => {

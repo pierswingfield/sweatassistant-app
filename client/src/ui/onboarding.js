@@ -360,7 +360,7 @@ function stepIntro() {
             ${slides.map((s) => s.welcome ? `
               <div class="app-onb-slide app-onb-slide-welcome">
                 <div class="app-onb-team-preview" aria-live="polite"></div>
-                ${setupGuideHtml({ title: `Welcome to ${appConfig.appName}`, message: COPY.onboarding.welcomeConcierge, id: 'app-onb-welcome-title' })}
+                ${setupGuideHtml({ title: `Welcome to ${appConfig.appName}`, message: appCopy(COPY.onboarding.welcomeConcierge), id: 'app-onb-welcome-title' })}
                 <ul class="app-onb-perks" role="list">
                   ${perks.map((p, i) => `
                   <li class="app-onb-perk" style="--i: ${i};">
@@ -389,7 +389,7 @@ function stepIntro() {
     const previewTarget = c.querySelector('.app-onb-team-preview');
     publicTeamPreview().then((preview) => {
       if (!preview?.name || !previewTarget.isConnected) return;
-      previewTarget.innerHTML = `<p class="app-onb-lead">${escapeHtml(preview.emoji || '')} Sign in or join ${escapeHtml(appConfig.appName)} to join <strong>${escapeHtml(preview.name)}</strong>!</p>`;
+      previewTarget.innerHTML = `<p class="app-onb-lead">Log in or create an account to join <strong>${escapeHtml(preview.name)}</strong>.</p>`;
     });
     const track = c.querySelector('.app-onb-track');
     const dots = [...c.querySelectorAll('.app-onb-dot')];
@@ -694,7 +694,7 @@ function stepGyms() {
             <div>
               <label class="onb-select-label" for="app-onb-gym-select">${COPY.onboarding.selectGym}</label>
               <select id="app-onb-gym-select" class="app-select onb-gym-select">
-                <option value="">Choose a gym or studio</option>
+                <option value="">Choose a gym</option>
                 ${unlinkedGyms.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join('')}
               </select>
             </div>
@@ -729,7 +729,7 @@ function stepGyms() {
         : `<button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${COPY.onboarding.setupLater}</button>`;
 
       const sheet = renderSheet({
-        title: 'Your studios',
+        title: 'Your gyms',
         message: COPY.onboarding.studiosConcierge,
         hero: ICON.link,
         body: `
@@ -1053,7 +1053,7 @@ function stepFeatures() {
           <div class="app-onb-feature-action"></div>
         </section>
         <section class="app-onb-feature-card" data-feature="calendar">
-          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.calendarSync}</span><div><h3>${COPY.onboarding.calendarFeatureTitle}</h3><p>All your connected studios in one live calendar.</p></div></div>
+          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.calendarSync}</span><div><h3>${COPY.onboarding.calendarFeatureTitle}</h3><p>All your connected gyms in one calendar.</p></div></div>
           <div class="app-onb-feature-action"></div>
         </section>
         <section class="app-onb-feature-card" data-feature="spotmaps">

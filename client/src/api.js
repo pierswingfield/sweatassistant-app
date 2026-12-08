@@ -36,7 +36,7 @@ function publishOfflineSnapshot(name, snapshot) {
 async function loadGymRows(kind, gymId, fetchRows) {
   try {
     const rows = await fetchRows();
-    if (!isGymAvailable(gymId)) throw new Error('Gym needs login');
+    if (!isGymAvailable(gymId)) throw new Error('Log in to this gym again.');
     setOfflineSnapshot(`${kind}:${gymId}`, rows);
     return { data: rows, gymId, loaded: true, complete: true };
   } catch (err) {
@@ -66,7 +66,7 @@ async function withOfflineSnapshot(name, readLive, { persist = () => true } = {}
   try {
     const data = await readLive();
     offlineSnapshotMeta.delete(name);
-    if (startedEpoch !== connectionEpoch() && name !== 'my-gyms') throw new Error('Gym connection changed during request');
+    if (startedEpoch !== connectionEpoch() && name !== 'my-gyms') throw new Error('Your gym connection changed. Try again.');
     if (persist(data)) setOfflineSnapshot(name, data);
     return data;
   } catch (err) {
@@ -259,7 +259,7 @@ export async function apiFetch(endpoint, options = {}) {
     throw Object.assign(new Error(COPY.api.sessionExpired), { code: SESSION_EXPIRED_CODE });
   }
 
-  if (!control && requestEpoch !== connectionEpoch()) throw new Error('Gym connection changed during request');
+  if (!control && requestEpoch !== connectionEpoch()) throw new Error('Your gym connection changed. Try again.');
   return res;
 }
 
@@ -284,7 +284,7 @@ const layoutCache = createLayoutCache({
   fetchLayout: async (studioId, gymId) => {
     debugLog(`GET /api/studios/${studioId}/layout`, 'network');
     const res = await apiFetch(`/api/studios/${encodeURIComponent(studioId)}/layout`, { gymId, quiet: true });
-    if (!res.ok) throw new Error('Failed to load studio layout');
+    if (!res.ok) throw new Error("Couldn't load studio map. Try again.");
     const data = await res.json();
     return { slots: data.slots || [], objects: data.objects || [] };
   },
@@ -302,7 +302,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Login failed');
+      throw new Error(err.message || "Couldn't log in. Check your details and try again.");
     }
     const data = await res.json();
     setToken(data.token);
@@ -319,7 +319,7 @@ export const api = {
       body: JSON.stringify({ email, password, policyAcceptance: { accepted: true, ...policies }, ...(teamInviteToken ? { teamInviteToken } : {}) })
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Could not create account');
+    if (!res.ok) throw new Error(data.message || "Couldn't create your account. Try again.");
     setToken(data.token);
     return { user: data.user, needsGym: !!data.needsGym };
   },
@@ -328,7 +328,7 @@ export const api = {
   async verifyEmail(token) {
     const res = await apiFetch('/api/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || 'Could not confirm your email');
+    if (!res.ok) throw new Error(data.message || "Couldn't confirm your email. Request a new link and try again.");
     return true;
   },
 
@@ -336,7 +336,7 @@ export const api = {
   async requestEmailChange(newEmail, password) {
     const res = await apiFetch('/api/account/email', { method: 'POST', body: JSON.stringify({ newEmail, password }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const e = new Error(data.message || 'Could not start the email change'); e.code = data.code; throw e; }
+    if (!res.ok) { const e = new Error(data.message || "Couldn't start the email change. Try again."); e.code = data.code; throw e; }
     return true;
   },
 
@@ -344,7 +344,7 @@ export const api = {
   async confirmEmailChange(token) {
     const res = await apiFetch('/api/auth/confirm-email', { method: 'POST', body: JSON.stringify({ token }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const e = new Error(data.message || 'Could not confirm your new email'); e.code = data.code; throw e; }
+    if (!res.ok) { const e = new Error(data.message || "Couldn't confirm your new email. Request a new link and try again."); e.code = data.code; throw e; }
     setToken(data.token);
     return { user: data.user };
   },
@@ -353,13 +353,13 @@ export const api = {
   async notMePreview(token) {
     const res = await apiFetch('/api/auth/not-me/preview', { method: 'POST', body: JSON.stringify({ token }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const e = new Error(data.message || 'Link not valid'); e.code = data.code; throw e; }
+    if (!res.ok) { const e = new Error(data.message || 'This link has expired or is invalid. Request a new one.'); e.code = data.code; throw e; }
     return data.email;
   },
   async notMeSubmit(token, turnstileToken) {
     const res = await apiFetch('/api/auth/not-me', { method: 'POST', body: JSON.stringify({ token, turnstileToken }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const e = new Error(data.message || 'Could not send your request'); e.code = data.code; throw e; }
+    if (!res.ok) { const e = new Error(data.message || "Couldn't send your request. Try again."); e.code = data.code; throw e; }
     return true;
   },
 
@@ -371,7 +371,7 @@ export const api = {
   },
   async cancelPendingEmailChange() {
     const res = await apiFetch('/api/account/email/pending', { method: 'DELETE' });
-    if (!res.ok) throw new Error('Could not cancel the change');
+    if (!res.ok) throw new Error("Couldn't cancel the email change. Try again.");
     return true;
   },
 
@@ -379,7 +379,7 @@ export const api = {
   async resendVerificationEmail() {
     const res = await apiFetch('/api/account/verify-email/resend', { method: 'POST' });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || 'Could not send the email');
+    if (!res.ok) throw new Error(data.message || "Couldn't send the email. Try again.");
     return { sent: !!data.sent, alreadyVerified: !!data.alreadyVerified };
   },
 
@@ -388,7 +388,7 @@ export const api = {
     const res = await apiFetch('/api/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      throw new Error(data.message || 'Could not send the email');
+      throw new Error(data.message || "Couldn't send the email. Try again.");
     }
     return true;
   },
@@ -397,7 +397,7 @@ export const api = {
   async resetPassword(token, password) {
     const res = await apiFetch('/api/auth/reset', { method: 'POST', body: JSON.stringify({ token, password }) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const e = new Error(data.message || 'Could not reset your password'); e.code = data.code; throw e; }
+    if (!res.ok) { const e = new Error(data.message || "Couldn't reset your password. Request a new link and try again."); e.code = data.code; throw e; }
     setToken(data.token);
     return { user: data.user, gymsReset: data.gymsReset || 0 };
   },
@@ -420,7 +420,7 @@ export const api = {
 
   async getStatus() {
     const res = await apiFetch('/api/auth/status');
-    if (!res.ok) throw new Error('Not authenticated');
+    if (!res.ok) throw new Error('Your session has expired. Log in again.');
     return res.json();
   },
 
@@ -445,7 +445,7 @@ export const api = {
     const res = await apiFetch('/api/bundles', { gymId });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `Failed to load bundles: ${res.status}`);
+      throw new Error(err.message || `Couldn't load credit bundles. Try again.`);
     }
     return res.json();
   },
@@ -461,7 +461,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `Failed to update bookmark: ${res.status}`);
+      throw new Error(err.message || `Couldn't save bookmark. Try again.`);
     }
     // The profile carries the bookmark list, so a stale cached profile would
     // re-render the heart in its old state.
@@ -478,13 +478,13 @@ export const api = {
     debugLog('GET /api/favourites', 'network');
     if (ttlMs) {
       return getCachedGymResponse('/api/favourites', gymId, {
-        ttlMs, loading, errorMessage: 'Failed to load favourites',
+        ttlMs, loading, errorMessage: "Couldn't load favourites. Try again.",
       });
     }
     const res = await apiFetch('/api/favourites', { gymId });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `Failed to load favourites: ${res.status}`);
+      throw new Error(err.message || `Couldn't load favourites. Try again.`);
     }
     return res.json(); // { gymId, native, favourites: [{ id, studioId, dayOfWeek, startTime, …labels }] }
   },
@@ -500,7 +500,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `Failed to update favourite: ${res.status}`);
+      throw new Error(err.message || `Couldn't update favourite. Try again.`);
     }
     await invalidateApiCache('/api/favourites').catch(() => {});
     return res.json();
@@ -516,7 +516,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `Failed to update profile: ${res.status}`);
+      throw new Error(err.message || `Couldn't save your profile. Try again.`);
     }
     await invalidateApiCache('/api/profile').catch(() => {});
     return res.json().catch(() => ({}));
@@ -541,7 +541,7 @@ export const api = {
       ttlMs: 300000,
       fetcher: async () => {
         const res = await apiFetch('/api/gyms');
-        if (!res.ok) throw new Error('Failed to load gyms');
+        if (!res.ok) throw new Error("Couldn't load gyms. Try again.");
         return res;
       },
     });
@@ -557,7 +557,7 @@ export const api = {
     const data = await withOfflineSnapshot('my-gyms', async () => {
       if (refresh) {
         const response = await apiFetch('/api/my-gyms', { cache: 'no-store' });
-        if (!response.ok) throw new Error('Failed to load your gyms');
+        if (!response.ok) throw new Error("Couldn't load your gyms. Try again.");
         const fresh = await response.json();
         const changed = updateConnectionStates(fresh.gyms); syncLinkProblems(fresh.gyms);
         if (changed) {
@@ -571,7 +571,7 @@ export const api = {
         ttlMs: 300000,
         fetcher: async () => {
           const res = await apiFetch('/api/my-gyms');
-          if (!res.ok) throw new Error('Failed to load your gyms');
+          if (!res.ok) throw new Error("Couldn't load your gyms. Try again.");
           const fresh = await res.clone().json();
           syncLinkProblems(fresh.gyms);
           if (updateConnectionStates(fresh.gyms)) {
@@ -601,7 +601,7 @@ export const api = {
       body: JSON.stringify({ gymId, email, password, rememberLogin }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Could not link that gym');
+    if (!res.ok) throw new Error(data.message || "Couldn't connect that gym. Check your login and try again.");
     updateConnectionStates(data.gyms); syncLinkProblems(data.gyms);
     await clearApiCache();
     // `getMyGyms()` is a five-minute SWR read that defines Home's capabilities
@@ -621,7 +621,7 @@ export const api = {
       method: 'PATCH', body: JSON.stringify({ enabled }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Could not change gym availability');
+    if (!res.ok) throw new Error(data.message || "Couldn't update gym status. Try again.");
     await setOfflineSnapshot('my-gyms', data);
     await invalidateApiCache('/api/my-gyms');
     await invalidateApiCache('/api/personal-stats');
@@ -634,7 +634,7 @@ export const api = {
   async forgetGymLogin(gymId) {
     const res = await apiFetch(`/api/my-gyms/${encodeURIComponent(gymId)}/saved-login`, { method: 'DELETE' });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Could not forget gym login');
+    if (!res.ok) throw new Error(data.message || "Couldn't remove gym login. Try again.");
     await invalidateApiCache('/api/my-gyms');
     await setOfflineSnapshot('my-gyms', data);
     return data;
@@ -643,7 +643,7 @@ export const api = {
   async unlinkGym(gymId) {
     const res = await apiFetch(`/api/my-gyms/${encodeURIComponent(gymId)}`, { method: 'DELETE' });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Could not unlink that gym');
+    if (!res.ok) throw new Error(data.message || "Couldn't disconnect that gym. Try again.");
     await invalidateApiCache('/api/my-gyms');
     await invalidateApiCache('/api/personal-stats');
     return data.gyms || [];
@@ -656,7 +656,7 @@ export const api = {
       body: JSON.stringify({ currentPassword, newPassword }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.message || 'Could not change password');
+    if (!res.ok) throw new Error(data.message || "Couldn't change your password. Try again.");
     // The server revoked every older token and sent a fresh one for THIS session.
     if (data.token) setToken(data.token);
     return true;
@@ -686,7 +686,7 @@ export const api = {
 
     if (params.gymId) {
       const res = await apiFetch(`/api/timetable${suffix}`, { gymId: params.gymId });
-      if (!res.ok) throw new Error('Failed to load timetable');
+      if (!res.ok) throw new Error("Couldn't load the timetable. Try again.");
       const data = await res.json();
       return (data.events || []).map((ev) => ({ ...ev, gymId: ev.gymId || params.gymId }));
     }
@@ -699,7 +699,7 @@ export const api = {
       const endpoint = `/api/timetable${suffix}`;
       debugLog(`GET ${endpoint}`, 'network');
       const res = await apiFetch(endpoint, { gymId: linked[0].gym_id || linked[0].gymId || linked[0].id });
-      if (!res.ok) throw new Error('Failed to load timetable');
+      if (!res.ok) throw new Error("Couldn't load the timetable. Try again.");
       const data = await res.json();
       const gymId = linked[0]?.gym_id || getDefaultGymId();
       const gymName = linked[0]?.gym_name || linked[0]?.name || 'Gym';
@@ -815,7 +815,7 @@ export const api = {
           ttlMs: params.ttlMs,
           loading: !!params.loading,
           query: { ...(params.startDate ? { startDate: params.startDate } : {}), ...(params.endDate ? { endDate: params.endDate } : {}), ...(params.refresh ? { refresh: '1' } : {}) },
-          errorMessage: 'Failed to load timetable metadata',
+          errorMessage: "Couldn't load timetable details. Try again.",
         });
         const withGym = (items) => (items || []).map(item => ({ ...item, gymId: params.gymId }));
         return {
@@ -826,7 +826,7 @@ export const api = {
         };
       }
       const res = await apiFetch(`/api/metadata${suffix}`, { gymId: params.gymId });
-      if (!res.ok) throw new Error('Failed to load timetable metadata');
+      if (!res.ok) throw new Error("Couldn't load timetable details. Try again.");
       const data = await res.json();
       const withGym = (items) => (items || []).map(item => ({ ...item, gymId: params.gymId }));
       return {
@@ -855,11 +855,11 @@ export const api = {
         ? await getCachedGymResponse('/api/metadata', gymId, {
           ttlMs: params.ttlMs, loading: !!params.loading,
           query: { ...(params.startDate ? { startDate: params.startDate } : {}), ...(params.endDate ? { endDate: params.endDate } : {}) },
-          errorMessage: 'Failed to load timetable metadata',
+          errorMessage: "Couldn't load timetable details. Try again.",
         })
         : await (async () => {
           const res = await apiFetch(`/api/metadata${suffix}`, { gymId });
-          if (!res.ok) throw new Error('Failed to load timetable metadata');
+          if (!res.ok) throw new Error("Couldn't load timetable details. Try again.");
           return res.json();
         })();
       const gymName = linked[0]?.gym_name || linked[0]?.name || 'Gym';
@@ -880,7 +880,7 @@ export const api = {
             ? await getCachedGymResponse('/api/metadata', gymId, {
               ttlMs: params.ttlMs, loading: !!params.loading,
               query: { ...(params.startDate ? { startDate: params.startDate } : {}), ...(params.endDate ? { endDate: params.endDate } : {}) },
-              errorMessage: 'Failed to load timetable metadata',
+              errorMessage: "Couldn't load timetable details. Try again.",
             })
             : await (async () => {
               const res = await apiFetch(`/api/metadata${suffix}`, { gymId });
@@ -932,13 +932,13 @@ export const api = {
   async getEventDetails(eventId, gymId = null) {
     debugLog(`GET /api/events/${eventId}`, 'network');
     const res = await apiFetch(`/api/events/${encodeURIComponent(eventId)}`, { gymId });
-    if (!res.ok) throw new Error('Failed to load event details');
+    if (!res.ok) throw new Error("Couldn't load class details. Try again.");
     return res.json();
   },
 
   async getBookingEntitlement(eventId, gymId = null) {
     const res = await apiFetch(`/api/events/${encodeURIComponent(eventId)}/booking-entitlement`, { gymId });
-    if (!res.ok) throw new Error('Could not confirm booking eligibility');
+    if (!res.ok) throw new Error("Couldn't check if you can book this class. Try again.");
     return res.json();
   },
 
@@ -987,7 +987,7 @@ export const api = {
           ok: false,
           status: res.status,
           code: result.code,
-          error: result.error || result.message || `Booking failed (${res.status}).`,
+          error: result.error || result.message || `Couldn't complete your booking. Try again.`,
         };
       }
       if (result && result.ok) announceBookingMutation({ type: 'book', eventId, gymId });
@@ -1088,7 +1088,7 @@ export const api = {
         const fetcher = (url, options) => withGymLoadState(gymId, () => apiFetch(path, { ...options, gymId }), !silent);
         if (cacheTtlMs) return (await getCachedSWR(key, { ttlMs: cacheTtlMs, fetcher })).data;
         const res = await fetcher(path);
-        if (!res.ok) throw new Error('Failed to load bookings');
+        if (!res.ok) throw new Error("Couldn't load your bookings. Try again.");
         return res.json();
       };
 
@@ -1097,7 +1097,7 @@ export const api = {
         if (!gymId && (gyms || myGymsRes?.gyms?.length)) { lastLoadedGymIds = new Set(); return []; }
         if (!gymId) {
           const res = await apiFetch('/api/bookings');
-          if (!res.ok) throw new Error('Failed to load bookings');
+          if (!res.ok) throw new Error("Couldn't load your bookings. Try again.");
           const data = await res.json();
           lastLoadedGymIds = new Set();
           return data.bookings || [];
@@ -1127,7 +1127,7 @@ export const api = {
         });
       }));
       incomplete = results.some(r => !r.complete);
-      if (requireComplete && results.some(r => !r.loaded)) throw new Error('Some gym bookings could not be checked');
+      if (requireComplete && results.some(r => !r.loaded)) throw new Error("Couldn't check all gym bookings. Pull to refresh.");
 
       lastLoadedGymIds = new Set(results.filter(r => r.loaded).map(r => r.gymId));
       const all = results.flatMap(r => r.data);
@@ -1142,7 +1142,7 @@ export const api = {
   async getGymBookings(gymId, { refresh = true } = {}) {
     if (refresh) await invalidateApiCache('/api/bookings').catch(() => {});
     const res = await apiFetch(`/api/bookings${refresh ? '?refresh=1' : ''}`, { gymId });
-    if (!res.ok) throw new Error('Failed to load bookings');
+    if (!res.ok) throw new Error("Couldn't load your bookings. Try again.");
     const data = await res.json();
     return (data.bookings || []).map((b) => ({
       ...b,
@@ -1172,7 +1172,7 @@ export const api = {
       if (cacheTtlMs && linked[0]) data = await readCachedGym(gymId);
       else {
         const res = await apiFetch('/api/waitlists', { gymId });
-        if (!res.ok) throw new Error('Failed to load waitlists');
+        if (!res.ok) throw new Error("Couldn't load your waitlists. Try again.");
         data = await res.json();
       }
       const gymName = linked[0]?.gym_name || linked[0]?.name || 'Gym';
@@ -1195,7 +1195,7 @@ export const api = {
             if (cacheTtlMs) data = await readCachedGym(gymId);
             else {
               const res = await apiFetch('/api/waitlists', { gymId });
-              if (!res.ok) throw new Error('Failed to load waitlists');
+              if (!res.ok) throw new Error("Couldn't load your waitlists. Try again.");
               data = await res.json();
             }
           } finally { endGymLoad(gymId); }
@@ -1220,9 +1220,9 @@ export const api = {
   // which answers "can it afford THIS class".
   async getEligibility(gymId = null, { ttlMs = 300000, loading = false } = {}) {
     return withOfflineSnapshot(`eligibility:${gymId || 'default'}`, async () => {
-      if (ttlMs) return getCachedGymResponse('/api/eligibility', gymId, { ttlMs, loading, errorMessage: 'Failed to load eligibility' });
+      if (ttlMs) return getCachedGymResponse('/api/eligibility', gymId, { ttlMs, loading, errorMessage: "Couldn't check your booking allowance. Try again." });
       const res = await apiFetch('/api/eligibility', { gymId });
-      if (!res.ok) throw new Error('Failed to load eligibility');
+      if (!res.ok) throw new Error("Couldn't check your booking allowance. Try again.");
       return res.json();
     });
   },
@@ -1281,7 +1281,7 @@ export const api = {
   async getNormalizedProfile(gymId = null) {
     return withOfflineSnapshot(`profile:${gymId || 'default'}`, async () => {
       const res = await apiFetch('/api/profile', { gymId });
-      if (!res.ok) throw new Error('Failed to load profile');
+      if (!res.ok) throw new Error("Couldn't load your profile. Try again.");
       return res.json();
     });
   },
@@ -1303,19 +1303,19 @@ export const api = {
 
   async getHistory(gymId, { days = 30, limit = 1, top = 1, ttlMs = 6 * 60 * 60 * 1000, loading = false } = {}) {
     const query = { days: String(days), limit: String(limit), top: String(top) };
-    if (ttlMs) return getCachedGymResponse('/api/history', gymId, { ttlMs, loading, query, errorMessage: 'Failed to load class history' });
+    if (ttlMs) return getCachedGymResponse('/api/history', gymId, { ttlMs, loading, query, errorMessage: "Couldn't load your class history. Try again." });
     const qs = new URLSearchParams(query);
     const res = await apiFetch(`/api/history?${qs}`, { gymId });
-    if (!res.ok) throw new Error('Failed to load class history');
+    if (!res.ok) throw new Error("Couldn't load your class history. Try again.");
     return res.json();
   },
 
   // Official provider attendance totals are capability-gated server-side. The
   // caller always names its gym, preserving per-gym provider isolation.
   async getAttendanceTotals(gymId, { ttlMs = 300000, loading = false } = {}) {
-    if (ttlMs) return getCachedGymResponse('/api/attendance-totals', gymId, { ttlMs, loading, errorMessage: 'Failed to load attendance totals' });
+    if (ttlMs) return getCachedGymResponse('/api/attendance-totals', gymId, { ttlMs, loading, errorMessage: "Couldn't load your attendance totals. Try again." });
     const res = await apiFetch('/api/attendance-totals', { gymId });
-    if (!res.ok) throw new Error('Failed to load attendance totals');
+    if (!res.ok) throw new Error("Couldn't load your attendance totals. Try again.");
     return res.json();
   },
 
@@ -1370,7 +1370,7 @@ export const api = {
       }),
       gymId,
     });
-    if (!res.ok) throw new Error('Overlap check failed');
+    if (!res.ok) throw new Error("Couldn't check for clashing classes. Try again.");
     return (await res.json()).warnings || [];
   },
 
@@ -1393,7 +1393,7 @@ export const api = {
     // Throw on a refusal (409 duplicate, 429 quota, ...): callers used to announce
     // "Successfully scheduled" over any JSON body, whatever the status (C5-3).
     if (!res.ok) {
-      const err = new Error(body.message || `Could not schedule auto-book (${res.status})`);
+      const err = new Error(body.message || `Couldn't schedule Auto-Book. Try again.`);
       // Structured, so a caller can branch on the refusal without parsing prose:
       // 'OVERLAP_CONFIRM_REQUIRED' (nothing was queued; resubmit with
       // `confirmOverlap: true` after showing `warnings`), 'DUPLICATE_AUTO_BOOK'.
@@ -1413,7 +1413,7 @@ export const api = {
     if (res.ok) invalidateApiCache('/api/auto-book').catch(() => {});
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const err = new Error(body.message || `Could not update auto-book (${res.status})`);
+      const err = new Error(body.message || `Couldn't update Auto-Book. Try again.`);
       err.status = res.status;
       err.code = body.code || null;
       throw err;
@@ -1452,7 +1452,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to add auto-upgrade monitor');
+      throw new Error(err.message || "Couldn't turn on Auto-Upgrade. Try again.");
     }
     invalidateApiCache('/api/auto-upgrade').catch(() => {});
     return res.json();
@@ -1465,7 +1465,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to update auto-upgrade monitor');
+      throw new Error(err.message || "Couldn't update Auto-Upgrade. Try again.");
     }
     invalidateApiCache('/api/auto-upgrade').catch(() => {});
     return res.json();
@@ -1498,7 +1498,7 @@ export const api = {
     if (gymId) {
       return withOfflineSnapshot(`settings:${gymId}`, async () => {
         const res = await apiFetch('/api/settings', { gymId });
-        if (!res.ok) throw new Error('Failed to load settings');
+        if (!res.ok) throw new Error("Couldn't load your settings. Try again.");
         return res.json();
       });
     }
@@ -1527,7 +1527,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to save settings');
+      throw new Error(err.message || "Couldn't save your settings. Try again.");
     }
     if (res.ok) invalidateApiCache('/api/settings').catch(() => {});
     return res.json();
@@ -1547,7 +1547,7 @@ export const api = {
     if (gymId) {
       return withOfflineSnapshot(`studio-preferences:${gymId}`, async () => {
         const res = await apiFetch('/api/studio-preferences', { gymId });
-        if (!res.ok) throw new Error('Failed to load studio preferences');
+        if (!res.ok) throw new Error("Couldn't load studio preferences. Try again.");
         const data = await res.json();
         const scoped = {};
         Object.entries(data || {}).forEach(([studioId, prefs]) => {
@@ -1593,7 +1593,7 @@ export const api = {
   // Auto-Books/Auto-Upgrades that rely on this studio's shared map (gym-scoped).
   async getStudioMapUsage(studioId, gymId = null) {
     const res = await apiFetch(`/api/studio-preferences/${studioId}/usage`, { gymId });
-    if (!res.ok) throw new Error('Failed to load spot map usage');
+    if (!res.ok) throw new Error("Couldn't check your studio map. Try again.");
     return res.json();
   },
 
@@ -1604,7 +1604,7 @@ export const api = {
       gymId,
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || 'Failed to update studio preferences');
+    if (!res.ok) throw new Error(data.message || "Couldn't save studio preferences. Try again.");
     await invalidateApiCache('/api/studio-preferences').catch(() => {});
     await Promise.all([
       deleteOfflineSnapshot('studio-preferences'),
@@ -1630,7 +1630,7 @@ export const api = {
       body: JSON.stringify(configData)
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || `Import failed (${res.status})`);
+    if (!res.ok) throw new Error(data.message || `Couldn't import settings. Try again.`);
     invalidateApiCache('').catch(() => {});
     return data;
   },
@@ -1672,7 +1672,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to send test notification');
+      throw new Error(err.message || "Couldn't send test notification. Check permissions and try again.");
     }
     return res.json();
   },
@@ -1703,7 +1703,7 @@ export const api = {
   async getCalendarStatus(gymId = null) {
     return withOfflineSnapshot('calendar-status', async () => {
       const res = await apiFetch('/api/calendar/status', { gymId });
-      if (!res.ok) throw new Error('Failed to load calendar status');
+      if (!res.ok) throw new Error("Couldn't load calendar settings. Try again.");
       return res.json();
     });
   },
@@ -1714,25 +1714,25 @@ export const api = {
       gymId,
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || 'Failed to enable calendar');
+    if (!res.ok) throw new Error(data.message || "Couldn't turn on calendar feed. Try again.");
     return data;
   },
   async disableCalendar(gymId = null) {
     const res = await apiFetch('/api/calendar/disable', { method: 'POST', gymId });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || 'Failed to disable calendar');
+    if (!res.ok) throw new Error(data.message || "Couldn't turn off calendar feed. Try again.");
     return data;
   },
   async rotateCalendar(gymId = null) {
     const res = await apiFetch('/api/calendar/rotate', { method: 'POST', gymId });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || 'Failed to rotate calendar');
+    if (!res.ok) throw new Error(data.message || "Couldn't reset your calendar link. Try again.");
     return data;
   },
   async refreshCalendar(gymId = null) {
     const res = await apiFetch('/api/calendar/refresh', { method: 'POST', gymId });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || 'Failed to refresh calendar');
+    if (!res.ok) throw new Error(data.message || "Couldn't refresh calendar feed. Try again.");
     return data;
   },
 
@@ -1753,7 +1753,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Failed to start checkout');
+      throw new Error(err.message || "Couldn't start checkout. Try again.");
     }
     return res.json();
   },
@@ -1768,7 +1768,7 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Checkout failed');
+      throw new Error(err.message || 'Payment could not be completed. Check your card details and try again.');
     }
     return res.json();
   }

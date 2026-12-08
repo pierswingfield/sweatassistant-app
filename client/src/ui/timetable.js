@@ -6,7 +6,7 @@ import { invalidateApiCache } from '../cache.js';
 import { appConfig } from '../config.js';
 import { buildWorkoutOptions, stripVariantSuffix } from './workout-options.js';
 import { effectiveFilterState } from './effective-filters.js';
-import { COPY, appCopy, formatCopyText } from '../copy.js';
+import { COPY, formatCopyText } from '../copy.js';
 import { getAvailableCreditsForEvent, hasUsableCredit, getIneligibleReason, isMetered, creditShortfall as missingCredits, creditsNeededFor } from './credit-allowance.js';
 import { autoBookTapAction, findScheduledEntry } from './autobook-tap.js';
 import { guestUnavailableMessage } from './guest-access.js';
@@ -42,7 +42,8 @@ import { decideRefresh } from './refresh-policy.js';
 import { bookingNotifyPayload } from './booking-notify.js';
 import { spotSelectionRule } from './spot-selection.js';
 import { scheduleCardMarquees, classNameHtml } from './card-marquee';
-import { disciplineTag, seatNoun, sparklesIcon, trendingUpIcon, icon, pulseIcon, trimLocation, displayStudioName, equalizeDiscTagWidths , gymChip , cleanClassName, getDiscipline, passesDisciplineFilter, escapeHtml } from './cards';
+import { disciplineTag, seatNoun, sparklesIcon, trendingUpIcon, icon, pulseIcon, trimLocation, displayStudioName, equalizeDiscTagWidths , gymChip , cleanClassName, getDiscipline, passesDisciplineFilter, escapeHtml, shortSlotLabels } from './cards';
+import { chooseSpotSize, columnCount, hitPad, mountMapViewport, spotLegendHtml } from './map-viewport.js';
 import { openEditBookingModal, openGroupedCancellationModal, syncBookingCache } from './bookings';
 import { openStudioFloorPlanEditor } from './settings';
 import { studioHasRowGroups, rowSelectorVisible } from './spotmap.js';
@@ -4321,10 +4322,25 @@ export async function openBookingModal(c, mode, opts = {}) {
     const SUMMARY_MAP_MAX_H = 140;
     let initialMapHeight = isPreferredSummaryFlow ? Math.min(200, minMapHeight) : minMapHeight;
     // One uniform scale for both axes (relative geometry kept); grow the box when a tall rotated room needs it.
-    const fitBoxW = Math.max(240, (body.clientWidth || 340) - 2);
+    // The map's box is the body's CONTENT width (clientWidth includes the 16px side padding, which made
+    // the % layout squeeze every pitch by ~8% and broke the 44px pitch).
+    const bodyCs = getComputedStyle(body);
+    const bodyContentW = (body.clientWidth || 340) - (parseFloat(bodyCs.paddingLeft) || 0) - (parseFloat(bodyCs.paddingRight) || 0);
+    const fitBoxW = Math.max(240, bodyContentW);
     // Vertical padding is 6px (spot edge to map edge) unless the front bar sits on the top or bottom edge.
     const padY = frontSide === 'top' || frontSide === 'bottom' ? 10 + FRONT_BAR_PX : 6;
-    const fitOpts = { boxW: fitBoxW, pad: frontSide ? 10 + FRONT_BAR_PX : 10, padY, padRight: rowGroupsForStudio(c.studioId, c.gymId) ? 36 : (frontSide ? 10 + FRONT_BAR_PX : 10), lockWidth: mobileRotation !== 0 || isPreferredSummaryFlow, rotated: mobileRotation !== 0, minGapPx: mobileRotation !== 0 ? ROTATED_MIN_GAP_PX : undefined };
+    // D12: 32px spots at a 44px pitch; a few-column room that fits at 72px uses 48px spots (size per room).
+    const padX = frontSide ? 10 + FRONT_BAR_PX : 10;
+    const padRightX = rowGroupsForStudio(c.studioId, c.gymId) ? 36 : padX;
+    let nearestUnits = Infinity;
+    for (let i = 0; i < displaySlots.length; i++) for (let j = i + 1; j < displaySlots.length; j++) {
+      const d = Math.hypot(displaySlots[i].x - displaySlots[j].x, displaySlots[i].y - displaySlots[j].y);
+      if (d > 0 && d < nearestUnits) nearestUnits = d;
+    }
+    const spotSize = mobileRotation !== 0
+      ? { spotPx: 32, pitchPx: ROTATED_MIN_GAP_PX }
+      : chooseSpotSize({ cols: columnCount(displaySlots), availW: fitBoxW - padX - padRightX, widthUnits: widthRange, minNeighbourUnits: nearestUnits });
+    const fitOpts = { boxW: fitBoxW, pad: padX, padY, padRight: padRightX, lockWidth: mobileRotation !== 0 || isPreferredSummaryFlow, rotated: mobileRotation !== 0, itemPx: spotSize.spotPx, minGapPx: spotSize.pitchPx };
     let fit = makeUniformFit(displaySlots, { ...fitOpts, boxH: initialMapHeight });
     // Fit the box to the spots: the row-count floor above only guards against overlap, which the uniform scale
     // already guarantees, and it left tall blank bands above and below a wide map. Refit at the needed height so
@@ -4338,10 +4354,10 @@ export async function openBookingModal(c, mode, opts = {}) {
     body.innerHTML = `
       <div id="app-ovl-info-banner" style="margin-bottom:10px;"></div>
       ${preferredSummaryIdentity}
-      <div id="app-floor-plan-container" class="app-floor-plan-container${isPreferredSummaryFlow ? ' is-preferred-summary' : ''}" style="position:relative;height:${isPreferredSummaryFlow ? Math.min(initialMapHeight, SUMMARY_MAP_MAX_H) : initialMapHeight}px;background:var(--surface-inset);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;">
-        <div id="app-floor-plan-grid" style="width:100%;height:${isPreferredSummaryFlow ? `${initialMapHeight}px` : '100%'};"></div>
+      <div id="app-floor-plan-container" class="app-floor-plan-container${isPreferredSummaryFlow ? ' is-preferred-summary' : ''}" style="position:relative;height:${isPreferredSummaryFlow ? Math.min(initialMapHeight, SUMMARY_MAP_MAX_H) : initialMapHeight}px;overflow:hidden;--spot-hit-pad:${hitPad(spotSize.spotPx, spotSize.pitchPx)}px;">
+        <div id="app-floor-plan-grid" style="position:relative;width:100%;height:${isPreferredSummaryFlow ? `${initialMapHeight}px` : '100%'};"></div>
       </div>
-      ${isPreferredSummaryFlow ? '' : '<div id="app-map-hint"></div>'}
+      ${isPreferredSummaryFlow ? '' : `${spotLegendHtml()}<div id="app-map-hint"></div>`}
       <div id="app-slot-summary" style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;min-height:16px;${opts.setupFlow ? 'display:none;' : ''}"></div>
       <div id="app-ovl-controls-container"></div>
     `;
@@ -4353,21 +4369,21 @@ export async function openBookingModal(c, mode, opts = {}) {
     pinBookingFooter(modal, controls);
     // Unrotated maps keep a minimum spot size: wider than the box = pan sideways (rotated maps and the
     // blurred summary preview are width-locked and never scroll).
+    // The class context sits above the map (and above the crowded-room tools row mounted below).
+    if (!isPreferredSummaryFlow) mountBookingContext(body, floorContainer, classCtx, classHelper);
+    // Crowded room (D12, 07 item 14): natural spot size, pan and pinch-zoom, edge fades, minimap and zoom
+    // buttons; no "Drag to pan" sentence. The grid is zoomed; the box grows with it so the page scrolls.
     if (fit.scrolls) {
       floorContainer.style.overflowX = 'auto';
       floorContainer.style.overflowY = 'hidden';
-      floorContainer.style.touchAction = 'pan-x pan-y';
       floorGrid.style.width = `${fit.boxWUsed}px`;
-      const mapHint = body.querySelector('#app-map-hint');
-      if (mapHint) {
-        const pan = document.createElement('div');
-        pan.className = 'app-pan-hint';
-        pan.style.cssText = 'font-size:12px;color:var(--text-tertiary);font-style:italic;margin:0 0 10px;text-align:center;';
-        pan.textContent = COPY.spotMapEditor.dragToPan;
-        mapHint.appendChild(pan);
-      }
+      floorGrid.style.height = `${initialMapHeight}px`;
+      mountMapViewport({
+        scroller: floorContainer, content: floorGrid,
+        onZoom: (z) => { floorContainer.style.height = `${Math.ceil(initialMapHeight * z)}px`; },
+        fitZoom: () => (floorContainer.clientWidth || fitBoxW) / fit.boxWUsed,
+      });
     }
-    if (!isPreferredSummaryFlow) mountBookingContext(body, floorContainer, classCtx, classHelper);
     { const frontBar = makeFrontBar(frontSide); if (frontBar) floorContainer.appendChild(frontBar); }
 
     // Render Stage — NormalizedLayoutObject[]; empty for providers with none.
@@ -4547,6 +4563,8 @@ export async function openBookingModal(c, mode, opts = {}) {
 
     // ── Render floor plan with row selection overlay ──────────────────
     const rowYs = [...new Set(layoutSlots.map(s => s.y))].sort((a, b) => a - b);
+    // The spot shows its number ("12", not "Bike 12"); the full label stays in the title and aria-label.
+    const shortLabels = shortSlotLabels(layoutSlots);
     const slotsByRow = new Map(); // y → slots
     rowYs.forEach(y => { slotsByRow.set(y, layoutSlots.filter(s => s.y === y)); });
 
@@ -4585,8 +4603,8 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         const width = fit.wPct(maxXinRow - minXinRow);
         const height = fit.hPct(maxYinRow - minYinRow);
-        const left = fit.xPct(minXinRow) - (14 / fitBoxW * 100);
-        const top = fit.yPct(minYinRow) - (14 / initialMapHeight * 100);
+        const left = fit.xPct(minXinRow) - (spotSize.spotPx / 2 / fit.boxWUsed * 100);
+        const top = fit.yPct(minYinRow) - (spotSize.spotPx / 2 / initialMapHeight * 100);
 
         const backdrop = document.createElement('div');
         backdrop.className = 'app-spot-rowband';
@@ -4606,19 +4624,20 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         const left = fit.xPct(slot.x);
         const top = fit.yPct(slot.y);
-        const label = slot.label || String(slotId);
+        const fullLabel = slot.label || String(slotId);
+        const label = shortLabels.get(String(slot.id)) || fullLabel;
 
         const bubble = document.createElement('div');
-        bubble.className = 'app-spot';
+        bubble.className = 'app-spot' + (spotSize.spotPx > 32 ? ' app-spot--lg' : '');
         bubble.style.left = `${left}%`;
         bubble.style.top = `${top}%`;
         if (mapEditing) bubble.classList.add('is-editable');
-        bubble.title = formatCopyText(COPY.timetable.seatTitle, { label });
+        bubble.title = formatCopyText(COPY.timetable.seatTitle, { label: fullLabel });
 
         if (opts.setupFlow && isQuickBookMode && priority > 0) {
-          // On the final setup step, make the actual current candidate obvious
-          // instead of presenting every preferred spot as if all were chosen.
-          bubble.classList.add('is-pref');
+          // On the final setup step only the actual candidate is marked (is-chosen below); preferred
+          // spots are never marked on the map (owner, round 3), so the rest show their live state.
+          bubble.classList.add(isAvailable ? 'is-available' : 'is-occupied');
           bubble.textContent = label;
         } else if (priority > 0) {
           // Selected
@@ -4635,15 +4654,23 @@ export async function openBookingModal(c, mode, opts = {}) {
           bubble.classList.add('is-available');
           bubble.textContent = label;
         } else {
-          // Occupied, not selected
+          // Occupied, not selected: taken (hatched, not tappable)
           bubble.classList.add('is-occupied');
           bubble.textContent = label;
+          bubble.setAttribute('aria-label', formatCopyText(COPY.timetable.seatTaken, { label: fullLabel }));
         }
 
         if (chosenSlotId === slotId) {
+          // 07 item 13: the chosen spot is selected on the map with a small "Auto" tag; no sentence.
+          bubble.classList.remove('is-available', 'is-occupied');
           bubble.classList.add('is-chosen');
-          bubble.textContent = layoutSlots.find(s => String(s.id) === chosenSlotId)?.label || chosenSlotId;
-          bubble.setAttribute('aria-label', `Automatically chosen spot ${bubble.textContent}`);
+          bubble.textContent = label;
+          const tag = document.createElement('span');
+          tag.className = 'app-spot-auto';
+          tag.setAttribute('aria-hidden', 'true');
+          tag.textContent = COPY.bookingFlow.autoTag;
+          bubble.appendChild(tag);
+          bubble.setAttribute('aria-label', formatCopyText(COPY.bookingFlow.autoChosenSpot, { label: fullLabel }));
         }
 
         if (mapEditing) bubble.addEventListener('click', () => {
@@ -4682,17 +4709,6 @@ export async function openBookingModal(c, mode, opts = {}) {
         floorGrid.appendChild(bubble);
       });
 
-      if (chosenSlotId) {
-        const chosen = layoutSlots.find(s => String(s.id) === chosenSlotId);
-        const chosenLabel = escapeHtml(formatSpotLabel(c.gymId, chosen || chosenSlotId));
-        const notice = document.createElement('div');
-        notice.className = 'app-auto-chosen-spot';
-        notice.setAttribute('role', 'status');
-        notice.setAttribute('aria-live', 'polite');
-        const sentence = escapeHtml(appCopy(COPY.bookingFlow.autoChosenSpotSentence));
-        notice.innerHTML = sentence.replace('{slot}', `<span class="app-auto-chosen-spot__badge">${chosenLabel}</span>`);
-        floorGrid.appendChild(notice);
-      }
 
       floorContainer.querySelector('.app-preferred-summary-overlay')?.remove();
       if (preferredSummary) {
@@ -4792,6 +4808,8 @@ export async function openBookingModal(c, mode, opts = {}) {
           }
         }
       }
+
+      floorContainer.__mapViewport?.refresh(); // minimap dots follow the picks
 
       // Update simple book controls to reflect current selection
       if (isSimpleBookMode && typeof updateSimpleBookControls !== 'undefined') {

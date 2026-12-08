@@ -454,3 +454,46 @@ describe('error mapper (S11, R13)', () => {
     expect(offenders, offenders.join('\n')).toEqual([]);
   });
 });
+
+describe('floor plan (S15, R1, D12)', () => {
+  const css = () => read(join(SRC, 'styles.css'));
+  const rule = (sel) => {
+    const m = css().match(new RegExp(`\\n${sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[^}]*\\}`));
+    expect(m, `rule ${sel}`).toBeTruthy();
+    return m[0];
+  };
+
+  it('spots are 32px, radius 8, 600 12px tabular numbers, no border, 44px hit area', () => {
+    const r = rule('.app-spot');
+    expect(r).toMatch(/width: 32px; height: 32px/);
+    expect(r).toMatch(/border-radius: var\(--radius-sm\)/);
+    expect(r).toMatch(/border: 0/);
+    expect(r).toMatch(/font: 600 12px/);
+    expect(r).toMatch(/tabular-nums/);
+    expect(rule('.app-spot::after')).toMatch(/inset: calc\(-1 \* var\(--spot-hit-pad, 6px\)\)/);
+    // the legacy auto-width rule let "Bike 11" labels overlap their neighbours
+    expect(css()).not.toMatch(/\.app-spot:not\(\.app-spot--map\)/);
+  });
+
+  it('both renderers use the shared pitch and the crowded-room viewport; no "Drag to pan" sentence', () => {
+    for (const f of ['ui/spotmap.js', 'ui/timetable.js']) {
+      const src = read(join(SRC, f));
+      expect(src, f).toMatch(/mountMapViewport\(/);
+      expect(src, f).toMatch(/chooseSpotSize\(/);
+      expect(src, f).not.toMatch(/dragToPan|app-pan-hint/);
+    }
+    expect(read(join(SRC, 'copy.js'))).not.toMatch(/dragToPan/);
+  });
+
+  it('preferred spots are never marked and the legend lists open, taken, selected only', () => {
+    expect(css()).not.toMatch(/\.app-spot\.is-pref\b/);
+    expect(read(join(SRC, 'ui/timetable.js'))).not.toMatch(/'is-pref'/);
+    const legend = read(join(SRC, 'ui/map-viewport.js')).match(/export function spotLegendHtml\(\) \{[\s\S]*?\n\}/)[0];
+    expect([...legend.matchAll(/item\('is-[\w-]+'/g)].map((m) => m[0])).toEqual(["item('is-available'", "item('is-occupied'", "item('is-selected'"]);
+  });
+
+  it('the auto-chosen spot is a tag, not a sentence over the map', () => {
+    expect(read(join(SRC, 'copy.js'))).not.toMatch(/autoChosenSpotSentence/);
+    expect(css()).not.toMatch(/\.app-auto-chosen-spot/);
+  });
+});

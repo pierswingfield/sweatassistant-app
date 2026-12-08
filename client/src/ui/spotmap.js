@@ -2,6 +2,7 @@ import { shortSlotLabels, escapeHtml } from './cards';
 import { resolveSpotLabels } from './spot-labels.js';
 import { makeDisplayRotator, chooseMapScale, minSeparation, ROTATED_MIN_GAP_PX, displayFrontSide, makeFrontBar, FRONT_BAR_PX } from './spot-rotation.js';
 import { COPY, formatCopyText } from '../copy.js';
+import { chooseSpotSize, columnCount, hitPad, mountMapViewport, unmountMapViewport, spotLegendHtml } from './map-viewport.js';
 // Shared preferred-spot-map editor.
 //
 // One studio has ONE shared preferred spot map (`studioPreferences[studioId]`)
@@ -103,6 +104,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
   // In read-only mode the map starts locked until the user clicks the edit button.
   let editing = !readOnly;
   let pan = { left: 0, top: 0 };
+  let zoom = 1; // crowded rooms: survives re-renders like the pan offset
   let suppressSpotClick = false;
 
   const initialKeys = [...initialSlots].map(slotKey);
@@ -151,8 +153,11 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
   rowYs.forEach(y => { slotsByRow.set(y, viewSlots.filter(s => s.sourceY === y)); });
 
   // --- Floor-plan geometry (pixel-based to guarantee minimum gaps) ---
-  const SLOT_SIZE = 28;
-  const MIN_GAP = rotation !== 0 ? ROTATED_MIN_GAP_PX : 32;   // min center-to-center px — just enough so 28px slots don't overlap (4px edge gap)
+  // D12: 32px spots at a 44px pitch (each spot keeps a 44px hit area without overlap); a room with few
+  // columns that fits at 72px uses 48px spots. Rotated (width-locked) maps keep 32px at their compact gap.
+  // Chosen per room in render(), once the scroll box width is known.
+  let SLOT_SIZE = 32;
+  let MIN_GAP = rotation !== 0 ? ROTATED_MIN_GAP_PX : 44;
   const EDGE_PAD = Math.max(isMobile && rotation === 0 ? 4 : 14, frontSide ? FRONT_BAR_PX + 4 : 0);  // unrotated mobile maps use the usable grid width
   // Smallest centre-to-centre distance between any two slots, in coordinate units.
   // Ride studios stagger alternate rows, so two slots can share a near-identical X
@@ -171,7 +176,8 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
   if (!isFinite(minNeighbourDist) || minNeighbourDist <= 0) minNeighbourDist = 1;
   // Pixels per coordinate unit so the closest pair of slots keeps MIN_GAP between
   // centres (>= SLOT_SIZE, so adjacent 28px slots never overlap).
-  const minGapScale = MIN_GAP / minNeighbourDist;
+  let minGapScale = MIN_GAP / minNeighbourDist;
+  const cols = columnCount(viewSlots);
 
   const render = () => {
     container.innerHTML = '';
@@ -229,6 +235,10 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
     const rowLaneW = hasRowButtons ? ROW_BTN + 8 : 0;
 
     const availW = scroll.clientWidth || (window.innerWidth - 80);
+    ({ spotPx: SLOT_SIZE, pitchPx: MIN_GAP } = rotation !== 0
+      ? { spotPx: 32, pitchPx: ROTATED_MIN_GAP_PX }
+      : chooseSpotSize({ cols, availW: availW - EDGE_PAD * 2 - rowLaneW, widthUnits: widthRange, minNeighbourUnits: minNeighbourDist }));
+    minGapScale = MIN_GAP / minNeighbourDist;
     // Mirror .app-floor-scroll's max-height (min(60vh, 460px)) so we can fit
     // the map within the box's height too, not just its width.
     const availH = Math.min(window.innerHeight * 0.6, 460);
@@ -251,6 +261,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
     floor.className = 'app-floor';
     floor.style.width = floorW + 'px';
     floor.style.height = floorH + 'px';
+    floor.style.setProperty('--spot-hit-pad', `${hitPad(SLOT_SIZE, MIN_GAP)}px`);
     // Centre a floor narrower than its box (a rotated, tall map); a wider one still pans from the left.
     floor.style.setProperty('margin-left', 'auto', 'important');
     floor.style.setProperty('margin-right', 'auto', 'important');
@@ -291,7 +302,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
         : slotStates?.[String(slot.id)];
 
       const el = document.createElement('div');
-      el.className = 'app-spot app-spot--map';
+      el.className = 'app-spot app-spot--map' + (SLOT_SIZE > 32 ? ' app-spot--lg' : '');
       el.style.cssText = `left:${pxX(slot.x)}px;top:${pxY(slot.y)}px;width:${SLOT_SIZE}px;height:${SLOT_SIZE}px;`;
       if (editing) el.classList.add('is-editable');
       el.title = `Spot ${label}`;
@@ -423,13 +434,20 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
       });
     }
 
-    // "Drag to pan" hint when the map overflows the scroll viewport
+    // Crowded room (D12, 07 item 14): the clipped edge, fades, minimap and zoom buttons replace the
+    // "Drag to pan" sentence. The spots keep their natural size; the map pans and pinch-zooms.
     if (floorW > scroll.clientWidth + 1 || floorH > scroll.clientHeight + 1) {
-      const panHint = document.createElement('div');
-      panHint.style.cssText = 'font-size:12px;color:var(--text-tertiary);font-style:italic;margin:0 0 10px;text-align:center;';
-      panHint.textContent = COPY.spotMapEditor.dragToPan;
-      container.appendChild(panHint);
+      if (zoom !== 1) floor.style.zoom = String(zoom);
+      mountMapViewport({
+        scroller: scroll, content: floor,
+        onZoom: (z) => { zoom = z; },
+        fitZoom: () => (scroll.clientWidth || floorW) / floorW,
+      });
+    } else {
+      unmountMapViewport(scroll);
     }
+    // Legend (open, taken, selected) when the map shows live availability; the guest map keeps its own key.
+    if (Array.isArray(availableSlots) && !slotStates) container.insertAdjacentHTML('beforeend', spotLegendHtml());
 
     // Read-only unlock button, attached beneath the map.
     if (!editing) {

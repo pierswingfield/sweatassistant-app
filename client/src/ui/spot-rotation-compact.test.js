@@ -5,8 +5,9 @@ import cycle from './__fixtures__/aarmy-cycle-6182.json';
 import { makeDisplayRotator, makeUniformFit, minSeparation, ROTATED_MIN_GAP_PX } from './spot-rotation.js';
 import { renderStudioFloorPlan } from './spotmap.js';
 
-// Mockup B heights at 358px wide (Documentation/QA/mockups/rotated-map-compaction.html).
-const CASES = [['Bootcamp 6184', bootcamp, 455], ['Cycle 6182', cycle, 615]];
+// Mockup B heights at 358px wide (Documentation/QA/mockups/rotated-map-compaction.html), drawn with 28px
+// spots at a 31px pitch; D12 (32px spots, 35px rotated pitch) scales them by 35/31.
+const CASES = [['Bootcamp 6184', bootcamp, Math.ceil(455 * 35 / 31)], ['Cycle 6182', cycle, Math.ceil(615 * 35 / 31)]];
 
 describe.each(CASES)('rotated compact map: %s', (_name, fx, maxH) => {
   const rot = makeDisplayRotator(fx.slots, 90);
@@ -23,11 +24,11 @@ describe.each(CASES)('rotated compact map: %s', (_name, fx, maxH) => {
     const fit = makeUniformFit(pts, { boxW: 358, boxH: 340, pad: 22, rotated: true, minGapPx: ROTATED_MIN_GAP_PX });
     for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
       const sep = Math.max(Math.abs(pts[i].x - pts[j].x), Math.abs(pts[i].y - pts[j].y)) * fit.scale;
-      expect(sep).toBeGreaterThanOrEqual(28);
+      expect(sep).toBeGreaterThanOrEqual(32);
     }
   });
 
-  it('is not stretched to the width: spot spacing stays ~31px and height fits under mockup B', () => {
+  it('is not stretched to the width: spot spacing stays at the rotated pitch and height fits under mockup B', () => {
     const fit = makeUniformFit(pts, { boxW: 358, boxH: 340, pad: 22, rotated: true, minGapPx: ROTATED_MIN_GAP_PX });
     expect(fit.scale * minSeparation(pts)).toBeCloseTo(ROTATED_MIN_GAP_PX, 3);
     expect(fit.neededH).toBeLessThanOrEqual(maxH);

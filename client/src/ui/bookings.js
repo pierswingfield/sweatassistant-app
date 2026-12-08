@@ -1538,7 +1538,7 @@ function upgradeCreditShortfall(gymId) {
 // Quick-register or open modal, like the auto-book flow
 async function handleUpgradeClick({ currentSlotLabel, eventId, gymId, bookingId, currentSlotId, studioId, className, groupName, instructorName, studioName, locationName, startAt, existingUpgradeId, existingPrefs }) {
   if (!eventId || !bookingId || currentSlotId === '' || currentSlotId == null || isNaN(Number(currentSlotId))) {
-    showToast(COPY.bookings.currentSpotUnknown, 'error');
+    showToast(formatCopyText(COPY.bookings.currentSpotUnknown), 'error');
     return;
   }
 
@@ -1606,7 +1606,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
   if (!modal || !body || !title) return;
 
   title.textContent = COPY.autoUpgrade.configureTitle;
-  body.innerHTML = renderFloorPlanSkeleton(COPY.bookings.fetchingFloorMap);
+  body.innerHTML = renderFloorPlanSkeleton(formatCopyText(COPY.bookings.fetchingFloorMap));
 
   const spotMapDirty = () => !!body.querySelector('[data-spotmap-root]')?.__isDirty?.();
   const discardOk = () => !spotMapDirty() || confirm(COPY.bookingEditor.discardChanges);
@@ -1648,7 +1648,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
     if (isFcfs || layoutSlots.length === 0) {
       const why = isFcfs
         ? formatCopyText(COPY.bookingEditor.noAssignedUpgradeSpots, { noun: escapeHtml(noun) })
-        : COPY.bookingEditor.noMapForUpgrade;
+        : formatCopyText(COPY.bookingEditor.noMapForUpgrade);
       body.innerHTML = `<div class="bk-help-box">${why}</div>`;
       return;
     }
@@ -1763,7 +1763,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
               preferences: { keepOriginalOnCutoff, ...(grp.kind === 'group' ? { prioritizeTogether: true } : {}) },
               ...(grp.kind === 'group' ? { members: grp.members } : {}),
             });
-            showToast(COPY.bookings.monitorStarted, 'success');
+            showToast(formatCopyText(COPY.bookings.monitorStarted), 'success');
           }
           closeModal();
           renderBookings();
@@ -1799,6 +1799,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
           showToast(friendlyError(err), 'error');
         }
       }, {
+        spotNoun: noun,
         saveLabel: COPY.spotMapEditor.saveDefaults,
         layoutObjects,
         rowGroups: rowGroupsForStudio(resolvedStudioId, gymId),

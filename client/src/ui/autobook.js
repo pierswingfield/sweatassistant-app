@@ -162,13 +162,13 @@ function updateQueueDisplayForEvent(eventId, update) {
     statusColor = 'var(--text-tertiary)';
   } else if (update.status === 'planning') {
     statusColor = 'var(--feat-autoupgrade)';
-    if (update.plannedSlots) fallbackText = COPY.autoBook.planningSlots.replace('{slots}', update.plannedSlots.join(', '));
+    if (update.plannedSlots) fallbackText = formatCopyText(COPY.autoBook.planningSlots).replace('{slots}', update.plannedSlots.join(', '));
   } else if (update.status === 'attempting') {
     statusColor = 'var(--warning)';
-    fallbackText = COPY.autoBook.attemptingSlot.replace('{slot}', update.attemptingSlot).replace('{kind}', update.isPreferred ? 'preferred' : 'fallback');
+    fallbackText = formatCopyText(COPY.autoBook.attemptingSlot).replace('{slot}', update.attemptingSlot).replace('{kind}', update.isPreferred ? 'preferred' : 'fallback');
   } else if (update.status === 'success') {
     statusColor = 'var(--success)';
-    fallbackText = COPY.autoBook.bookedSlotsStatus.replace('{slots}', (update.bookedSlots || []).join(', '));
+    fallbackText = formatCopyText(COPY.autoBook.bookedSlotsStatus).replace('{slots}', (update.bookedSlots || []).join(', '));
   } else if (update.status === 'waitlist-fallback') {
     statusColor = 'var(--warning)';
   } else if (update.status === 'waitlist-success') {

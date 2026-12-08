@@ -1,4 +1,4 @@
-import { COPY } from '../copy.js';
+import { COPY, formatCopyText } from '../copy.js';
 import { escapeHtml as escapeAttribute } from '../escape-html.js';
 
 function skeletonLine(width, extraClass = '') {
@@ -38,7 +38,7 @@ export function renderTimetableSkeleton(count = 6) {
 
 // CSSv2: floor-plan placeholder (a stage bar over staggered rows of rounded seats). Replaces the spinner
 // everywhere a studio layout loads. Static under prefers-reduced-motion (see styles.css).
-export function renderFloorPlanSkeleton(label = COPY.timetable.loadingFloorMap, rows = 5) {
+export function renderFloorPlanSkeleton(label = formatCopyText(COPY.timetable.loadingFloorMap), rows = 5) {
   const counts = [4, 5, 6, 5, 4, 6, 5];
   const seatRows = Array.from({ length: rows }, (_, r) => {
     const n = counts[r % counts.length];

@@ -79,7 +79,7 @@ export function showCancelRebookSetting(gym) {
 function autoUpgradeHtml(settings, gym = {}) {
   return `
     <div class="app-setting-row">
-      <div class="app-setting-label"><span>${COPY.gymSettings.enablePolling}</span><small>${COPY.gymSettings.pollingHelp}</small></div>
+      <div class="app-setting-label"><span>${formatCopyText(COPY.gymSettings.enablePolling)}</span><small>${COPY.gymSettings.pollingHelp}</small></div>
       <label class="app-switch"><input type="checkbox" data-gym-setting="autoUpgradeEnabled" ${settings.autoUpgradeEnabled !== false ? 'checked' : ''}><span class="app-slider"></span></label>
     </div>
     <p class="app-card-desc" data-autoupgrade-off-note ${settings.autoUpgradeEnabled === false ? '' : 'hidden'}>${COPY.gymSettings.pollingOffNote}</p>
@@ -160,7 +160,7 @@ export function renderGymSettingsSection(container, model, handlers = {}) {
         </div>
       </div>
       ${needsRelogin ? '' : `
-      ${capability(gym, 'spotMaps') ? `<div class="app-settings-card"><h4>${COPY.spotMaps.preferredSpotMaps}</h4><p class="app-card-desc">${COPY.gymSettings.spotMapHelp}</p><button class="app-btn" data-gym-action="spot-maps">${COPY.gymSettings.manageMaps}</button></div>` : ''}
+      ${capability(gym, 'spotMaps') ? `<div class="app-settings-card"><h4>${COPY.spotMaps.preferredSpotMaps}</h4><p class="app-card-desc">${formatCopyText(COPY.gymSettings.spotMapHelp)}</p><button class="app-btn" data-gym-action="spot-maps">${COPY.gymSettings.manageMaps}</button></div>` : ''}
       <div class="app-settings-card"><h4>${COPY.gymSettings.membershipCredits}</h4>${membershipHtml(gym, membership, credits)}</div>
       <div class="app-settings-card">
         <h4>${COPY.gymSettings.bookingWindow}</h4><p class="app-card-desc">${escapeHtml(windowDescription)}</p>

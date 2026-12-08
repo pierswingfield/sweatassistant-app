@@ -3656,7 +3656,7 @@ async function openOccupancyModal(event) {
   } catch (err) {
     body.innerHTML = `
       <div style="padding: 20px; text-align: center; color: var(--danger); font-size: 13px;">
-        ${COPY.timetable.failedOccupancy}
+        ${formatCopyText(COPY.timetable.failedOccupancy)}
       </div>
     `;
   }
@@ -3842,8 +3842,8 @@ async function quickBookClass(eventId, prefs, btn, gymId = null) {
 
     if (slotsToTry.length === 0) {
       haptic('error');
-      showToast(COPY.timetable.noEligibleSlots, 'error');
-      return failResult(COPY.timetable.noEligibleSlots);
+      showToast(formatCopyText(COPY.timetable.noEligibleSlots), 'error');
+      return failResult(formatCopyText(COPY.timetable.noEligibleSlots));
     }
 
     // Several own spots with togetherness: book the tightest set (adjacent when free).
@@ -3904,7 +3904,7 @@ async function quickBookClass(eventId, prefs, btn, gymId = null) {
         if (!upgradeRegistered
           && hasDisabledAutoUpgradeGym(getLinkedGyms(), canForGym, gymSetting)
           && claimAutoUpgradeTipOnce(localStorage, accountScopedKey('timetableAutoUpgradeTipShown'))) {
-          showToast(COPY.timetable.autoUpgradeTip, 'info');
+          showToast(formatCopyText(COPY.timetable.autoUpgradeTip), 'info');
         }
       }, 2500);
       return true;
@@ -4103,7 +4103,7 @@ export async function openBookingModal(c, mode, opts = {}) {
   const hasLayout = cachedLayout?.slots?.length > 0;
 
   body.innerHTML = `
-    ${renderFloorPlanSkeleton(hasLayout ? COPY.timetable.checkingAvailability : COPY.timetable.loadingFloorMap)}
+    ${renderFloorPlanSkeleton(hasLayout ? COPY.timetable.checkingAvailability : formatCopyText(COPY.timetable.loadingFloorMap))}
   `;
 
   openNavPage(modal, { id: 'booking', replaceEl: opts.replaceEl });
@@ -4265,15 +4265,15 @@ export async function openBookingModal(c, mode, opts = {}) {
       const compactAuto = isAutoBookMode;
       body.innerHTML = compactAuto ? `
         <div class="app-bk-compact">
-          <p>${isLive ? COPY.bookingFlow.fcfsAutoBookOpen : COPY.bookingFlow.fcfsAutoBook}</p>
+          <p>${isLive ? formatCopyText(COPY.bookingFlow.fcfsAutoBookOpen) : formatCopyText(COPY.bookingFlow.fcfsAutoBook)}</p>
           ${showAttendeeSelector ? `<label class="app-bk-compact-qty"><span>${COPY.bookingFlow.spotsToBook}</span>
             <select id="compact-autobook-qty" class="app-select">${attendeeOptions.map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>` : ''}
           <button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${COPY.bookingFlow.titleAutoBook}</button>
         </div>` : `
         <div style="padding: 24px; text-align: center; color: var(--text-secondary);">
-          <p style="margin-bottom: 16px;">${isAutoBookMode ? COPY.timetable.noFloorMap : COPY.bookingFlow.fcfsBook}</p>
+          <p style="margin-bottom: 16px;">${isAutoBookMode ? formatCopyText(COPY.timetable.noFloorMap) : formatCopyText(COPY.bookingFlow.fcfsBook)}</p>
           ${isAutoBookMode
-            ? `<button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${COPY.timetable.scheduleAnySeat}</button>`
+            ? `<button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${formatCopyText(COPY.timetable.scheduleAnySeat)}</button>`
             : `<button class="app-btn" id="btn-book-any" style="background:var(--accent-fill);color:var(--on-accent-fill);">${formatCopyText(COPY.timetable.bookAnyAvailable, { noun: nounCap })}</button>`
           }
         </div>
@@ -4806,7 +4806,7 @@ export async function openBookingModal(c, mode, opts = {}) {
         if (unmappedEl) {
           unmappedEl.style.display = unmappedSlots.length > 0 ? 'block' : 'none';
           if (unmappedSlots.length > 0) {
-            unmappedEl.innerHTML = `<strong>${COPY.timetable.additionalAvailableSpots}</strong> ${unmappedSlots.map(escapeHtml).join(', ')}`;
+            unmappedEl.innerHTML = `<strong>${formatCopyText(COPY.timetable.additionalAvailableSpots, { spotNoun: noun })}</strong> ${unmappedSlots.map(escapeHtml).join(', ')}`;
           }
         }
       }
@@ -4847,7 +4847,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             const h = document.createElement('div');
             h.className = 'ab-map-hint';
             h.style.cssText = 'font-size:12px;color:var(--text-secondary);font-style:italic;margin:8px 0 4px;';
-            h.textContent = `${COPY.timetable.mapEditInstructionHtml}${rowGroups && rowYs.length > 1 ? ` ${COPY.timetable.mapEditRowsInstruction}` : ''}`;
+            h.textContent = `${formatCopyText(COPY.timetable.mapEditInstructionHtml, { spotNoun: noun })}${rowGroups && rowYs.length > 1 ? ` ${formatCopyText(COPY.timetable.mapEditRowsInstruction, { spotNoun: noun })}` : ''}`;
             toggleEl.appendChild(h);
           }
         }
@@ -4858,7 +4858,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}
             <div style="display:flex;gap:14px;align-items:center;${guestLimitForMode > 0 ? 'flex-wrap:wrap;' : ''}">
               ${showAutoBookAttendeeSelector ? `<div style="${guestLimitForMode > 0 ? 'flex:1 1 100%;min-width:0;' : 'width:110px;'}">
-                <label class="u-field-label">${COPY.timetable.slotsToBook}</label>
+                <label class="u-field-label">${formatCopyText(COPY.timetable.slotsToBook, { spotNoun: noun })}</label>
                 <select id="autobook-qty" class="app-select" style="width:100%;padding:6px 8px;font-size:13px;">
                   ${autoBookQtyOptions.map(n => `<option value="${n}" ${state.qty===n?'selected':''}>${placesLabel(n, { selfLimit: selfLimitForMode, guestLimit: guestLimitForMode })}</option>`).join('')}
                 </select>
@@ -4866,7 +4866,7 @@ export async function openBookingModal(c, mode, opts = {}) {
               <div style="flex:1;padding-top:14px;">
                 <label class="app-check-row">
                   <input type="checkbox" class="app-ms-checkbox" id="autobook-fallback-any" ${state.bookAny ? 'checked' : ''}>
-                  <span>${COPY.timetable.bookAnyPreferredFallback}</span>
+                  <span>${formatCopyText(COPY.timetable.bookAnyPreferredFallback, { spotNoun: noun })}</span>
                 </label>
                 ${showTogetherOption({ qty: selectedQty }) ? `<label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;color:var(--text-secondary);user-select:none;margin-top:8px;">
                   <input type="checkbox" class="app-ms-checkbox" id="autobook-prioritize-together" ${state.prioritizeTogether ? 'checked' : ''}>
@@ -5171,7 +5171,7 @@ export async function openBookingModal(c, mode, opts = {}) {
           const h = document.createElement('div');
           h.className = 'ab-map-hint';
           h.style.cssText = 'font-size:12px;color:var(--text-secondary);font-style:italic;margin:8px 0 4px;';
-          h.textContent = `${COPY.timetable.mapEditInstructionHtml}${rowGroups && rowYs.length > 1 ? ` ${COPY.timetable.mapEditRowsInstruction}` : ''}`;
+          h.textContent = `${formatCopyText(COPY.timetable.mapEditInstructionHtml, { spotNoun: noun })}${rowGroups && rowYs.length > 1 ? ` ${formatCopyText(COPY.timetable.mapEditRowsInstruction, { spotNoun: noun })}` : ''}`;
           qbToggleEl.appendChild(h);
         } else if (qbToggleEl && !mapEditing) {
           const existing = qbToggleEl.querySelector('.ab-map-hint');
@@ -5183,7 +5183,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}
             <div style="display:flex;gap:14px;align-items:center;${quickGuestMax > 0 ? 'flex-wrap:wrap;' : ''}">
               ${quickBookOptions.length > 1 ? `<div style="${quickGuestMax > 0 ? 'flex:1 1 100%;min-width:0;' : 'width:110px;'}">
-                <label class="u-field-label">${COPY.timetable.slotsToBook}</label>
+                <label class="u-field-label">${formatCopyText(COPY.timetable.slotsToBook, { spotNoun: noun })}</label>
                 <select id="quickbook-qty" class="app-select" style="width:100%;padding:6px 8px;font-size:13px;">
                   ${quickBookOptions.map(n => `<option value="${n}" ${state.qty===n?'selected':''}>${placesLabel(n, { selfLimit: attendeeLimit, guestLimit: quickGuestMax })}</option>`).join('')}
                 </select>
@@ -5191,7 +5191,7 @@ export async function openBookingModal(c, mode, opts = {}) {
               <div style="flex:1;padding-top:14px;">
                 <label class="app-check-row">
                   <input type="checkbox" class="app-ms-checkbox" id="quickbook-fallback-any" ${state.bookAny ? 'checked' : ''}>
-                  <span>${COPY.timetable.bookAnyPreferredFallback}</span>
+                  <span>${formatCopyText(COPY.timetable.bookAnyPreferredFallback, { spotNoun: noun })}</span>
                 </label>
                 ${showTogetherOption({ qty: selectedQty }) ? `<label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;color:var(--text-secondary);user-select:none;margin-top:8px;">
                   <input type="checkbox" class="app-ms-checkbox" id="quickbook-prioritize-together" ${state.prioritizeTogether ? 'checked' : ''}>

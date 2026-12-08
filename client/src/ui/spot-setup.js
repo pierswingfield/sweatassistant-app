@@ -40,8 +40,8 @@ const previewSvg = `
 export function spotSetupHelperText(rowGroups, slots = []) {
   const hasSeveralRows = new Set(slots.map((slot) => slot.y)).size > 1;
   return rowGroups && hasSeveralRows
-    ? `${COPY.bookingFlow.helperSetup} ${COPY.bookingFlow.helperSetupRows}`
-    : COPY.bookingFlow.helperSetup;
+    ? `${formatCopyText(COPY.bookingFlow.helperSetup)} ${formatCopyText(COPY.bookingFlow.helperSetupRows)}`
+    : formatCopyText(COPY.bookingFlow.helperSetup);
 }
 
 // Step B takes over Step A's history slot. A completed Quick-Book then closes
@@ -165,7 +165,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
       body.innerHTML = '';
       const msg = document.createElement('div');
       msg.className = 'app-setup-error';
-      msg.textContent = COPY.spotSetup.loadFailed;
+      msg.textContent = formatCopyText(COPY.spotSetup.loadFailed);
       body.appendChild(msg);
       setFooter(btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.retry, () => { after = () => showA1(); layer?.release(); }));
       return;
@@ -174,7 +174,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
       body.innerHTML = '';
       const msg = document.createElement('div');
       msg.className = 'app-setup-error';
-      msg.textContent = COPY.spotSetup.loadFailed;
+      msg.textContent = formatCopyText(COPY.spotSetup.loadFailed);
       body.appendChild(msg);
       setFooter(btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.retry, () => {
         after = () => showA1();

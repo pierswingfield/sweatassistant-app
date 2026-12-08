@@ -78,6 +78,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
     disableLabel = COPY.spotMapEditor.disable,
     readOnly = false,
     editLabel = COPY.spotMapEditor.editPreferredSpots,
+    spotNoun = null,           // the studio's word for a place in class; null = the neutral default
     hideClear = false,
     rowGroups = false,
     layoutObjects = [],
@@ -463,7 +464,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
     if (editing && !hideEditHint) {
       const hint = document.createElement('div');
       hint.style.cssText = 'font-size:12px;color:var(--text-secondary);margin:2px 0 0;line-height:1.4;';
-      hint.textContent = `${COPY.spotMapEditor.editInstructionHtml}${rowGroups && rowYs.length > 1 ? ` ${COPY.spotMapEditor.editRowsInstruction}` : ''}`;
+      hint.textContent = `${formatCopyText(COPY.spotMapEditor.editInstructionHtml, (spotNoun ? { spotNoun } : {}))}${rowGroups && rowYs.length > 1 ? ` ${formatCopyText(COPY.spotMapEditor.editRowsInstruction, (spotNoun ? { spotNoun } : {}))}` : ''}`;
       container.appendChild(hint);
     }
 

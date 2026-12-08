@@ -396,7 +396,7 @@ export function initTooltips() {
           if (activeOccupancyHoverTarget === target) {
             occupancyTooltip.innerHTML = `
               <div class="tip-error-box">
-                ${COPY.occupancy.failedLayout}
+                ${formatCopyText(COPY.occupancy.failedLayout)}
               </div>
             `;
             positionTooltip(target, occupancyTooltip);

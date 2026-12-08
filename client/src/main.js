@@ -923,7 +923,7 @@ export async function updatePushStatusUI() {
   } else {
     toggleBtn.textContent = COPY.notifications.enablePush;
     toggleBtn.className = 'app-btn app-btn--sm app-btn--secondary ui-enable-push';
-    statusDesc.textContent = COPY.notifications.pushHelp;
+    statusDesc.textContent = formatCopyText(COPY.notifications.pushHelp);
   }
 }
 

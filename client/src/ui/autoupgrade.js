@@ -92,7 +92,7 @@ function renderUpgradeList(upgrades, studioPrefs = {}) {
     const ineligibleReason = getIneligibleReason(job.gym_id);
     const hasInsufficientCredits = getTotalCredits(job.gym_id) < 1; // needs at least 1 credit
 
-    let statusText = COPY.autoUpgrade.monitoring;
+    let statusText = formatCopyText(COPY.autoUpgrade.monitoring);
     let statusChipClass = 'state-active';
     if (job.status === 'paused_disabled') {
       statusText = COPY.autoUpgrade.pausedDisabled;

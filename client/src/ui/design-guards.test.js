@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COPY } from '../copy.js';
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX_HTML = join(SRC, '..', 'index.html');
@@ -536,8 +537,44 @@ describe('booking footer (S16, R1, 07 items 2, 9, 17)', () => {
     expect(read(join(SRC, 'copy.js'))).toMatch(/needsSpots: 'Auto-Upgrade needs your preferred spots'/);
   });
 
+  it('the re-login guard reads the unfiltered gym list: getLinkedGyms() hides a gym that needs a login', () => {
+    const chrome = read(join(SRC, 'ui/booking-chrome.js'));
+    expect(chrome).not.toMatch(/getLinkedGyms\(/);
+    expect(chrome).toMatch(/getAllLinkedGyms\(\)/);
+    expect(chrome).toMatch(/connectionStates\(\)\[gymId\]\?\.status === 'needs_relogin'/);
+  });
+
+  it('a guarded primary never fades: no opacity rule on [data-bk-guard]', () => {
+    expect(read(join(SRC, 'styles.css'))).not.toMatch(/\[data-bk-guard\][^{}]*\{[^}]*opacity:\s*0?\.\d/);
+  });
+
   it('the Auto-Upgrade group hint is behind an info icon, not a standing sentence', () => {
     expect(tt()).not.toMatch(/groupUpgradeNote/);
     expect(tt()).toMatch(/app-au-info" aria-expanded="false" aria-controls=/);
+  });
+});
+
+describe('copy placeholders (S16b)', () => {
+  it('a COPY string with {spotNoun} is never printed raw: every use goes through formatCopyText', () => {
+    const keys = [];
+    for (const [g, o] of Object.entries(COPY)) {
+      if (!o || typeof o !== 'object') continue;
+      for (const [k, v] of Object.entries(o)) if (typeof v === 'string' && /\{spotNoun\}|\{SpotNoun\}/.test(v)) keys.push([g, k]);
+    }
+    expect(keys.length).toBeGreaterThan(20);
+    const offenders = [];
+    for (const f of files.filter((x) => x.endsWith('.js') && !x.endsWith('/copy.js'))) {
+      const text = read(f);
+      for (const [g, k] of keys) {
+        const re = new RegExp(`(?<!formatCopyText\\()COPY\\.${g}\\.${k}(?!\\w)`, 'g');
+        for (const m of text.matchAll(re)) {
+          // wrapped later in the same call, e.g. formatCopyText(cond ? COPY.a.b : COPY.a.c, {...}), or a data table
+          const line = text.slice(text.lastIndexOf('\n', m.index) + 1, text.indexOf('\n', m.index));
+          if (/formatCopyText\([^)]*COPY\./.test(line) || /spotCopy|\.replace\(\/\\\{spotNoun/.test(line)) continue;
+          offenders.push(`${f.slice(SRC.length + 1)}:${lineOf(text, m.index)} ${g}.${k}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });

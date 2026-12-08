@@ -13,7 +13,8 @@ import { isMobile } from './modal-nav.js';
 import { gymSquareChip, gymBrand, trimLocation, displayStudioName } from './cards.js';
 import { instructorAvatar } from './tooltips.js';
 import { formatInZone, zoneFor } from '../lib.js';
-import { getLinkedGyms } from '../gym-context.js';
+import { getAllLinkedGyms } from '../gym-context.js';
+import { connectionStates } from '../gym-availability.js';
 
 const HELPER_KEY = (id) => `appHelperDismissed:${id}`;
 
@@ -143,8 +144,9 @@ export function clearBookingFooter(modal) {
 const PRIMARY = '#btn-book-simple, #btn-save-autobook, #btn-submit-quickbook, #btn-book-any, #btn-save-simple-autobook, #btn-save-autobook-edit, #bk-edit-save';
 function guardState(gymId) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return { kind: 'offline' };
-  const link = (getLinkedGyms() || []).find((g) => String(g.gym_id ?? g.id) === String(gymId));
-  if (link && link.status === 'needs_relogin') return { kind: 'relogin', gymName: gymBrand(gymId).name };
+  // The available-gyms list hides a gym that needs a login, so read the unfiltered list and the stored connection state.
+  const link = (getAllLinkedGyms() || []).find((g) => String(g.gym_id ?? g.id) === String(gymId));
+  if ((link && link.status === 'needs_relogin') || connectionStates()[gymId]?.status === 'needs_relogin') return { kind: 'relogin', gymName: gymBrand(gymId).name };
   return null;
 }
 // 07 item 2: the primary button becomes the state, no strip. Offline: disabled, "Offline". Needs re-login:

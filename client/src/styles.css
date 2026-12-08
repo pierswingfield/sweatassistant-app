@@ -2095,8 +2095,6 @@ html, body, * {
 
   .app-bk-compact-qty select { width: 90px; min-height: 44px; }
 
-  button[data-bk-guard] { opacity: 0.5; }
-
   #app-bookings-refreshing, #app-waitlists-refreshing { display: none !important; } /* U6-11: pull-to-refresh is the mobile indicator */
 
   /* U6-13: Make room for timezone-extended class times (e.g. AARMY when device
@@ -13925,3 +13923,6 @@ button.dibs-sticker { cursor: pointer; }
 /* S6: Home favourite cards sit on a lighter tile than --surface, where the 22% tint inks measured 4.2 to 4.3 in dark; blend toward --text. */
 .home-favourite-card .app-btn--tinted { color: color-mix(in srgb, var(--accent-ink) 60%, var(--text)); }
 .home-favourite-card .app-btn--destructive { color: color-mix(in srgb, var(--danger-ink) 60%, var(--text)); }
+
+/* S16b: a guarded primary never fades. Reconnect stays a live primary; Offline is the disabled treatment (fill and text tokens, no opacity). */
+.app-bk-footer button[data-bk-guard="offline"], .app-bk-footer button[data-bk-guard="offline"]:disabled { background: var(--surface-disabled) !important; color: var(--text-disabled) !important; opacity: 1 !important; filter: none !important; }

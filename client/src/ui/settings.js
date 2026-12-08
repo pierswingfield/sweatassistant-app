@@ -821,7 +821,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
 
   if (sortedGroups.length === 0) {
     const noData = studios.length === 0;
-    container.innerHTML = `<div class="set-seatmaps-empty"><div class="set-seatmaps-emoji">🗺️</div><p class="set-seatmaps-title">${noData ? COPY.spotMaps.noTimetableData : COPY.spotMaps.noSeatMaps}</p><p class="set-seatmaps-help">${noData ? COPY.spotMaps.loadTimetableFirst : COPY.spotMaps.noSeatLayouts}</p></div>`;
+    container.innerHTML = `<div class="set-seatmaps-empty"><div class="set-seatmaps-emoji">🗺️</div><p class="set-seatmaps-title">${noData ? COPY.spotMaps.noTimetableData : formatCopyText(COPY.spotMaps.noSeatMaps)}</p><p class="set-seatmaps-help">${noData ? COPY.spotMaps.loadTimetableFirst : formatCopyText(COPY.spotMaps.noSeatLayouts)}</p></div>`;
     return;
   }
 
@@ -1069,7 +1069,7 @@ export async function openStudioFloorPlanEditor(studioId, studioName, onSaved, o
       body.innerHTML = `
         <div class="set-floor-empty">
           <div class="set-seatmaps-emoji">🗺️</div>
-          <p class="set-floor-title">${COPY.spotMaps.noFloorMapAvailable}</p>
+          <p class="set-floor-title">${formatCopyText(COPY.spotMaps.noFloorMapAvailable)}</p>
           <p class="set-floor-help">${COPY.spotMaps.anySpotHelp}</p>
           <button class="app-btn set-floor-save" id="spot-save-any">${COPY.spotMaps.saveAnySpot}</button>
         </div>

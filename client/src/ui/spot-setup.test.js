@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { COPY } from '../copy.js';
+import { COPY, formatCopyText } from '../copy.js';
 
 let openSpotSetup;
 let spotSetupHelperText;
@@ -27,9 +27,11 @@ afterEach(() => {
 describe('preferred spot setup copy and entry', () => {
   it('shows row guidance only for multi-row studios that support row preferences', () => {
     const slots = [{ y: 1 }, { y: 2 }];
-    expect(spotSetupHelperText(false, slots)).toBe(COPY.bookingFlow.helperSetup);
-    expect(spotSetupHelperText(true, [{ y: 1 }])).toBe(COPY.bookingFlow.helperSetup);
-    expect(spotSetupHelperText(true, slots)).toBe(`${COPY.bookingFlow.helperSetup} ${COPY.bookingFlow.helperSetupRows}`);
+    const setup = formatCopyText(COPY.bookingFlow.helperSetup);
+    expect(setup).not.toMatch(/\{/);
+    expect(spotSetupHelperText(false, slots)).toBe(setup);
+    expect(spotSetupHelperText(true, [{ y: 1 }])).toBe(setup);
+    expect(spotSetupHelperText(true, slots)).toBe(`${setup} ${formatCopyText(COPY.bookingFlow.helperSetupRows)}`);
   });
 
   it('offers Choose a spot for now instead of Skip for now on the intro page', () => {

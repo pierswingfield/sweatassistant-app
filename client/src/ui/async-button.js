@@ -1,4 +1,4 @@
-// Shared button interaction system (DESIGN.md §6.5.1).
+// Shared button interaction system (DESIGN.md §3.2).
 //
 // Two pieces, both app-wide:
 //

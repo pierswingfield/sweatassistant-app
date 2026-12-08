@@ -1,6 +1,6 @@
 # Sol design implementation — 7 November 2026
 
-Scope: [approved design brief](../../../Workstreams/TEAMS-ONBOARDING-DESIGN-2026-11-07.md), following the [before receipt](../sol-design-sweep-2026-11-07/README.md). Sole development agent; Gemini Flash used for four bulk locator/review calls. Exact source and real Chrome independently checked; a Gemini diff claim about a missing name-save selector was rejected because the actual footer and passing interaction tests contain it.
+Scope: approved design brief (deleted in the design refresh; see git history), following the [before receipt](../sol-design-sweep-2026-11-07/README.md). Sole development agent; Gemini Flash used for four bulk locator/review calls. Exact source and real Chrome independently checked; a Gemini diff claim about a missing name-save selector was rejected because the actual footer and passing interaction tests contain it.
 
 ## Before / after evidence
 

@@ -1,4 +1,4 @@
-// Pan, zoom and minimap for a crowded spot map (DESIGN.proposed 3.11 "Crowded rooms", owner decision D12).
+// Pan, zoom and minimap for a crowded spot map (DESIGN.md 3.11 "Crowded rooms", owner decision D12).
 // Shared by both floor-plan renderers: spotmap.js (pixel layout, `.app-floor` inside `.app-floor-scroll`)
 // and the timetable booking page (percentage layout, `#app-floor-plan-grid` inside its container).
 // A room that cannot fit at its natural spot size keeps that size and pans; this adds the 28px edge fades,

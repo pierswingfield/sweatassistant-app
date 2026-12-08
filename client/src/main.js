@@ -1034,7 +1034,7 @@ function sumCredits(credits) {
 }
 
 // Gym logo on the gym's brand plate. The header ALWAYS uses the 1:1 (square) form on one fixed-size square
-// plate, so every gym's chip is the same size and shape (DESIGN.md logo-variant policy: one variant per surface).
+// plate, so every gym's chip is the same size and shape (DESIGN.md §3.3 gym identity: one variant per surface).
 // A gym with no mark asset gets its first letter (gymBrand's own fallback), never another form.
 function gymBadgeLogo(gymId) {
   const square = gymBrand(gymId, 'square');
@@ -2351,7 +2351,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ).then(() => requestAnimationFrame(reveal));
   initTooltips();
   initSafeArea();
-  installPressFeedback(); // app-wide tactile press state (DESIGN.md §6.5.1)
+  installPressFeedback(); // app-wide tactile press state (DESIGN.md §3.2)
   headerGyms.initHeaderGyms();
   initHeaderAutoHide();
 

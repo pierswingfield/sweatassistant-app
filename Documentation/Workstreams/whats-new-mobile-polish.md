@@ -179,7 +179,7 @@ IDs are stable; in chat and reports add a few words of gloss.
   Auto-Book, edit spots and Auto-Upgrade).
 - **WN-20 (spot-setup content shown twice).** In Simple Book with a spot map but no saved preferred
   spots, mobile shows: (a) the purple `bannerEl('spotmap-simple-setup', simpleSetupBanner, 'Set up
-  spots')` (`ui/timetable.js` ~4926; purple from `--feat-autoupgrade`, `styles.css` ~9702), and (b)
+  spots')` (`ui/timetable.js` ~4926; the purple token has since been retired), and (b)
   `upgradeNeedsRowHtml()` in the footer ("Auto-Upgrade needs your preferred spots" + "Set up spots",
   ~4512). Both open the same editor. This state is only reachable after the member chose "for now" in
   `openSpotSetup` (`setupDeferred`, ~4038), so (a) repeats a choice they just made. Audit every

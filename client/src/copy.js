@@ -216,7 +216,7 @@ export const COPY = Object.freeze({
     signupSubtitle: 'Set up your {appName} account. You’ll connect a gym next.',
   }),
   // Shared error copy. Everything that reaches a toast or inline error goes through
-  // client/src/error-mapper.js, which picks from here (DESIGN.proposed.md, Voice & copy).
+  // client/src/error-mapper.js, which picks from here (DESIGN.md, Voice and copy).
   errors: Object.freeze({
     generic: 'Something went wrong. Try again.',
     request: 'Couldn’t complete that request. Try again.',

@@ -3110,7 +3110,7 @@ async function doLeaveWaitlist(waitlistId, btn, gymId = null) {
   }
 }
 
-// ---- Tactile CTAs (DESIGN.md §6.5.1) ------------------------------------------------
+// ---- Tactile CTAs (DESIGN.md §3.2) ------------------------------------------------
 // Every row CTA runs through runButton: pressed state, spinner while the request is in flight,
 // then the re-rendered row's button arrives with a check (success) or the old one shakes
 // (error). Each flow returns its own outcome (okResult/failResult/cancelResult), reported to
@@ -5021,7 +5021,7 @@ export async function openBookingModal(c, mode, opts = {}) {
         updateSimpleBookControls();
       }, { gymId: c.gymId });
 
-      // S16 (R1, DESIGN.proposed 3.7 "Booking page footer"): the chosen spots as removable chips with the
+      // S16 (R1, DESIGN.md 3.7 "Booking page footer"): the chosen spots as removable chips with the
       // credits at the right, the Auto-Upgrade row, ONE primary that names the pick, then PR #33's text Cancel.
       // Each banner state lives on the primary (07 items 2 and 9): "Not enough credits" here, Offline and
       // Reconnect from booking-chrome.js.

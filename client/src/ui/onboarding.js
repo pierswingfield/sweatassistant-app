@@ -11,7 +11,7 @@ import { gymLoginChoiceHtml, bindGymLoginChoice, setContinuePending } from './gy
 // skippable and steps that don't apply (already installed / already granted /
 // already has spot maps) auto-advance.
 //
-// Visual language follows DESIGN.md (warm token system) — all styling lives in
+// Visual language follows DESIGN.md (§3.14, warm token system) — all styling lives in
 // the `/* === ONBOARDING === */` section of styles.css. No inline colours here.
 
 import { publicTeamPreview, pendingTeamInvite, isTeamInviteSignup } from '../team-invite-intent.js';

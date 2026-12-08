@@ -1,579 +1,336 @@
-# Psycle App — Design System
+# Dibs design system
 
-This document is the single source of truth for any agent or developer building UI for this application. Follow it exactly. Do not introduce new color values, components, or patterns without extending this system.
+The rules for every screen of the Dibs PWA. Read it before writing or restyling UI; extend it before adding a new colour, component or pattern, so the app stays one system. Behaviour and wiring (modal-nav, back stack, safe areas, caches) live in [client.md](Architecture/client.md); this file covers how things look and read.
 
----
+**Status: implemented on branch `design-refresh` (S1 to S27), not yet on prod; where this file and the code disagree, the code wins and this file gets fixed.**
 
-## 1. Design Philosophy
+**Reference viewport: 390 x 844 CSS px, light and dark.** Design there first; desktop (769px and up) is an adaptation (§2.5). A change is done when it looks right at 390 in both themes, at 200% text zoom, and with reduced motion and reduced transparency on.
 
-**Warm, legible, neutral.** The aesthetic borrows from Anthropic's product language: a warm off-white ground with clay/terracotta as the primary accent. The palette avoids cold blues and harsh saturations. UI should feel like a well-considered native app, not a dashboard.
+## 1. Principles
 
-**Tokens, not raw values.** Every color, radius, and shadow must come from a CSS custom property. Never write hex codes, `rgba()`, or hardcoded values in component CSS. The one exception is `color-mix(in srgb, var(--token) N%, transparent)` for deriving opacity variants from tokens — this is the approved idiom.
+- **Calm.** One accent (clay), one filled button per screen, flat surfaces; the class, the time and the spot carry the screen, so chrome stays quiet.
+- **Consistent.** Each component below is specified once and reused; a screen that needs something new extends this file first, because per-screen variants drift apart.
+- **Tokens, not values.** Component CSS reads `var(--token)`; the one derived-colour idiom is `color-mix(in srgb, var(--token) N%, transparent)` (§2.3), so a theme change is a one-place edit.
+- **Light/dark parity.** Every component is checked in both themes; light mode exposes contrast failures first, dark mode exposes muddy tints.
+- **The user's gym, Dibs's chrome.** A gym's colour appears only on elements that identify that gym (`--gym-*`, injected by `gym-context.js`); app chrome never reads it, so multi-gym screens stay readable.
 
-**Pastel, not saturated.** Interactive elements (buttons, badges) use desaturated tinted backgrounds so they don't compete with content. The standard pattern for a filled button is `color-mix(in srgb, var(--token) 65-70%, #fff)` on background and `color-mix(in srgb, var(--token) 100%, #000)` on text — producing readable but gentle contrast.
+## 2. Foundations
 
-**Light/dark parity.** Every component must be legible in both modes. Test against light mode explicitly — it is the mode most likely to expose legibility failures.
+### 2.1 Where tokens live
 
----
+All tokens sit in the token layer at the top of `client/src/styles.css`: one theme-independent `:root` block, one dark `:root` block (dark is the default), then the light values twice, in `@media (prefers-color-scheme: light) :root:not([data-theme="dark"])` and `:root[data-theme="light"]`. `data-theme` on `<html>` is the user's manual choice. Edit both light blocks together. A token declared anywhere else (a component block, `#app-helper-container`) belongs in this layer.
 
-## 2. Theme Architecture
+### 2.2 Colour
 
-The theming system has three layers:
+Text pairs reach 4.5:1 on `--bg` and `--surface` (3:1 for 18px+ or 600-weight 14px+). Check with `node scripts/contrast.mjs`; it is the source of the measured ratios.
 
-1. **`:root`** — dark values (the default)
-2. **`@media (prefers-color-scheme: light) :root:not([data-theme="dark"])`** — system-light override
-3. **`:root[data-theme="light"]` / `[data-theme="dark"]`** — manual user override (stored in settings)
-
-The `<html>` element gets `data-theme="light"` or `data-theme="dark"` when the user has explicitly chosen a mode. Without that attribute the system preference applies.
-
----
-
-## 3. Design Tokens (CSSv2 visual contract, 2026-10-24)
-
-All tokens live in one block at the top of `client/src/styles.css` ("CSSv2 TOKEN LAYER"). Names are neutral and unchanged; values changed. Components read tokens, never literals. Mobile (375-430px) is the design target; desktop must not regress. Contrast numbers below come from `node scripts/contrast.mjs` (WCAG 2.x).
-
-### 3.1 Direction
-Warm paper (light) and neutral near-black (dark). **Clay is the brand accent in both themes.** The former dark-theme blue is retired as chrome; blue survives only as `--info` (semantic) and the slate `--feat-waitlist`. A gym's own colour appears only on elements that identify that gym (`--gym-*`, injected at runtime by `gym-context.js`); app chrome never reads it and the app accent is never redefined per gym.
-
-### 3.2 Colour tokens and contrast
-
-| Token | Light | Dark | Notes |
+| Token | Dark | Light | Use |
 |---|---|---|---|
-| `--bg` / `--surface` | `#f6f1e8` / `#fcfaf5` | `#161616` / `#202020` | `--surface-raised`: `#fffdf9` / `#2a2a2a`; `--header-solid` `#eee7da` / `#101010`. Light warmed 2026-10-25 (was `#f4f2ec` / `#fbfaf7` / `#ebeae4`): borders, separators, insets and shadows are now brown-tinted `rgba(84,56,24,.x)` instead of neutral ink; `--tone-ink` (`#5a3d22` light, `--text` dark) replaces `--text` wherever a surface is darkened by a colour-mix, so tinted tiles go tan, never grey |
-| `--text` | `#1f1b16` 15.3 bg, 16.4 surface | `#f3ede4` 15.55 bg, 14.00 surface | |
-| `--text-secondary` | `#655b4c` 5.9 / 6.4 | `#b9ae9f` 8.29 / 7.46 | |
-| `--text-tertiary` | `#6e6352` 5.2 / 5.6 | `#948a7c` 5.33 / 4.80 | captions only, never disabled-looking primary info |
-| `--accent` (text, border, focus) | `#a8553a` 4.66 bg, 5.0 surface | `#e09a7f` 7.84 / 7.06 | |
-| `--accent-fill` + `--on-accent-fill` | `#b5593d` + `#fff` 4.71 | `#c9785c` + `#1a1411` 5.49 | primary button, selected date, active segment |
-| `--brand-clay` (decor only: logo, large glyphs) | `#c9785c` 2.97 (never text) | `#d68b6f` 6.71 | |
-| `--cta-wait` / `--cta-auto` + `--on-cta` | `#8a4430` 7.1 / `#6f3524` 9.5 with `#fff` | `#e4b7a2` 10.1 / `#d9967a` 7.5 with `#1a1411` | `--cta-book` = `--accent-fill` |
-| `--success` | `#047857` 5.25 | `#4cc794` 7.68 | on surface |
-| `--warning` | `#9a6600` 4.71 | `#e5b03e` 8.23 | |
-| `--danger` | `#b84343` 5.13 | `#f08a82` 6.72 | destructive fill in light = `--danger` + `#fff` |
-| `--info` (only blue) | `#2f6bd1` 4.85 | `#7fb0f0` 7.27 | never interactive chrome |
+| `--bg` | `#050505` | `#f6f1e8` | page |
+| `--surface` | `#202020` | `#fcfaf5` | cards, lists, sheets |
+| `--surface-2` | `rgba(255,238,215,.045)` | `rgba(84,56,24,.035)` | the faint tonal well: a wash behind a group inside a card. It keeps its original value; a control never uses it, because 1.3 against the surface needs `--control-fill` |
+| `--control-fill` | `rgba(255,238,215,.14)` | `rgba(84,56,24,.16)` | the neutral control fill: secondary button, chip, neutral pill, segmented track (1.35 to 1.51 dark, 1.32 light against both `--bg` and `--surface`) |
+| `--control-fill-hover` | `rgba(255,238,215,.19)` | `rgba(84,56,24,.20)` | hover fill of the same controls (1.58 to 1.76 dark, 1.41 to 1.42 light) |
+| `--surface-disabled` | `rgba(255,238,215,.08)` | `rgba(84,56,24,.08)` | fill of a disabled control; below 1.3 on purpose, a disabled control is exempt |
+| `--surface-inset` | `rgba(0,0,0,.22)` | `rgba(84,56,24,.055)` | inputs, switch tracks, occupied spots |
+| `--surface-raised` | `#2a2a2a` | `#fffdf9` | toasts, popovers, menus |
+| `--text` | `#f3ede4` | `#1f1b16` | primary text |
+| `--text-secondary` | `#b9ae9f` | `#655b4c` | supporting lines, labels |
+| `--text-tertiary` | `#948a7c` | `#6e6352` | captions, chevrons, placeholders |
+| `--text-disabled` | `#a69c8e` | `#6e6352` | label of a disabled control (§3.1) |
+| `--border` | `rgba(255,238,215,.10)` | `rgba(84,56,24,.13)` | card hairline |
+| `--border-strong` | `rgba(255,238,215,.18)` | `rgba(84,56,24,.22)` | input, popover and sheet outline; never a chip or button (§2.7) |
+| `--separator` | `rgba(255,238,215,.07)` | `rgba(84,56,24,.09)` | row dividers |
+| `--accent` | `#e09a7f` | `#a8553a` | links, ghost text, focus ring, selected chip |
+| `--accent-fill` / `-hover` | `#c9785c` / `#d58768` | `#b5593d` / `#9e4a30` | the only filled-control colour |
+| `--on-accent-fill` | `#1a1411` | `#ffffff` | text on `--accent-fill` |
+| `--success` | `#4cc794` | `#047857` | booked, available, done |
+| `--warning` | `#e5b03e` | `#9a6600` | needs attention, low credits |
+| `--danger` / `--on-danger` | `#f08a82` / `#1a1411` | `#b84343` / `#ffffff` | destructive, failed |
+| `--info` | `#7fb0f0` | `#2f6bd1` | guests, neutral notices; never chrome |
+| `--row-booked` | `color-mix(in srgb, var(--success) 8%, var(--surface))` = `#242d29` | same recipe, 8% = `#e8f0e8` | booked timetable row background |
+| `--row-waitlist` | `color-mix(in srgb, var(--info) 8%, var(--surface))` = `#282c31` | same recipe, 8% = `#eceff2` | waitlisted row background (blue-grey, never green) |
+| `--info-ink` | `#96bcee` | `#2a5399` | `--info` text on a waitlisted row or a 22% info fill |
+| `--accent-ink` | `#e4ab93` | `#7f442f` | `--accent` text on a 22% accent fill (tinted button, selected chip) |
+| `--success-ink` | `#6dcfa4` | `#0c5c44` | `--success` text on a 22% success fill |
+| `--danger-ink` | `#f19e96` | `#8a3736` | `--danger` text on a 22% danger fill |
+| `--tone-ink` | `var(--text)` | `#5a3d22` | darkens a surface warmly for tiles |
+| `--brand-clay` | `#d68b6f` | `#c9785c` | logo and large decorative glyphs only, never text |
+| `--nav-ink` | `rgba(243,237,228,.78)` | `#5c4333` | inactive bottom-nav icon and label |
+| `--shadow-card` | `0 4px 12px rgba(0,0,0,.30)` | `0 4px 12px rgba(84,56,24,.10)` | level 1 |
+| `--shadow-sheet` | `0 18px 48px rgba(0,0,0,.50)` | `0 18px 48px rgba(84,56,24,.15)` | sheets, toasts |
+| `--lg-fill`, `--lg-blur`, `--lg-shadow`, `--glass-solid` | see styles.css | | glass material (§2.7) |
 
-Borders are warm alpha: `rgba(31,27,22,.10/.18)` light, `rgba(255,238,215,.10/.18)` dark. Plum auto-functions (`--auto*`), discipline tags (`--disc-*`) and feature identity tokens are unchanged in meaning; dark values were re-tuned only where they were cool-blue.
+Row tints (measured on `--surface`; both are 8% in both themes, and the light waitlist status uses `--info-ink` because `--info` itself drops to 4.39 on the tint):
 
-### 3.3 Surfaces and elevation
-Level 0 `--bg` (page) -> level 1 `--surface` (cards, rows) with `--shadow-card` -> level 2 `--surface-raised` (popovers, menus) -> sheets/modals `--shadow-sheet`. `--surface-2` is a 3-4% tint for nested blocks, `--surface-inset` for wells. Shadows: light `0 4px 12px rgba(31,27,22,.08)` / `0 18px 48px rgba(31,27,22,.12)`; dark `0 4px 12px rgba(0,0,0,.30)` / `0 18px 48px rgba(0,0,0,.50)`. Dark mode gets elevation mainly from the lighter surface, not the shadow.
-
-### 3.4 Radii and spacing
-Radii: `--radius-card` 20, `--radius-control` 12, `--radius-pill` 999, `--radius-sm` 8 (dense inner controls, mobile segment buttons), `--radius-sheet` 24 (sheets, modals). Spacing scale `--space-1..10` = 4, 8, 12, 16, 20, 24, 32, 40 px (new rules use it; legacy `--gap-*`/`--pad-card` stay until Phase 4).
-
-### 3.5 Glass (restrained)
-Allowed ONLY on the bottom nav, sticky top bars and modal headers. Tokens: `--glass-bg` (light `rgba(251,250,247,.92)`, dark `rgba(32,28,24,.82)`), `--glass-blur: blur(18px) saturate(1.25)`, `--glass-solid` (opaque fallback), `--glass-edge`. Every glass rule needs `@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))` -> `--glass-solid`. Text on composited glass (worst case, page ink or black behind): light secondary text 4.83, primary 14.0, accent 4.26 (large/active icons only; realistic backdrop is the page colour: 5.67 / 16.4 / 5.0); dark secondary 7.17-7.97, primary 13.44-14.96. Status: bottom nav is migrated; the other ~25 `backdrop-filter` declarations in `styles.css` are Phase 3-4 work (cards must not use glass).
-
-#### Approved setup/Home material refinement (2026-11-07)
-The welcome tour reuses the Team avatar orb with a separate centered page title and a 14px speech bubble. Welcome rows, four optional setup widgets and the action tray use existing Liquid Glass tokens. Home inner favourite/credit/activity/instructor cards and About use tinted fill, a fine rim and a top highlight without adding nested backdrop blur. This is an owner-approved exception to the flat-card rule above. Reduced transparency retains opaque readable surfaces; reduced motion removes travel and the logo discovery pass. See [the implementation brief](Workstreams/TEAMS-ONBOARDING-DESIGN-2026-11-07.md).
-
-#### 3.5.1 Bottom nav: Liquid Glass + docked fallback (2026-10-25)
-- **Mode**: inline script in `index.html` sets `html.nav-glass` when installed (`display-mode: standalone` or `navigator.standalone`), else `html.nav-docked`. Evaluation override: `?nav=glass`, `?nav=docked` (persisted in `localStorage.appNavMode`, try/catch), `?nav=auto` clears it. Glass geometry lives inside `@supports (backdrop-filter)`; without it the docked bar stays.
-- **Liquid Glass**: floating pill inset 12px from the sides, 6px + safe-area above the bottom, 64px tall; fill `--lg-fill` + `blur(24px) saturate(1.8)`, specular top highlight (inset 1px), gradient hairline ring (bright at opposite corners, a cheap refraction edge), soft warm shadow. A `.app-nav-lens` capsule slides behind the active tab (`nav-lens.js` publishes `--lens-x/--lens-w`; transform + width only, `--dur-slow`/`--ease-out`). `--nav-clear` (bar + gap) feeds every scroll container's bottom padding, so the last item is never hidden. Modals/pages sit above it (z-index) exactly as before.
-- **Docked fallback**: unchanged geometry, glassier material (`--nav-glass-bg` .78 light / .70 dark, `blur(22px) saturate(1.5)`; was .92/.82 at 18px), still `--glass-solid` under `@supports not`.
-- **Icons/labels**: not flat black. Inactive = warm umber `#5c4333` (light) / cream at 78% (dark); active = `--accent-hover` (light) / `--accent` (dark) inside the lens, weight 700. Contrast of inactive ink on composited glass (light, fill .70): 4.56 over the darkest possible backdrop, 5.8 over clay, 8.9 over white; active `#8f452d` on lens 5.15 worst case. Dark inactive 8.6 over the lightest dark-theme backdrop. A near-white full-bleed backdrop under dark glass (not present in the app) would fall below 4.5.
-- **Preferences**: `prefers-reduced-transparency` swaps both modes to opaque `--glass-solid`, no blur; `prefers-reduced-motion` removes the lens transition (it jumps). Tap targets stay >= 56px tall, ~70px wide; focus ring 2px `--nav-ink-active`, inset.
-
-### 3.6 Buttons
-| Variant | Fill | Text | Border | Use |
-|---|---|---|---|---|
-| Primary | `--accent-fill` (hover `--accent-fill-hover`) | `--on-accent-fill` | none | one per view/section (Book, Quick Book, Done) |
-| Secondary | `--surface-2` | `--text` | 1px `--border-strong` | alternate actions (Filters, Share) |
-| Ghost | transparent | `--accent` | none | tertiary, inline links |
-| Destructive | `--danger` (light) | `#fff` | none | Cancel booking, delete; dark uses a 14% `--danger` tint fill, a 45% `--danger` border and `--danger` text (no solid red block on the dark surface) |
-Height 44px minimum hit area on every interactive control (`--tap-min`); visually smaller controls (32-40px chips) extend their hit area with padding or a `::after` inset. Radius `--radius-control`; dense inline buttons `--radius-sm`. Label: Inter 600 14px.
-
-### 3.7 Focus
-One ring everywhere: 2px solid `--accent`, 2px offset (`--focus-ring-width/-offset`). Contrast vs page 4.66 (light) / 8.0 (dark). Never remove outlines without replacing them.
-
-## 4. Typography
-
-### 4.1 Families and type roles
-Inter (400/500/600/700) is the UI face; Fraunces (500/600 only) is for three roles. Loaded from Google Fonts in `index.html` with `display=swap`; a metric-matched `Inter Fallback` face (size-adjust 107.6%) removes layout shift while Inter loads. No blanket heading rule: semantic level (h1-h4) is independent of visual role, and the roles are assigned in the TYPE ROLES block of `styles.css` (classes `.t-page-title`, `.t-section`, `.t-stat`, `.t-card-title`, `.t-label`, `.t-caption`, `.t-data` plus the existing component selectors listed there). Do not write `font-family: var(--font-serif)` on a component.
-
-| Role | Family | Size mobile / desktop | Weight | Line-height | Used for |
+| Row | Theme | `--text` | `--text-secondary` | status text (tone) | tint vs `--surface` |
 |---|---|---|---|---|---|
-| Page title | Fraunces | 22 / 26px | 600 | 1.15 | tab titles (Home, Class Timetable, My Bookings, Settings), settings pane titles, onboarding titles |
-| Section heading | Fraunces | 18px | 600 | 1.3 | Active Bookings, Find a class, modal titles, gym-settings heading |
-| Hero figure | Fraunces, lining + tabular nums | 26 / 30px | 600 | 1.05 | credit headline numbers, auto-book countdown banner |
-| Card / row title | Inter | 15px | 600 | 1.3 | class name, instructor, settings card titles (h4), booking titles |
-| Body | Inter | 14px | 400 | 1.45 | paragraphs, table cells |
-| Compact body | Inter | 13px | 400/500 | 1.4 | secondary lines, location |
-| Label / badge / chip | Inter | 12px | 600 | 1.4 | pills, chip text, form labels (+.02em tracking) |
-| Caption | Inter | 12px (floor) | 400 | 1.45 | helper text, timestamps |
-| Button | Inter | 14px (13 compact) | 600 | 1 | all buttons |
-| Data (time, count, credits, countdown) | Inter, `tabular-nums` | 15-16px | 600 | 1.2 | timetable times, credit counts; never decorative serif |
+| Booked | dark | 12.17 | 6.49 | `--success` 6.68 | 1.15 |
+| Booked | light | 14.72 | 5.73 | `--success` 4.72 | 1.11 |
+| Waitlisted | dark | 12.07 | 6.43 | `--info-ink` 7.17 | 1.16 |
+| Waitlisted | light | 14.83 | 5.77 | `--info-ink` 6.51 | 1.11 |
 
-Scale tokens: `--text-2xl` 22 (26 at >=769px), `--text-xl` 18, `--text-lg` 16, `--text-md` 15, `--text-base` 14, `--text-sm` 13, `--text-xs` 12. Nothing below 12px.
+The tint is deliberately faint, so state is never colour alone: the row's inline status (icon plus "Booked" or "Waitlist 3", §3.15) says it, and there is no pill where the tint already says it. On a tinted row use only `--text` and `--text-secondary` (and the status tone) for text; `--text-tertiary` drops to 4.16 on the dark tint, so it is limited to non-text chevrons (3:1).
 
-### 4.2 Tap targets
-44px minimum (`--tap-min`), see §3.6. Known sub-44 controls (gym badge, chips, `app-mobile-seg`, share) are tracked in `Documentation/Audits/cssv2-baseline.md` §5 item 9 for Phase 4.
+Data colours are separate families with their own light and dark values: `--disc-*` (discipline tags), `--effort-1..5` + `--on-effort` (workout effort scale), `--gym-*` (runtime gym identity). Auto-Book and Auto-Upgrade have no colour of their own: they use the clay family and are told apart by icon and label (owner decision D1). The old per-feature violet tokens and the per-button call-to-action tokens are retired and must not return (`design-guards.test.js` pins them); a solid fill is `--accent-fill`, an accent mark is `--accent`.
 
-## 5. Color Application Patterns
+### 2.3 Tints
 
-### 5.1 The `color-mix` idiom
+Tint a token with `color-mix(in srgb, var(--token) N%, transparent)` at one of five steps, so tints read as a set: **6** (ghost hover), **10** (read-only status pill fill), **14** (pressed), **22** (every filled tinted control: tinted and destructive button, selected chip, selected date cell, available spot, async success and error fill). The old 45 step is gone, because tinted controls carry no border. A 22% fill measures 1.33 to 1.37 against `--surface` and `--bg` in light and 1.38 to 1.56 in dark; the text on it is the matching `--*-ink` token (§2.2), 5.0 or better in light and 5.2 or better in dark. Darken a surface with `color-mix(in srgb, var(--tone-ink) 5%, var(--surface))` so it goes warm, never grey.
 
-Never write raw `rgba()` for tinting a token. Always use:
+### 2.4 Type
 
-```css
-/* Subtle tinted background (badges, muted buttons) */
-background: color-mix(in srgb, var(--token) 10%, transparent);
+Inter is the UI face. Fraunces 600 stays exactly where it is today (owner decision D4): page titles, section headers, sheet and modal titles, hero figures and the product wordmark. Everything else is Inter: card titles, row titles, class names, times, the date strip and buttons. Roles are classes in the TYPE ROLES block of `styles.css`; semantic level (h1-h4) is independent of role, and a component never sets `font-family: var(--font-serif)` itself.
 
-/* Hover state */
-background: color-mix(in srgb, var(--token) 15%, transparent);
+| Role | Face | Size (token) | Weight | Line-height |
+|---|---|---|---|---|
+| Display | Fraunces | 28 (`--text-display`) | 600 | 1.15 |
+| Page title | Fraunces | 22, 26 at 769px+ (`--text-2xl`) | 600 | 1.15 |
+| Section header | Fraunces | 18 (`--text-xl`) | 600 | 1.3 |
+| Sheet and page header title | Fraunces | 16 (`--text-lg`) | 600 | 1.3 |
+| Large body | Inter | 16 (`--text-lg`) | 400 / 600 | 1.3 |
+| Card title | Inter | 15 (`--text-md`) | 600 | 1.3 |
+| Body, row title, button | Inter | 14 (`--text-base`) | 400 / 600 | 1.45 |
+| Compact body, row sub-line, field label | Inter | 13 (`--text-sm`) | 400 / 600 | 1.4 |
+| Caption, pill, chart label, nav label | Inter | 12 (`--text-xs`) | 400 / 600 | 1.4 |
+| Hero figure (stat tiles, countdown) | Fraunces, `lining-nums tabular-nums` | 28 | 600 | 1.05 |
+| Figure in a row (times, counts, credits), date-strip day number | Inter, `tabular-nums` | 15-20 | 600 | 1.2 |
+| Input text | Inter | 16 | 400 | 1.3 |
 
-/* Stronger tint */
-background: color-mix(in srgb, var(--token) 20%, transparent);
-```
+- **12px is the floor for every glyph, including chart axes, avatar initials, spot numbers and nav labels** (owner decision D3), because the app is read at arm's length on a phone. When text does not fit at 12, shorten it, wrap it or give it room.
+- **Sentence case everywhere, never `text-transform: uppercase`** (owner decision D3); hierarchy comes from size and weight.
+- Weights are 400, 500, 600, 700. Buttons are 600.
+- Input text is 16px so iOS does not zoom on focus.
 
-### 5.2 Pastel Button Pattern
+### 2.5 Spacing and layout
 
-All timetable/action buttons use this:
+Scale: `--space-1..6` = 4, 8, 12, 16, 20, 24 and `--space-8` = 32. Padding, gap and margin use these steps.
 
-```css
-/* Fill */
-background: color-mix(in srgb, var(--token) 65%, #fff);
-color: color-mix(in srgb, var(--token) 100%, #000);
-border: 1px solid color-mix(in srgb, var(--token) 30%, transparent);
-box-shadow: none; /* never */
+- **Page gutter at 390:** `max(8px, safe-area inset)`; cards run nearly edge to edge and horizontal rails bleed to the screen edge (`--home-rail-bleed`). Page titles and section headers align with the card edge plus `--space-1`.
+- **Rhythm:** 12 between related elements, 24 between sections, 8 from a section header to its content; card padding 16; row padding 12 x 14.
+- **Bottom clearance:** every scroll container pads its bottom by `--nav-clear` so the last item clears the bottom nav.
+- **Mobile is `max-width: 768px`**, the same query `modal-nav.js` and `nav-controller.js` use. At 769px+: content centres at `--ab-card-max-w` (680), gutter `--page-gutter-desktop` (24), page title 26, sheets become centred cards (§3.7), and pointer hover states apply inside `@media (hover: hover)`.
 
-/* Hover */
-background: color-mix(in srgb, var(--token) 75%, #fff);
-```
+### 2.6 Radius
 
-### 5.3 Muted Outline Pattern
-
-For secondary or destructive secondary buttons:
-
-```css
-background: color-mix(in srgb, var(--token) 10%, transparent);
-border: 1px solid color-mix(in srgb, var(--token) 25%, transparent);
-color: var(--token);
-```
-
-### 5.4 Table Rows
-
-```css
-/* Even row subtle tint */
-background: color-mix(in srgb, var(--text) 2%, transparent);
-
-/* Hover row */
-background: color-mix(in srgb, var(--accent) 6%, transparent);
-```
-
----
-
-## 6. Components
-
-### 6.1 Cards
-
-```css
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: var(--radius-card);
-box-shadow: var(--shadow-card);
-```
-
-On hover: `border-color: var(--border-strong)`, `background: var(--surface-2)`. No glow.
-
-### 6.2 Modals / Sheets
-
-```css
-background: var(--surface);
-backdrop-filter: blur(30px) saturate(200%);
-border: 1px solid var(--border-strong);
-border-radius: var(--radius-sheet);
-box-shadow: var(--shadow-sheet);
-```
-
-Overlay background: `color-mix(in srgb, var(--bg) 60%, transparent)` with `backdrop-filter: blur(10px)`.
-
-#### 6.2.1 Mobile: every modal is a full-screen page (`modal-nav.js`)
-
-At ≤ 768px a modal must become a full-screen page with its action pinned at the bottom (Done / Save). That is not done with CSS in the modal itself: register the overlay with `openPage` from `client/src/ui/modal-nav.js`. It adds `.app-page` (the full-screen CSS in `styles.css` keys off that class, so an un-registered modal stays a floating card on a phone), a history entry (hardware/iOS back closes it), a scroll lock, dialog semantics, focus and Escape. Above 768px it leaves the centred card alone.
-
-Follow the Preferred Spot Maps manager (`openManageSpotMapsModal` in `settings.js`) or `openCalendarSettingsModal` (`calendar-section.js`):
-
-1. **Markup:** overlay `.app-ovl` > `.app-ovl-card` > `.app-ovl-header` (title `<h3 data-nav-title>`, close `<button data-nav-close>`), `.app-ovl-body` (`flex:1; overflow-y:auto`) and a footer holding the full-width Done / primary button. The footer goes **inside the card** so the page layout pins it to the bottom.
-2. **Register:** append the overlay to `document.body`, then `openPage(overlay, { id: '<unique-id>', remove: true, onClose: cleanup })`.
-3. **Close:** every close path (×, Done, backdrop, Escape) calls `if (closePage(overlay)) return;` first. On mobile that pops the page's level off the back stack (`nav.back()`, see 6.2.2) and the page's `onClose` runs `cleanup`. Only when it returns false (desktop) do you run `cleanup()` and `overlay.remove()` yourself. Put teardown (listeners, callbacks to the opener) in `cleanup` so it runs exactly once on either path.
-4. **Stacking:** a modal opened from another page (e.g. from onboarding) is just another `openPage`, so Back returns to the page beneath. Give it the caller's `zIndex` (onboarding passes `1000000`).
-5. **Never** build a modal that only has `position:fixed` and a card; it works on desktop and is wrong on a phone. The `Done` footer is required on mobile for onboarding modals.
-6. **Test:** with `window.matchMedia` stubbed to match, assert the overlay gets `.app-page` and Done fires `onClose` once (see `client/src/ui/calendar-modal.test.js`).
-
-### 6.3 Inputs & Dropdowns
-
-```css
-background: var(--surface-inset);
-border: 1px solid var(--border);
-border-radius: var(--radius-control);
-color: var(--text);
-height: 40px;
-padding: 0 16px;
-
-/* Focus */
-outline: none;
-border-color: var(--accent); /* or --feat-autoupgrade for settings */
-```
-
-Placeholder text: `color: var(--text-tertiary)`.
-
-### 6.4 Tooltips
-
-Both instructor and occupancy tooltips share:
-
-```css
-background: var(--surface);
-border: 1px solid var(--border-strong);
-border-radius: 16px;
-box-shadow: var(--shadow-card);
-color: var(--text);
-backdrop-filter: blur(20px);
-```
-
-**Text inside tooltips:** Use `color: var(--text)` for all descriptive content — not `--text-secondary`. Secondary info (social counts, keywords) uses `color: color-mix(in srgb, var(--accent) 80%, var(--text) 20%)`.
-
-### 6.5 Buttons
-
-#### `.app-btn-primary` — Primary CTA
-Used for major actions: Buy, Confirm, Schedule:
-```css
-background: var(--success); /* or --accent for neutral primary */
-color: var(--on-accent);
-border-radius: var(--radius-control);
-border: none;
-box-shadow: none;
-```
-
-#### 6.5.1 Tactile buttons and async states (`client/src/ui/async-button.js`, 2026-11-16)
-One app-wide system; do not hand-roll "Saving…" labels or `disabled` toggles for new buttons.
-- **No tap flash.** `-webkit-tap-highlight-color: transparent` is global, touch focus draws no ring (keyboard keeps `:focus-visible`), buttons get `touch-action: manipulation` and `user-select: none`. Icon/glyph buttons (card menu, close, back) react on the GLYPH (scale .86 + dim), never with a background on their 44px hit box.
-- **Press.** `installPressFeedback()` (main.js) adds `.is-pressed` on pointerdown (held at least 110 ms so a quick tap shows) and a one-shot `.is-released` spring (`--ease-spring`, 420 ms). Filled buttons scale to `--press-scale` (.96) with `--press-dim`; it uses the `scale` property, so component `transform`s and `transition` lists are untouched. A new button class gets this by joining the selector list in the BUTTON INTERACTION SYSTEM block at the end of `styles.css`.
-- **Async.** Wrap the handler, never the business logic: `btn.onclick = asyncHandler(async () => { ...existing code... })`, or `runButton(btn, fn, opts)`. It gives single-flight, `aria-busy`, a spinner over the hidden, width-locked label (the label can still be rewritten underneath), a 350 ms minimum once the spinner shows (`showDelayMs` hides it entirely for fast work such as arming a two-tap confirm), then a ring-to-check morph (`.abtn-success`) or a gentle shake (`.abtn-error`). A handler that returns synchronously gets no async state.
-- **The action reports its own outcome, explicitly, to the button that started it.** The button never infers anything from toasts or haptics (those are global, so with two overlapping actions one button would show the other's result). The wrapped function returns:
-  - anything (or `okResult()`): success, check morph.
-  - `failResult(err?)` / `{ ok: false }`: handled failure (the flow already toasted why), shake and restore. A `throw` is the same visual (and is rethrown unless `rethrow: false`; `asyncHandler` never rethrows).
-  - `cancelResult()`: user cancelled or nothing completed, quiet restore (no check, no shake, no announcement). Use it when the tap only armed a two-tap confirm, the user closed a confirm dialog, the flow handed over to a modal or another page, or there was nothing to change.
-  A bare `false`/`undefined` is a success, so an `async` handler that opens a modal or arms a confirm MUST return `cancelResult()`. Helpers (`okResult`, `failResult`, `cancelResult`, `isCancelled`, `isFailure`) come from `async-button.js`; a helper such as `twoTapConfirm` returns `cancelResult()` when it arms and the run's own result when it fires. Toasts and `haptic()` stay as the user messaging; they just no longer drive the button.
-- When the action re-renders its button, pass `settle: () => newButton` so the replacement gets the check (timetable `runCta`; it skips the wait for a cancelled result). `successLabel`/`errorLabel` are announced in one polite live region (`successLabel` only on success). Onboarding steps use `pressAndAdvance(btn, resolve)`: pressed and pending until the next screen has replaced the button. Teams footers (`setFooter`) run every `onClick` through `runButton`, so an async footer callback returns its outcome the same way.
-- Reduced motion: no scale, spring, pop or shake; dim, spinner and check stay.
-
-#### `.app-btn-mini` — Small inline action
-Default neutral state:
-```css
-background: color-mix(in srgb, var(--text) 6%, transparent);
-border: 1px solid var(--border-strong);
-border-radius: 8px;
-color: var(--text);
-font-size: 11px;
-padding: 4px 10px;
-```
-
-Apply a variant class for colored states (see §6.6).
-
-#### `.app-action-btn-mini` — In-list action button
-Same as `.app-btn-mini` but with taller minimum height (36px) for use inside cards and table rows.
-
-### 6.6 Button Semantic Variant Classes
-
-Apply on `.app-btn-mini` or `.app-action-btn-mini`:
-
-| Class | Background | Border | Text |
-|---|---|---|---|
-| `variant-danger` | 10% danger | 25% danger | `--danger` |
-| `variant-danger-strong` | 20% danger | `--danger` solid | `--danger`, bold |
-| `variant-warning` | 15% warning | 30% warning | `--warning` |
-| `variant-warning-solid` | `--warning` solid | none | `--on-accent` |
-| `variant-success` | `--success` solid | none | `--on-accent` |
-| `variant-success-muted` | 15% success | 30% success | `--success` |
-| `variant-autoupgrade` | 15% autoupgrade | 35% autoupgrade | `--feat-autoupgrade` |
-| `variant-neutral` | 6% text | 15% text | `--text-secondary` |
-| `variant-debug` | 25% autoupgrade | 40% autoupgrade | `--feat-autoupgrade`, 10px |
-
-### 6.7 Timetable Action Buttons
-
-These appear inside timetable rows. All use the pastel pattern (§5.2):
-
-| Button | Token | Notes |
+| Token | Value | Use |
 |---|---|---|
-| Book | `--success` | Primary booking action |
-| Quick Book | `--success` | Matches Book — same green |
-| Auto Book | `--feat-autoupgrade` | Pastel violet |
-| Waitlist | `--orange` | Pastel orange — not amber |
-| Booked (badge) | `--success` muted outline | Non-interactive state indicator |
-| On Waitlist (badge) | `--orange` muted outline | Non-interactive state indicator |
-| Cancel | `--danger` muted outline | Lightweight destructive |
-| Leave Waitlist | `--orange` muted outline | Lightweight |
+| `--radius-sm` | 8 | spot buttons, skeleton bars, dense inner controls |
+| `--radius-control` | 12 | buttons, inputs, selects, segmented controls, tiles, popovers |
+| `--radius-card` | 20 | cards and lists |
+| `--radius-sheet` | 24 | sheets and desktop modals |
+| `--radius-pill` | 999 | chips, pills, switches, bottom-nav capsule |
 
-**No `box-shadow` on any timetable button. No colored glows.**
+Circles (avatars, toast icon) use `50%`. These five values are the whole scale, so nested corners stay visually concentric.
 
-### 6.8 Split Buttons (Quick Book / Auto Book with settings cog)
+### 2.7 Surfaces, elevation and glass
 
-```css
-/* Container */
-display: inline-flex;
-border-radius: 4px;
-overflow: hidden;
-box-shadow: none; /* no shadow */
+- **No borders on plain chips and buttons (owner rule, round 4).** A chip, pill, secondary, tinted, ghost or destructive button, segmented control, icon button or spot is separated from the page by its fill alone: `--control-fill` (neutral) or a 22% token tint, both at least 1.3:1 against `--bg` and `--surface` in light and dark, with `border: 0`. Borders stay on cards (§3.4), inputs (§3.8), popovers, sheets and the warning banner.
+- **Level 0** `--bg`. **Level 1** card: `--surface`, 1px `--border`, `--shadow-card`. **Level 2** `--surface-raised` for toasts, popovers and menus. **Sheets** `--shadow-sheet`. In dark mode elevation comes mainly from the lighter surface.
+- **Tiles** keep today's Home material (owner decision D9): a tonal gradient, `linear-gradient(155deg, --orb-hi 28%, transparent 65%)` over `--surface` 91% / `--tone-ink` 9%, with an inset 1px `--orb-hi` highlight and a soft `--tone-ink` 7% shadow, radius 12, no border. One level only: a tile never holds a tile. **Class cards stay distinct widgets** (§3.4, §3.5) and never take the tile material.
+- **Glass is for floating chrome, the surfaces that sit over moving content** (owner decision D2): the bottom nav, sticky top bars (app header, timetable date bar, `.app-hbar-sticky`), the header and footer of a page or sheet (§3.7, the body scrolls under them) and the onboarding action tray. Material: `--lg-fill` + `--lg-blur` + `--lg-shadow`, plus a 1px `--separator` hairline on the edge facing the body. Each glass rule carries `@supports not (backdrop-filter: blur(1px))` and `prefers-reduced-transparency` fallbacks to `--glass-solid`. A footer's 12px helper text must stay at 4.5:1 over coloured spots, so the footer fill is tuned until the worst case passes. Cards, rows, tiles, sheet bodies, popovers, the login form and Teams orbs are solid.
 
-/* Main part — pastel */
-background: color-mix(in srgb, var(--token) 70%, #fff);
-color: color-mix(in srgb, var(--token) 100%, #000);
+### 2.8 Motion
 
-/* Cog part — slightly richer */
-background: color-mix(in srgb, var(--token) 80%, #fff);
-border-left: 1px solid color-mix(in srgb, var(--on-accent) 15%, transparent);
+- Durations `--dur-fast` 100 (press, colour), `--dur-base` 180 (toggles), `--dur-slow` 240 (sheets, cards), `--dur-page` 300 (page and tab transitions); `--dur-slow-header` 520 for the header hide only. Easings `--ease-out` (default), `--ease-in-out` (between two resting states), `--ease-spring` (button release only), `--ease-header`.
+- Animate `transform` and `opacity` by named property, so layout never thrashes.
+- A card name that still overflows scrolls (`ui/card-marquee.js`): 3s after paint, 30px/s, 2s hold, twice per visit, paused off-screen or hidden, off under reduced motion. A swipeable card (My Bookings) peeks its action rail 12px once per install, transform only.
+- Entrances are short: 12px travel, 25-35ms stagger, under 450ms total, played once when content first renders, never on re-render.
+- The daily-use app has no continuous ambient animation; loops are state indicators only (in-flight spinner, skeleton pulse). The onboarding logo strip is the one exception: it loops, pauses on tap, hover, focus and reduced motion (owner decision D5).
+- Reduced motion is one block at the end of `styles.css`: transitions 1ms, one-shot animations off, pages and toasts keep an opacity fade.
 
-/* Scheduled/active state — muted outline */
-background: color-mix(in srgb, var(--token) 15%, transparent);
-color: var(--token);
-border: 1px solid color-mix(in srgb, var(--token) 30%, transparent);
-```
+### 2.9 Focus and hit area
 
-### 6.9 Badges / Pills (`.badge-pill`)
+- Every interactive control has a 44 x 44px hit area (`--tap-min`). A visual under 44 (36px small button, chip in a dense rail) extends its hit area with padding or an `::after` inset that does not overlap a neighbour.
+- One focus ring: 2px solid `--accent`, 2px offset (`--focus-ring-width`, `--focus-ring-offset`), on `:focus-visible` only, so touch draws no ring. Replace an outline whenever you remove one.
 
-Base:
-```css
-display: inline-flex;
-align-items: center;
-font-size: 10px;
-font-weight: 600;
-text-transform: uppercase;
-letter-spacing: 0.4px;
-border-radius: 4px;
-padding: 2px 6px;
-border: 1px solid;
-```
+## 3. Components
 
-| Modifier | Text | Background | Border |
+### 3.1 Button
+
+One family, `.app-btn` (the `.tm-btn` values, now the one family; `.app-btn-mini`, `variant-*` and the onboarding and setup buttons map onto it): `display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-control); font: 600 14px/1.1 var(--font-sans)`. Shape is radius 12 for every size and variant (owner decision D8); pills belong to chips, pills and switches only, so there is no `--pill` button modifier.
+
+| Variant | Fill | Text | Use |
 |---|---|---|---|
-| `.yes` | `--success` | 10% success | 20% success |
-| `.no` | `--danger` | 10% danger | 20% danger |
-| `.valid` | `--success` | 10% success | 20% success |
-| `.invalid` | `--warning` | 10% warning | 20% warning |
-| `.badge-available` | `--success` | 10% success | 20% success |
-| `.badge-restricted` | `--warning` | 10% warning | 20% warning |
-| `.not-live` | `--text-secondary` | transparent | `--border` |
-| `.fully-booked` | `--danger` | 10% danger | 20% danger |
+| Primary `--primary` | `--accent-fill` | `--on-accent-fill` | the one main action of a screen or sheet |
+| Secondary `--secondary` | `--control-fill` | `--text` | alternative actions |
+| Tinted `--tinted` | `--accent` 22% | `--accent-ink` | an action repeated per row: Book, Quick-Book, Auto-Book (owner decision D7) |
+| Ghost `--ghost` | transparent | `--accent` | tertiary actions, "View all", inline links; the one text-only variant, with no fill to separate |
+| Destructive `--destructive` | `--danger` 22% | `--danger-ink` | Cancel booking, Unlink, Delete (first step) |
+| Destructive strong `--destructive-strong` | `--danger` | `--on-danger` | only the final confirm of a destructive flow |
 
-### 6.10 Status Cells (`.status-cell`) in Tables
+No variant has a border (§2.7). Measured, fill against `--bg` / `--surface`: secondary light 1.32 / 1.32, dark 1.35 / 1.51; tinted light 1.33 / 1.34, dark 1.41 / 1.53; destructive light 1.36 / 1.37, dark 1.38 / 1.49. Text on the fill: `--text` on secondary 11.6 to 12.4 light, 9.3 to 13.0 dark; `--accent-ink` on tinted 5.1 to 5.4 light, 5.4 to 7.3 dark; `--danger-ink` 5.1 to 5.5 light, 5.2 to 7.1 dark. Hover: secondary `--control-fill-hover`; tinted and destructive go to a 26% fill.
 
-```css
-/* Base */
-display: inline-block;
-font-size: 11px;
-font-weight: 600;
-padding: 3px 8px;
-border-radius: 6px;
-border: 1px solid;
-```
+- **Sizes.** `--sm` 36 visual (13px text, `0 12px`, 44px hit area via an `::after` inset), default 44, `--lg` 48 (a sheet footer primary).
+- **Modifiers.** `--block` full width; `--icon` 44 x 44, 22px glyph in `--text-secondary`, no fill and no border (close is the × icon from `cards.js`, back the chevron).
+- **Pressed:** `--press-scale` .96 and `--press-dim: brightness(.92)`, applied by `.is-pressed` (§3.2); the filter dims text with the fill, so primary text stays at 4.5:1 or better (light 4.51, dark 4.79). An icon button scales the glyph (`--press-scale-icon` .86) and never dims its hit box.
+- **Disabled:** `aria-disabled="true"`, fill `--surface-disabled`, text `--text-disabled`, no border; the label keeps its action and the reason sits beside it as helper text (§4). Opacity is never the signal because dimmed clay fails contrast on dark. `--text-disabled` on `--surface-disabled` measures light 4.57 (over `--bg`) and 4.92 (over `--surface`), dark 6.56 and 4.86; dark has its own lighter value because `--text-tertiary` would fall to about 4.2 on `--surface`.
+- **Split button** (`.app-mobile-seg`): same height, radius and variants; the caret is an icon button after a 1px gap showing the page through (shared fill, no outline).
+- No `box-shadow`, glow or gradient on any button. The async layer (§3.2) adds `.is-busy`, `.abtn-success` and `.abtn-error`, which are tint-only: a token 22% fill with its `--*-ink` text and no border, never a bordered green or red treatment.
 
-`.yes` → success colors. `.no` → danger colors. Custom states use inline `color:` + `border-color:` with token values.
+### 3.2 Async and press states (`ui/async-button.js`)
 
-### 6.11 Filter Bars
+Every button uses the shared layer instead of hand-rolled "Saving…" labels or `disabled` toggles, so feedback is identical app-wide.
 
-```css
-/* Filter bar container */
-background: var(--surface-inset);
-border-bottom: 1px solid var(--separator);
-padding: 12px 36px;
-display: flex;
-align-items: center;
-flex-wrap: wrap;
-gap: 12px;
-```
+- **Press:** `installPressFeedback()` (main.js) adds `.is-pressed` (held at least 110ms) and a one-shot `.is-released` spring; filled buttons scale to `--press-scale` (.96) with `--press-dim` through the `scale` property. Icon buttons react on the glyph (scale .86 + dim), never with a background on the hit box. A new button class joins the selector list in the BUTTON INTERACTION SYSTEM block of `styles.css`.
+- **Async:** wrap the handler, not the business logic: `btn.onclick = asyncHandler(async () => {...})` or `runButton(btn, fn, opts)`. It gives single-flight, `aria-busy`, a spinner over the width-locked label, a 350ms minimum once shown (`showDelayMs` hides it for fast work), then a check morph (`.abtn-success`) or a shake (`.abtn-error`). Both end states are tint-only, with no border: `--success` or `--danger` 22% fill over the button's surface and `--success-ink` or `--danger-ink` as text (light 5.2 to 5.6 and 5.1 to 5.5; dark 5.5 to 7.5 and 5.2 to 7.1, on `--bg` and `--surface`).
+- **The action reports its own outcome** to the button that started it, because toasts and haptics are global and would cross-report between two actions. Return anything or `okResult()` for success; `failResult(err)` or `{ ok: false }` for a handled failure (a `throw` looks the same); `cancelResult()` for a quiet restore when the tap only armed a two-tap confirm, opened a modal or page, or changed nothing. A bare `undefined` is success, so a handler that opens something returns `cancelResult()`.
+- When the action re-renders its button, pass `settle: () => newButton`. `successLabel` / `errorLabel` go to one polite live region. Onboarding uses `pressAndAdvance(btn, resolve)`; Teams footers run `onClick` through `runButton`.
+- A tick appears only after the save succeeds. Reduced motion drops scale, spring and shake; dim, spinner and check stay.
 
-Checkbox filters inside a bar: transparent background, no nested surface. Labels use `--text-secondary`, hover to `--text`.
+### 3.3 Chip, pill and tag
 
-### 6.12 Tables
+- **Chip** (interactive: filter, suggestion, gym toggle): `min-height: 44px` (36 visual in a dense rail, hit area extended), `padding: 0 12px`, radius pill, `--control-fill`, no border, 600 13px, text `--text`. Selected: `--accent` 22% fill, `--accent-ink` text, `aria-pressed`, no border.
+- **Pill** (read-only state): 600 12px/1.3, `padding: 3px 10px`, radius pill, no border, sentence case. Tones: neutral (`--control-fill`, `--text`), success, warning, danger (token 10% fill, token text). A read-only pill is not a control, so the 1.3 fill rule does not apply and its text carries the state. A pill shows a state that varies between items and matters now: Paused, Unverified email, a booked class outside a tinted row. A tinted timetable row uses inline status instead (§3.15).
+- **Discipline tag**: a pill tinted by its `--disc-*` colour (`disciplineTag()` in `cards.js`).
+- **Gym identity** uses the logo-plate helpers in `cards.js` (`gymSquareChip`, the 30px compact plate); every screen shows a gym the same way.
+- **Date strip** (timetable day picker): seven equal columns, gap 4, cell min 56 tall, radius 12, transparent, no border; day name Inter 400 12px `--text-secondary`, day number Inter 600 20px `tabular-nums`. Selected cell (`aria-pressed`): `--accent` 22% fill, name and number in `--accent-ink`; no border, glow or lift. Today carries a 4px dot under the number.
+- A count is plain text after its label; a zero count is hidden.
 
-```css
-/* th */
-background: var(--surface-inset);
-color: var(--text-secondary);
-font-size: 11px;
-font-weight: 600;
-text-transform: uppercase;
-letter-spacing: 0.5px;
-border-bottom: 1px solid var(--border);
+### 3.4 Card
 
-/* td */
-color: var(--text);
-border-bottom: 1px solid var(--separator);
+`background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 16px`. A card holds one level of content: text, rows, one chart, or a row of tiles (§2.7). A class card (timetable, My Bookings, Home booked classes) is its own widget and keeps its card material, distinct from tiles. Several options are a list (§3.5), not a grid of bordered cards. Hover (`@media (hover: hover)` only): `--border-strong`.
 
-/* strong inside td */
-color: var(--text);
+**My Bookings card** (the swipe card, `ab-card`): radius 20, 16px padding, 12px between cards; the section header is Fraunces 18 with the count as a plain number at its right. The spot chip is 28px, borderless, on a 22% fill. Swiping left reveals an action rail of filled buttons 2px apart: Cancel on a 22% danger tint (a penalty cancel is a solid `--danger` fill with `--on-danger` text, distinct from the free cancel), and View, History and Share borderless on `--control-fill`.
 
-/* Even row */
-background: color-mix(in srgb, var(--text) 2%, transparent);
+### 3.5 List row
 
-/* Hover row */
-background: color-mix(in srgb, var(--accent) 6%, transparent);
-```
+A list is one card with `overflow: hidden`; rows are separated by 1px `--separator`. Row: `display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 56px`; title 600 14px `--text`, sub-line 13px `--text-secondary` (truncate the sub-line, never the title); leading 32-36px icon tile or gym plate; trailing chevron (`--text-tertiary`), one action, a switch, or a success check. A tappable row is one tap target with no nested buttons. Timetable rows carry their booking state in the row: booked = `--row-booked`, waitlisted = `--row-waitlist` (§2.2), with an inline status line (§3.15) and no state pill. A setting is a row with a trailing switch (`.tm-sw-row` + `switchHtml`), never a card of its own. Past classes always use `pastClassRowHtml` (`ui/class-history-page.js`).
 
-### 6.13 Section Sub-headers
+### 3.6 Page title and section header
 
-```css
-/* Used in Buy Credits between Favourite Bundles and All Credits */
-font-family: var(--font-serif);
-font-size: 16px;
-font-weight: 600;
-color: var(--text);
-margin-bottom: 12px;
-```
+- **Each screen names itself once.** A tab root shows its page title in the body; a drill-down page shows it in the header bar (`.app-hbar`). A card never repeats the section title above it.
+- **Section header**: Fraunces 600 18px (§2.4), 24px above, 8px below, aligned with the card edge plus `--space-1`; an optional trailing ghost action (`homeViewLink`). A section with nothing to show hides entirely, heading included, unless the user chose the thing that is missing (then it keeps an empty state).
 
-### 6.14 Countdown / Status Badges (Auto-Book Cards)
+### 3.7 Sheet and modal
 
-| State | Background | Text color |
-|---|---|---|
-| Pending | 15% `--feat-autoupgrade` | `--feat-autoupgrade` |
-| Firing | 15% `--warning` | `--warning` |
-| Success | 15% `--success` | `--success` |
-| Failed | 15% `--danger` | `--danger` |
+One chrome, two variants chosen by the task. Wiring (`openPage`, `pushLayer`, `closePage`, history, focus, Escape) is in [client.md](Architecture/client.md); invariant 7 applies with one documented exception (owner decision D13): the bottom sheet below.
 
-### 6.15 Heart / Bookmark Icon
+- **Page, via `openPage`:** the task has its own title, a text field, a map, more than one step, or a commit action (booking, setup, Add a gym, Teams create, Log workout). Full screen on mobile; at 769px+ a centred card, 520px for forms, 760px for feature pages.
+- **Bottom sheet, via `pushLayer` (the exception to "every modal is a full-screen page"):** a short choice for the screen beneath that fits in 86% height, needs no text entry except an in-place filter field and opens nothing further (filters, share, studio picker). The filter sheet's instructor search narrows the list in place (`filter-rail.js`) and commits nothing. It registers on the back stack like a page, so hardware back, the iOS edge swipe and Escape close it. Centred card at 769px+.
+- **Chrome, both:** body surface `--bg`; header and footer are glass (§2.7) with `--separator` hairlines toward the body. Page: radius 0, no border, no shadow, no scrim. Sheet: top radius `--radius-sheet`, 1px `--border-strong`, `--shadow-sheet`, max height 86%, scrim `color-mix(in srgb, var(--bg) 60%, transparent)` with no blur.
+- **Header** 56px under the status-bar band. Page: leading Back chevron (`--icon`, 44 x 44, inset 4px), then the title in Fraunces 600 16/1.3 (`--text-lg`, §2.4), one line with ellipsis, left-aligned after the back button. Sheet: title with 16px left padding and a trailing × icon button, no chevron. The title never repeats in the body.
+- **Trailing action** (optional, one only): a 44px ghost text button (Reset all, Edit) or an icon button; never a primary, because the commit action lives in the footer.
+- **Grabber** (sheet only): 36 x 4, radius 2, `--border-strong`, 8px from the top edge, decorative; the whole header is the drag handle.
+- **Body** scrolls as the only scroller, padding 16; 24 between sections, 12 between related blocks, 8 from label to content. Inputs and rows follow §3.5 and §3.8; chips in a sheet are 44 tall.
+- **Footer** pinned inside the card, padding 12 16 plus the safe-area bottom, one primary `--block --lg`; a second action sits under it as ghost 44 (the booking modal's text Cancel) or beside it as secondary 48; a 12px helper goes above the button, never beside it. The shared booking modal pins its controls to the card's bottom edge with `pinBookingFooter` ([client.md](Architecture/client.md)).
+- **Booking page footer** (`pinBookingFooter`, the one page whose footer holds state): nothing the user needs scrolls out of view, so only the class row and the map scroll. Pinned in this order: the chosen bikes or spots as removable chips (32px, 44px hit area) with the credits left at the right; the Auto-Upgrade row (44px; the switch with a 14px label and 12px helper once the studio has preferred spots, otherwise the shipped needs-spots row: "Auto-Upgrade needs your preferred spots" and a 36px secondary "Set up spots" button that opens the existing setup, unchanged; hidden when the gym lacks the capability or the booking has guests); the single primary (`--lg`, names the pick: "Book Bike 12", "Book 2 bikes"); the text Cancel from PR #33, unchanged. Padding 8 16 plus the safe-area inset; about 231px at 390 x 844, leaving 511px for the scrolling area.
+- Markup is `.app-ovl` > `.app-ovl-card` > `.app-ovl-header` / `.app-ovl-body` / footer.
+- **Popover** (occupancy, instructor): `--surface-raised`, 1px `--border-strong`, radius 12, `--shadow-card`, body text `--text`, opened by tap.
 
-```css
-/* Saved/bookmarked */
-color: var(--danger); /* no glow, no drop-shadow */
+### 3.8 Inputs
 
-/* Unsaved */
-color: color-mix(in srgb, var(--text) 35%, transparent);
+- **Text input, select, textarea**: `min-height: 44px; padding: 0 14px; border-radius: var(--radius-control); background: var(--surface-inset); border: 1px solid var(--border-strong); color: var(--text); font: 400 16px var(--font-sans)`. Textarea `min-height: 96px; padding: 12px 14px`. Placeholder `--text-tertiary` at 4.5:1. Focus: `--accent` border plus the focus ring. Error: `--danger` border and a 12px `--danger` message linked by `aria-describedby`. The class is `.app-input`; it is styled wherever it is mounted, inside or outside `#app-helper-container`.
+- **Inputs keep their 1px border (owner exception, confirmed by the approved R8 mockup, which uses `--surface-inset` fields with a `--border-strong` outline).** A field is not a plain chip or button, and the outline is how a user finds where to type: the fill alone (`--surface-inset`) is too faint to do it. Only the focus treatment is `--accent` border plus ring.
+- **Field**: label above (600 13px `--text`, sentence case), 6px gap, helper below (12px `--text-secondary`).
+- **Switch**: track 44 x 26, radius pill, off `--control-fill` with no border, on `--accent-fill`; knob 20px; real checkbox or `role="switch"` semantics. Green is a status colour, not an on-state. The booking footer's Auto-Upgrade is the one switch that depends on another setting: today's code (`ui/timetable.js`, `tryAutoRegisterUpgrade`) registers an upgrade only when the studio has a saved preferred-spot map, so with none the switch is replaced by the "Set up spots" row (§3.7) rather than shown off or hidden. Preferred spots are not marked on the map (owner, round 3); the setup itself is unchanged.
+- **Checkbox**: native, 22px, `accent-color: var(--accent-fill)`, inside a 44px-tall label; for consent and multi-select only.
+- **Segmented** (`.tm-seg`, 2-3 options; `.tm-seg-strong` for a scale such as effort): 44px, radius 12, `--surface-inset` track, selected segment `--accent-fill` with `--on-accent-fill`; no border, and the track uses `--control-fill` (1.3 or better on both surfaces) in place of `--surface-inset`.
+- Hide suggestions while a text field is focused, and let fixed trays follow `visualViewport`, so the iOS keyboard never covers the field.
 
-/* Loading */
-opacity: 0.5;
-pointer-events: none;
-```
+### 3.9 Empty, loading and error states
 
-### 6.16 Occupancy / Minimap
+The helpers are in `ui/member-features.js`; every screen uses them, so the three states look the same everywhere.
+- **Empty, page level** (`emptyState(host, message, action)`): centred, the Teams mascot at 96px, one sentence 15px `--text-secondary` max 36ch, and one button when there is a next step.
+- **Empty, widget level**: one line, 13px `--text-secondary`, inside the widget's card, with an optional ghost action.
+- **Loading**: skeletons shaped like the content (`loadingState`, `renderCardSkeletons`, `renderFloorPlanSkeleton`); a spinner only on an in-flight action. Refreshing keeps the current content in place.
+- **Error** (`statusMessage(host, message, retry)`): "Couldn't load your bookings." plus a secondary Retry button.
+- **Unknown values** read "Unavailable"; a confirmed zero reads 0 (invariant 6).
 
-Minimap sits inside the occupancy tooltip. Dots:
+### 3.10 Toast
 
-```css
-.app-minimap-dot.available { background: var(--success); }
-.app-minimap-dot.occupied  { background: var(--danger); }
-```
+Top-anchored bar: `--surface-raised`, bottom 1px `--border-strong`, `--shadow-sheet`, padding under the safe area and `--sa-edge`; a 28px circular icon tinted by variant (success, warning, danger, info) and a 14px 500 message. Auto-dismisses, swipe up to dismiss. Use a toast for an outcome the screen does not already show (a background booking, an undoable change); skip it when the screen itself changes to show the result. Every variant has a CSS rule ([client.md](Architecture/client.md)).
 
-Loading spinner inside the tooltip uses `color: var(--feat-autoupgrade)` for the arc and `color: var(--text)` for label text.
+### 3.11 Floor-plan spots
 
----
+Both renderers (`spotmap.js` pixel layout and the timetable booking modal's percentage layout) share `.app-spot`.
+- **Size and pitch.** Visual at least 32 x 32px, radius 8, number 600 12px `tabular-nums` (owner decision D12). Hit area is 44px: a 32px spot at a 44px pitch extends a 6px `::after` on every side so the boxes tile without overlap; a gap above 44px needs less. A room with few columns may use 48px spots (number 14px, 24px gaps, square grid, no stagger); 48px already clears 44, so its `::after` is 4px. Size is chosen per room, never per spot.
+- **States.** Available (`--success` 22% fill, no border, `--success-ink` text); unavailable (taken: `--surface-inset`, no border, `--text-tertiary` number, 1px 135-degree hatch at `--text` 10%, not tappable, `aria-label` says taken; a position with no spot is an 8px `--border-strong` dot); row band (`--accent` 8%, radius 12); selected (`--accent-fill`, `--on-accent-fill`, 2px `--surface` + 2px `--accent-fill` ring, its order shown); current booking (2px dashed `--accent` border); guest (`--info`); conflict (2px `--danger` ring). Preferred spots are never marked on the map (owner, round 3). The legend shows open, taken and selected only; unavailable and current-booking spots are drawn but not listed.
+- **Waitlist button.** When every spot is taken the one footer action is Join waitlist: `--tinted` shape with `--info` 22% fill and `--info-ink` text, no border; after joining, a pill says the position.
+- **Crowded rooms.** When a room cannot fit at 32px within 390, the plan pans and pinch-zooms (`data-no-swipe-back`) at its natural spot size. A 28px gradient fade (`--surface` to transparent) marks each edge that has more room beyond it. Above the map, a tools row holds a 96 x 36 minimap (`--surface-inset`, radius 8, 3px dots, `--accent-fill` for the user's pick, a 1.5px `--accent` frame for the visible window) and zoom out/in icon buttons (`--icon`, 44 x 44) at the right. No sentence explains them.
+- Colour is never the only key: selected spots show their order, the current spot its dashed border, taken spots their hatch, and the plan has a legend (open, taken, selected).
 
-### 6.17 Onboarding (CSSv2, 2026-10-25)
-First-run screens are full-viewport glass pages (`.app-onboarding-container`, `100vh` then `100dvh`, side safe-area padding; top/bottom insets live on the top bar and action tray). Layout per step: top bar (glass Back pill + glass progress capsule with a clay fill), hero medallion (84px glass circle, 40px clay glyph; 60/28 under 720px height; the Gyms step drops it on short phones), Fraunces headline, copy in one glass card, and a sticky glass action tray pinned to the bottom (safe-area aware, so primary actions never leave a 375x667 screen; content scrolls beneath it). Titles are separate from the compact Team-avatar guide. Content uses its natural height, with sensible scrolling on short screens; no flex spacers force empty wells.
-- **Material**: the Liquid Glass nav tokens (`--lg-fill`, `--lg-blur`, `--lg-spec`, `--lg-ring-*`) on the body card, tray, perks, feature cards, Back pill, capsule and hero; `@supports not` backdrop and `prefers-reduced-transparency` swap to `--glass-solid`. This is a deliberate exception to 3.5 (glass only on nav/headers) because the screen has no other chrome; the rest of the app stays flat. Behind it: a static warm aurora (clay + ochre radial washes, no loop).
-- **Colour**: clay (`--accent`, `--accent-fill`) for CTA, progress, icons; no violet/blue feature colours, no hard-coded hexes. Icon scale: hero 84/40, card 44/22, row 36/20; every glyph box has `aspect-ratio:1`, `flex:none` and fixed SVG size, so nothing squashes.
-- **Motion** (transform + opacity, tokens only): a new step slides 28px in its travel direction (`data-dir` fwd/back) while fading, `--dur-page` `--ease-out`; stagger at 50ms steps hero, headline, copy, actions (perks +40ms each); hero rises and scales with a spring (560ms); the progress fill travels from the previous step's value (460ms); the final-step seal pulses a ring once, again when everything is set up. Entrance plays only when a step first renders (`.is-entering`), never on in-step re-renders. Reduced motion: whole-step crossfade (`--dur-base`), fill and ring static.
-- **Contract**: step logic, persistence (`appOnboardingStep`), skip and finish are untouched; progress phases are Welcome, Install (if offered), Account, Gyms, Name, Setup.
+### 3.12 App chrome
 
-### 6.18 Login, signup and Connect a gym (CSSv2, 2026-10-25)
-The pre-app auth surface (`#app-login-container`: log in, create account, reset, and the Connect-a-gym panel) reuses the onboarding recipe from 6.17: the same warm aurora, `--lg-*` glass card (`.app-login-form`), 84/40 hero medallion (`.app-login-hero`, reuses `.app-onb-hero`), Fraunces headline and the `onb-hero`/`onb-rise` stagger (re-plays on every mode switch because the form toggles `display`); reduced motion is a plain `onb-fade`.
-- **Keyboard-safe**: no `position:fixed` tray; the form is in-flow and the container scrolls. Under 720px height the medallion shrinks to 60/28, under 600px it and the subtitle are hidden, so 3 fields + submit fit in 390x500.
-- **Fields**: 16px text (no iOS zoom), 44px height, clay focus ring; pill CTA 44px+. Errors use `--danger` mixed 22% toward `--text` on a surface-tinted fill (AA on glass in both themes). Markup contract (ids, `autocomplete` username / current-password / new-password, handlers) is untouched.
+- **Bottom nav**: glass capsule when installed, docked bar otherwise; icons 24px, labels 12px 600 (`--nav-ink` inactive, `--accent` active inside the sliding lens); every tab at least 56px tall. Detection, `?nav=` overrides and the lens are in [client.md](Architecture/client.md).
+- **Header (mobile)**: a 48px bar at rest that grows to 62px while the gym chips slide out (the growth is an overlay, so content never moves). Gym chips are 36px tall with a 13px 600 count and use the §3.3 plate; the account initials ring is 28px. Status-bar band, `--sa-edge` and header collapse are in client.md.
+- **Offline pill**: when the app is offline the header shows a 36px `--control-fill` pill with a `--warning` dot and "Offline" (44px hit area). Tapping it opens a popover with "Last updated" and Retry. There is no offline strip (§3.15).
+- **Tab dot**: a 9px `--warning` dot on the Settings tab when a gym needs a login (§3.15).
+- **Account menu**: a vertical nav, 84px wide, items 56px tall with the icon over a 12px caption, the open page in `--accent` on the nav's soft lens, no outline; it uses the bottom-nav icon style.
+- Teams nav icon is the trophy.
 
-#### 6.2.2 Back navigation (`nav-stack.js`, `nav-controller.js`, `ui/edge-swipe-back.js`)
+### 3.13 Feature pages
 
-One back stack, one history owner. `nav-controller.js` is the ONLY module that calls `pushState`/`replaceState`/`back`/`go` and the only `popstate` consumer; everything else (router, modal-nav, Settings, Teams, Auto-Book) goes through `nav`.
+Account features opened from Home or Settings (Workout log, Class history, exercise stats) are built from parts that exist: `featurePage(title)` (`ui/member-features.js`) for the page and footer; sections are `homeCardMarkup(title)` on `.home-widget.app-feature-section`, each one card (§3.4) holding a list, a row of tiles or one `chartCard`; stats are `exerciseStatsCardHtml`, shown only when there is data. Charts: zero baseline, integer axis, straight segments, each card states its period, colour never the only key, a text alternative.
 
-- **Levels.** A stack of entries: `route` (tab root, Settings pane, Team page, Auto-Book; rebuildable from the URL), `page` / `layer` (modal-nav overlays, not rebuildable). `stackFromRoute()` builds the parent chain for a deep link: `/teams/:id` is Home > Teams > Team; `/settings/gym-x` is Home > Settings > Gyms > gym; mobile Auto-Book is Bookings > Auto-Book.
-- **Two modes.** `sync` (Safari tab, Android, desktop): one history entry per level, so browser/OS back pops exactly one level; Back at a non-Home tab root goes to Home first, Back from Home leaves. A tab switch re-bases history (`history.go(-n)` to the shared level, then replace/push; queued, 500 ms timeout). `flat` (iOS standalone, or `?navmode=flat`): history never grows (every URL write is `replaceState`), Back is applied straight to the stack, so the system edge swipe has nothing to go back to. `?navmode=sync|flat` overrides detection and is remembered for the session.
-- **One Back.** Every header Back (Settings, Auto-Book, Team, shared `.app-hbar`), modal-nav close and the gesture call `nav.back()`. Never `history.back()`. A level with an unsaved-changes guard (`canClose`) is asked first.
-- **Cross-tab jumps** (Home or Teams to a gym's Settings) push the full destination chain, so Back stays inside Settings and ends at Home. Tapping a tab pops/re-bases to that tab's root; open pages are closed by any route change.
-- **Timetable.** Day and filter changes never add a back entry on mobile (the URL is rewritten with `replaceState`); desktop still adds one level per burst.
-- **Edge swipe (iOS standalone only).** `ui/edge-swipe-back.js`: starts within `EDGE_PX` (24px) of the left edge when `nav.canGoBack()`; locks on horizontal dominance (`dx>10 && dx>1.5*|dy|`), drags the current surface (top page, Settings pane, Auto-Book panel or Team page) with the finger, commits past 35% of the width or on a flick, then calls `nav.back({ instant: true })` so the page skips its own slide-out (`.app-page-instant`). A guarded level springs back and then asks. Other horizontal gestures (timetable day swipe, week pager, pull-to-refresh, onboarding carousel) ignore touches that carry `e.__edgeBack`. Mark a widget that needs its own horizontal drag (zoomed spot map, range input) with `data-no-swipe-back`. Do not set `overscroll-behavior-x: none` on the page root outside `html.nav-flat`.
+### 3.14 Onboarding and login
 
-### 6.19 Status-bar band (iOS 26+ installed PWA, 2026-11-16)
+- Step order: Back and progress, centred display title, the guide (Teams orb 96px, 80 on short screens) with a one-sentence bubble in the guide's first-person voice (Inter 500 14px, max 30ch), task rows (§3.5), then the action tray.
+- Surfaces are solid cards on `--bg`; the action tray is glass (§2.7). The primary is the flat primary button.
+- Login and signup: in-flow form (no fixed tray, the container scrolls), 16px / 44px fields (§3.8); under 720px height the hero shrinks, under 600px it hides, so three fields and submit fit in 390 x 500.
+- Focus moves to the new heading on each step; step logic and persistence are in client.md.
 
-An installed iOS 26+ app uses `apple-mobile-web-app-status-bar-style=black-translucent`, so the page reaches the top screen edge and `env(safe-area-inset-top)` is above zero (about 62px on a Dynamic Island iPhone). `safe-area.js` sets `html.sa-cover` only when the app is standalone AND that inset reads above zero. Every rule below is scoped to it, so Safari tabs, desktop, installs made with the old `default` style, and builds that report an inset of 0 (WebKit bug 301994) keep the previous look. One fixed band (`body::before`, inset height) wears the header colour (`--header-solid-bg`) while the header shows and fades to transparent with the header slide (`html[data-hdr-hidden]`), so content scrolls under the status bar. The band is page pixels, so it recolours with the theme instantly, with no relaunch. The header carries the inset as its own top padding, so `--app-header-h` (its `offsetHeight`) already includes it and every consumer of that variable stays correct. Full-screen modal-nav pages and onboarding already pad by the inset themselves. iOS older than 26 keeps `default` (black-translucent forces white status icons there, unreadable in light mode). iOS 26+ frosts content under the bar and flips icon colour on its own. Never use a literal 0 or a 3px strip for the safe area under `sa-cover`. **OS edge blur (measured, iOS 27 Simulator, 62pt inset):** iOS also frosts content in a progressive blur beneath the status bar that reaches past the inset (a 10pt bar centred 13pt below it is clearly blurred, 27pt nearly crisp, 41pt crisp). It is iOS's own effect, present with our band and `html::before` removed, and cannot be disabled. `html.sa-cover` therefore sets `--sa-edge: 16px` (and `--sa-edge-bar: 32px`, below) and the header, toasts, onboarding top bar (Back + progress), login card and mobile page headers add it to their top padding. **Trade-off (2026-11-16):** it was 28px, which put the header content row 36pt under the inset (crisp, but 45pt of dead space around a 24pt row; stack 62 inset + 131 header). It was cut to 8px, which read too high, and is now 16px: the row starts 24pt under the inset (centre ~36pt: crisp) and the header's bottom padding is 4px (`--hgym-pb0`): header 131 to 115pt. Raise `--sa-edge` if chips still look soft; everything keys off it. Safari tabs and non-`sa-cover` installs have `--sa-edge: 0`. **Sticky bars below the notch:** the header hides by translating up its own height, which parked sticky bars (timetable date and filter bars, `.app-hbar-sticky`: Team page, Settings panes, Auto-Book) under the notch and blur. They now travel `--hdr-hide-d` = `--app-header-h - --sa-top - --sa-edge-bar` (defined on `#app-container`, where `--app-header-h` lives), so a stuck bar parks at inset + 32px (`--sa-edge-bar`, deliberately larger than `--sa-edge` because a bar's whole face, not one 24pt row, must clear the ~41pt blur; at 8px the timetable date bar was still half frosted) and slides in step with the header; outside `sa-cover` both terms are 0 and nothing changes. **Short pages hide the header too:** `scroll-collapse.js` used to refuse to collapse unless the scroll range was at least header + 48pt, so a Teams list of three teams (range 15pt) never hid the header; short pages now collapse once scrolled 12pt and reveal after 6pt of upward travel from the lowest point reached (they used to expand only at scrollTop <= 4, i.e. once the rubber band settled ~1 s after the finger lifted: the Teams tab reveal lag).
+### 3.15 Status and feedback
 
-### 6.20 Feature pages (workout log pattern, 2026-11-27)
+Say each fact once, at the lowest level that carries it, so the screen shows state through the UI and words are the last resort. Prefer no text at all: a disabled, tinted, badged or relabelled control, a dot or a changed icon beats a sentence.
 
-Account features that open from Home or Settings (Workout log, Class history, All exercises, exercise stats) are built from parts that already exist. Copy this recipe instead of writing new markup.
+1. **Element state:** a control or chip carries its own state (a Book button reading "Not enough credits", a Filters chip with a count badge, an eye-off badge on a hidden Team). Use when the fact is about one control.
+2. **Inline status:** an icon plus a 13px line inside the row or card it describes (a clash on a class row, a sync glyph on a gym, "Booked" or "Waitlist 3" on a tinted timetable row). Use when the fact is about one item and needs words. Where a row tint already says the state, the status line replaces the pill.
+3. **Toast (§3.10):** only the outcome of an action the user just took that the screen does not already show; never a standing condition.
+4. **Banner:** only a blocking, account-level problem the user must fix, such as an expired gym session. Offline is not one: it is the header pill (§3.12).
+- **Tab dot:** marks a tab with an unresolved item, so a banner is never repeated on other tabs. **Tips and explainers** use progressive disclosure (an info icon opening a one-line popover, a sheet subtitle); a persistent box that repeats the screen is not allowed.
+- **The one banner, `.app-banner`:** radius 12, `--warning` 12% fill, 1px `--warning` 35% border, 16px side padding, min height 56px; a 20px gym logo chip with a warning dot, a 14px 600 `--text` title ("Reconnect {gym}"), a 13px `--text-secondary` line, one secondary "Reconnect" button, no close icon, `role="status"`. It sits at the top of Home and Timetable content, below the header; never on sheets (the booking button carries the state there). One at a time: several gyms collapse to "Reconnect {n} gyms". It clears when the state clears. The tone is `--warning`, not `--danger`, because nothing is lost yet.
+- Before adding a banner, name the element the fact could live on; if the user can still do their task, it is not a banner.
 
-- **Page.** `featurePage(title)` (`ui/member-features.js`) wraps `openTeamsPage({ wide: true })` and so `openPage()`: a full-screen page on mobile with Back and a pinned footer (`setFooter`, one primary action), and a centred pop-up on desktop (640px, up to 760px from 1024px). The overlay carries `.app-feature-page`.
-- **Sections.** A section is a bare Home widget, `homeCardMarkup(title)` on a `.home-widget.app-feature-section`: the 18px Home section heading (rule 4a.8 covers `#app-panel-home` and `.app-feature-page`), an optional `homeViewLink` action, then ONE level-1 surface. Never put a card inside a card: the surface is a `.tm-list`, a row of tiles or one `chartCard`.
-- **Rows.** A past class is always `pastClassItem` / `pastClassRowHtml` (`ui/class-history-page.js`): gym chip, a fixed 74px time-over-day column (tabular, so dates never truncate), the cleaned class name (`cleanClassName`) over instructor and detail, then a chevron, a success check for "logged", or one ghost action. About 56px. Choices are `.tm-li.tm-li-link` rows in a `.tm-list`; a setting is a `.tm-sw-row` + `switchHtml` inside an existing list, never a card of its own.
-- **Inputs.** `.tm-field` / `.tm-field-label` / `.tm-input` for numbers and selects; `.tm-seg` for a 2-3 way choice; `.tm-seg.tm-seg-strong` for a scale. The workout effort scale is that control with five steps whose thumb takes `--effort-1..5` (warm, light and dark values, text `--on-effort`).
-- **Stats.** `exerciseStatsCardHtml` (`ui/exercise-stats-card.js`): a `chartCard` with three `.tm-stat-tiles` (hero figure, unit small) above the chart. Offer a stats page only when it has data (`loggedCount`).
-- **States.** Loading is `loadingState()` (card skeletons), empty is `emptyState()` (Teams mascot, one line, optional action), errors keep `statusMessage()` with Retry. Never a "Loading..." line.
-- **No glass** on any of these surfaces (§3.5).
+## 4. Voice and copy
 
-## 7. Scrollbars
+All UI wording lives in `client/src/copy.js`; markup reads it, so one edit changes every screen.
 
-All scrollbars use token-derived values:
+- **Say what happened, then what to do.** "Couldn't save changes. Try again." Errors pass through the client error mapper; a raw `message`, status code or `{error}` never reaches the screen.
+- **Plain and short.** One idea per sentence. Statements, not exclamations: "Booking cancelled."
+- **Dibs speaks in the second person** ("your bookings") and never as "I"; the mascot illustrates, the copy states the task (owner decision D10). The one exception is onboarding, which keeps its first-person guide voice ("Can I call you Piers?"); that voice does not leave onboarding.
+- **Sentence case** for every heading, button, label and toast. Feature names are proper nouns: Auto-Book, Auto-Upgrade, Quick-Book, Team, Dibs.
+- **British English** (cancelled, favourite, colour); "Couldn't", not "Could not"; the ellipsis character "…".
+- **Say it once.** A hint adds a fact its button lacks ("Free to cancel until 2 hours before class"). A disabled button keeps its action label and the reason sits beside it.
+- **Show the member's world, not ours.** Users see classes, spots, gyms and bookings: cache, API, polling, monitor, engine, session token, platform ids and how credentials are stored stay out of UI copy (the account-deletion and privacy pages may say what is stored, in plain words). Developer tools sit in a Developer section shown only when Debug Mode is on (owner decision D11). "Metafields" and Profile explorer are user-facing words: Profile explorer is a member feature (not yet working on every gym).
+- **Product, not marketing.** In-app copy states the task; slogans belong on the landing page, whose own copy sweep is a later pass.
 
-```css
-scrollbar-width: thin;
-scrollbar-color: color-mix(in srgb, var(--text) 15%, transparent) transparent;
+Glossary (use the left column; the variants are retired):
 
-/* Webkit */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: color-mix(in srgb, var(--text) 3%, transparent); }
-::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text) 15%, transparent); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text) 30%, transparent); }
-```
+- **spot**: the generic term for the place you take in a class (owner decision D6). A studio whose places are bikes says "bike" ("Bike 53", "Book selected bikes"); the noun comes from the gym or studio data or `gyms.config.js`, "spot" is the fallback, and core code never names a gym (AGENTS.md invariant 1). Not slot, seat or place.
+- **spot map**: the studio layout; not floor map, floor plan, seat map or layout.
+- **class**: what you book; not session. A **workout** is what you log.
+- **gym** is the brand you connect; **studio** is a room or location inside it.
+- **log in / log out** (verb), **gym login** (noun); not sign in, re-authenticate.
+- **Auto-Book**, **Auto-Upgrade**, **Quick-Book**: capitalised and hyphenated everywhere.
+- **waitlist**: one word, lower case in prose.
+- **notifications**: not push, Web Push or alerts.
+- **confirm your email**: not verify.
+- **credits**; the in-app purchase list is a **basket**.
 
----
+## 5. Don't
 
-## 8. Spacing & Layout
+Each line names the target first, then the pattern it replaces.
 
-| Context | Padding |
-|---|---|
-| Panel content | `24px 36px` |
-| Filter bars | `12px 36px` |
-| Section gap | `24px` between sections |
-| Element gap | `12px` between related elements |
-| Card padding | `14–16px` |
-| Button (mini) | `4–6px 10–12px` |
-| Button (primary) | `8–10px 16–20px` |
+- **Labels in sentence case at 12px+, or no label**: no uppercase or monospace eyebrows, kickers, step labels ("STEP 1 OF 3") or table headers.
+- **Pills only for states that vary and matter**: no "Connected" on every connected row, no "Recommended", "Beta", "Live", "Active", or a 0 count.
+- **SVG icons from `cards.js`**: no emoji in app-authored copy, and no text glyphs (✓ ✕ ＋ ≡ ⋯) standing in for icons. A user's own Team emoji is their content and stays.
+- **One card, one level**: no card inside a card, no bordered box inside a card, no uniform grid of identical bordered cards; options are list rows, figures are tiles.
+- **Clay and neutrals, flat fills**: no violet or purple (and none of the retired tokens, §2.2), no gradient on buttons or cards (Home tiles keep their tonal gradient, §2.7), no default "AI" palette.
+- **A flat `--bg` page**: no aurora, radial washes or blob backgrounds.
+- **Hints that add a fact**: none that restate their button ("Turn on to get a calendar link" above "Turn on calendar feed").
+- **Disabled buttons named for their action**: never an instruction as the label ("Turn on Auto-Upgrade for studios with preferred spots").
+- **Tokens and steps**: no raw hex or `rgba()` in component CSS, no `transition: all`, no literal durations, no off-scale radius or font size, no inline `style=` colour or layout from JS.
+- **State on the element, not a banner**: no banner, hint box or notice for information the UI can show through a control state, badge, dot, inline row status or toast (§3.15).
+- **Quiet buttons**: no `box-shadow` or glow on a button.
+- **Filled, not outlined, chips and buttons**: no 1px border on a chip, pill, secondary, tinted, destructive or icon button, segmented control or spot; separate it from the page with `--control-fill` or a 22% tint (§2.7). Cards, inputs, popovers and sheets keep their borders.
+- **New rules at component specificity**: new CSS needs no `!important`.
 
----
+## 6. Where things live
 
-## 9. Motion
-
-Tokens (Phase 5 adopts them; existing 23 ad-hoc durations migrate to these): durations `--dur-fast` 100ms (press, colour), `--dur-base` 180ms (hover, toggles), `--dur-slow` 240ms (cards, sheets opening), `--dur-page` 300ms (tab/page transitions); easings `--ease-out` `cubic-bezier(.25,1,.5,1)` (entrances, default) and `--ease-in-out` `cubic-bezier(.4,0,.2,1)` (moves between two resting states). Animate `transform` and `opacity` only. Every animation must be neutralised by the existing `prefers-reduced-motion: reduce` rules.
-
-**Implemented (Phase 5).** All durations/easings in `styles.css` use the tokens (loop-only timings such as spinners keep their own). Patterns: mobile full-screen pages slide in from the right (`--dur-slow`, `translateX(100%)` to none; `modal-nav.js` removes the page after its 300 ms hide timer, so a missed `transitionend` cannot strand an overlay); desktop modals fade + 12px rise; tab change plays `tab-enter-fwd/back` (opacity + 14px, direction from bottom-nav order, class removed on `animationend` with a 400 ms fallback); the timetable's first arrival staggers the first 8 rows at 24 ms steps (`app-stagger-in`, once per session, never on re-render); a confirmed favourite and a tapped spot pop once (`is-pop`, 100-180 ms); a success toast settles its icon once. **Loading placeholders (CSSv2 polish).** Content that has not arrived is a skeleton, never a spinner: `renderFloorPlanSkeleton` (stage bar + staggered rounded seats) for any studio layout, `renderPanelSkeleton` for text panels, `renderCardSkeletons` for lists. Spinners stay only on in-flight actions and background refreshes (see `Documentation/Audits/cssv2-spinner-audit.md`). The mobile timetable card's overflow button is a 20px hamburger glyph in `--text-tertiary` (no fill) at the card's top-right, 44px hit area. Booking and waitlist cards use the same glyph for their action-rail toggle; once per install the first card's rail peeks 12px and slides back (transform only). A class name that still overflows scrolls (`ui/card-marquee.js`): 3 s after paint, 30 px/s, 2 s hold, twice per visit, paused off-screen or hidden, off under reduced motion. Reduced motion is one block at the end of `styles.css`: transitions 1 ms, one-shot animations off, pages and toasts keep an opacity fade only; spinners stay (progress, not decoration).
-
-### 9.1 Collapsible gym header
-
-Gym chips in the header fade their own background (never the logo plate, count or loading ring) to 25% over 2.4 s once the first load or a pull-to-refresh settles; the fade lives on the strip container (`.is-muted`), so chip rebuilds keep it. With 5 or more linked, enabled gyms (setting "Show gyms in app header" = Automatic) a 32px progress ring replaces the strip: tapping it slides the chips out (no fetch), horizontally scrollable when they overflow, and they return 5 s after the last gym finishes loading (any new gym load resets the timer). The ~30% taller bar is an overlay: `--hgym-x` is subtracted in `measure()`, so `--app-header-h` and page content never move. Only transform, opacity and clip-path animate; reduced motion crossfades.
-
-## 10. Anti-Patterns
-
-**Do not do these:**
-
-| Anti-pattern | Correct approach |
-|---|---|
-| `color: #94a3b8` | `color: var(--text-secondary)` |
-| `background: rgba(255,255,255,0.1)` | `background: color-mix(in srgb, var(--text) 10%, transparent)` |
-| `box-shadow: 0 4px 14px rgba(16,185,129,0.4)` on a button | `box-shadow: none` — no glows on buttons |
-| `color: #8b5cf6` (raw violet) | `color: var(--feat-autoupgrade)` |
-| `background: #10b981` (raw green) | `background: var(--success)` or pastel mix |
-| Inline `style="color:#fff"` on HTML elements | CSS class with token |
-| `h3` without serif | `font-family: var(--font-serif)` on all headings |
-| Using `--warning` for waitlist buttons | Use `--orange` for waitlist action buttons |
-| Using `--feat-autoupgrade` violet outside Auto-Upgrade | Reserved — do not repurpose |
-| Custom `--shadow-*` values | Use only `var(--shadow-card)` or `var(--shadow-sheet)` |
-| Description text in tooltip as `--text-secondary` | Tooltip body text must be `var(--text)` |
-
----
-
-## 11. File Reference
-
-| File | Role |
-|---|---|
-| `client/src/styles.css` | All tokens, all component CSS (the only stylesheet loaded by the app) |
-| `client/index.html` | Panel/section HTML structure, modals, iOS bottom nav |
-| `client/src/ui/timetable.js` | Timetable row/button rendering, filters, booking modal, mobile cards |
-| `client/src/ui/bookings.js` | My Bookings panel, cancel/leave logic, edit-spots + upgrade modals |
-| `client/src/ui/credits.js` | Buy Credits panel, bundle cards, in-app cart + Stripe checkout |
-| `client/src/ui/autobook.js` | Auto-Book queue/history rendering, SSE stream, countdown, favourites |
-| `client/src/ui/autoupgrade.js` | Auto-Upgrade monitor list (rendered inside Auto-Book tab) |
-| `client/src/ui/settings.js` | Settings panel (4 subnav sections), theme toggle, calendar card, notif prefs, Profile Explorer, spot-map manager |
-| `client/src/ui/spotmap.js` | Shared studio floor-plan editor (reused by all booking flows + settings) |
-| `client/src/ui/tooltips.js` | Instructor + occupancy tooltip HTML (hover + touch tap-to-toggle) |
-| `client/src/ui/onboarding.js` | First-run guided flow (see 6.17) |
-| `client/src/ui/pulltorefresh.js` | Reusable pull-to-refresh for scroll containers |
-| `client/src/ui/cards.js` | Shared SVG icon set, discipline tags, card text helpers |
-| `client/src/main.js` | App bootstrap, auth, tab routing, push, theme, offline, pull-to-refresh |
-
-> **Note:** `client/src/panel-layout.css` exists but is **not loaded** by the app (only `styles.css` is imported in `index.html`). Do not assume its rules apply.
+- `client/src/styles.css`: the token layer, TYPE ROLES, components and the BUTTON INTERACTION SYSTEM block; the only stylesheet the app loads.
+- `client/src/copy.js`: every UI string. `client/src/ui/cards.js`: icons, discipline tags, gym plates.
+- `ui/async-button.js` (§3.2), `ui/modal-nav.js` (§3.7), `ui/member-features.js` (§3.9, §3.13), `ui/spotmap.js` (§3.11).
+- `scripts/contrast.mjs`: contrast ratios for every token pair.
+- Install gate (mobile browser tabs must install first): [client.md](Architecture/client.md). Timetable filters read effective picks, never the stored arrays: `ui/effective-filters.js`.
+- Module map: [Architecture/README.md](Architecture/README.md). Escaping and safe URLs in markup: [accounts-security.md](Architecture/accounts-security.md).

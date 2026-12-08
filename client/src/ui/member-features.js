@@ -54,7 +54,7 @@ export function statusMessage(host, message, retry) {
   host.replaceChildren(card);
 }
 
-/** Loading placeholder for a feature page section: card skeletons, never a text line (DESIGN §9). */
+/** Loading placeholder for a feature page section: card skeletons, never a text line (DESIGN.md §3.9). */
 export function loadingState(host, label, count = 3) {
   host.innerHTML = renderCardSkeletons(count, label);
   host.firstElementChild.classList.add('app-feature-skeleton');

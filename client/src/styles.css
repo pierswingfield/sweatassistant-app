@@ -28,7 +28,7 @@
 [hidden] { display: none !important; }
 
 /* =========================================================
-   CSSv2 TOKEN LAYER (Phase 2, U3-3) — the visual contract lives in DESIGN.md §3-§5.
+   CSSv2 TOKEN LAYER (Phase 2, U3-3) — the visual contract lives in DESIGN.md §2.
    One block, three theme paths the app already uses:
      1. :root                                   -> dark (default)
      2. @media (prefers-color-scheme: light)    -> light when the OS says so and no manual override
@@ -36,7 +36,7 @@
    Palette: warm paper (light) / warm near-black (dark), clay accent in BOTH themes.
    Existing variable names are kept and re-pointed, so the whole app shifts palette without
    touching component rules. Per-gym brand colours are a separate namespace (--gym-*, injected
-   at runtime by gym-context.js) and never read or redefine these. Contrast numbers: DESIGN.md §3.2
+   at runtime by gym-context.js) and never read or redefine these. Contrast numbers: DESIGN.md §2.2
    (scripts/contrast.mjs).
    ========================================================= */
 
@@ -84,7 +84,7 @@
   --tap-min: 44px;
   --press-scale: .96;
   --press-scale-icon: .86;
-  --press-dim: brightness(.92); /* one value in both themes (DESIGN.proposed §3.2) */
+  --press-dim: brightness(.92); /* one value in both themes (DESIGN.md §3.1) */
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
   --dur-release: 420ms;
   --auth-placeholder: color-mix(in srgb, var(--text-tertiary) 97%, var(--surface));
@@ -148,7 +148,7 @@
   --text-secondary: #b9ae9f;
   --text-tertiary: #948a7c;
   --text-disabled: #a69c8e;
-  --control-fill: rgba(255, 238, 215, 0.14); /* DESIGN.proposed 2.2 neutral control fill (the --surface-2 spec value); 1.35 to 1.51 vs bg/surface */
+  --control-fill: rgba(255, 238, 215, 0.14); /* DESIGN.md 2.2 neutral control fill; 1.35 to 1.51 vs bg/surface */
   --control-fill-hover: rgba(255, 238, 215, 0.19);
   --surface-disabled: rgba(255, 238, 215, 0.08);
   --accent-ink: #e4ab93; --success-ink: #6dcfa4; --danger-ink: #f19e96;
@@ -393,7 +393,7 @@
 }
 
 /* =========================================================
-   TYPE ROLES (DESIGN.md §4). Semantic heading level is independent of visual font.
+   TYPE ROLES (DESIGN.md §2.4). Semantic heading level is independent of visual font.
    Serif (Fraunces): page title, section heading, hero figure. Everything else is Inter.
    Add a role by adding a selector here; do not set font-family: var(--font-serif) on a component.
    ========================================================= */
@@ -1422,7 +1422,7 @@ html, body, * {
 
 
 
-/* CSSv2 4b: ONE button system (DESIGN.md 3.6). .app-btn is the full-width action button of cards, sheets and
+/* CSSv2 4b: ONE button system (DESIGN.md 3.1). .app-btn is the full-width action button of cards, sheets and
    modals: primary via .primary/.warning, destructive via .app-btn--destructive, secondary otherwise.
    Compact inline buttons are .app-btn--sm. Flat: no hover lift. */
 #app-helper-container .app-btn:not([class*="app-btn--"]),
@@ -6662,7 +6662,7 @@ html, body, * {
 
 /* ============================================================
    === ONBOARDING (first-run guided flow) ===
-   Tokens-only per DESIGN.md. Light/dark parity, 44px targets,
+   Tokens-only per DESIGN.md §2.1. Light/dark parity, 44px targets,
    serif headings, 12px text floor.
    ============================================================ */
 .app-onb-sheet {
@@ -7337,7 +7337,7 @@ html, body, * {
   #app-helper-container .app-bottom-nav {
     border-top: 1px solid var(--bar-border) !important;
     box-shadow: none !important;
-    /* CSSv2 glass: tokens + opaque fallback (DESIGN.md 4.5). Text contrast is computed on --glass-solid. */
+    /* CSSv2 glass: tokens + opaque fallback (DESIGN.md 2.7). Text contrast is computed on --glass-solid. */
     background: var(--bar-bg) !important;
     -webkit-backdrop-filter: var(--bar-blur) !important;
     backdrop-filter: var(--bar-blur) !important;
@@ -7769,7 +7769,7 @@ html, body, * {
     padding: 12px 0 8px;
   }
 
-  /* CSSv2 4b: settings cards are the shared inset card (DESIGN.md 6.1), not edge-to-edge strips. */
+  /* CSSv2 4b: settings cards are the shared inset card (DESIGN.md 3.4), not edge-to-edge strips. */
 
   #app-helper-container .app-settings-card {
     margin-left: max(var(--space-2), var(--sa-l)); margin-right: max(var(--space-2), var(--sa-r));
@@ -8601,7 +8601,7 @@ svg.gym-logo-inline { display: block; opacity: 1 !important; transition: none !i
   #app-helper-container .app-wk-day, #app-helper-container #app-timetable-grid * { transition: none !important; animation: none !important; }
 }
 
-/* ===== Install-to-home-screen step: illustrated numbered steps (DESIGN.md 3.6c: blue in dark, clay in light) ===== */
+/* ===== Install-to-home-screen step: illustrated numbered steps (DESIGN.md 3.14) ===== */
 .app-install-steps { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: install; }
 .app-install-step { display: flex; align-items: center; gap: 12px; counter-increment: install; font-size: var(--text-sm); line-height: 1.45; color: var(--text-secondary); }
 .app-install-step::before {
@@ -9612,7 +9612,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
    ========================================================================================= */
 
 /* 4a.1 Hit areas. Dense controls keep their look but get a >=44px invisible hit box (::before centred
-   on the control), per DESIGN.md 3.6. Controls that already own ::before are excluded. */
+   on the control), per DESIGN.md 3.1. Controls that already own ::before are excluded. */
 @media (max-width: 768px) {
   :is(.app-header-gym-badge, .fr-gymquick-btn, .fr-trigger, .fr-chip-body, .fr-chip-x, .fr-reset, .fr-close,
       .app-share-btn, .home-favourite-cta, .home-widget-retry, .bk-guest-chip, .ab-spot-upgrade-chip,
@@ -9639,7 +9639,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   .fr-chip-body, .fr-chip-x { font-size: var(--text-xs); }
 }
 
-/* 4a.2 Buttons (DESIGN.md 3.6): ghost / secondary / destructive recipes for shared markup. */
+/* 4a.2 Buttons (DESIGN.md 3.1): ghost / secondary / destructive recipes for shared markup. */
 .home-widget-retry {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 36px; padding: 0 var(--space-4);
@@ -9662,7 +9662,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 /* 4a.4 Toasts: tokenised shadow, readable close target. */
 #app-helper-container .app-toast { box-shadow: var(--shadow-sheet); background: var(--surface-raised); }
 
-/* 4a.5 Shared card recipe (U3-5): Home widgets read as DESIGN.md 6.1 cards, not tonal grey slabs. */
+/* 4a.5 Shared card recipe (U3-5): Home widgets read as DESIGN.md 3.4 cards, not tonal grey slabs. */
 #app-helper-container #app-panel-home .home-widget {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -9679,7 +9679,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   }
 }
 
-/* 4a.7 Timetable mobile cards: inset, rounded, hairline-bordered cards (DESIGN.md 6.1) instead of
+/* 4a.7 Timetable mobile cards: inset, rounded, hairline-bordered cards (DESIGN.md 3.4) instead of
    edge-to-edge strips. The Status column / desktop table is untouched (mobile only). */
 @media (max-width: 768px) {
   #app-helper-container .app-mobile-class-card {
@@ -9695,7 +9695,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   #app-helper-container .app-mobile-top-line > strong { font-size: 17px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 }
 
-/* 4a.8 Home: widget titles are section headings (18px, DESIGN.md 4.1), not page titles; tighter rhythm.
+/* 4a.8 Home: widget titles are section headings (18px, DESIGN.md 2.4), not page titles; tighter rhythm.
    Feature pages (member-features.js featurePage) reuse the same Home widget heading. */
 #app-helper-container :is(#app-panel-home, .app-feature-page) .home-widget-heading .home-widget-title {
   font-size: var(--text-xl); line-height: var(--lh-snug); letter-spacing: 0; margin: 0;
@@ -9706,7 +9706,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   #app-helper-container #app-panel-home .home-widget .home-widget-heading { margin-bottom: var(--space-3) !important; }
 }
 
-/* 4a.9 Floor-plan spots (DESIGN.proposed 3.11, D12). Both renderers (spotmap.js pixel layout, the timetable
+/* 4a.9 Floor-plan spots (DESIGN.md 3.11, D12). Both renderers (spotmap.js pixel layout, the timetable
    booking page's percentage layout) share .app-spot. Visual 32px, radius 8, 600 12px tabular numbers; the hit
    area is 44px through ::after, padded by --spot-hit-pad (set per room from the pitch so boxes never overlap).
    Position (left/top) stays inline: it is computed per spot. No borders: fill and shape carry the state. */
@@ -10157,7 +10157,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   #app-helper-container .app-gym-settings-heading { margin: var(--space-1) max(var(--space-2), var(--sa-r)) var(--space-3) max(var(--space-2), var(--sa-l)); }
 }
 
-/* 4b.2 Card recipe on list rows and content cards (DESIGN.md 6.1): surface, hairline, tokenised shadow. */
+/* 4b.2 Card recipe on list rows and content cards (DESIGN.md 3.4): surface, hairline, tokenised shadow. */
 #app-helper-container :is(.app-benefit-card, .fav-card) {
   background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-card); border-radius: var(--radius-card);
 }
@@ -10210,7 +10210,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 
 
 /* ============================================================================
-   PHASE 5 - MOTION LANGUAGE (DESIGN.md section 9). Kept LAST. Tokens only
+   PHASE 5 - MOTION LANGUAGE (DESIGN.md 2.8). Kept LAST. Tokens only
    (--dur-*, --ease-*); transform + opacity only; every block below is neutralised
    by the single prefers-reduced-motion section at the end.
    ============================================================================ */
@@ -10275,7 +10275,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
    CSSv2 bottom nav: Liquid Glass (floating pill, installed PWA) + docked fallback.
    Mode is chosen by the inline script in index.html: html.nav-glass | html.nav-docked
    (standalone display-mode, or ?nav=glass|docked|auto, persisted in localStorage 'appNavMode').
-   Glass geometry only applies where backdrop-filter works; otherwise the docked bar stays. DESIGN.md 4.5.
+   Glass geometry only applies where backdrop-filter works; otherwise the docked bar stays. client.md "Bottom-nav mode"; DESIGN.md 2.7.
    ========================================================================== */
 :root {
   --tone-ink: var(--text); /* ink used to darken a surface tonally; warm brown in light so tints never go grey */
@@ -10386,7 +10386,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 }
 
 /* ==========================================================================
-   CSSv2 ONBOARDING: full-screen, glass, animated. DESIGN.md 3.5.2 / 9.
+   CSSv2 ONBOARDING: full-screen, glass, animated. DESIGN.md 3.14; client.md "Onboarding contract".
    Appended last on purpose: it re-skins the first-run rules above (same classes, same markup contract).
    Material = the Liquid Glass tokens of the bottom nav (--lg-*), with the same two fallbacks.
    ========================================================================== */
@@ -10579,7 +10579,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 .app-onb-body .onb-email-input:focus-visible, .app-onb-body .app-select:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 var(--focus-ring-width) color-mix(in srgb, var(--accent) 35%, transparent); }
 
 /* ==========================================================================
-   CSSv2 LOGIN / SIGNUP / CONNECT-A-GYM: same pre-app surface as onboarding (DESIGN.md 6.17).
+   CSSv2 LOGIN / SIGNUP / CONNECT-A-GYM: same pre-app surface as onboarding (DESIGN.md 3.14).
    Reuses the onboarding aurora, glass recipe, hero medallion and entrance motion. Presentation only:
    the form is an ordinary in-flow glass card (never position:fixed), so the keyboard cannot cover the
    submit button; the container scrolls instead.
@@ -11296,7 +11296,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-shares { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 #app-helper-container .tm-act-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
-/* SHEET CHROME (S7, DESIGN.proposed.md 3.7). One chrome for every page and bottom sheet:
+/* SHEET CHROME (S7, DESIGN.md 3.7). One chrome for every page and bottom sheet:
    .app-ovl > .app-ovl-card > .app-ovl-header / .app-ovl-body / .app-ovl-footer, plus .app-ovl-grab on a
    sheet. Pages (modal-nav, .show) are a centred card at 769px+ and full screen below; sheets
    (.app-ovl--sheet, pushLayer, .open) rise from the bottom and are a centred card at 769px+.
@@ -12520,7 +12520,7 @@ html:has(> body > .app-login-container:not([style*="display: none"])) body::afte
 
 :is(#app-helper-container, .app-ovl) .app-hbar.hbar-squeezed .app-hbar-title { visibility: hidden; }
 
-/* Home greeting bar: one type step up (--text-lg -> --text-xl, DESIGN.md 4.1 section-heading size)
+/* Home greeting bar: one type step up (--text-lg -> --text-xl, DESIGN.md 2.4 section-heading size)
    with breathing room above and below. Beats the base .home-page-header / .app-tab-header padding. */
 #app-helper-container #app-panel-home > .app-tab-header.home-page-header {
   padding-top: var(--space-3) !important;
@@ -12554,7 +12554,7 @@ html.nav-swiping .tm-team-page { pointer-events: none; background: var(--bg); }
 /* === END BACK NAVIGATION === */
 
 /* ==========================================================================
-   Safe-area-as-content (iOS 26+ installed PWA, status-bar-style black-translucent; DESIGN.md "Safe area").
+   Safe-area-as-content (iOS 26+ installed PWA, status-bar-style black-translucent; client.md "Status-bar band and safe areas").
    main.js/safe-area.js sets html.sa-cover only when standalone AND env(safe-area-inset-top) > 0, so Safari
    tabs, desktop, `default`-style installs and WebKit bug 301994 (inset reads 0) all keep the look above.
    ONE band (body::before) of inset height: opaque header colour while the header shows, transparent while it
@@ -12814,7 +12814,7 @@ html.sa-cover .app-onboarding-container, html.sa-cover .app-login-container { he
 }
 
 /* =========================================================================================
-   BUTTON FAMILY (DESIGN.proposed 3.1, R3 Option A). `.app-btn.app-btn--<variant>`: no border on any variant
+   BUTTON FAMILY (DESIGN.md 3.1, R3 Option A). `.app-btn.app-btn--<variant>`: no border on any variant
    (2.7); separation is the fill alone (neutral --control-fill or a 22% token tint with its --*-ink text).
    Legacy `.app-btn` (no modifier) keeps its own rules until S5/S6 migrate it.
    ========================================================================================= */
@@ -12854,7 +12854,7 @@ html.sa-cover .app-onboarding-container, html.sa-cover .app-login-container { he
 .app-btn[class*="app-btn--"].abtn-error { background: color-mix(in srgb, var(--danger) 22%, transparent); color: var(--danger-ink); --abtn-fg: var(--danger-ink) !important; }
 
 /* =========================================================================================
-   BUTTON INTERACTION SYSTEM (DESIGN.md §6.5.1; ui/async-button.js). Appended last so it wins ties.
+   BUTTON INTERACTION SYSTEM (DESIGN.md §3.2; ui/async-button.js). Appended last so it wins ties.
    1. No tap flash anywhere: WebKit's grey tap rectangle is off globally, touch focus draws no ring
       (keyboard keeps :focus-visible), taps never wait for double-tap zoom, labels never select.
    2. Press: `.is-pressed` (set on pointerdown by installPressFeedback, held >=110 ms) or :active scales
@@ -13253,7 +13253,7 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-workout-class .tm-sw-row { min-height: 52px; padding-block: 4px; }
 #app-helper-container .app-workout-class .tm-sw-row .tm-t { font-weight: 500; }
 
-/* Feature pages: loading is a skeleton list, empty is the Teams mascot with one line (DESIGN §9). */
+/* Feature pages: loading is a skeleton list, empty is the Teams mascot with one line (DESIGN.md §3.9). */
 #app-helper-container .app-feature-skeleton .app-skeleton-card { border-radius: var(--radius-card); }
 #app-helper-container .app-feature-empty { padding: var(--space-6) var(--space-4); gap: var(--space-3); }
 #app-helper-container .app-feature-empty .tm-empty-body { color: var(--text-secondary); }
@@ -13477,7 +13477,7 @@ button.dibs-sticker { cursor: pointer; }
   .wn-panel, .wn-chevron { transition: none; }
 }
 
-/* S16 booking footer (DESIGN.proposed 3.7): chips + credits, Auto-Upgrade row, one primary, text Cancel. */
+/* S16 booking footer (DESIGN.md 3.7): chips + credits, Auto-Upgrade row, one primary, text Cancel. */
 #app-helper-container .app-bk-foot, .app-bk-foot { display: flex; flex-direction: column; gap: 8px !important; }
 .app-bk-picks { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .app-bk-chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; align-items: center; }
@@ -13569,7 +13569,7 @@ button.dibs-sticker { cursor: pointer; }
 .app-bk-footer button[data-bk-guard="offline"], .app-bk-footer button[data-bk-guard="offline"]:disabled { background: var(--surface-disabled) !important; color: var(--text-disabled) !important; opacity: 1 !important; filter: none !important; }
 
 /* ==========================================================================
-   S17 Timetable (R2, D7; DESIGN.proposed 2.2, 3.3, 3.5): tinted row actions, booked and waitlisted row tints,
+   S17 Timetable (R2, D7; DESIGN.md 2.2, 3.3, 3.5): tinted row actions, booked and waitlisted row tints,
    date strip, empty state, Filters badge, filter sheet. Class cards stay their own widgets (D9). No borders on
    chips or buttons; state is never colour alone, so a tinted row also carries an icon and a word.
    ========================================================================== */

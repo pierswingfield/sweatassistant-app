@@ -4,13 +4,16 @@
      --sa-l / --sa-r on <html>. Backgrounds may bleed edge to edge; only content and controls are inset. */
   --sa-l: env(safe-area-inset-left, 0px);
   --sa-r: env(safe-area-inset-right, 0px);
+  --sa-top: 0px;               /* html.sa-cover raises these three (see the safe-area cap rules) */
+  --sa-edge: 0px;
+  --sa-edge-bar: 0px;
   /* Families. Fraunces = page titles, section headings, hero figures ONLY (see TYPE ROLES below).
      'Inter Fallback' is a metric-matched local face so the swap from system sans to Inter does not shift layout. */
   --font-serif: 'Fraunces', 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
 
   /* Type scale (12px floor). Mobile-first values; the 768px+ overrides sit at the end of this block. */
+  --text-display: 28px; /* display / hero figure (Fraunces) */
   --text-2xl: 22px;  /* page title */
   --text-xl: 18px;   /* section heading */
   --text-lg: 16px;   /* large body / card heading */
@@ -18,11 +21,10 @@
   --text-base: 14px; /* body, table cells, buttons */
   --text-sm: 13px;   /* compact body */
   --text-xs: 12px;   /* label / caption — never below */
-  --fs-stat: 26px;   /* hero figure */
   --lh-tight: 1.15;
   --lh-snug: 1.3;
   --lh-body: 1.45;
-  --page-title-size: 22px; --page-title-weight: 600; --page-title-ls: -0.005em;
+  --page-title-weight: 600; --page-title-ls: -0.005em;
 
   /* Radii: 20 card / 12 control / 999 pill, plus 8 for dense inner controls and 24 for sheets. */
   --radius-card: 20px;
@@ -33,15 +35,16 @@
 
   /* Spacing scale (4px base). Component rules adopt these in Phase 3-4. */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
-  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
-  --space-panel: 24px 36px;
-  --space-filter: 12px 36px;
-  --gap-section: 24px;
-  --gap-element: 12px;
-  --pad-card: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px;
 
   /* Interaction */
   --tap-min: 44px;
+  --press-scale: .96;
+  --press-scale-icon: .86;
+  --press-dim: brightness(.92); /* one value in both themes (DESIGN.md §3.1) */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-release: 420ms;
+  --auth-placeholder: color-mix(in srgb, var(--text-tertiary) 97%, var(--surface));
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
@@ -56,7 +59,15 @@
   --ease-in-out: cubic-bezier(.4, 0, .2, 1);
 
   /* Glass: ONLY bottom nav, sticky top and modal headers. --glass-solid is the opaque @supports-not fallback. */
-  --glass-blur: blur(18px) saturate(1.25);
+
+  /* Layout tokens (one place; component rules read these). */
+  --ab-rail-w: 58px;           /* shared by the gym rail and the action rail */
+  --ab-swipe-gap: 6px;
+  --ab-card-max-w: 680px;
+  --page-gutter-desktop: 24px;
+  --gym-tick-bg: #047857;
+  --gym-tick-fg: #fff;
+  --gym-tick-ring: var(--surface-2);
 
   /* Timetable action lanes — see `.app-tt-actions`. */
   --tt-seg-w: 122px;
@@ -65,12 +76,10 @@
 
   /* Per-gym brand tokens: neutral defaults; real values injected from GET /api/gyms (gymPresentationCss). */
   --gym-ink: var(--text-secondary);
-  --gym-ink-hover: var(--text);
   --gym-tint: var(--text-secondary);
   --gym-on: var(--bg, #ffffff);
   --gym-btn: var(--gym-ink);
   --gym-wash: transparent;
-  --gym-pip: var(--gym-ink);
 }
 @font-face {
   font-family: 'Inter Fallback';
@@ -85,8 +94,7 @@
 :root {
   color-scheme: dark;
 
-  --bg: #161616;
-  --page-solid: #161616;
+  --bg: #050505;          /* Soft OLED (2026-11-15): near-black page in dark, app-wide */
   --header-solid: #101010;
   --surface: #202020;
   --surface-2: rgba(255, 238, 215, 0.045);
@@ -96,6 +104,11 @@
   --text: #f3ede4;
   --text-secondary: #b9ae9f;
   --text-tertiary: #948a7c;
+  --text-disabled: #a69c8e;
+  --control-fill: rgba(255, 238, 215, 0.14); /* DESIGN.md 2.2 neutral control fill; 1.35 to 1.51 vs bg/surface */
+  --control-fill-hover: rgba(255, 238, 215, 0.19);
+  --surface-disabled: rgba(255, 238, 215, 0.08);
+  --accent-ink: #e4ab93; --success-ink: #6dcfa4; --danger-ink: #f19e96;
 
   --border: rgba(255, 238, 215, 0.10);
   --border-strong: rgba(255, 238, 215, 0.18);
@@ -108,40 +121,23 @@
   --accent-fill: #c9785c;
   --accent-fill-hover: #d58768;
   --on-accent-fill: #1a1411;
-  --on-accent: #1a1411;
-  --accent-btn-bg: var(--accent-fill);
-  --on-accent-button: var(--on-accent-fill);
-  --cta-book: var(--accent-fill);
-  --cta-wait: #e4b7a2;
-  --cta-auto: #d9967a;
   --on-cta: #1a1411;
   --nav-active: var(--accent);
   --nav-active-bg: color-mix(in srgb, var(--accent) 14%, transparent);
   --nav-active-line: color-mix(in srgb, var(--accent) 30%, transparent);
 
-  --on-auto-pill: #d9c4e2;
-  --auto-not-scheduled: #3a2a40;
-  --on-auto-not-scheduled: #d9c4e2;
-
   --waitlist-btn-bg: #3a2a22;
   --waitlist-bar-bg: var(--waitlist-btn-bg);
   --waitlist-bar-fg: var(--on-waitlist-btn);
   --on-waitlist-btn: #e8c8b8;
-  --buy-credits-bg: #3a2a22;
-  --on-buy-credits: #e8c8b8;
   --no-credits-warning-color: #e8a590;
   --header-credits-bg: #3b2a22;
   --on-header-credits: #e8c8b8;
 
   /* Feature identity */
   --feat-autobook: #d68b6f;
-  --feat-autoupgrade: #b9a2f5;
   --feat-quickbook: #e5b03e;
-  --feat-waitlist: #8aa6c6;
   --orange: #f97316;
-  --auto: #c9aed6;
-  --auto-banner: #5a3e63;
-  --on-auto: #ffffff;
 
   /* Discipline tags */
   --disc-ride: #5ec6c6;
@@ -157,14 +153,30 @@
   --success: #4cc794;
   --warning: #e5b03e;
   --danger: #f08a82;
+  --on-danger: #1a1411;
   --info: #7fb0f0;
+  --info-ink: var(--info);
+  --row-booked: color-mix(in srgb, var(--success) 8%, var(--surface));
+  --row-waitlist: color-mix(in srgb, var(--info) 8%, var(--surface));
+  /* Tile highlight / inner shade (Home tiles, Teams orbs, onboarding button). Onboarding re-tints in its own block. */
+  --orb-hi: rgba(255, 255, 255, .16);
+  --orb-lo: rgba(0, 0, 0, .28);
+  /* Discipline tags shared by every gym */
+  --disc-boxing: #e0806b;
+  --disc-conditioning: #85aadb;
+
+  /* Workout effort scale 1-5 (calm -> max): warm, on-brand steps; text on every step is --on-effort. */
+  --effort-1: #7fcaa6;
+  --effort-2: #e9c25c;
+  --effort-3: #f0a76c;
+  --effort-4: #e88a63;
+  --effort-5: #ec7570;
+  --on-effort: #1a1411;
 
   --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.30);
   --shadow-sheet: 0 18px 48px rgba(0, 0, 0, 0.50);
 
-  --glass-bg: rgba(32, 28, 24, 0.82);
   --glass-solid: #201c18;
-  --glass-edge: rgba(255, 238, 215, 0.10);
 }
 
 /* ---- Light (system preference) ---- */
@@ -173,7 +185,6 @@
     color-scheme: light;
 
     --bg: #f6f1e8;
-    --page-solid: #f6f1e8;
     --header-solid: #eee7da;
     --surface: #fcfaf5;
     --surface-2: rgba(84, 56, 24, 0.035);
@@ -183,6 +194,11 @@
     --text: #1f1b16;
     --text-secondary: #655b4c;
     --text-tertiary: #6e6352;
+    --text-disabled: #6e6352;
+    --control-fill: rgba(84, 56, 24, 0.16);
+    --control-fill-hover: rgba(84, 56, 24, 0.20);
+    --surface-disabled: rgba(84, 56, 24, 0.08);
+    --accent-ink: #7f442f; --success-ink: #0c5c44; --danger-ink: #8a3736;
 
     --border: rgba(84, 56, 24, 0.13);
     --border-strong: rgba(84, 56, 24, 0.22);
@@ -194,39 +210,22 @@
     --accent-fill: #b5593d;
     --accent-fill-hover: #9e4a30;
     --on-accent-fill: #ffffff;
-    --on-accent: #ffffff;
-    --accent-btn-bg: var(--accent-fill);
-    --on-accent-button: #ffffff;
-    --cta-book: var(--accent-fill);
-    --cta-wait: #8a4430;
-    --cta-auto: #6f3524;
     --on-cta: #ffffff;
     --nav-active: var(--accent);
     --nav-active-bg: color-mix(in srgb, var(--accent) 8%, transparent);
     --nav-active-line: color-mix(in srgb, var(--accent) 15%, transparent);
 
-    --on-auto-pill: #E2D1DD;
-    --auto-not-scheduled: #D2BDD9;
-    --on-auto-not-scheduled: #5A3E63;
-
     --waitlist-btn-bg: #825f58;
     --waitlist-bar-bg: #FEF1E9;
     --waitlist-bar-fg: var(--no-credits-warning-color);
     --on-waitlist-btn: #FEF1E9;
-    --buy-credits-bg: #5E382B;
-    --on-buy-credits: #FEF1E9;
     --no-credits-warning-color: #5E382B;
     --header-credits-bg: #825f58;
     --on-header-credits: #FEF1E9;
 
     --feat-autobook: #c9785c;
-    --feat-autoupgrade: #7c5cdb;
     --feat-quickbook: #c2870a;
-    --feat-waitlist: #4f6d8f;
     --orange: #ea580c;
-    --auto: #6d4c7d;
-    --auto-banner: #5a3e63;
-    --on-auto: #ffffff;
 
     --disc-ride: #2f8f8f;
     --disc-barre: #c25d7a;
@@ -240,14 +239,25 @@
     --success: #047857;
     --warning: #9a6600;
     --danger: #b84343;
+    --on-danger: #ffffff;
     --info: #2f6bd1;
+    --info-ink: color-mix(in srgb, var(--info) 80%, var(--text));
+    --orb-hi: rgba(255, 255, 255, .85);
+    --orb-lo: rgba(120, 70, 40, .16);
+    --disc-boxing: #c2543c;
+    --disc-conditioning: #4775ad;
+
+    --effort-1: #74c29d;
+    --effort-2: #e8bb4e;
+    --effort-3: #ef9d5e;
+    --effort-4: #df7a52;
+    --effort-5: #e2665f;
+    --on-effort: #1a1411;
 
     --shadow-card: 0 4px 12px rgba(84, 56, 24, 0.10);
     --shadow-sheet: 0 18px 48px rgba(84, 56, 24, 0.15);
 
-    --glass-bg: rgba(252, 250, 245, 0.92);
     --glass-solid: #fcfaf5;
-    --glass-edge: rgba(84, 56, 24, 0.12);
   }
 }
 
@@ -256,7 +266,6 @@
   color-scheme: light;
 
   --bg: #f6f1e8;
-  --page-solid: #f6f1e8;
   --header-solid: #eee7da;
   --surface: #fcfaf5;
   --surface-2: rgba(84, 56, 24, 0.035);
@@ -266,6 +275,11 @@
   --text: #1f1b16;
   --text-secondary: #655b4c;
   --text-tertiary: #6e6352;
+  --text-disabled: #6e6352;
+  --control-fill: rgba(84, 56, 24, 0.16);
+  --control-fill-hover: rgba(84, 56, 24, 0.20);
+  --surface-disabled: rgba(84, 56, 24, 0.08);
+  --accent-ink: #7f442f; --success-ink: #0c5c44; --danger-ink: #8a3736;
 
   --border: rgba(84, 56, 24, 0.13);
   --border-strong: rgba(84, 56, 24, 0.22);
@@ -277,39 +291,22 @@
   --accent-fill: #b5593d;
   --accent-fill-hover: #9e4a30;
   --on-accent-fill: #ffffff;
-  --on-accent: #ffffff;
-  --accent-btn-bg: var(--accent-fill);
-  --on-accent-button: #ffffff;
-  --cta-book: var(--accent-fill);
-  --cta-wait: #8a4430;
-  --cta-auto: #6f3524;
   --on-cta: #ffffff;
   --nav-active: var(--accent);
   --nav-active-bg: color-mix(in srgb, var(--accent) 8%, transparent);
   --nav-active-line: color-mix(in srgb, var(--accent) 15%, transparent);
 
-  --on-auto-pill: #E2D1DD;
-  --auto-not-scheduled: #D2BDD9;
-  --on-auto-not-scheduled: #5A3E63;
-
   --waitlist-btn-bg: #825f58;
   --waitlist-bar-bg: #FEF1E9;
   --waitlist-bar-fg: var(--no-credits-warning-color);
   --on-waitlist-btn: #FEF1E9;
-  --buy-credits-bg: #5E382B;
-  --on-buy-credits: #FEF1E9;
   --no-credits-warning-color: #5E382B;
   --header-credits-bg: #825f58;
   --on-header-credits: #FEF1E9;
 
   --feat-autobook: #c9785c;
-  --feat-autoupgrade: #7c5cdb;
   --feat-quickbook: #c2870a;
-  --feat-waitlist: #4f6d8f;
   --orange: #ea580c;
-  --auto: #6d4c7d;
-  --auto-banner: #5a3e63;
-  --on-auto: #ffffff;
 
   --disc-ride: #2f8f8f;
   --disc-barre: #c25d7a;
@@ -323,19 +320,29 @@
   --success: #047857;
   --warning: #9a6600;
   --danger: #b84343;
+  --on-danger: #ffffff;
   --info: #2f6bd1;
+  --info-ink: color-mix(in srgb, var(--info) 80%, var(--text));
+  --orb-hi: rgba(255, 255, 255, .85);
+  --orb-lo: rgba(120, 70, 40, .16);
+  --disc-boxing: #c2543c;
+  --disc-conditioning: #4775ad;
+
+  --effort-1: #74c29d;
+  --effort-2: #e8bb4e;
+  --effort-3: #ef9d5e;
+  --effort-4: #df7a52;
+  --effort-5: #e2665f;
+  --on-effort: #1a1411;
 
   --shadow-card: 0 4px 12px rgba(84, 56, 24, 0.10);
   --shadow-sheet: 0 18px 48px rgba(84, 56, 24, 0.15);
 
-  --glass-bg: rgba(252, 250, 245, 0.92);
   --glass-solid: #fcfaf5;
-  --glass-edge: rgba(84, 56, 24, 0.12);
 }
+/* (dark override [data-theme="dark"] simply uses the :root defaults above) */
 
-/* Nav + tone tokens: verbatim copy of client/src/styles.css lines 11167-11215 */
-:root {
-  --tone-ink: var(--text); /* ink used to darken a surface tonally; warm brown in light so tints never go grey */
+/* Nav + tone tokens: verbatim copy of the nav token blocks in client/src/styles.css (regenerated in S28) */
   --nav-h: calc(56px + env(safe-area-inset-bottom));
   --nav-clear: var(--nav-h);
   --nav-glass-bg: rgba(32, 28, 24, 0.70);          /* docked: slightly glassier than the old .82 */

@@ -1,7 +1,7 @@
 // T10 Create a Team: a guided, multi-step flow (PLAN-teams.md §5.6 step 1, redesigned).
 // Name -> Emoji -> Your sharing -> Ready. The app mascot is the guide: one speech-bubble line
 // per step, above the Team avatar that builds up as the member goes (name, then the emoji
-// badge). One modal-nav page (full screen on mobile, DESIGN.md §6.2.1); steps swap its body.
+// badge). One modal-nav page (full screen on mobile, DESIGN.md §3.7); steps swap its body.
 // The pure rules (steps, validation, suggestions, emoji grid, share text) live in
 // teams-create-model.js. Every interpolated string goes through escapeHtml.
 

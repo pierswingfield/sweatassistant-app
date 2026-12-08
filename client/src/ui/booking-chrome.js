@@ -118,7 +118,7 @@ function startTicker() { if (!ticker) ticker = setInterval(tickReleases, 30000);
 /**
  * WN-19: the flow's controls (prompt, options, primary action) as a card-level footer on a mobile page,
  * outside the scrolling body, so it sits on the card's bottom edge at every scroll position
- * (DESIGN.md 6.2.1). A sticky footer inside the body floated above the body's bottom padding.
+ * (DESIGN.md §3.7). A sticky footer inside the body floated above the body's bottom padding.
  * No-op above 768px: the desktop card keeps the controls inline at the end of the body.
  */
 export function pinBookingFooter(modal, el) {

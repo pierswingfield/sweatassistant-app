@@ -94,7 +94,7 @@ describe('sharing sheet (§3)', () => {
   });
 });
 
-describe('Teams pages use modal-nav (DESIGN.md §6.2.1)', () => {
+describe('Teams pages use modal-nav (DESIGN.md §3.7)', () => {
   it('is a full-screen page on mobile and closes once', async () => {
     mobile(true);
     const onClose = vi.fn();

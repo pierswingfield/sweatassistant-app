@@ -1,6 +1,6 @@
 // T-1 Teams: shared DOM pieces (avatars, mascot, pages, confirm, share, sharing sheet).
 // Every user- or Team-supplied string goes through escapeHtml (AGENTS.md); copy lives in
-// copy.js (COPY.teams). Pages are modal-nav full-screen pages on mobile (DESIGN.md §6.2.1).
+// copy.js (COPY.teams). Pages are modal-nav full-screen pages on mobile (DESIGN.md §3.7).
 
 import { COPY, formatCopyText } from '../copy.js';
 import { appConfig } from '../config.js';
@@ -288,7 +288,7 @@ export function setFooter(page, buttons) {
     btn.className = `app-btn ${btnKind(b.kind)} app-btn--block`;
     btn.textContent = b.label;
     if (b.disabled) btn.disabled = true;
-    // Tactile async footer (DESIGN.md §6.5.1): pending while onClick's work runs; an async onClick
+    // Tactile async footer (DESIGN.md §3.2): pending while onClick's work runs; an async onClick
     // returns okResult()/failResult()/cancelResult() and the button shows exactly that.
     btn.addEventListener('click', () => runButton(btn, () => b.onClick?.(btn), { showDelayMs: 120, rethrow: false }));
     page.footer.appendChild(btn);

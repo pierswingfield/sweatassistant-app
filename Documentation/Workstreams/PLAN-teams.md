@@ -152,19 +152,15 @@ The state is derived from the shared classes today (in each class's own zone), a
 | Resting | No shared classes today | `stretch` / `bed` |
 | Warming up | Classes today, none started | `droplet.gif` / `dropletrun` |
 | Exercising | At least one member in class now | A rotating pose (below) |
-| Cooling down | Some classes done, more to come | `stretch`, rendered slightly smaller than the other poses so the whole image (mat and bottle) fits inside the ring without cropping |
+| Cooling down | Some classes done, more to come | `stretch` |
 | Champion | Everything done today (one or more classes) | `champion` |
-
-**Mascot ring:** a mini ring around the mascot shows progress through **all** of the Team's classes today, unless the mascot sits on a single class's card, in which case it is that class's own progress.
 
 **Exercising pose (decided 2026-11-04):** it rotates **daily**, deterministic per Team per date (a hash of Team id and the date in the viewer's zone, so every member sees the same pose that day), chosen from: dumbbell, running, handstand, skip, boxing, bike.
 
 - **bike** is eligible only on a day with a cycle/ride class; **boxing** only on a day with a boxing class. The others are always eligible.
 - **Centralised and data-driven:** one module (`client/src/ui/mascot-poses.js`) holds a registry of poses, each with an id, asset and an eligibility rule over the day's classes. Callers ask for the pose for (Team, date, classes) and never name a pose. A new pose is a registry entry plus an asset, with no caller changes. Unit tested for determinism, eligibility and fallback (if nothing is eligible, dumbbell).
 
-**Assets:** the owner's new art is in `/characters/` on this branch (27 files). New and untracked: `bed.png`, `bed_alpha.png`, `boxing.png`, `boxing_alpha.png`, `champion.png`, `champion_alpha.png`, `dropletrun_alpha.png`, `dumbbell_alpha.png`, `handstand.png`, `handstand_alpha.png`, `skip_alpha.png`, `smoothie_alpha.png`, `stretch.png`, `stretch_alpha.png`. Already tracked: `bike.png`, `bike_alpha.png`, `droplet.png`, `droplet_#FAF4F0.png`, `droplet_alpha.gif`, `droplet_alpha.png`, `dropletrun.png`, `dropletrun_#FAF4F0.png`, `dropletrun_#FAF4F0_video.mp4`, `dropletrun_#FAF4F0_video.webm`, `dumbbell.png`, `icon_template.png`, `skip.png`, `smoothie.png`. `boxing_alpha.png` was added on 2026-11-04 (round 3); `boxing.png` itself is a JPEG with a .png name. There are no running/skip/handstand variants beyond those listed.
-
-**Task (asset prep, before T-2):** crop to the figure with consistent padding, use the transparent `_alpha` versions as sources, and web-optimise (WebP or optimised PNG at 1x/2x, a few KB each, the large originals stay out of `client/public`), then put them under `client/public/characters/`. Boxing uses `boxing_alpha.png`.
+**Assets:** the poses live in `client/public/characters/` (transparent web-optimised WebP or PNG; `boxing_alpha.png` for boxing). Mascot sizing, the progress ring and the dashboard layout are defined by the code (`client/src/ui/teams-ui.js`, `styles.css`) and the rules in [DESIGN.md](../DESIGN.md), not here.
 
 ### 5.5 Identity and avatars
 

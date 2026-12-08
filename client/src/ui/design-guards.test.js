@@ -118,7 +118,7 @@ describe('button family (S4, R3)', () => {
   const css = () => read(join(SRC, 'styles.css'));
   const familyBlock = () => {
     const c = css();
-    const a = c.indexOf('BUTTON FAMILY (DESIGN.proposed 3.1');
+    const a = c.indexOf('BUTTON FAMILY (DESIGN.md 3.1');
     const b = c.indexOf('BUTTON INTERACTION SYSTEM', a);
     expect(a).toBeGreaterThan(0);
     expect(b).toBeGreaterThan(a);

@@ -1,78 +1,14 @@
 # Personal statistics and final onboarding refinements
 
-Design brief, 2026-11-08. Ready for a separate implementation pass. This pass changes documentation only: no app implementation, commit, push, deployment, host access or infrastructure change is authorized. Preserve all existing untracked character art and QA images. Do not merge into master. Deployment needs a new, explicit instruction for the chosen environment.
+Data brief, 2026-11-08, trimmed in the design refresh (S28): the visual and copy brief was deleted (the rules live in [DESIGN.md](../DESIGN.md)); the data semantics, history procedure and aggregate contract remain. This pass changes documentation only: no app implementation, commit, push, deployment, host access or infrastructure change is authorized. Preserve all existing untracked character art and QA images. Do not merge into master. Deployment needs a new, explicit instruction for the chosen environment.
 
 Evidence: [baseline receipt](../QA/browser-runs/personal-stats-design-2026-11-08/README.md). Source HEAD was `58c9872`; current operations identifies production app release `4e92430`, which was not reverified on a host in this pass. Local browser observations are not production-health evidence.
-
-## Product decisions and exact copy
-
-Use existing design tokens, glass surfaces, type hierarchy and copy binding. Put new authored strings in `client/src/copy.js`; use `appCopy`/`{appName}` for product names. Do not hardcode the current brand in markup or tests.
-
-### Welcome and studio connection
-
-- Preserve the page heading `Welcome to {appName}`. Center the compact mascot speech bubble and its text; its exact new text is `I’m your boutique fitness concierge!`. Scope this styling to onboarding rather than changing every Team creation bubble.
-- Keep the `Your studios` heading. Replace its bubble text `Bring your studios together.` with `Connect your favourite studios, and I’ll help you manage them!`. Keep the bubble centered and allow its longer text to wrap naturally at 320px.
-- Remove the signup-success toast `Account created — now connect a gym` at `client/src/main.js:1957`. Keep the existing success navigation and error handling.
-- Replace the finite eased logo discovery with a slow, continuously repeating **linear** cycle. Current `client/src/ui/gym-logo-strip.js` moves `scrollLeft` once over 4.5 seconds with a cosine easing; stopping at the right edge is its intended current behavior. No network/update rerender should restart or replace the live strip.
-- Render two identical, fixed-size tracks with a precise repeat gap; translate by one complete track width, including its gap. Use the same uniform logo sizes, decode assets before starting, and compute a constant speed around 16 CSS pixels/second. Duration derives from track distance, not number of rerenders. No easing, bounce, per-logo entrance animation or gap at the seam. The second track is decorative and hidden from accessibility APIs.
-- Do not add a visible **Pause Logos button**. Make the whole strip the pause/resume control, with keyboard Enter/Space, visible focus, an accessible action/state label and a discreet non-button hint `Tap the logos to pause` / `Tap the logos to resume`. An explicit pause remains paused after focus/hover leaves. Hover/focus pauses temporarily; reduced motion gives a static manually scrollable strip and no automatic movement. Keep the accessible static gym chooser. Do not put interactive logo links inside a button-like strip. Test pointer/touch activation, keyboard activation and reduced motion. This supplies a persistent pause mechanism without the rejected extra button; hover/reduced-motion alone are insufficient for continuous auto-motion ([W3C explanation](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide)).
-
-### Make it yours: Auto-Upgrade eligibility
-
-Current `stepFeatures` (`client/src/ui/onboarding.js:922`) renders an enabled switch while `refreshStatus` checks maps separately. Its `hasSpotMap` also accepts `preferredRows`, which is too broad for this request.
-
-- An OFF switch may turn ON only after at least one linked, enabled, Auto-Upgrade-capable gym has a successfully saved map with at least one actual `preferredSlots` selection. An empty map, merely opening the editor, `preferredRows` alone, a failed preference request or a noneligible gym does not qualify.
-- Until eligible, show a native disabled, visibly muted switch and adjacent exact copy: `Set up some preferred spots before you enable Auto-Upgrade.` Connect the explanation using `aria-describedby`; do not rely on color alone. Keep preferred-spot setup available.
-- Re-evaluate from saved preferences after returning from spot-map setup and on `app-studio-preferences-mutated`. Gym-qualified map keys prevent studio-ID collisions. If eligibility becomes unknown while an ON action is being processed, fail closed for that ON action.
-- Keep the existing persist-before-success behavior, disabled pending state, failure message and unchecked rollback. A failed enable must not show a completion tick. Do not enable every gym from the mere fact that a different gym has a map: apply the existing enable helper only to eligible gyms, and state which gyms were enabled.
-- Preserve the existing already-on note for accounts already configured. Never prevent an existing enabled setting being turned OFF in Settings because a map was removed. The requested onboarding guard does not introduce a broad new server setting invariant or silently disable existing monitoring.
-
-### Timetable date selector
-
-Remove only the right overhanging white/blur fade of the date row. The shared observer in `client/src/ui/edge-fades.js` includes `.app-wk-scroller`; CSS `.has-edge-fade` at `styles.css:12863` masks edges globally. Give the timetable date scroller a narrow right-edge exemption; retain its scroll/pager, dates, swipe hit areas and arrows. Preserve any requested left behavior and all other scrollport fades. Inspect the actual offending computed style before editing: a mobile snapshot initially read `mask-image: none`, while a subsequent sample showed `app-wk-scroller has-edge-fade fade-right`. The right edge visibly fades in the screenshot. Recheck computed styles after the observer settles; do not assume every white blur shares this cause.
-
-### Teams loading and no-Team page
-
-- `client/src/ui/teams.js:69` currently replaces a new list with a spinner. Use a list-shaped skeleton: page heading/action placeholders, two neutral card blocks with avatar/line placeholders and a lower footer line. `aria-busy=true` on the list region; one polite `Loading Teams…` status; skeleton shapes are decorative. No invented Team names, member counts or goals. Reduced motion disables shimmer. Preserve an already loaded list during refresh; do not briefly render the empty pitch while the request is pending. Failure becomes the existing retry state.
-- Remove the **entire** first pitch row, `See who’s training`, from `pitchRows` in `client/src/ui/teams-pitch.js`. Exactly two benefit rows remain.
-- Exact copy replacements in `COPY.teams`:
-
-| Element | New text |
-| --- | --- |
-| Headline | Training is more fun together! |
-| Intro | Bring your workouts out of the group chat with a Team! Teams are private groups to make training a shared habit. |
-| First remaining benefit title | Stay in sync |
-| First remaining benefit body | Know when your teammates are training, and then in a tap. |
-| Goal benefit title | Chase a goal |
-| Goal benefit body | Set a weekly target and watch your Team fill it up, class by class. |
-
-The `Stay in sync` body intentionally preserves the user's exact wording, including `and then in a tap.`; do not silently rewrite it. Keep privacy and invite-link guidance, the hidden redundant page title and existing empty-page containment. Add distinct space above and below the Create button (start at 18px above and 16px below). At 320×568, keep the primary button fully visible above bottom navigation; reduce decorative mascot footprint/padding before shrinking copy or controls. The longer intro and two benefits should feel breathable rather than tightly stacked.
-
-### About
-
-The rendered About card is authored in `client/index.html:560`, not the unused-looking `COPY.static.privacyDescription` alone. It currently always uses `/characters/team-referee.webp`.
-
-- Select one valid local mascot once per entry into About, reuse that choice through incidental renders, and allow a new choice on a later visit. Reuse the valid local mascot mappings in `client/src/ui/teams-ui.js` rather than external art or raw `characters/*_alpha.png` inputs. Keep the image decorative (`alt=""`, hidden from accessibility APIs), reserve its dimensions, and fall back to the existing referee if an asset fails.
-- Remove precisely the final clause `; backups and copies shared elsewhere may remain.` from the **About Privacy & data card**, ending the preceding sentence `Delete your account and live data from Account settings.` Retain account/gym identity separation, encryption at rest, decryption on the server for syncing and booking, and Team-sharing control. Update a copy token if that token is actually bound here; do not change signup privacy text or legal drafts as an incidental global replacement. Removing this summary clause changes no real backup behavior, retention or legal publication status.
-- Preserve welcome tour first, purpose second, privacy third, existing typography and Account settings action.
-
-### Home visibility and Find a class
-
-- Hide the entire `Upcoming favourite classes` widget, including heading and reserved space, only when there are **no saved favourites across all linked gyms**. The current renderer has an empty state but no saved-global-count visibility guard (`home.js:834`). An existing favourite whose next class is outside the seven-day schedule retains the widget and existing no-upcoming-match message.
-- Resolve saved counts independently of schedule availability. A failed or not-yet-loaded gym must not be treated as zero. While membership/counts are unresolved, avoid showing an empty card or bouncing its heading in and out. Keep prior resolved data when safe; otherwise use a neutral loading treatment until the visibility decision resolves. Include linked disabled gyms in the saved-count decision; enabled gyms still own the available-class rows. Recalculate on favourite changes, link/unlink and logout/account switch, not just active-gym changes. Cache keys remain account and gym scoped.
-- When no future **confirmed booking** exists, show exact copy above the finder gym actions: `You have no classes booked! Why not choose a session?`. Use an inviting, readable two-line treatment with a restrained accent/emphasis and sufficient contrast; no warning/error styling. Retain existing finder links. One or more future confirmed bookings hide the complete finder; waitlists alone do not. Preserve the existing gym-connection state when no gyms are linked, because there is no session to choose yet. Do not show this empty-bookings message on a booking-fetch failure.
 
 ## Personal activity widget
 
 Upgrade the existing `Your activity` widget rather than adding a duplicate. Current `home.js:121–271` renders official provider attendance totals; those provider APIs/data remain available for gym settings. The new habit charts use private normalized booking history and must not be labeled official attendance. Do not change or delete stored history, provider totals or settings.
 
 Reuse the Team stats card surface, spacing, horizontal scroll behavior and accessibility patterns, but not Team goal logic, daily streak logic, member projections or sharing-limited data. Personal activity answers “what does my training habit look like?” It has no goal setting, no `classes this week` counter, no week-over-week comparison and no duplicate trending-instructors panel.
-
-Proposed compact layout:
-
-1. `Your activity` heading, a small **weekly streak** summary, and a subtle `Based on your past booking history` explanation. An unobtrusive coverage/status line appears only while history is importing, stale or partial.
-2. A horizontal chart-card rail in this exact order: **Training volume — Last 30 days** (line), **Busiest days — Last 90 days** (Mon–Sun bars), **Gym mix — Last 90 days** (labelled distribution bars with count/percentage), **Busiest times — Last 90 days** (six labelled four-hour bins). Clearly show each period; do not imply all charts use the first chart's period.
-3. At 390px, a card is roughly 285–310px wide with the next card peeking into view, 12px gap and 190–220px plot/content height. At 320px, reduce width to preserve readable labels. Desktop may show two cards within the Home column; keep a bounded rail instead of making Home four charts taller. Native horizontal scrolling, keyboard focus and accessible previous/next controls are available; do not trap vertical scrolling.
 
 Data semantics:
 
@@ -145,14 +81,6 @@ An installed icon does **not** guarantee that an external HTTPS link opens the i
 
 Current source manifest has `id`, `scope` and `start_url` all `/`, `display=standalone`. For production this includes paths under `https://app.dibs.fit/`, including app share/invite routes. `dibs.fit`, `dev.dibs.fit`, `experiment.dibs.fit` and the retired origin are different origins; the production manifest does not capture them. `id` establishes install identity; `start_url` establishes launch entry; neither forces external handoff. Keep canonical share links on the correct app origin. This is a researched answer, not an instruction to change manifest, association files, deployment or routing. Physical iOS/Android link-launch tests remain outstanding.
 
-## Acceptance and handoff checks
+## Acceptance
 
-Implementation must reproduce each affected baseline in real Chrome first, record its exact source/computed-style basis, implement, then recheck the same route. Baseline source plus screenshots is not an after-fix acceptance.
-
-- Run the project's relevant tests under Node 22.23.4 with the test encryption configuration, then `npm test` and `npm run build:client`. Show actual output in the completion turn. Read `Documentation/TESTING.md` before adding tests. There is no app test result for this documentation-only design pass.
 - Add meaningful pure aggregation cases: pre-Dibs history, more than 1,000 records, gym/event ID collisions, guest duplicates, empty event IDs, cancelled/no-show/unconfirmed, in-progress/future classes, zero-filled dates, DST, two gym timezones, consecutive ISO weeks across year change, current-empty-week grace, a missed full week, partial import and unlink. Prove private endpoint authorization and no new Team sharing leakage.
-- Browser matrix: 320×568 and 390px light/dark; desktop; reduced motion; logo loading failure; continuous loop seam beyond two full cycles; persistent tap/keyboard pause; no visible Pause Logos button; optional setup with no saved spots, empty saved map, actual slots, return from editor, update failure and already-on legacy state.
-- Teams: delayed successful list and zero-Team response, list refresh, failed fetch/retry, no empty-pitch flash, correct two-row copy, button spacing and above-fold availability at 320×568. Use app mock/fixture APIs with real Chrome, and clearly label any delayed/network-substituted scenario; never call a temporary DOM preview a real persisted state.
-- Home: zero favourites in all gyms hides; a favourite with no next-seven-day match shows the true empty state; one failed gym is unknown; add/remove and unlink update visibility. Zero future bookings versus waitlist-only versus confirmed booking and fetch failure. Charts preserve per-gym failure/disabled coverage and never claim attendance or exact completeness without evidence.
-- Preserve earlier refinements: Team selected-day tap closes its expansion; trophy icon; no visible duplicate instructor-period label; About tour/purpose/privacy order; setup's four cards and completed-card collapse; Auto-Upgrade default OFF; Calendar Settings stays available while its context action is limited to setup; name-inference provenance and completion-focus fallback.
-- Final handoff contains exact changed-file diff, local test/browser output and screenshots. No deployment command, host access, registry edit, commit, push or merge is included in this request.

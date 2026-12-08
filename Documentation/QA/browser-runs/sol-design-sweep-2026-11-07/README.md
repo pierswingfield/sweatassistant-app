@@ -38,4 +38,4 @@ Marquee flicker was not reliably reproduced as a frame/asset defect and is **not
 
 Gemini Flash: one bulk locator call (instructions/progress/design/onboarding/Teams/CSS); claims independently checked by targeted source and browser. One grounded Gemini preview lookup, independently verified against [Open Graph](https://ogp.me/). Legacy X card documentation redirected to general docs, so exact X support remains unverified.
 
-See [implementation brief](../../../Workstreams/TEAMS-ONBOARDING-DESIGN-2026-11-07.md).
+See implementation brief (deleted in the design refresh; see git history).

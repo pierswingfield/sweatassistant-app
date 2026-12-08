@@ -5,6 +5,7 @@ import { createLayoutCache, MAX_AGE_MS as LAYOUT_MAX_AGE_MS } from './layout-cac
 import { readCached, setCached, getCachedSWR, clearApiCache, setCacheKeyPrefix, invalidateApiCache, getOfflineSnapshot, setOfflineSnapshot, deleteOfflineSnapshot, deleteOfflineSnapshotsByPrefix } from './cache.js';
 import { classifyAuthFailure } from './auth-failure.js';
 import { COPY, formatCopyText } from './copy.js';
+import { SESSION_EXPIRED_CODE } from './error-mapper.js';
 import { createProgressiveMerge } from './ui/progressive-merge.js';
 import { beginGymLoad as _beginGymLoad, endGymLoad as _endGymLoad } from './ui/gym-load-state.js';
 import { noteGymResponse, setGymProblem, syncLinkProblems } from './ui/gym-problem-state.js';
@@ -88,7 +89,7 @@ function withGymLoadState(gymIds, run, enabled = true) {
 }
 
 async function getCachedGymResponse(path, gymId, {
-  ttlMs = 300000, loading = false, query = {}, errorMessage = 'Request failed',
+  ttlMs = 300000, loading = false, query = {}, errorMessage = COPY.errors.request,
 } = {}) {
   const keyParams = new URLSearchParams({ ...query, ...(gymId ? { gymId: String(gymId) } : {}) });
   const key = `${path}${keyParams.size ? `?${keyParams}` : ''}`;
@@ -255,7 +256,7 @@ export async function apiFetch(endpoint, options = {}) {
     console.warn('[API] Received 401. Session expired. Logging out.');
     setToken(null);
     window.dispatchEvent(new CustomEvent('app-logout-triggered'));
-    throw new Error(COPY.api.sessionExpired);
+    throw Object.assign(new Error(COPY.api.sessionExpired), { code: SESSION_EXPIRED_CODE });
   }
 
   if (!control && requestEpoch !== connectionEpoch()) throw new Error('Gym connection changed during request');
@@ -665,7 +666,7 @@ export const api = {
   // an Authorization header). Replaces putting the long-lived JWT in the URL.
   async getSseTicket() {
     const res = await apiFetch('/api/auth/sse-ticket', { method: 'POST', quiet: true });
-    if (!res.ok) throw new Error('Could not open live status');
+    if (!res.ok) throw new Error(COPY.api.liveStatusFailed);
     return (await res.json()).ticket;
   },
 

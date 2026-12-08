@@ -26,6 +26,7 @@ import { gymProblem, anyGymProblem, onGymProblemChange, syncLinkProblems } from 
 import * as headerGyms from './ui/header-gyms.js';
 import { applyStaticCopy } from './copy.js';
 import { COPY, formatCopyText } from './copy.js';
+import { isSessionExpiredError, friendlyError } from './error-mapper.js';
 import { resetWindowScroll, installStaleScrollGuard } from './scroll-reset.js';
 import { syncTabScrollState } from './tab-scroll-state.js';
 import { verifyEmailRequest, showVerifyEmailPage } from './ui/verify-email.js';
@@ -596,7 +597,7 @@ async function triggerTabRender(tabId, { preserveTeams = false } = {}) {
     }
   } catch (err) {
     console.error(`Error rendering tab ${tabId}:`, err);
-    showToast(formatCopyText(COPY.static.errorOpeningTab, { error: err.message }), 'error');
+    showToast(COPY.static.errorOpeningTab, 'error');
   }
 }
 
@@ -1014,7 +1015,7 @@ async function runPushToggle() {
     showToast(COPY.notifications.pushEnabledToast, 'success');
   } catch (err) {
     console.error('[Push] Toggle failed:', err);
-    showToast(err.message, 'error');
+    showToast(friendlyError(err), 'error');
   } finally {
     setPushBusy(false);
     updatePushStatusUI();
@@ -1763,8 +1764,8 @@ async function checkAuth() {
       // Distinguish auth failure (401) from network error (offline).
       // 401 errors fire 'app-logout-triggered' which already calls showLogin() + clears cache.
       // Network errors (offline) should NOT log out — the token may still be valid.
-      if (err.code === 'TEAM_SETUP_UNAVAILABLE') { showLogin(); showToast(err.message, 'error'); return; }
-      const isAuthError = err.message && err.message.includes('session has expired');
+      if (err.code === 'TEAM_SETUP_UNAVAILABLE') { showLogin(); showToast(friendlyError(err), 'error'); return; }
+      const isAuthError = isSessionExpiredError(err);
       if (isAuthError) {
         // 401 — showLogin() already called by app-logout-triggered handler
       } else if (getIsOffline() || err instanceof TypeError) {
@@ -2105,7 +2106,7 @@ if (signupForm) {
         const loginError = document.getElementById('app-login-error');
         loginError.textContent = COPY.onboarding.signupCreatedRetry;
         loginError.style.display = 'block';
-      } else fail(err instanceof TypeError ? COPY.auth.connectionFailed : err.message);
+      } else fail(err instanceof TypeError ? COPY.auth.connectionFailed : friendlyError(err));
     } finally {
       btn.disabled = false;
       btn.querySelector('span').textContent = COPY.auth.createAccountButton;
@@ -2132,7 +2133,7 @@ if (recoverFindBtn) {
       sentEl.textContent = COPY.auth.resetSent;
       sentEl.style.display = 'block';
     } catch (err) {
-      errorEl.textContent = err instanceof TypeError ? COPY.auth.connectionFailed : err.message;
+      errorEl.textContent = err instanceof TypeError ? COPY.auth.connectionFailed : friendlyError(err);
       errorEl.style.display = 'block';
     } finally {
       recoverFindBtn.disabled = false;

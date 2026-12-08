@@ -418,3 +418,24 @@ describe('pills, states and the one banner (S10, R11, 3.15)', () => {
     expect(css()).toMatch(/\.app-state-error-text \{[^}]*font-size: 15px/);
   });
 });
+
+describe('error mapper (S11, R13)', () => {
+  it('no toast renders a raw err.message; errors go through friendlyError', () => {
+    const offenders = [];
+    for (const f of files) {
+      const text = read(f);
+      for (const m of text.matchAll(/showToast\(\s*(?:err|e|error)\w*\.message/g)) offenders.push(`${f.slice(SRC.length + 1)}:${lineOf(text, m.index)}`);
+    }
+    expect(offenders, offenders.join('\n')).toEqual([]);
+  });
+
+  it('the Dibs session-expired check uses the error code, not the message text', () => {
+    expect(read(join(SRC, 'main.js'))).not.toMatch(/includes\('session has expired'\)/);
+  });
+
+  it('shared error copy has no status codes, placeholders or "Please"', () => {
+    const copy = read(join(SRC, 'copy.js'));
+    const block = copy.slice(copy.indexOf('errors: Object.freeze'), copy.indexOf('api: Object.freeze'));
+    expect(block).not.toMatch(/HTTP|\{\w+\}|Please|Could not/);
+  });
+});

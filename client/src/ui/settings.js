@@ -24,6 +24,7 @@ import { cleanNameField, inferNames } from './name-capture.js';
 import * as headerGyms from './header-gyms.js';
 import { normaliseSetting as normaliseHeaderGymsSetting } from './header-gyms-state.js';
 import { asyncHandler, okResult, failResult, cancelResult } from './async-button.js';
+import { friendlyError } from '../error-mapper.js';
 
 let loadedProfile = null;
 let activeSpotEditorOverlay = null;
@@ -1435,7 +1436,7 @@ async function onGymListClick(event) {
       await syncAfterGymSetChange();
       await renderGymsCard();
     } catch (err) {
-      showToast(err.message, 'error');
+      showToast(friendlyError(err), 'error');
       btn.disabled = false;
       delete btn.dataset.armed;
       btn.textContent = COPY.settings.unlink;
@@ -1601,7 +1602,7 @@ export async function renderGymSettingsSection(requestedGymId = null, targetCont
         } catch (err) {
           input.checked = !enabled;
           input.disabled = false;
-          showToast(err.message, 'error');
+          showToast(friendlyError(err), 'error');
         }
       },
       onSettingChange: async (key, value, input) => {
@@ -1806,7 +1807,7 @@ async function resendVerification(button) {
       showToast(r.sent ? COPY.settings.verificationSent : COPY.settings.verificationNotSent, r.sent ? 'success' : 'warning');
     }
   } catch (err) {
-    showToast(err.message, 'error');
+    showToast(friendlyError(err), 'error');
   } finally {
     button.disabled = false;
     button.textContent = label;
@@ -2340,7 +2341,7 @@ function setupSettingsListeners() {
     cancelPendingBtn.dataset.listener = 'true';
     cancelPendingBtn.addEventListener('click', async () => {
       cancelPendingBtn.disabled = true;
-      try { await api.cancelPendingEmailChange(); } catch (err) { showToast(err.message, 'error'); }
+      try { await api.cancelPendingEmailChange(); } catch (err) { showToast(friendlyError(err), 'error'); }
       cancelPendingBtn.disabled = false;
       renderPendingEmailChange();
     });

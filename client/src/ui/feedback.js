@@ -7,6 +7,7 @@
 import { escapeHtml, icon } from './cards.js';
 import { runButton, okResult, failResult } from './async-button.js';
 import { appConfig } from '../config.js';
+import { COPY } from '../copy.js';
 
 export const FEEDBACK_TYPES = [
   { id: 'bug', label: 'Bug report', icon: 'bug' },
@@ -172,7 +173,7 @@ export function renderFeedbackForm(root, opts = {}) {
       try {
         out = await submit({ ...values, title: values.title.trim(), message: values.message.trim(), email: values.email.trim(), build: BUILD });
       } catch {
-        out = { ok: false, data: { message: 'Could not reach the server. Check your connection and try again.' } };
+        out = { ok: false, data: { message: COPY.errors.connect } };
       }
       if (!out || !out.ok) {
         if (out?.data?.errors) showErrors(out.data.errors);

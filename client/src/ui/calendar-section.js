@@ -17,6 +17,7 @@ import { escapeHtml, icon } from './cards';
 import { COPY, appCopy, formatCopyText } from '../copy.js';
 import { openPage as openNavPage, closePage as closeNavPage } from './modal-nav.js';
 import { asyncHandler, okResult, failResult, cancelResult } from './async-button.js';
+import { friendlyError } from '../error-mapper.js';
 
 // Simplified inline marks (no hotlinking). They approximate the Apple and Google
 // Calendar app icons; they are not pixel-faithful reproductions.
@@ -168,7 +169,7 @@ export async function renderCalendarSection(targetContainer = null, { context = 
         await rerender();
         showToast(COPY.calendar.updated, 'success');
       } catch (err) {
-        showToast(err.message, 'error');
+        showToast(friendlyError(err), 'error');
       } finally {
         notifyActionComplete();
       }
@@ -209,7 +210,7 @@ export async function renderCalendarSection(targetContainer = null, { context = 
         );
         return okResult();
       } catch (err) {
-        showToast(err.message, 'error');
+        showToast(friendlyError(err), 'error');
         return failResult(err);
       } finally {
         button.disabled = false;

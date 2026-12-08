@@ -10,7 +10,7 @@ export async function memberRequest(path, { query, method, body, signal, quiet =
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const data = await response.json();
-  if (!response.ok) throw Object.assign(new Error(data.message || data.error || 'Request failed.'), {
+  if (!response.ok) throw Object.assign(new Error(data.message || data.error || COPY.errors.featureRequest), {
     status: response.status, nextAvailableAt: data.nextAvailableAt,
   });
   return data;

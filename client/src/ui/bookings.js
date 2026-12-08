@@ -37,6 +37,7 @@ import { HOLD_MS } from './header-gyms-state.js';
 import { BOOKINGS_VIEW_KEY, normalizeBookingsView, resolveBookingsView, mergeBookingsTimeline } from './bookings-view.js';
 import { DateTime } from 'luxon';
 import { wireCardSwipe, peekFirstCardOnce } from './card-swipe.js';
+import { friendlyError } from '../error-mapper.js';
 
 // Class starts within the free-cancel cutoff (12h). Edit is hidden inside this
 // window; Cancel stays available but warns about the penalty.
@@ -1517,7 +1518,7 @@ function buildWaitlistCard(w) {
       return okResult();
     } catch (err) {
       haptic('error');
-      showToast(err.message, 'error');
+      showToast(friendlyError(err), 'error');
       card.style.opacity = '1';
       card.querySelectorAll('button').forEach(b => b.disabled = false);
       labelSpan.textContent = COPY.bookings.leaveWaitlist;
@@ -1593,7 +1594,7 @@ async function handleUpgradeClick({ currentSlotLabel, eventId, gymId, bookingId,
       openUpgradeConfigModal({ eventId, gymId, bookingId, currentSlotId, currentSlotLabel, studioId, className, groupName, instructorName, studioName, locationName, startAt, existingUpgradeId: null, existingPrefs: null });
     }
   } catch (err) {
-    showToast(err.message, 'error');
+    showToast(friendlyError(err), 'error');
   }
 }
 
@@ -1736,7 +1737,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
           renderBookings();
           return okResult();
         } catch (err) {
-          showToast(err.message, 'error');
+          showToast(friendlyError(err), 'error');
           return failResult(err);
         }
       });
@@ -1768,7 +1769,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
           renderBookings();
           return okResult();
         } catch (err) {
-          showToast(err.message, 'error');
+          showToast(friendlyError(err), 'error');
           return failResult(err);
         }
       });
@@ -1795,7 +1796,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
           state.rows = [...rows];
           showForm();
         } catch (err) {
-          showToast(err.message, 'error');
+          showToast(friendlyError(err), 'error');
         }
       }, {
         saveLabel: COPY.spotMapEditor.saveDefaults,

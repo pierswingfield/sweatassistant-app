@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R12 Settings sub-pages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-display:'Fraunces',Georgia,serif;
+  --bg:#f6f1e8;--surface:#fcfaf5;--surface-2:rgba(84,56,24,.035);--surface-inset:rgba(84,56,24,.055);--surface-raised:#fffdf9;
+  --text:#1f1b16;--text-secondary:#655b4c;--text-tertiary:#6e6352;
+  --border:rgba(84,56,24,.13);--border-strong:rgba(84,56,24,.22);--separator:rgba(84,56,24,.09);
+  --accent:#a8553a;--accent-fill:#b5593d;--accent-fill-hover:#9e4a30;--on-accent-fill:#ffffff;
+  --success:#047857;--warning:#9a6600;--danger:#b84343;--on-danger:#ffffff;--info:#2f6bd1;
+  --tone-ink:#5a3d22;--brand-clay:#c9785c;--nav-ink:#5c4333;
+  --shadow-card:0 4px 12px rgba(84,56,24,.10);--shadow-sheet:0 18px 48px rgba(84,56,24,.15);
+  --glass-solid:#fcfaf5;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
+  --radius-sm:8px;--radius-control:12px;--radius-card:20px;--radius-sheet:24px;--radius-pill:999px;
+  --text-xs:12px;--text-sm:13px;--text-base:14px;--text-md:15px;--text-lg:16px;--text-xl:18px;--text-2xl:22px;--text-display:28px;
+  --tap-min:44px;--focus-ring-width:2px;--focus-ring-offset:2px;
+  --dur-fast:100ms;--dur-base:180ms;--dur-slow:240ms;--dur-page:300ms;
+  --ease-out:cubic-bezier(.22,1,.36,1);--ease-in-out:cubic-bezier(.65,0,.35,1);--ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --press-scale:.96;--press-scale-icon:.86;--press-dim:brightness(.92);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#050505;--surface:#202020;--surface-2:rgba(255,238,215,.045);--surface-inset:rgba(0,0,0,.22);--surface-raised:#2a2a2a;
+  --text:#f3ede4;--text-secondary:#b9ae9f;--text-tertiary:#948a7c;
+  --border:rgba(255,238,215,.10);--border-strong:rgba(255,238,215,.18);--separator:rgba(255,238,215,.07);
+  --accent:#e09a7f;--accent-fill:#c9785c;--accent-fill-hover:#d58768;--on-accent-fill:#1a1411;
+  --success:#4cc794;--warning:#e5b03e;--danger:#f08a82;--on-danger:#1a1411;--info:#7fb0f0;
+  --tone-ink:var(--text);--brand-clay:#d68b6f;--nav-ink:rgba(243,237,228,.78);
+  --shadow-card:0 4px 12px rgba(0,0,0,.30);--shadow-sheet:0 18px 48px rgba(0,0,0,.50);
+  --glass-solid:#202020;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 var(--text-base)/1.45 var(--font-sans);overflow-x:hidden}
+.page{max-width:1720px;margin:0 auto;padding:var(--space-8) var(--space-4) 64px}
+h1{font:600 var(--text-display)/1.15 var(--font-display);margin:0 0 var(--space-2)}
+h2{font:600 var(--text-xl)/1.3 var(--font-sans);margin:56px 0 var(--space-2)}
+h3{font:600 var(--text-lg)/1.3 var(--font-sans);margin:var(--space-6) 0 var(--space-2)}
+p{margin:0 0 var(--space-3);max-width:72ch}
+.lede{color:var(--text-secondary)}
+.note{color:var(--text-secondary);font-size:var(--text-sm)}
+code{font:500 var(--text-xs)/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.pairs{display:flex;flex-wrap:wrap;gap:var(--space-8) 40px;align-items:flex-start}
+.pair{display:flex;flex-wrap:wrap;gap:var(--space-6);align-items:flex-start;min-width:0;max-width:100%}
+figure{margin:0;flex:0 1 390px;min-width:0;width:390px;max-width:100%}
+figcaption{font-size:var(--text-xs);color:var(--text-secondary);margin-top:var(--space-2);text-align:center}
+.frame{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border-strong);border-radius:44px;overflow:hidden;box-shadow:var(--shadow-sheet);display:flex;flex-direction:column}
+.frame.tall{min-height:780px}
+.statusbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:600 var(--text-base)/1 var(--font-sans);font-variant-numeric:tabular-nums}
+.statusbar .sb-r{display:flex;gap:6px;align-items:center}
+.sb-bars{display:flex;gap:2px;align-items:flex-end;height:12px}.sb-bars i{display:block;width:3px;background:var(--text);border-radius:1px}
+.sb-batt{width:24px;height:12px;border:1px solid var(--text-secondary);border-radius:4px;padding:1px}.sb-batt i{display:block;height:100%;width:80%;background:var(--text);border-radius:2px}
+.fbody{flex:1;display:flex;flex-direction:column;padding:0 var(--space-2) var(--space-6);min-width:0}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ===== Button family (DESIGN.proposed.md 3.1, 3.2) ===== */
+.app-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-2);color:var(--text);font:600 var(--text-base)/1.1 var(--font-sans);white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),scale var(--dur-fast) var(--ease-out),filter var(--dur-fast) var(--ease-out)}
+.app-btn--secondary{background:var(--surface-2);color:var(--text);border-color:var(--border-strong)}
+.app-btn--primary{background:var(--accent-fill);color:var(--on-accent-fill);border-color:var(--accent-fill)}
+.app-btn--tinted{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);border-color:transparent}
+.app-btn--ghost{background:transparent;color:var(--accent);border-color:transparent}
+.app-btn--destructive{background:transparent;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+.app-btn--destructive-strong{background:var(--danger);color:var(--on-danger);border-color:var(--danger)}
+.app-btn--sm{min-height:36px;padding:0 12px;font-size:var(--text-sm)}
+.app-btn--sm::after,.app-chip::after,.app-spot::after{content:'';position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+.app-btn--lg{min-height:48px}
+.app-btn--pill{border-radius:var(--radius-pill)}
+.app-btn--block{display:flex;width:100%}
+.app-btn--icon{width:44px;padding:0;background:transparent;border-color:transparent;color:var(--text-secondary)}
+.app-btn--icon .ic{width:22px;height:22px}
+@media (hover:hover){
+  .app-btn--secondary:hover,.app-btn:not([class*="--"]):hover{border-color:var(--text-tertiary)}
+  .app-btn--primary:hover{background:var(--accent-fill-hover);border-color:var(--accent-fill-hover)}
+  .app-btn--tinted:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+  .app-btn--ghost:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+  .app-btn--destructive:hover{background:color-mix(in srgb,var(--danger) 6%,transparent)}
+}
+.app-btn.is-pressed{scale:var(--press-scale);filter:var(--press-dim)}
+.app-btn--icon.is-pressed{scale:1;filter:none}
+.app-btn--icon.is-pressed .ic{scale:var(--press-scale-icon);filter:var(--press-dim)}
+.app-btn[aria-disabled="true"]{background:var(--surface-2);color:var(--text-tertiary);border-color:var(--border);cursor:default}
+.app-btn--icon[aria-disabled="true"]{background:transparent;border-color:transparent}
+.app-btn:focus-visible,.app-btn.is-focus{outline:var(--focus-ring-width) solid var(--accent);outline-offset:var(--focus-ring-offset)}
+/* async layer (ui/async-button.js) */
+.app-btn__spin{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin 700ms linear infinite}
+.app-btn.is-busy .app-btn__label{visibility:hidden}
+.app-btn .app-btn__check{position:absolute;left:50%;top:50%;margin:-10px 0 0 -10px}
+.app-btn.abtn-success{background:color-mix(in srgb,var(--success) 10%,transparent);color:var(--success);border-color:color-mix(in srgb,var(--success) 45%,transparent)}
+.app-btn.abtn-success .app-btn__label{visibility:hidden}
+.app-btn.abtn-error{background:color-mix(in srgb,var(--danger) 22%,transparent);color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.app-btn__spin{animation-duration:2s}.app-btn{transition-duration:1ms}}
+
+/* chips, pills, spots (3.3, 3.11) */
+.app-chip{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:var(--radius-pill);background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);font:600 var(--text-sm)/1 var(--font-sans);white-space:nowrap;cursor:pointer}
+.app-chip[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+.app-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:var(--radius-pill);font:600 var(--text-xs)/1.3 var(--font-sans);background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text-secondary);white-space:nowrap}
+.app-pill--success{background:color-mix(in srgb,var(--success) 10%,transparent);color:var(--success)}
+.app-spot{position:relative;width:32px;height:32px;border-radius:var(--radius-sm);display:inline-grid;place-items:center;border:1px solid color-mix(in srgb,var(--success) 35%,transparent);background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);font:600 var(--text-xs)/1 var(--font-sans);font-variant-numeric:tabular-nums;padding:0;cursor:pointer}
+.app-spot::after{top:-7px;bottom:-7px;left:-7px;right:-7px}
+.app-spot.is-occupied{background:var(--surface-inset);border-color:var(--border);color:var(--text-tertiary);cursor:default}
+.app-spot.is-selected{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent-fill)}
+
+.sec-title{font:600 var(--text-lg)/1.3 var(--font-sans);margin:var(--space-5) var(--space-2) var(--space-2)}
+.sec-title:first-child{margin-top:var(--space-2)}
+.helper{font-size:var(--text-xs);color:var(--text-secondary)}
+.page-title{font:600 var(--text-2xl)/1.15 var(--font-display);margin:var(--space-3) var(--space-3) 2px}
+.sub{font-size:var(--text-sm);color:var(--text-secondary);margin:0 var(--space-3) var(--space-3)}
+.rail{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-3) var(--space-3);flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);overflow:hidden}
+.row{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) 14px;min-height:56px;border-top:1px solid var(--separator)}
+.row:first-child{border-top:0}
+.row .time{flex:none;width:48px;font:600 var(--text-lg)/1.2 var(--font-sans);font-variant-numeric:tabular-nums}
+.row .main{flex:1;min-width:0}
+.row .t{font:600 var(--text-base)/1.3 var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:var(--text-sm);color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile{flex:none;width:36px;height:36px;border-radius:var(--radius-control);display:grid;place-items:center;background:color-mix(in srgb,var(--tone-ink) 5%,var(--surface));color:var(--accent)}
+.legend{display:flex;gap:var(--space-4);justify-content:center;font-size:var(--text-xs);color:var(--text-secondary)}
+.big{font:600 var(--text-xl)/1.3 var(--font-sans)}
+.map{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--text-sm)}
+.map th{text-align:left;font-weight:600;color:var(--text-secondary);padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--border-strong)}
+.map td{padding:var(--space-3);vertical-align:top;border-bottom:1px solid var(--separator);overflow-wrap:anywhere}
+.map td:first-child{width:38%}.map td:nth-child(2){width:30%}
+@media(max-width:700px){.map,.map tbody,.map tr,.map td{display:block;width:100%}.map thead{display:none}.map td:first-child,.map td:nth-child(2){width:100%}.map tr{border-bottom:1px solid var(--border-strong);padding:var(--space-2) 0}.map td{border:0;padding:2px var(--space-2)}}
+.tokens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--space-2)}
+.sw{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs)}
+.sw i{flex:none;width:20px;height:20px;border-radius:6px;border:1px solid var(--border-strong)}
+@media(max-width:480px){.page{padding:var(--space-4) var(--space-2) 48px}.frame{border-radius:36px}}
+/* additions for R4 (glass material from styles.css L11230-11265) */
+:root{--lg-fill:rgba(252,250,245,.70);--lg-blur:blur(24px) saturate(1.8) brightness(1.04)}
+[data-theme="dark"]{--lg-fill:rgba(32,28,24,.64)}
+.app-pill--warning{background:color-mix(in srgb,var(--warning) 10%,transparent);color:var(--warning)}
+.app-pill--danger{background:color-mix(in srgb,var(--danger) 10%,transparent);color:var(--danger)}
+.app-spot.is-conflict{box-shadow:0 0 0 2px var(--danger)}
+.app-spot.is-skel{border-color:transparent;background:color-mix(in srgb,var(--text) 8%,transparent);animation:pulse 1.2s var(--ease-in-out) infinite}
+.skel{display:block;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--text) 8%,transparent);animation:pulse 1.2s var(--ease-in-out) infinite}
+@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.skel,.app-spot.is-skel{animation:none}}
+.app-input{display:block;width:100%;min-height:44px;padding:0 14px;border-radius:var(--radius-control);background:var(--surface-inset);border:1px solid var(--border-strong);color:var(--text);font:400 16px/1.3 var(--font-sans)}
+.app-input::placeholder{color:var(--text-tertiary)}
+.field{display:grid;gap:6px;margin-top:var(--space-4)}
+.field label{font:600 var(--text-sm)/1.4 var(--font-sans)}
+.field .h{font-size:var(--text-xs);color:var(--text-secondary)}
+
+/* the one chrome */
+.frame.pg{position:relative;height:780px;--sa-b:34px}
+.home-ind{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--text);opacity:.9;pointer-events:none}
+.hd{flex:none;display:flex;align-items:center;gap:var(--space-1);height:56px;padding:0 var(--space-1);border-bottom:1px solid var(--separator)}
+.hd.is-sheet{padding-left:var(--space-4)}
+.hd-t{flex:1;min-width:0;font:600 var(--text-lg)/1.3 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{flex:1;min-height:0;overflow:hidden;padding:var(--space-4)}
+.ft{flex:none;display:grid;gap:var(--space-2);padding:var(--space-3) var(--space-4) calc(var(--space-3) + var(--sa-b));border-top:1px solid var(--separator)}
+.ft .fh{font-size:var(--text-xs);color:var(--text-secondary)}
+.ft .fh.is-error{color:var(--danger)}
+.ft .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2)}
+.under{flex:1;min-height:0;overflow:hidden;padding:0 var(--space-2)}
+.scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:86%;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border-strong);border-bottom:0;border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;box-shadow:var(--shadow-sheet);overflow:hidden}
+.sheet--tall{height:86%}
+.grab{flex:none;width:36px;height:4px;border-radius:2px;background:var(--border-strong);margin:var(--space-2) auto 0}
+.pin{position:absolute;z-index:5;width:20px;height:20px;border-radius:50%;background:var(--text);color:var(--bg);font:600 var(--text-xs)/20px var(--font-sans);text-align:center}
+.cap{font-size:var(--text-sm);color:var(--text-secondary)}
+.plan{display:grid;gap:14px;justify-content:center}
+.prow{display:flex;gap:14px}
+.prow.stag{padding-left:23px}
+.stage{width:120px;height:24px;margin:0 auto var(--space-4);border-radius:var(--radius-sm);background:var(--surface-inset);color:var(--text-secondary);font-size:var(--text-xs);display:grid;place-items:center}
+.lg{display:flex;gap:var(--space-4);justify-content:center;font-size:var(--text-xs);color:var(--text-secondary);margin-top:var(--space-4)}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:12px;height:12px;border-radius:4px;border:1px solid}
+.lg .a{background:color-mix(in srgb,var(--success) 15%,transparent);border-color:color-mix(in srgb,var(--success) 35%,transparent)}
+.lg .t{background:var(--surface-inset);border-color:var(--border)}
+.lg .s{background:var(--accent-fill);border-color:var(--accent-fill)}
+.readout{display:flex;align-items:baseline;gap:var(--space-3);margin-top:var(--space-4);padding:0 var(--space-1)}
+.readout b{font:600 var(--text-lg)/1.3 var(--font-sans)}
+.readout span{font-size:var(--text-sm);color:var(--text-secondary)}
+.kv{display:flex;justify-content:space-between;gap:var(--space-3)}
+.kv span:last-child{color:var(--text-secondary)}
+.title-line{display:flex;align-items:center;gap:var(--space-2)}
+.rowchk{display:flex;align-items:center;gap:var(--space-3);padding:0 14px;min-height:56px;border-top:1px solid var(--separator);font:600 var(--text-base)/1.3 var(--font-sans)}
+.rowchk:first-child{border-top:0}
+.rowchk input{width:22px;height:22px;accent-color:var(--accent-fill);flex:none;margin:0}
+.rowchk .sub2{display:block;font:400 var(--text-sm)/1.4 var(--font-sans);color:var(--text-secondary)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.sheet .app-chip,.d2 .app-chip{min-height:44px;padding:0 14px}
+.app-chip .n{font-weight:400;color:var(--text-secondary)}
+.app-chip[aria-pressed="true"] .n{color:inherit}
+.seclabel{font:600 var(--text-md)/1.3 var(--font-sans);margin:var(--space-6) 0 var(--space-2)}
+.seclabel:first-child{margin-top:0}
+.listrow{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:0 14px}
+.listrow .main{flex:1;min-width:0;font:600 var(--text-base)/1.3 var(--font-sans)}
+.listrow .val{color:var(--text-secondary);font-size:var(--text-sm)}
+.listrow .ic{color:var(--text-tertiary)}
+
+:root{--text-disabled:#6e6352;--row-booked:color-mix(in srgb,var(--success) 8%,var(--surface));--row-waitlist:color-mix(in srgb,var(--info) 8%,var(--surface));--info-ink:color-mix(in srgb,var(--info) 80%,var(--text));}
+[data-theme="dark"]{--text-disabled:#9a9082;--row-booked:color-mix(in srgb,var(--success) 8%,var(--surface));--row-waitlist:color-mix(in srgb,var(--info) 8%,var(--surface));--info-ink:var(--info);}
+.frame.t900{height:900px}
+.frame.t640{height:640px}
+.frame>*{min-width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.plate{flex:none;width:36px;height:36px;border-radius:var(--radius-control);display:grid;place-items:center;background:color-mix(in srgb,var(--brand-clay) 22%,var(--surface));color:var(--text);font:600 var(--text-lg)/1 var(--font-sans);position:relative}
+.plate .wd{position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;background:var(--warning);box-shadow:0 0 0 2px var(--bg)}
+.plate[data-gym="j"]{background:color-mix(in srgb,var(--text) 12%,var(--surface))}
+.plate.sm{width:22px;height:22px;border-radius:6px;font-size:var(--text-xs)}
+.plate.md{width:32px;height:32px;border-radius:var(--radius-sm);font-size:var(--text-base)}
+.plate .wd{right:-3px;top:-3px}
+.mk{position:absolute;left:calc(100% - 7px);z-index:12;width:20px;height:20px;border-radius:50%;background:var(--text);color:var(--bg);font:700 12px/20px var(--font-sans);text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+.chg{flex:1 1 300px;min-width:260px;max-width:460px}
+.chg h4{font:600 var(--text-md)/1.3 var(--font-sans);margin:0 0 var(--space-2)}
+.chg ol{list-style:none;counter-reset:c;margin:0;padding:0;display:grid;gap:var(--space-3)}
+.chg li{counter-increment:c;position:relative;padding-left:30px;font:400 var(--text-sm)/1.45 var(--font-sans)}
+.chg li::before{content:counter(c);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--text);color:var(--bg);font:700 12px/20px var(--font-sans);text-align:center}
+.chg li b{font-weight:600}
+.chg code{font:500 12px/1.3 ui-monospace,Menlo,monospace}
+.chg-n{margin:var(--space-3) 0 0;font:400 var(--text-sm)/1.45 var(--font-sans);color:var(--text-secondary)}
+@media(max-width:480px){.page{padding-left:var(--space-4);padding-right:var(--space-4)}}
+.keep{margin:var(--space-3) 0 0;padding:var(--space-3) var(--space-4);border:1px solid var(--border-strong);border-radius:var(--radius-control);background:var(--surface-inset);font:400 var(--text-sm)/1.45 var(--font-sans);max-width:900px}
+.frame.t560{height:560px}.frame.t800{height:800px}.frame.t860{height:860px}.frame.t880{height:880px}.frame.t960{height:960px}.frame.t980{height:980px}
+.page{padding-left:28px;padding-right:28px}
+@media(max-width:480px){.page{padding-left:20px;padding-right:20px}}
+.kept{margin:var(--space-3) 0 0;max-width:900px}
+.mk{left:calc(100% - 3px)}
+.pair>figure{flex:0 0 390px}
+.hd .app-btn--icon{flex:none}
+
+figure{position:relative}
+.tight .rowa{padding:10px 14px}
+.frame.pg{height:auto}
+.frame.h844{height:844px}.frame.h780{height:780px}.frame.h720{height:720px}.frame.h600{height:600px}.frame.h520{height:520px}.frame.h460{height:460px}.frame.h420{height:420px}.frame.h360{height:360px}.frame.h900{height:900px}
+.switch{flex:none;position:relative;width:44px;height:26px;border-radius:var(--radius-pill);background:var(--surface-inset);border:1px solid var(--border-strong)}
+.switch i{position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:var(--text-secondary)}
+.switch.is-on{background:var(--accent-fill);border-color:var(--accent-fill)}
+.switch.is-on i{left:20px;background:var(--on-accent-fill)}
+.switch.is-off{opacity:.5}
+.app-bk-cancel{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--text-secondary);font:600 var(--text-base)/1.2 var(--font-sans);cursor:pointer}
+.mk{left:calc(100% - 3px)}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.pgbody{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.tray{flex:none;display:grid;gap:var(--space-2);padding:var(--space-3) var(--space-4) calc(var(--space-3) + 34px);background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-top:1px solid var(--separator)}
+.tray .h{font-size:var(--text-xs);color:var(--text-secondary);text-align:center}
+.otop{flex:none;display:flex;align-items:center;gap:var(--space-2);height:56px;padding:0 var(--space-2) 0 var(--space-1)}
+.otop .prog{flex:1;display:flex;justify-content:center}
+.otop .prog i{display:block;width:120px;height:6px;border-radius:3px;background:var(--surface-inset);overflow:hidden;position:relative}
+.otop .prog i::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--p,50%);background:var(--accent-fill);border-radius:3px}
+.otop .sp{width:84px;flex:none}
+.otitle{font:600 var(--text-display)/1.15 var(--font-display);text-align:center;margin:var(--space-2) var(--space-4) var(--space-3);text-wrap:balance}
+.guide{display:flex;align-items:center;justify-content:center;gap:var(--space-4);margin:0 var(--space-4) var(--space-4)}
+.orb{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--brand-clay) 38%,var(--surface)),color-mix(in srgb,var(--brand-clay) 16%,var(--surface)) 70%);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -6px 14px rgba(84,56,24,.12),0 6px 16px color-mix(in srgb,var(--accent) 16%,transparent)}
+.orb .ic{width:44px;height:44px;stroke-width:1.7}
+.orb.sm{width:72px;height:72px}.orb.sm .ic{width:34px;height:34px}
+.bubble{position:relative;max-width:26ch;margin:0;padding:11px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--border);font:500 var(--text-base)/1.4 var(--font-sans)}
+.bubble::after{content:'';position:absolute;left:-6px;top:50%;margin-top:-5px;width:10px;height:10px;transform:rotate(45deg);background:var(--surface);border-left:1px solid var(--border);border-bottom:1px solid var(--border)}
+.cardw{margin:0 var(--space-4);flex:none}
+.rowa{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) 14px;min-height:56px;border-top:1px solid var(--separator)}
+.rowa:first-child{border-top:0}
+.rowa .main{flex:1;min-width:0}
+.rowa .t{font:600 var(--text-base)/1.3 var(--font-sans)}
+.rowa .s{font:400 var(--text-sm)/1.4 var(--font-sans);color:var(--text-secondary)}
+.rowa .ic{color:var(--text-tertiary)}
+.tile .ic{width:20px;height:20px}
+.note12{margin:var(--space-3) var(--space-4) 0;text-align:center;font-size:var(--text-xs);color:var(--text-secondary)}
+.fieldw{padding:0 var(--space-4);display:grid;gap:0}
+.field.f0{margin-top:0}
+.err{display:flex;gap:6px;align-items:flex-start;margin-top:var(--space-3);color:var(--danger);font:500 var(--text-sm)/1.4 var(--font-sans)}
+.err .ic{width:16px;height:16px;margin-top:2px}
+.chk{display:flex;align-items:center;gap:var(--space-3);min-height:44px;font:400 var(--text-sm)/1.4 var(--font-sans)}
+.chk input{width:22px;height:22px;accent-color:var(--accent-fill);margin:0;flex:none}
+.chk a{color:var(--accent);font-weight:600;text-decoration:none}
+.links{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-1)}
+.pagehd{font:600 var(--text-2xl)/1.2 var(--font-display);margin:var(--space-2) var(--space-4) 2px}
+.pagesub{font-size:var(--text-sm);color:var(--text-secondary);margin:0 var(--space-4) var(--space-3)}
+.glabel{font:600 var(--text-md)/1.3 var(--font-sans);margin:var(--space-5) var(--space-4) var(--space-2)}
+.chev{flex:none}
+/* ---------- BEFORE (shipped, from styles.css) ---------- */
+.is-before .aur{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70vmax 70vmax at 0% -5%,color-mix(in srgb,var(--accent-fill) 30%,transparent),transparent 68%),radial-gradient(56vmax 56vmax at 105% 42%,color-mix(in srgb,var(--info) 14%,transparent),transparent 68%),radial-gradient(64vmax 64vmax at 15% 108%,color-mix(in srgb,var(--accent-fill) 22%,transparent),transparent 68%)}
+.is-before>*:not(.aur):not(.home-ind){position:relative;z-index:1}
+.is-before .statusbar{z-index:2}
+.glass{background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 24px color-mix(in srgb,var(--tone-ink) 12%,transparent);border:1px solid var(--border)}
+.b-top{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:12px;padding:8px 20px 4px;min-height:56px}
+.b-back{justify-self:start;min-height:40px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;font:600 var(--text-base)/1 var(--font-sans);color:var(--text);background:var(--lg-fill);border:1px solid var(--border)}
+.b-prog{width:120px;height:10px;border-radius:999px;background:var(--surface-inset);position:relative;overflow:hidden}
+.b-prog::after{content:'';position:absolute;inset:2px;border-radius:999px;background:var(--accent-fill);right:calc(2px + (100% - 4px) * (1 - var(--p,.5)))}
+.b-title{font:600 29px/1.15 var(--font-display);text-align:center;margin:8px 20px 4px;text-wrap:balance}
+.b-guide{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 20px 8px}
+.b-bubble{position:relative;max-width:26ch;padding:11px 14px;border-radius:16px;background:var(--lg-fill);border:1px solid var(--border);font:500 var(--text-base)/1.4 var(--font-sans);text-align:left}
+.b-perks{list-style:none;margin:6px 20px 0;padding:0;display:grid;gap:10px}
+.b-perk{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--border);border-radius:18px;padding:12px;background:var(--lg-fill)}
+.b-pi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent-fill) 14%,transparent)}
+.b-pi .ic{width:20px;height:20px}
+.b-perk strong{display:block;font:600 var(--text-base)/1.3 var(--font-sans)}
+.b-perk span.x{display:block;font:400 var(--text-xs)/1.35 var(--font-sans);color:var(--text-secondary)}
+.b-gyms{text-align:center;margin:10px 20px 0;font-size:var(--text-xs);color:var(--text-tertiary)}
+.b-foot{margin:auto 10px 10px;padding:12px;border-radius:28px;display:grid;gap:8px}
+.b-pill{min-height:44px;border-radius:999px;border:0;font:700 16px/1.2 var(--font-sans);display:flex;align-items:center;justify-content:center;width:100%}
+.b-pill.p{background:var(--accent-fill);color:var(--on-accent-fill)}
+.b-pill.s{background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);font-weight:600}
+.b-lead{text-align:center;font:400 var(--text-base)/1.5 var(--font-sans);margin:8px 20px}
+.b-hero{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--lg-fill);border:1px solid var(--border);margin:0 auto 6px}
+.b-hero .ic{width:40px;height:40px}
+.b-h1{font:600 30px/1.15 var(--font-display);text-align:center;margin:0}
+.b-sub{font-size:var(--text-md);color:var(--text-secondary);text-align:center;margin:8px 0 0}
+.b-card{margin:14px 20px 0;padding:18px;border-radius:24px;display:grid;gap:14px}
+.b-fg label{display:block;font-size:var(--text-xs);color:var(--text-secondary);margin-bottom:6px}
+.b-in{min-height:44px;padding:10px 14px;background:var(--surface-inset);border:1px solid var(--border);border-radius:var(--radius-control);font:500 16px/1.3 var(--font-sans);color:var(--text-secondary);display:flex;align-items:center}
+.b-err{padding:8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 10%,var(--surface));color:color-mix(in srgb,var(--danger) 78%,var(--text));font:600 var(--text-sm)/1.4 var(--font-sans)}
+.b-links{text-align:center;margin:14px 20px 0;font-size:var(--text-xs);color:var(--text-secondary)}
+.b-links a{font-size:14px;color:var(--accent);text-decoration:underline}
+.b-links p{margin:8px 0 0}
+.b-agree{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);font-size:var(--text-sm);line-height:1.4}
+.b-agree i{flex:none;width:18px;height:18px;border-radius:4px;border:1.5px solid var(--border-strong);background:var(--surface);margin-top:1px}
+.b-agree a{color:var(--accent)}
+.fc{position:relative;margin:0 20px 12px;padding:14px 48px 14px 14px;border-radius:20px;display:grid;gap:6px}
+.fc .ring{position:absolute;right:14px;top:14px;width:22px;height:22px;border-radius:50%;border:2px solid var(--border-strong)}
+.fc .fh{display:flex;gap:12px;align-items:flex-start}
+.fc .fi{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent-fill) 14%,transparent)}
+.fc .fi .ic{width:24px;height:24px}
+.fc h3{margin:0;font:600 var(--text-base)/1.3 var(--font-sans)}
+.fc p{margin:4px 0 0;color:var(--text-secondary);font:400 var(--text-sm)/1.45 var(--font-sans)}
+.fc .rec{color:var(--success);font-size:var(--text-xs);font-weight:600;margin-left:6px}
+.fc .mini{min-height:44px;width:100%;margin-top:4px;padding:10px 12px;border-radius:10px;border:0;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border);color:var(--text-secondary);font:600 var(--text-sm)/1.35 var(--font-sans);text-align:center;display:flex;align-items:center;justify-content:center}
+.fc .mini.off{opacity:.55}
+.fc .auopt{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:44px;border-radius:12px;background:color-mix(in srgb,var(--surface) 65%,transparent);font:400 var(--text-sm)/1.45 var(--font-sans);color:var(--text-tertiary)}
+.fc .req{font-size:var(--text-xs);color:var(--text-secondary);margin:0}
+.chg-n+.chg-n{margin-top:var(--space-2)}
+
+
+.bhd{flex:none;height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}
+.bhd .bk{display:inline-flex;align-items:center;gap:2px;font:600 var(--text-base)/1 var(--font-sans);color:var(--accent)}
+.bhd .bk .ic{width:20px;height:20px}
+.bhd .bt{font:600 var(--text-lg)/1.3 var(--font-display)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface-inset);border:1px solid var(--border-strong);border-radius:var(--radius-control);overflow:hidden}
+.seg button{min-height:44px;border:0;background:none;font:600 var(--text-base)/1 var(--font-sans);color:var(--text);cursor:pointer}
+.seg button.on{background:var(--accent-fill);color:var(--on-accent-fill)}
+.hp12{font-size:var(--text-xs);color:var(--text-secondary);margin:var(--space-2) var(--space-4) 0}
+.segw{margin:0 var(--space-4)}
+.sec{margin:0 var(--space-4);display:grid;gap:var(--space-3)}
+.sec .app-btn{width:100%}
+.sbtn{min-height:44px;width:100%;padding:0 14px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);font:600 var(--text-base)/1 var(--font-sans);color:var(--text);display:flex;align-items:center;justify-content:center;gap:8px}
+.sbtn.dg{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 8%,transparent)}
+.sbtn.mini{min-height:32px;width:auto;padding:0 12px;border-radius:8px;font-size:var(--text-sm)}
+.sc{margin:0 var(--space-4) 12px;padding:16px;border-radius:var(--radius-card);background:var(--surface);border:1px solid var(--border);display:grid;gap:10px;box-shadow:var(--shadow-card)}
+.sc h4{margin:0;font:600 var(--text-lg)/1.3 var(--font-sans)}
+.sc h4.dg{color:var(--danger)}
+.sc .d{margin:0;font:400 var(--text-sm)/1.45 var(--font-sans);color:var(--text-secondary)}
+.sc .sr2{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sc .sr2 .l{flex:1;min-width:0}
+.sc .sr2 .l span{display:block;font:600 var(--text-base)/1.3 var(--font-sans)}
+.sc .sr2 .l small{display:block;font:400 var(--text-sm)/1.4 var(--font-sans);color:var(--text-secondary);margin-top:2px}
+.sc .in{min-height:44px;padding:10px 14px;border-radius:var(--radius-control);background:var(--surface-inset);border:1px solid var(--border);font:500 16px/1.3 var(--font-sans);display:flex;align-items:center}
+.sc .lab{font-size:var(--text-xs);color:var(--text-secondary);margin-bottom:4px;display:block}
+.sc .bdg{display:inline-block;margin-left:8px;padding:4px 12px;border-radius:999px;font:600 12px/1 var(--font-sans);letter-spacing:.4px;background:color-mix(in srgb,var(--warning) 15%,transparent);color:var(--warning);border:1px solid color-mix(in srgb,var(--warning) 25%,transparent);vertical-align:2px}
+.sc .ck{display:flex;gap:12px;align-items:flex-start}
+.sc .ck i{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border-strong);background:var(--surface);margin-top:2px;display:grid;place-items:center}
+.sc .ck i.on{background:var(--accent-fill);border-color:var(--accent-fill)}
+.sc .ck i.on::after{content:'';width:5px;height:9px;border:solid var(--on-accent-fill);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-1px)}
+.sc .ck.dis{opacity:.55}
+.sc .ck .l span{display:block;font:600 var(--text-base)/1.3 var(--font-sans)}
+.sc .ck .l small{display:block;font:400 var(--text-sm)/1.4 var(--font-sans);color:var(--text-secondary)}
+.sc .sw2{width:42px;height:24px;border-radius:999px;background:var(--surface-inset);border:1px solid var(--border-strong);position:relative;flex:none}
+.sc .sw2::after{content:'';position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:var(--text-secondary)}
+.sc.guide{display:flex;gap:14px;align-items:flex-start}
+.sc .gu{flex:none;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--border);color:var(--accent)}
+.sc .gu .ic{width:40px;height:40px;stroke-width:1.7}
+.sc .eb{margin:0;font-size:var(--text-xs);color:var(--accent);letter-spacing:.8px;text-transform:uppercase}
+.sc a{color:var(--accent);font-size:var(--text-sm)}
+.ab-h{font:600 var(--text-2xl)/1.2 var(--font-display);margin:var(--space-2) var(--space-4) var(--space-2)}
+.ab-p{margin:0 var(--space-4) var(--space-3);font:400 var(--text-base)/1.5 var(--font-sans)}
+.ab-small{margin:var(--space-3) var(--space-4) 0;font:400 var(--text-sm)/1.45 var(--font-sans);color:var(--text-secondary)}
+.val{color:var(--text-secondary);font-size:var(--text-sm);display:inline-flex;align-items:center;gap:4px}
+.val .ic{width:16px;height:16px}
+.sec .hp{font-size:var(--text-xs);color:var(--text-secondary);margin:0}
+
+</style></head><body><svg class="sprite" aria-hidden="true"><defs><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12z"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3v4M15.5 3v4"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.4"/><path d="M2.8 19.5c1.1-3 3.4-4.6 6.2-4.6s5.1 1.6 6.2 4.6"/><circle cx="16.8" cy="9.6" r="2.7"/><path d="M15.6 14.3c2.6-.3 4.6 1.1 5.6 3.9"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol><symbol id="i-err" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v5M12 16v.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.01"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5M10.3 4.2L2.7 17.5A2 2 0 004.4 20.5h15.2a2 2 0 001.7-3L13.7 4.2a2 2 0 00-3.4 0z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol><symbol id="i-dumb" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1l-1.7 1.7M14 11a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1l1.7-1.7"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 19.5v.01"/></symbol><symbol id="i-dev" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/></symbol><symbol id="i-mascot" viewBox="0 0 24 24"><circle cx="12" cy="11" r="6"/><path d="M9.5 10v.01M14.5 10v.01M9.8 13.2c1.4 1.3 3 1.3 4.4 0M6 21c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/></symbol></defs></svg>
+<div class="page">
+<h1>R12 Settings sub-pages</h1>
+<p class="lede">Account, Calendar Sync, Notifications, About and General, drawn on the proposed list rows (&sect;3.5, &sect;3.8) with approved copy from 06-copy-changes. Developer items sit behind Debug mode. Tokens, buttons and the change-list styling are copied from R7.</p>
+<p class="keep"><strong>Kept as-is:</strong> the section list and its order, every setting and what it does, the two-tap confirm on delete, the Back header, and what each calendar and notification option controls. Numbered markers match the &ldquo;What changes&rdquo; list beside each After frame; anything not listed is unchanged.</p>
+<h2>1. Account</h2><p class="lede">Five bordered cards, each with its own full-width button, become grouped list rows and two clearly different ends: log out is a normal secondary button, delete is the destructive outline.</p><h3>Before</h3><div class="pairs"><div class="pair"><figure><div class="frame pg h1020 is-before" data-theme="light"><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="bhd"><span class="bk"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg>Back</span><span class="bt">Account</span><span></span></div><div class="sc"><h4>Email address<span class="bdg">Unverified</span></h4><p class="d">alex@example.com</p><div class="sbtn">Resend verification email</div><div class="sbtn">Change email</div></div><div class="sc"><h4>Your name</h4><p class="d">Home greets you by your first name. Teams show your first name and the first letter of your last name, never your full surname.</p><div><span class="lab">First name</span><div class="in">Alex</div></div><div><span class="lab">Last name</span><div class="in">Rowe</div></div><div class="sbtn">Save name</div></div><div class="sc"><h4>Account Password</h4><p class="d">Your Dibs password is separate from every gym password.</p><div class="sbtn">Change account password</div></div><div class="sc"><h4 class="dg">Account Session</h4><p class="d">Clear local session tokens and log out of Dibs.</p><div class="sbtn dg">Log Out</div></div><div class="sc"><h4 class="dg">Delete All My Data</h4><p class="d">Permanently delete this account, encrypted credentials, queues, preferences and push subscriptions. This cannot be undone.</p><div class="sbtn dg">Delete All My Data</div></div><i class="home-ind"></i></div><figcaption>Before, light</figcaption></figure></div></div><h3>After</h3><div class="pairs"><div class="pair"><figure><span class="mk" style="top:170px" aria-hidden="true">1</span><span class="mk" style="top:475px" aria-hidden="true">2</span><span class="mk" style="top:890px" aria-hidden="true">3</span><span class="mk" style="top:1000px" aria-hidden="true">4</span><div class="frame pg h1020" data-theme="light" data-after><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="hd"><button class="app-btn app-btn--icon" type="button" aria-label="Back"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg></button><span class="hd-t">Account</span></div><div class="glabel">Email address</div><div class="cardw card"><div class="rowa "><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-mail"/></svg></span><div class="main"><div class="t">alex@example.com</div></div><span class="app-pill app-pill--warning">Unconfirmed</span></div><div class="rowa " role="button" tabindex="0"><div class="main"><div class="t">Resend confirmation email</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div><div class="rowa " role="button" tabindex="0"><div class="main"><div class="t">Change email</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div></div><div class="glabel">Your name</div><div class="cardw card" style="padding:0 16px 16px"><div class="fieldw" style="padding:0"><div class="field"><label>First name</label><div class="app-input" style="color:var(--text)">Alex</div></div><div class="field"><label>Last name</label><div class="app-input" style="color:var(--text)">Rowe</div></div><div class="field" style="margin-top:var(--space-2)"><div class="h">Home greets you by your first name. Teams show your first name and the first letter of your last name, never your full surname.</div></div></div><div style="margin-top:var(--space-3)"><button class="app-btn app-btn--secondary app-btn--block" type="button"><span class="app-btn__label">Save name</span></button></div></div><div class="glabel">Password</div><div class="cardw card"><div class="rowa " role="button" tabindex="0"><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-lock"/></svg></span><div class="main"><div class="t">Change account password</div><div class="s">Your Dibs password is separate from every gym password.</div></div></div></div><div class="glabel">Log out and delete</div><div class="sec"><p class="hp">Log out of Dibs on this device.</p><button class="app-btn app-btn--secondary app-btn--block" type="button"><span class="app-btn__label">Log out</span></button><p class="hp" style="margin-top:var(--space-2)">Permanently delete your account, saved gym logins, queues, preferences and notification settings. This cannot be undone.</p><button class="app-btn app-btn--destructive app-btn--block" type="button"><span class="app-btn__label">Delete all my data</span></button></div><i class="home-ind"></i></div><figcaption>After, light</figcaption></figure><div class="chg"><h4>What changes</h4><ol><li><b>Email.</b> A card with an outlined &ldquo;Unverified&rdquo; badge and two full-width buttons &rarr; three list rows: the address with a tinted &ldquo;Unconfirmed&rdquo; pill (approved row 50), then &ldquo;Resend confirmation email&rdquo; and &ldquo;Change email&rdquo; with chevrons. The resend row only appears while unconfirmed, as today.</li><li><b>Your name.</b> The 12px labels and 10px-radius full-width button &rarr; 13px labels, 44px fields (radius 12), a 12px helper, and a secondary &ldquo;Save name&rdquo;. Nothing else about the form changes.</li><li><b>Log out.</b> A red &ldquo;Log Out&rdquo; button under a red &ldquo;Account Session&rdquo; title &rarr; a neutral secondary &ldquo;Log out&rdquo; with the approved helper (row 24). Logging out loses nothing, so it is no longer red.</li><li><b>Delete.</b> A red button repeating its title &rarr; the destructive outline &ldquo;Delete all my data&rdquo; (&sect;3.1) with the approved warning (row 25) above it. It still needs a second tap to confirm.</li></ol></div></div></div><h2>2. Calendar Sync</h2><p class="lede">Every setting here is an on-or-off choice, so each becomes a switch row. The feed itself is the first switch: &ldquo;Turn off calendar feed&rdquo; is no longer a red button next to Refresh.</p><h3>Before</h3><div class="pairs"><div class="pair"><figure><div class="frame pg h1180 is-before" data-theme="light"><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="bhd"><span class="bk"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg>Back</span><span class="bt">Calendar Sync</span><span></span></div><div class="sc"><h4>Calendar feed</h4><div class="sr2"><div class="l"><span>Feed is on</span><small>Includes classes from all your connected gyms in one feed. Last updated 7 Dec, 19:42</small></div></div><div class="sbtn">Refresh now</div><div class="sbtn dg">Turn off calendar feed</div></div><div class="sc"><h4>Include</h4><p class="d">Choose what appears in your calendar.</p><div class="ck dis"><i class="on"></i><div class="l"><span>Booked classes</span><small>Always included.</small></div></div><div class="ck"><i class="on"></i><div class="l"><span>Waitlists</span><small>Classes you are waitlisted for, shown as tentative.</small></div></div><div class="ck"><i class="on"></i><div class="l"><span>Auto-Book</span><small>Scheduled Auto-Book classes, shown as tentative.</small></div></div><div class="ck"><i></i><div class="l"><span>Remind me when weekly booking opens</span><small>Adds an event for your connected gyms’ weekly booking openings, with a 15-minute alert.</small></div></div></div><div class="sc"><h4>Reminders</h4><p class="d">Event reminders from your calendar app. Applied to booked classes only.</p><div class="ck"><i class="on"></i><div class="l"><span>2 hours before class</span><small>A reminder shortly before you need to leave.</small></div></div><div class="ck"><i></i><div class="l"><span>Before free cancellation ends</span><small>12 hours before class, when free cancellation closes.</small></div></div></div><div class="sc"><h4>Add to calendar</h4><p class="d">Your feed updates itself: bookings, upgrades and cancellations follow automatically.</p><div class="sbtn">Apple Calendar</div><div class="sbtn">Google Calendar</div><div class="sbtn">Copy link</div></div><i class="home-ind"></i></div><figcaption>Before, light</figcaption></figure></div></div><h3>After</h3><div class="pairs"><div class="pair"><figure><span class="mk" style="top:188px" aria-hidden="true">1</span><span class="mk" style="top:267px" aria-hidden="true">2</span><span class="mk" style="top:651px" aria-hidden="true">3</span><span class="mk" style="top:1040px" aria-hidden="true">4</span><div class="frame pg h1180" data-theme="light" data-after><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="hd"><button class="app-btn app-btn--icon" type="button" aria-label="Back"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg></button><span class="hd-t">Calendar Sync</span></div><div class="glabel">Calendar feed</div><div class="cardw card"><div role="switch" aria-checked="true" tabindex="0" class="rowa sw "><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-cal"/></svg></span><div class="main"><div class="t">Calendar feed</div><div class="s">Includes classes from all your connected gyms in one feed. Last updated 7 Dec, 19:42.</div></div><span class="switch is-on"><i></i></span></div><div class="rowa " role="button" tabindex="0"><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-refresh"/></svg></span><div class="main"><div class="t">Refresh now</div></div></div></div><div class="glabel">Include</div><p class="pagesub" style="margin-top:-4px">Choose what appears in your calendar.</p><div class="cardw card"><div role="switch" aria-checked="true" tabindex="0" class="rowa sw "><div class="main"><div class="t">Booked classes</div><div class="s">Always included.</div></div><span class="switch is-on is-off"><i></i></span></div><div role="switch" aria-checked="true" tabindex="0" class="rowa sw "><div class="main"><div class="t">Waitlists</div><div class="s">Classes you are waitlisted for, shown as tentative.</div></div><span class="switch is-on"><i></i></span></div><div role="switch" aria-checked="true" tabindex="0" class="rowa sw "><div class="main"><div class="t">Auto-Book</div><div class="s">Scheduled Auto-Book classes, shown as tentative.</div></div><span class="switch is-on"><i></i></span></div><div role="switch" aria-checked="false" tabindex="0" class="rowa sw "><div class="main"><div class="t">Remind me when weekly booking opens</div><div class="s">Adds an event for your connected gyms’ weekly booking openings, with a 15-minute alert.</div></div><span class="switch"><i></i></span></div></div><div class="glabel">Reminders</div><p class="pagesub" style="margin-top:-4px">Event reminders from your calendar app. Applied to booked classes only.</p><div class="cardw card"><div role="switch" aria-checked="true" tabindex="0" class="rowa sw "><div class="main"><div class="t">2 hours before class</div><div class="s">A reminder shortly before you need to leave.</div></div><span class="switch is-on"><i></i></span></div><div role="switch" aria-checked="false" tabindex="0" class="rowa sw "><div class="main"><div class="t">Before free cancellation ends</div><div class="s">12 hours before class, when free cancellation closes.</div></div><span class="switch"><i></i></span></div></div><div class="glabel">Add to calendar</div><div class="cardw card"><div class="rowa add" role="button" tabindex="0"><div class="main"><div class="t">Apple Calendar</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div><div class="rowa " role="button" tabindex="0"><div class="main"><div class="t">Google Calendar</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div><div class="rowa " role="button" tabindex="0"><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-link"/></svg></span><div class="main"><div class="t">Copy link</div></div></div></div><i class="home-ind"></i></div><figcaption>After, light</figcaption></figure><div class="chg"><h4>What changes</h4><ol><li><b>Feed on or off.</b> A text status (&ldquo;Feed is on&rdquo;) plus a red &ldquo;Turn off calendar feed&rdquo; button &rarr; one switch row. Off, it reads &ldquo;Turn on calendar feed&rdquo; as today; the coverage sentence uses approved row 13.</li><li><b>Refresh.</b> A full-width grey button &rarr; a list row with a refresh icon; it only shows while the feed is on.</li><li><b>Include and reminders.</b> Custom 20px tick boxes with the label above a grey help line &rarr; switch rows with the same label and help text. &ldquo;Booked classes&rdquo; stays on and is dimmed, as it is disabled today.</li><li><b>Add to calendar.</b> Three full-width buttons with provider logos &rarr; three list rows with chevrons. Same three actions.</li></ol></div></div></div><h2>3. Notifications</h2><p class="lede">The status row, its restating help line and the &ldquo;Enable Push&rdquo; button collapse into one switch. The page title is &ldquo;Push notifications&rdquo; (owner ruling).</p><h3>Before</h3><div class="pairs"><div class="pair"><figure><div class="frame pg h420 is-before" data-theme="light"><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="bhd"><span class="bk"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg>Back</span><span class="bt">Notifications</span><span></span></div><div class="sc"><h4>Web Push Notifications</h4><p class="d">Register this device to receive alerts on auto-bookings and upgrades.</p><div class="sr2"><div class="l"><span>Push Subscription Status</span><small>Click button to enable notifications on this device.</small></div><span class="sbtn mini">Enable Push</span></div><div class="sbtn">Customise Notifications</div></div><i class="home-ind"></i></div><figcaption>Before, light</figcaption></figure></div></div><h3>After</h3><div class="pairs"><div class="pair"><figure><span class="mk" style="top:152px" aria-hidden="true">1</span><span class="mk" style="top:231px" aria-hidden="true">2</span><div class="frame pg h420" data-theme="light" data-after><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="hd"><button class="app-btn app-btn--icon" type="button" aria-label="Back"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg></button><span class="hd-t">Notifications</span></div><div class="cardw card" style="margin-top:var(--space-3)"><div role="switch" aria-checked="false" tabindex="0" class="rowa sw "><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-bell"/></svg></span><div class="main"><div class="t">Push notifications</div><div class="s">Get notifications when Auto-Book or Auto-Upgrade books a spot for you.</div></div><span class="switch"><i></i></span></div><div class="rowa " role="button" tabindex="0"><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-sliders"/></svg></span><div class="main"><div class="t">Customise notifications</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div></div><i class="home-ind"></i></div><figcaption>After, light</figcaption></figure><div class="chg"><h4>What changes</h4><ol><li><b>Push notifications.</b> A card titled &ldquo;Web Push Notifications&rdquo; with a &ldquo;Push Subscription Status&rdquo; line, the hint &ldquo;Click button to enable&hellip;&rdquo; and a 32px &ldquo;Enable Push&rdquo; button &rarr; one switch row, &ldquo;Push notifications&rdquo; (owner ruling), with the approved help (row 364). Turning it on asks for permission as today.</li><li><b>Customise.</b> A full-width button &rarr; a list row with a chevron, &ldquo;Customise notifications&rdquo; (row 377).</li></ol><p class="chg-n">When push is not possible the same row shows the reason instead of the switch: &ldquo;Install app first&rdquo; on iPhone before the app is on the Home Screen (row 374), or &ldquo;Not available in this browser&rdquo;. The test-notification buttons live in the Developer group (section 5).</p></div></div></div><h2>4. About</h2><p class="lede">Three nested cards (a tour, a purpose card with an uppercase line, and a privacy card) become the text first and one list of four links. Nothing is promotional.</p><h3>Before</h3><div class="pairs"><div class="pair"><figure><div class="frame pg h800 is-before" data-theme="light"><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="bhd"><span class="bk"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg>Back</span><span class="bt">About</span><span></span></div><div class="sc guide"><span class="gu"><svg class="ic" aria-hidden="true" ><use href="#i-mascot"/></svg></span><div style="display:grid;gap:8px"><h4>Make yourself at home</h4><p class="d">Meet your fitness concierge. A quick guide to getting started.</p><div class="sbtn">Take the welcome tour →</div></div></div><div class="sc"><p class="eb">Your fitness, in good company</p><h4>About Dibs</h4><p class="d">Dibs brings your connected gyms, bookings and preferred spots together. Auto-Book tries when classes open, Auto-Upgrade watches for better spots, and Teams helps you plan with friends.</p><p class="d">An independent companion for your gyms. Booking rules, availability and cancellation policies are set by each studio.</p></div><div class="sc"><p class="d"><a>Terms and Conditions</a> · <a>Privacy Policy</a></p><h4>Privacy &amp; data</h4><p class="d">Your Dibs account is separate from your gym logins. Gym sessions and any login details you choose to save are encrypted at rest and decrypted on our server for syncing and booking. You control Team sharing. Delete your account and live data from Account settings.</p><div class="sbtn">Account settings</div></div><i class="home-ind"></i></div><figcaption>Before, light</figcaption></figure></div></div><h3>After</h3><div class="pairs"><div class="pair"><figure><span class="mk" style="top:112px" aria-hidden="true">1</span><span class="mk" style="top:352px" aria-hidden="true">2</span><span class="mk" style="top:412px" aria-hidden="true">3</span><span class="mk" style="top:615px" aria-hidden="true">4</span><div class="frame pg h800" data-theme="light" data-after><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="hd"><button class="app-btn app-btn--icon" type="button" aria-label="Back"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg></button><span class="hd-t">About</span></div><h2 class="ab-h">About Dibs</h2><p class="ab-p">Dibs brings your connected gyms, bookings and preferred spots together. Auto-Book tries when classes open, Auto-Upgrade watches for better spots, and Teams helps you plan with friends.</p><p class="ab-p" style="color:var(--text-secondary)">An independent companion for your gyms. Booking rules, availability and cancellation policies are set by each studio.</p><div class="cardw card" style="margin-top:var(--space-4)"><div class="rowa " role="button" tabindex="0"><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-mascot"/></svg></span><div class="main"><div class="t">Replay welcome guide</div><div class="s">A quick guide to getting started.</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div><div class="rowa " role="button" tabindex="0"><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-doc"/></svg></span><div class="main"><div class="t">Terms and Conditions</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div><div class="rowa " role="button" tabindex="0"><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-shield"/></svg></span><div class="main"><div class="t">Privacy Policy</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div><div class="rowa " role="button" tabindex="0"><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-user"/></svg></span><div class="main"><div class="t">Account settings</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div></div><p class="ab-small">Your Dibs account is separate from your gym logins. Gym logins you choose to save are encrypted and only used to sync and book. You control Team sharing. Delete your account and live data from Account settings.</p><i class="home-ind"></i></div><figcaption>After, light</figcaption></figure><div class="chg"><h4>What changes</h4><ol><li><b>Heading.</b> The line &ldquo;Your fitness, in good company&rdquo; in small uppercase above &ldquo;About Dibs&rdquo; &rarr; just &ldquo;About Dibs&rdquo; (approved row 11). The two paragraphs are unchanged, now on the page rather than in a card.</li><li><b>Welcome guide.</b> A card with an 80px mascot, &ldquo;Make yourself at home&rdquo; and a &ldquo;Take the welcome tour &rarr;&rdquo; button &rarr; one row, &ldquo;Replay welcome guide&rdquo; (row 266), with the line from row 10 (&ldquo;Meet your fitness concierge&rdquo; dropped).</li><li><b>Links.</b> Terms and Privacy as underlined text and an &ldquo;Account settings&rdquo; button &rarr; three rows with chevrons, each a 56px target.</li><li><b>Privacy text.</b> A card with a shield icon and a heading &rarr; one 13px paragraph under the list, with the approved shorter wording (row 48).</li></ol></div></div></div><h2>5. General and the developer group</h2><p class="lede">Developer-only items (Timetable range, settings export and import, test notifications, and each gym&rsquo;s Auto-Upgrade polling toggle) are hidden until Debug mode is on, then appear in one group at the bottom. The dark frame is this page with Debug mode on.</p><h3>Before</h3><div class="pairs"><div class="pair"><figure><div class="frame pg h900 is-before" data-theme="light"><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="bhd"><span class="bk"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg>Back</span><span class="bt">General</span><span></span></div><div class="sc"><h4>Appearance</h4><p class="d">Choose light or dark, or follow your device automatically.</p><div class="seg" role="group"><button type="button" class="on">Auto</button><button type="button" class="">Light</button><button type="button" class="">Dark</button></div></div><div class="sc"><h4>Show gyms in app header</h4><p class="d">Choose how gym loading indicators and credits appear in the app header. By default, many logos may collapse to show a simpler view.</p><div class="seg" role="group"><button type="button" class="on">Automatic</button><button type="button" class="">Always</button><button type="button" class="">Never</button></div></div><div class="sc"><h4>App Behaviour</h4><p class="d">Performance preferences shared across every linked gym.</p><div class="sr2"><div class="l"><span>Timetable Prefetch Range</span><small>Number of weeks to prefetch when loading the timetable (1–8).</small></div><div class="in" style="min-height:44px;padding:0 12px;border-radius:12px">4 weeks</div></div></div><div class="sc"><h4>Debug Mode</h4><p class="d">Show raw API diagnostics, class JSON and troubleshooting controls.</p><div class="sr2"><div class="l"><span>Enable Debug Mode</span><small>Exposes debug actions throughout the app.</small></div><span class="sw2"></span></div></div><i class="home-ind"></i></div><figcaption>Before, light</figcaption></figure></div></div><h3>After</h3><div class="pairs"><div class="pair"><figure><span class="mk" style="top:162px" aria-hidden="true">1</span><span class="mk" style="top:410px" aria-hidden="true">2</span><div class="frame pg h640" data-theme="light" data-after><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="hd"><button class="app-btn app-btn--icon" type="button" aria-label="Back"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg></button><span class="hd-t">General</span></div><div class="glabel">Appearance</div><div class="segw"><div class="seg" role="group"><button type="button" class="on">Auto</button><button type="button" class="">Light</button><button type="button" class="">Dark</button></div></div><p class="hp12">Choose light or dark, or follow your device automatically.</p><div class="glabel">Show gyms in app header</div><div class="segw"><div class="seg" role="group"><button type="button" class="on">Automatic</button><button type="button" class="">Always</button><button type="button" class="">Never</button></div></div><p class="hp12">Choose how your gyms and credits appear at the top of the screen. Extra logos may group together to keep things tidy.</p><div class="cardw card" style="margin-top:var(--space-6)"><div role="switch" aria-checked="false" tabindex="0" class="rowa sw "><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-dev"/></svg></span><div class="main"><div class="t">Debug mode</div><div class="s">Show technical details and troubleshooting tools.</div></div><span class="switch"><i></i></span></div></div><i class="home-ind"></i></div><figcaption>After, light (Debug mode off)</figcaption></figure><figure><div class="frame pg h900" data-theme="dark" data-after><div class="statusbar"><span>9:41</span><span class="sb-r"><span class="sb-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:12px"></i></span><span class="sb-batt"><i></i></span></span></div><div class="hd"><button class="app-btn app-btn--icon" type="button" aria-label="Back"><svg class="ic" aria-hidden="true" ><use href="#i-back"/></svg></button><span class="hd-t">General</span></div><div class="glabel">Appearance</div><div class="segw"><div class="seg" role="group"><button type="button" class="on">Auto</button><button type="button" class="">Light</button><button type="button" class="">Dark</button></div></div><p class="hp12">Choose light or dark, or follow your device automatically.</p><div class="glabel">Show gyms in app header</div><div class="segw"><div class="seg" role="group"><button type="button" class="on">Automatic</button><button type="button" class="">Always</button><button type="button" class="">Never</button></div></div><p class="hp12">Choose how your gyms and credits appear at the top of the screen. Extra logos may group together to keep things tidy.</p><div class="cardw card" style="margin-top:var(--space-6)"><div role="switch" aria-checked="true" tabindex="0" class="rowa sw "><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-dev"/></svg></span><div class="main"><div class="t">Debug mode</div><div class="s">Show technical details and troubleshooting tools.</div></div><span class="switch is-on"><i></i></span></div></div><div class="glabel">Developer</div><div class="cardw card"><div class="rowa " role="button" tabindex="0"><div class="main"><div class="t">Timetable range</div><div class="s">How many weeks of classes to load ahead (1–8).</div></div><span class="val">4 weeks<svg class="ic" aria-hidden="true" ><use href="#i-chevd"/></svg></span></div><div class="rowa " role="button" tabindex="0"><div class="main"><div class="t">Export settings</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div><div class="rowa " role="button" tabindex="0"><div class="main"><div class="t">Import settings</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div><div class="rowa " role="button" tabindex="0"><span class="tile"><svg class="ic" aria-hidden="true" ><use href="#i-bell"/></svg></span><div class="main"><div class="t">Test notifications</div></div><svg class="ic chev" aria-hidden="true" ><use href="#i-chev"/></svg></div></div><i class="home-ind"></i></div><figcaption>After, dark (Debug mode on)</figcaption></figure><div class="chg"><h4>What changes</h4><ol><li><b>Settings that stay.</b> Appearance and header gyms keep their three options; the card and its description become a label above a 44px segmented control with a 12px helper (&sect;3.8).</li><li><b>Debug mode.</b> A card with two titles and a switch &rarr; one switch row. Turning it on reveals the Developer group (dark frame) and the polling toggle on each gym&rsquo;s page.</li></ol><p class="chg-n">Hidden when Debug mode is off: Timetable Prefetch Range (&ldquo;Timetable range&rdquo; once shown, row 268), Export and Import settings, Test notifications, and Auto-Upgrade polling. The off state shows none of them.</p></div></div></div>
+</div></body></html>

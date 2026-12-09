@@ -1,5 +1,11 @@
 # Current Dibs operations
 
+## PROD release 87e1af1 (design refresh) — 9 December 2026
+
+Production at `app.dibs.fit` runs `origin/master` merge commit `87e1af1` (PR #35: design refresh S1-S28 plus Round 5 owner fixes), rebuilt on Oracle with `deploy.sh --prod`. No schema change. GitHub CI passed on the PR (server tests, client tests and build, mock browser smoke). The first smoke run failed because the mock timetable lists only classes that have not started, so after about 20:00 today's list held no Ride or Barre; the smoke test now selects tomorrow first (`fa2d661`). Local Node 22.23.4: 157/157 server suites, 1441/1441 client tests, build passed. Prod container Up, restart 0, public `/api/health` 200; dev (`cb6b561f3d0f`) and experiment (`fd3e5f6fed72`) container IDs unchanged. Real Chrome (SW, CacheStorage and IndexedDB cleared) loaded bundle `index-DU21Lska.js`, matching the container; header 48px, buttons borderless, Home rendered. The vertical account menu was not opened (read-only check, narrow window).
+
+Rollback image: `sweatassistant:rollback-prod-before-87e1af1` (the previous prod image, `d626a80`). Pre-deploy SQLite backup: `sweatassistant-20261209-203300.db.gz` (integrity ok), local `/var/backups/sweatassistant-sqlite/prod/` on Oracle and Drive `gdrive_crypt:/sweatassistant-sqlite/prod/`.
+
 ## Experiment design refresh release 36bd9f9 (Round 5 owner fixes) — 9 December 2026
 
 Branch `design-refresh` at `36bd9f9` is deployed to `sweatassistant-experiment` only; prod (`d626a80`) and dev containers untouched (IDs unchanged). Round 5 owner fixes: top bar ring, nav pill and "Me", page top bars, offline popover, filter drawer, date-strip dot, class menu, row tint, stats bars, Auto-Book Next line and single scheduling notification, Teams captain pill, iPhone status-bar colour. `npm test` (Node 22.23.4) passed: 157/157 server suites, 1436/1436 client tests (162 files); `build:client` passed. Container Up, restart 0; `/api/health` 200 ok. Real Chrome (SW, CacheStorage and IndexedDB cleared) loaded bundle `index-Dpj78Eoq.js`, matching the container's `/app/server/public/assets`. Spot-check was limited: the test account has 0 credits and no queued Auto-Book, and the Chrome window stayed desktop width, so the mobile filter drawer and Auto-Book Next line were not seen.

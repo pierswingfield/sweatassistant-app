@@ -1003,10 +1003,17 @@ describe('R5 a/c/e: header ring, nav pill, page top bars', () => {
     hoverRules.forEach((r) => expect(r).toMatch(/:not\(\.app-mobile-row\)|tr\[data-gym\]:not\(\.app-mobile-row\)/));
     expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\) \{\s*#app-helper-container \.app-table tr:not\(\.app-mobile-row\):hover/);
   });
-  it('R5d: chart bars (home stats and Team charts) fill at >=90% accent so they hold 3:1 against the chart surface', () => {
-    const m = css.match(/\.tm-vbar i \{[^}]*background: color-mix\(in srgb, var\(--accent\) (\d+)%/);
-    expect(m, 'tm-vbar i fill').not.toBeNull();
-    expect(Number(m[1])).toBeGreaterThanOrEqual(90);
+  it('R5d/R5d2: chart bars hold 3:1 against the chart surface and the peak is a distinct strong shade', () => {
+    // Non-peak: --chart-bar-rest of --accent over the surface. Light (80%) measures 3.3:1, dark (65%) 3.6:1;
+    // below ~75% light / ~55% dark drops under 3:1, and above ~85% the peak stops standing apart.
+    expect(css).toMatch(/\.tm-vbar i \{[^}]*background: color-mix\(in srgb, var\(--accent\) var\(--chart-bar-rest[^)]*\), var\(--surface\)\)/);
+    const rests = [...css.matchAll(/--chart-bar-rest: (\d+)%;/g)].map((m) => Number(m[1]));
+    expect(rests.length, 'one value per theme block, plus the peakless volume chart').toBe(4);
+    for (const r of rests) { expect(r).toBeGreaterThanOrEqual(60); expect(r).toBeLessThanOrEqual(90); }
+    // Peak: the strong ink shade, not the same --accent the rest are mixed from (R5d2: 1.2:1 apart before).
+    const peak = css.match(/\.tm-vbar\.is-peak i \{[^}]*background: ([^;]+);/);
+    expect(peak, 'peak fill').not.toBeNull();
+    expect(peak[1].trim()).toBe('var(--accent-ink)');
   });
 
   it('R5k: the Auto-Book "Next:" line names the gym from the gym metadata, with no literal gym id', () => {

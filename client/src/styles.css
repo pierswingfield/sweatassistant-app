@@ -152,6 +152,7 @@
   --control-fill-hover: rgba(255, 238, 215, 0.19);
   --surface-disabled: rgba(255, 238, 215, 0.08);
   --accent-ink: #e4ab93; --success-ink: #6dcfa4; --danger-ink: #f19e96;
+  --chart-bar-rest: 65%; /* R5d2: non-peak chart bar = this much --accent over the surface: >=3:1 vs the chart surface, ~2:1 below the --accent-ink peak */
 
   --border: rgba(255, 238, 215, 0.10);
   --border-strong: rgba(255, 238, 215, 0.18);
@@ -242,6 +243,7 @@
     --control-fill-hover: rgba(84, 56, 24, 0.20);
     --surface-disabled: rgba(84, 56, 24, 0.08);
     --accent-ink: #7f442f; --success-ink: #0c5c44; --danger-ink: #8a3736;
+    --chart-bar-rest: 80%; /* R5d2: non-peak chart bar = this much --accent over the surface: >=3:1 vs the chart surface, ~2:1 below the --accent-ink peak */
 
     --border: rgba(84, 56, 24, 0.13);
     --border-strong: rgba(84, 56, 24, 0.22);
@@ -323,6 +325,7 @@
   --control-fill-hover: rgba(84, 56, 24, 0.20);
   --surface-disabled: rgba(84, 56, 24, 0.08);
   --accent-ink: #7f442f; --success-ink: #0c5c44; --danger-ink: #8a3736;
+  --chart-bar-rest: 80%; /* R5d2: non-peak chart bar = this much --accent over the surface: >=3:1 vs the chart surface, ~2:1 below the --accent-ink peak */
 
   --border: rgba(84, 56, 24, 0.13);
   --border-strong: rgba(84, 56, 24, 0.22);
@@ -11177,8 +11180,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-chart-empty { margin: 8px 0; }
 #app-helper-container .tm-vbars { display: flex; align-items: flex-end; gap: 4px; height: 128px; padding-bottom: 18px; position: relative; }
 #app-helper-container .tm-vbar { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; position: relative; min-width: 0; }
-#app-helper-container .tm-vbar i { display: block; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 90%, var(--surface)); } /* R5d: >=3:1 non-text against the chart surface in both themes (was 45%: 1.6:1 light, 2.0:1 dark) */
-#app-helper-container .tm-vbar.is-peak i { background: var(--accent); }
+#app-helper-container .tm-vbar i { display: block; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) var(--chart-bar-rest, 80%), var(--surface)); } /* R5d: >=3:1 against the chart surface (3.3:1 light, 3.6:1 dark) */
+#app-helper-container .tm-vbar.is-peak i { background: var(--accent-ink); } /* R5d2: the peak is the strong shade, ~2:1 apart from the other bars in both themes (was --accent beside 90% accent: 1.2:1) */
 #app-helper-container .tm-vbar-lab {
   position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
   font-size: 12px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums;
@@ -12230,7 +12233,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 
 /* Personal statistics reuse the Team tiles, charts and carousel. */
 #app-helper-container .personal-stat-tiles { grid-template-columns: minmax(0, 1fr); }
-#app-helper-container .personal-volume-bars { gap: 0; }
+#app-helper-container .personal-volume-bars { gap: 0; --chart-bar-rest: 90%; } /* R5d2: no peak to set apart, and band-1 columns tint the backdrop: keep R5d's 90% so bars stay >=3:1 */
 #app-helper-container .personal-volume-day { padding: 0 1px; }
 #app-helper-container .personal-volume-day.band-1 { background: color-mix(in srgb, var(--text) 5%, transparent); }
 #app-helper-container .personal-volume-day i { border-radius: 2px 2px 0 0; }

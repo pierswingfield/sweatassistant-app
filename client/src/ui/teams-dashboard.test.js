@@ -132,10 +132,10 @@ describe('Team dashboard widgets render escaped, from the projection only', () =
     const row = el.querySelector('.tm-workout');
     const pointer = (type, x) => { const e = new Event(type, { bubbles: true }); Object.assign(e, { clientX: x, clientY: 0 }); row.dispatchEvent(e); };
     pointer('pointerdown', 90); pointer('pointermove', 20); row.querySelector('.tm-attendees').click();
-    await new Promise(r => setTimeout(r, 0)); expect(document.querySelector('.tm-ovl')).toBeNull();
+    await new Promise(r => setTimeout(r, 0)); expect(document.querySelector('.app-ovl')).toBeNull();
     pointer('pointerdown', 20); row.querySelector('.tm-attendees').click();
     await vi.waitFor(() => expect(document.querySelector('.tm-class-members')).not.toBeNull());
-    document.querySelector('.tm-ovl').remove();
+    document.querySelector('.app-ovl').remove();
     pointer('pointerdown', 20); row.click();
     await vi.waitFor(() => expect(document.querySelector('.tm-class-members')).not.toBeNull());
     expect(row.querySelector('button button')).toBeNull();
@@ -144,7 +144,7 @@ describe('Team dashboard widgets render escaped, from the projection only', () =
   it('a future class opens a dismissible sheet using the timetable action', async () => {
     quickBook.mockClear();
     await dash.openTeamClass(data.classes[2], new Map(data.members.map(m => [m.memberRef, m])));
-    const sheet = document.querySelector('.tm-ovl');
+    const sheet = document.querySelector('.app-ovl');
     expect(sheet.getAttribute('role')).toBe('dialog');
     expect(sheet.querySelector('.tm-class-card .ab-card')).not.toBeNull();
     expect(sheet.querySelector('.tm-class-members').textContent).toContain('Booked');
@@ -193,7 +193,7 @@ describe('Team dashboard widgets render escaped, from the projection only', () =
     expect(el.textContent).toContain('Activity not shared');
     noInjection(el);
     ana.click();
-    const page = document.querySelector('.tm-ovl');
+    const page = document.querySelector('.app-ovl');
     expect(page).not.toBeNull();
     expect(page.querySelectorAll('.tm-li').length).toBeGreaterThanOrEqual(4);
     expect(page.textContent).not.toMatch(/haven't linked/i);

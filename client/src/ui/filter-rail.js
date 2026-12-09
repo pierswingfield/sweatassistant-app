@@ -253,7 +253,7 @@ export function renderFilterRail(ctx) {
   };
 
   if (sheetEl) {
-    const sheet = sheetEl.querySelector('.fr-sheet');
+    const sheet = sheetEl.querySelector('.app-ovl-card');
     const gymsKey = (ctx.state.gyms || []).join(',');
     if (gymsKey !== lastPaintedGymsKey || !sheet?.querySelector('.fr-body')) {
       paintSheet(ctx);
@@ -269,7 +269,7 @@ export function isFilterSheetOpen() {
 
 export function syncFilterSheetState(ctx) {
   if (!sheetEl || !sheetEl.classList.contains('open')) return;
-  const sheet = sheetEl.querySelector('.fr-sheet');
+  const sheet = sheetEl.querySelector('.app-ovl-card');
   if (!sheet) return;
   const gymsKey = (ctx.state.gyms || []).join(',');
   if (gymsKey !== lastPaintedGymsKey || !sheet.querySelector('.fr-body')) {
@@ -351,8 +351,8 @@ function openSheet(ctx, focusKey = null) {
   }
   if (!sheetEl) {
     sheetEl = document.createElement('div');
-    sheetEl.className = 'fr-sheet-overlay';
-    sheetEl.innerHTML = `<div class="fr-sheet" role="dialog" aria-modal="true" aria-label="${COPY.filters.filters}"></div>`;
+    sheetEl.className = 'app-ovl app-ovl--sheet';
+    sheetEl.innerHTML = `<div class="app-ovl-card" role="dialog" aria-modal="true" aria-label="${COPY.filters.filters}"></div>`;
     sheetEl.addEventListener('click', (e) => { if (e.target === sheetEl) closeSheet(); });
     document.body.appendChild(sheetEl);
     // Mobile: hardware/iOS back closes the sheet, and body scroll is locked while it is open.
@@ -398,7 +398,6 @@ function section(key, title, summary, count, inner, clearKey) {
         <span class="fr-sec-sum${count ? ' has' : ''}">${escapeHtml(summary)}</span>
         <span class="fr-chev" aria-hidden="true">&#x25BE;</span>
       </button>
-      ${count ? `<button type="button" class="fr-sec-clear" data-fr-clear="${clearKey}">${COPY.filters.clear}</button>` : ''}
     </div>
     ${open ? `<div class="fr-sec-body">${inner}</div>` : ''}
   </div>`;
@@ -471,8 +470,12 @@ function reveal(el, alignTopIfTall) {
   });
 }
 
+// The footer says what the primary will show: "Show 14 classes", or what to do when nothing matches.
+const doneLabel = (ctx) => ctx.resultCount === 0 ? COPY.filters.noClassesAdjust
+  : (ctx.resultCount === 1 ? COPY.filters.showOne : formatCopyText(COPY.filters.showCount, { count: ctx.resultCount }));
+
 function paintSheet(ctx) {
-  const sheet = sheetEl.querySelector('.fr-sheet');
+  const sheet = sheetEl.querySelector('.app-ovl-card');
   const scrollTop = sheet.querySelector('.fr-body')?.scrollTop || 0;
   const listTop = sheet.querySelector('.fr-list')?.scrollTop || 0;
   const { state } = ctx;
@@ -487,9 +490,9 @@ function paintSheet(ctx) {
     const on = ctx.isOn('gyms', g.id);
     return `<button type="button" class="fr-gymrow${on ? ' on' : ''}" data-fr-toggle="gyms" data-id="${escapeHtml(g.id)}" aria-pressed="${on}" aria-label="${escapeHtml(gymBrand(g.id).name)}">${gymPlate(g.id)}</button>`;
   }).join('')}</div>`;
-  const gymBlock = !showGyms ? '' : ctx.gyms.length > 4
-    ? section('gyms', COPY.filters.gyms, summarise(viewOf(ctx).gyms.map(gymName)), viewOf(ctx).gyms.length, gymInner, 'gyms')
-    : `<div class="fr-sec fr-sec-plain">${gymInner}</div>`;
+  // R5f: the Gyms group is a section like Locations / Workouts / Instructors, whatever the gym count.
+  const gymBlock = !showGyms ? ''
+    : section('gyms', COPY.filters.gyms, summarise(viewOf(ctx).gyms.map(gymName)), viewOf(ctx).gyms.length, gymInner, 'gyms');
 
   // Keep small lists compact; larger lists use the same gym headings as workouts.
   const locationButton = (l) => {
@@ -525,23 +528,25 @@ function paintSheet(ctx) {
 
   // F-12: Favourites only lives in the drawer on mobile (every gym has favourites now).
   const favOn = !!state.bookmarks;
-  const favRow = !ctx.canBookmark ? '' : `<div class="fr-sec fr-sec-plain"><button type="button" class="fr-favrow${favOn ? ' on' : ''}" data-fr-fav="1" aria-pressed="${favOn}"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" fill="${favOn ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 13.5S2.5 10 2.5 6.2A2.7 2.7 0 0 1 8 5a2.7 2.7 0 0 1 5.5 1.2C13.5 10 8 13.5 8 13.5Z"/></svg><span>${COPY.filters.favouritesOnly}</span></button></div>`;
+  const favRow = !ctx.canBookmark ? '' : `<div class="fr-card fr-card-plain"><button type="button" role="switch" class="fr-favrow${favOn ? ' on' : ''}" data-fr-fav="1" aria-checked="${favOn}"><span class="fr-favrow-label">${COPY.filters.favouritesOnly}</span><span class="app-switch" aria-hidden="true"><span class="app-slider"></span></span></button></div>`;
 
   sheet.innerHTML = `
-    <div class="fr-grab" aria-hidden="true"></div>
-    <div class="fr-head">
-      <div class="fr-title">${COPY.filters.filters}</div><span class="fr-badge" aria-live="polite">${ctx.resultCount} ${ctx.resultCount === 1 ? COPY.filters.class : COPY.filters.classes}</span>
+    <div class="app-ovl-grab" aria-hidden="true"></div>
+    <div class="app-ovl-header fr-head">
+      <div class="fr-title">${COPY.filters.filters}</div>
       <button type="button" class="fr-reset" data-fr-reset="1"${total ? '' : ' disabled'}>${COPY.filters.resetAll}</button>
-      <button type="button" class="fr-close" data-fr-close="1" aria-label="${COPY.filters.closeFilters}">&#x2715;</button>
+      <button type="button" class="fr-close" data-fr-close="1" aria-label="${COPY.filters.closeFilters}">${icon('close', 26)}</button>
     </div>
-    <div class="fr-body">
+    <div class="app-ovl-body fr-body">
       ${favRow}
-      ${gymBlock}
-      ${section('locations', COPY.filters.locations, ...sums.locations, locInner, 'locations')}
-      ${section('workouts', COPY.filters.workouts, ...sums.workouts, workInner, 'eventTypes')}
-      ${section('instructors', COPY.filters.instructors, ...sums.instructors, instInner, 'instructors')}
+      <div class="fr-card">
+        ${gymBlock}
+        ${section('locations', COPY.filters.locations, ...sums.locations, locInner, 'locations')}
+        ${section('workouts', COPY.filters.workouts, ...sums.workouts, workInner, 'eventTypes')}
+        ${section('instructors', COPY.filters.instructors, ...sums.instructors, instInner, 'instructors')}
+      </div>
     </div>
-    <div class="fr-foot"><button type="button" class="fr-save" data-fr-save="1">${COPY.filters.saveAsDefault}</button><button type="button" class="fr-done" data-fr-close="1">${ctx.resultCount === 0 ? COPY.filters.noClassesAdjust : COPY.filters.showClasses}</button></div>`;
+    <div class="app-ovl-footer fr-foot"><button type="button" class="fr-done" aria-live="polite" data-fr-close="1">${doneLabel(ctx)}</button><button type="button" class="fr-save" data-fr-save="1">${COPY.filters.saveAsDefault}</button></div>`;
 
   sheet.querySelector('.fr-body').scrollTop = scrollTop;
   const list = sheet.querySelector('.fr-list');
@@ -612,20 +617,16 @@ function updateSheetState(sheet, ctx) {
   const { state } = ctx;
   const total = selectedCount(state);
 
-  const badge = sheet.querySelector('.fr-badge');
-  if (badge) badge.textContent = `${ctx.resultCount} ${ctx.resultCount === 1 ? COPY.filters.class : COPY.filters.classes}`;
-
   const resetBtn = sheet.querySelector('.fr-reset');
   if (resetBtn) resetBtn.disabled = !total;
 
   const doneBtn = sheet.querySelector('.fr-done');
-  if (doneBtn) doneBtn.textContent = ctx.resultCount === 0 ? COPY.filters.noClassesAdjust : COPY.filters.showClasses;
+  if (doneBtn) doneBtn.textContent = doneLabel(ctx);
 
   const favBtn = sheet.querySelector('[data-fr-fav]');
   if (favBtn) {
     favBtn.classList.toggle('on', !!state.bookmarks);
-    favBtn.setAttribute('aria-pressed', String(!!state.bookmarks));
-    favBtn.querySelector('svg')?.setAttribute('fill', state.bookmarks ? 'currentColor' : 'none');
+    favBtn.setAttribute('aria-checked', String(!!state.bookmarks));
   }
 
   sheet.querySelectorAll('[data-fr-toggle]').forEach((btn) => {
@@ -636,25 +637,13 @@ function updateSheetState(sheet, ctx) {
 
   const sums = sectionSummaries(ctx);
 
-  const updateSec = (key, summary, count, clearKey) => {
+  const updateSec = (key, summary, count) => {
     const secEl = sheet.querySelector(`#fr-sec-${key}`);
     if (!secEl) return;
     const sumEl = secEl.querySelector('.fr-sec-sum');
     if (sumEl) {
       sumEl.textContent = summary;
       sumEl.classList.toggle('has', count > 0);
-    }
-    const secRow = secEl.querySelector('.fr-sec-row');
-    let clearBtn = secRow?.querySelector('.fr-sec-clear');
-    if (count > 0 && !clearBtn && secRow) {
-      clearBtn = document.createElement('button');
-      clearBtn.type = 'button';
-      clearBtn.className = 'fr-sec-clear';
-      clearBtn.dataset.frClear = clearKey;
-      clearBtn.textContent = COPY.filters.clear;
-      secRow.appendChild(clearBtn);
-    } else if (count === 0 && clearBtn) {
-      clearBtn.remove();
     }
   };
 
@@ -673,7 +662,7 @@ function updateSheetState(sheet, ctx) {
 
 export function wireDragToDismiss(sheet, onDismiss) {
   if (!sheet) return;
-  const handle = sheet.querySelector('.fr-grab');
+  const handle = sheet.querySelector('.app-ovl-grab');
   const head = sheet.querySelector('.fr-head');
   let startY = 0;
   let currentY = 0;

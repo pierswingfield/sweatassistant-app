@@ -57,7 +57,8 @@ const GYMS = {
     // the whole-row ("row group") preference. Every other studio, and every gym
     // that declares nothing, has no row selector (default off). See
     // providers/spot-map.js.
-    spotMap: { rowGroupStudios: { namePattern: '^ride' } },
+    // spotNounStudios: the ride rooms are bikes, every other studio keeps the default noun ("spot").
+    spotMap: { rowGroupStudios: { namePattern: '^ride' }, spotNounStudios: [{ noun: 'bike', namePattern: '^ride' }] },
     enabled: true,
     // CodexFit HTTP wiring (previously hardcoded in auth.js / server.js / scheduler.js).
     apiBaseUrl: 'https://psycle.codexfit.com/api/v1/customer',

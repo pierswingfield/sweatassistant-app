@@ -25,7 +25,7 @@ function queue(preferences) {
   assert.deepStrictEqual(db.getAutoBookingParticipants(row.id, row.userId).map(({ participant_key, status }) => [participant_key, status]), [['self', 'pending'], ['guest:guest@example.test', 'pending']]);
   db.markAutoBookingParticipant(row.id, row.userId, 'self', { status: 'success', bookingId: 'host-1', slotId: 'a' });
   db.markAutoBookingParticipant(row.id, row.userId, 'guest:guest@example.test', { status: 'success', bookingId: 'guest-1', slotId: 'b' });
-  assert.throws(() => db.replaceAutoBookingParticipants(row.id, row.userId, GYM, `event-${n}`, participantsForPreferences(normalizeAutoBookPreferences({ requiredCount: 2, guests: [{ email: 'other@example.test', name: 'Alex' }] }))), /successful reservation/, 'a successful participant identity is immutable');
+  assert.throws(() => db.replaceAutoBookingParticipants(row.id, row.userId, GYM, `event-${n}`, participantsForPreferences(normalizeAutoBookPreferences({ requiredCount: 2, guests: [{ email: 'other@example.test', name: 'Alex' }] }))), /booking is already confirmed/, 'a successful participant identity is immutable');
 
   await assert.rejects(() => validateScheduledGuestEligibility({ provider: { getBookingEntitlement: async () => ({ guestSupported: false }) }, eventId: 'e', session: {}, guestCount: 1 }), (err) => err.code === 'GUEST_BOOKING_UNSUPPORTED');
   const temporary = await validateScheduledGuestEligibility({ provider: { getBookingEntitlement: async () => ({ guestSupported: true, guestEligible: false, guestReason: 'NO_GUEST_PASSES', maxGuestBookings: 0 }) }, eventId: 'e', session: {}, guestCount: 1 });
@@ -52,7 +52,7 @@ function queue(preferences) {
   assert.throws(() => db.saveAutoBookingWithStudioDraft({
     mode: 'edit', id: atomicId, userId: atomicUser, gymId: GYM, eventId: 'atomic-event', preferences: { ...atomicPrefs, bookAny: false }, participants: participantsForPreferences(atomicPrefs),
     studioDraft: { gymId: GYM, studioId: 'other-studio', preferences: { preferredSlots: ['bad'], preferredRows: [] } }, booking: { studioId: 'studio-a' },
-  }), /class studio/);
+  }), /different studio/);
   assert.strictEqual(db.getUserAutoBookings(atomicUser, GYM).find((item) => Number(item.id) === Number(atomicId)).preferences, before, 'failed draft edit leaves queue untouched');
   assert.deepStrictEqual(db.getStudioPreference(atomicUser, 'studio-a', GYM).preferredSlots, ['s1'], 'failed draft edit leaves shared map untouched');
   console.log('✅ scheduled guest normalization, durable participant state, immutable successes, eligibility distinctions, and atomic map drafts passed.');

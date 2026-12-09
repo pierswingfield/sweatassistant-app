@@ -82,8 +82,7 @@ export function teamCardAria(m, copy, fmt) {
  */
 export function teamCardHtml(m, ui, { compact = false, extras = '', attr = 'data-open-team' } = {}) {
   const { escapeHtml, mascotHtml, avatarStackHtml, segmentsHtml, copy, fmt } = ui;
-  const meta = `${avatarStackHtml(m.avatars, { max: 4 })}<span class="tcard-count">${escapeHtml(m.countLabel)}</span>${m.isCaptain
-    ? `<span class="tcard-role">${CARD_GLYPHS.captain}<span>${escapeHtml(copy.captain)}</span></span>` : ''}`;
+  const meta = `${avatarStackHtml(m.avatars, { max: 4 })}<span class="tcard-count">${escapeHtml(m.countLabel)}</span>`;
   const activityGlyph = m.paused ? CARD_GLYPHS.hidden : CARD_GLYPHS.activity;
   const lines = `<span class="tcard-line tcard-activity">${activityGlyph}<span class="tcard-line-text"><span class="tcard-act">${segmentsHtml(m.activity)}</span></span></span>${m.next
     ? `<span class="tcard-line tcard-next">${CARD_GLYPHS.next}<span class="tcard-line-text"><span class="tcard-next-label">${escapeHtml(copy.cardNextClass)}</span><span class="tcard-next-text"><b>${escapeHtml(m.next.className)}</b> · ${escapeHtml(m.next.whenText)}${m.next.gym ? ` · ${escapeHtml(m.next.gym)}` : ''}</span></span></span>` : ''}`;

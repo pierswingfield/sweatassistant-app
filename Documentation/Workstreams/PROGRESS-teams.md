@@ -12,7 +12,7 @@ Full design and decisions: [PLAN-teams.md](PLAN-teams.md). Screenshots are linke
 
 ## UX revision deployed — 2026-11-07 04:02 UTC
 
-Implementation followed [the revision brief](TEAMS-UX-REVISION-2026-11-07.md), preserving the dirty Teams worktree. No commit, push, production/dev deployment or live booking/sharing/membership write was performed. Gemini Flash made two successful retrieval calls for the brief/instructions and progress/deploy-reference map; source claims were then checked directly. No substitute model was used.
+Implementation followed the revision brief (deleted in the design refresh; see git history), preserving the dirty Teams worktree. No commit, push, production/dev deployment or live booking/sharing/membership write was performed. Gemini Flash made two successful retrieval calls for the brief/instructions and progress/deploy-reference map; source claims were then checked directly. No substitute model was used.
 
 ### Changes and acceptance checklist
 
@@ -193,7 +193,7 @@ The older live-update `?token=` path is still present and is due for removal nex
 
 ## 2026-11-07 — Teams and app UX refinement (in progress)
 
-**Latest design handoff (2026-11-07):** [Teams UX revision and acceptance brief](TEAMS-UX-REVISION-2026-11-07.md) records the owner's latest corrections, targeted source/history checks and real-Chrome experimental baseline. It supersedes the previous Today/About presentation where specified. This design pass changed no application implementation; development and experimental redeploy remain pending.
+**Latest design handoff (2026-11-07):** Teams UX revision and acceptance brief (deleted in the design refresh; see git history) records the owner's latest corrections, targeted source/history checks and real-Chrome experimental baseline. It supersedes the previous Today/About presentation where specified. This design pass changed no application implementation; development and experimental redeploy remain pending.
 
 Local-only work on `teams`; no push or deployment. Baseline verified in the user's Chrome through CDP :9222, isolated localhost:5173 + localhost:3000 and `/tmp/dibs-teams-ux.db` (mock accounts only). Screens: `Documentation/QA/browser-runs/teams-ux-2026-11-07/before-list.png` and `before-team.png`.
 
@@ -317,7 +317,7 @@ Fresh checks: 121/121 server suites, 117 client files / 959 tests, client build 
 
 ## 2026-11-07 — Sol design implementation
 
-Implemented the [approved full onboarding/app refinement](TEAMS-ONBOARDING-DESIGN-2026-11-07.md): shared Team guide with independent titles, five welcome widgets, explicit gym choice/stable finite logo discovery, honest gym-name suggestion provenance, four persisted/collapsible setup widgets, calendar setup context, Home completion focus, Team keyboard/day toggle and Home/About/nav/Settings/spot/auth material refinements. Legal drafts and link-preview images remain unpublished.
+Implemented the approved full onboarding/app refinement (deleted in the design refresh; see git history): shared Team guide with independent titles, five welcome widgets, explicit gym choice/stable finite logo discovery, honest gym-name suggestion provenance, four persisted/collapsible setup widgets, calendar setup context, Home completion focus, Team keyboard/day toggle and Home/About/nav/Settings/spot/auth material refinements. Legal drafts and link-preview images remain unpublished.
 
 Verification: 121 server suites passed; final client run 120 files/976 tests; production build and diff/brand checks passed. Real Chrome matrix and precise remaining physical-iOS limitation are in the [implementation receipt](../QA/browser-runs/sol-design-implementation-2026-11-07/README.md). Exact source `4e92430` pushed and deployed to production only; landing unchanged. Container Up/restarts0, Node22.23.4 ARM64/no published ports, public/internal health200, source/assets match, env/compose unchanged, DB integrity and current account/Team counts preserved. See the receipt for rollback details.
 

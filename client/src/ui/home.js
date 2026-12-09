@@ -703,7 +703,7 @@ function renderAutoBookQueue(el, count) {
     btn.className = 'home-autobook-row';
     btn.innerHTML = `<span class="home-autobook-icon" aria-hidden="true">${sparklesIcon(16)}</span><strong class="home-autobook-title"></strong><span class="home-autobook-status"><strong class="home-autobook-count"></strong></span>`;
     btn.querySelector('.home-autobook-title').textContent = COPY.home.autoBookQueue;
-    btn.querySelector('.home-autobook-count').textContent = n === 0 ? '0' : `${n} Pending`;
+    btn.querySelector('.home-autobook-count').textContent = n === 0 ? '0' : `${n} pending`;
     btn.setAttribute('aria-label', `${COPY.home.autoBookQueue}: ${btn.querySelector('.home-autobook-count').textContent}`);
     btn.addEventListener('click', () => goTo('auto-book'));
     section.appendChild(btn);
@@ -799,6 +799,14 @@ export function getHomeFavouriteStatus(event, now = DateTime.now(), viewingZone)
  *   status  { kind, label } overriding the availability line (e.g. a class not in the loaded timetable)
  *   dateLabel  archival date and time including its year
  */
+// Action-model variants (timetable.js) -> button family. Repeated per-row actions are tinted (D7),
+// a disabled state or neutral variant is secondary, a cancel is the first-step destructive.
+function homeCtaVariantClass(variant) {
+  if (variant === 'danger' || variant === 'danger-strong') return 'app-btn--destructive';
+  if (variant === 'neutral' || variant === 'outline' || variant === 'in') return 'app-btn--secondary';
+  return 'app-btn--tinted';
+}
+
 export function renderHomeFavouriteCard(event, primaryActionForEvent, actionGlyph = null, options = {}) {
   const zone = zoneFor(event);
   const dt = DateTime.fromISO(String(event.startAt), { setZone: true }).setZone(zone);
@@ -851,8 +859,7 @@ export function renderHomeFavouriteCard(event, primaryActionForEvent, actionGlyp
   const action = primaryActionForEvent(event);
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'home-favourite-cta';
-  button.classList.add(`variant-${action.variant}`);
+  button.className = `home-favourite-cta app-btn app-btn--sm ${homeCtaVariantClass(action.variant)}`;
   const glyph = typeof actionGlyph === 'function' ? actionGlyph(action.label) : '';
   if (glyph) {
     const icon = document.createElement('span');
@@ -1092,7 +1099,7 @@ function renderConnectGym(root) {
   const section = document.createElement('section');
   section.className = 'home-widget home-widget-connect-gym';
   section.dataset.widgetId = 'connect-gym';
-  section.innerHTML = '<div class="home-widget-heading"><h3 class="home-widget-title"></h3></div><div data-widget-body><div class="home-teams-empty"><p></p><button type="button" class="tm-btn tm-btn-pill"></button></div></div>';
+  section.innerHTML = '<div class="home-widget-heading"><h3 class="home-widget-title"></h3></div><div data-widget-body><div class="home-teams-empty"><p></p><button type="button" class="app-btn app-btn--secondary"></button></div></div>';
   section.querySelector('h3').textContent = allDisabled ? 'Your gyms are turned off' : COPY.home.connectGymTitle;
   section.querySelector('p').textContent = allDisabled ? 'Turn a gym back on in Settings to see its classes, bookings and credits.' : COPY.home.connectGymBody;
   const b = section.querySelector('button');

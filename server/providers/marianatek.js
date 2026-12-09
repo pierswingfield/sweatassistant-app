@@ -13,7 +13,7 @@
 const crypto = require('crypto');
 const { GymProvider } = require('./base');
 const { resolveZone, toZonedISO } = require('./timezone');
-const { studioHasRowGroups, studioShowsSpotType, studioMobileRotation, studioFrontSide, studioXStretch } = require('./spot-map');
+const { spotCopy, studioHasRowGroups, studioShowsSpotType, studioMobileRotation, studioFrontSide, studioXStretch, studioSpotNoun } = require('./spot-map');
 const { makeMetadata, makeProfile, makeMembership, makeEvent, makeSlot, makeBookingResult, makeBooking, makeHistoryEntry } = require('./normalize');
 const bookingWindow = require('./booking-window');
 const { noteThrottleError } = require('../rate-limit-backoff');
@@ -129,9 +129,9 @@ class MarianaTekProvider extends GymProvider {
       if (seen.has(path)) throw new Error('Repeated reservation pagination link');
       seen.add(path);
       const res = await this.request(path, { token: session.accessToken });
-      if (!res.ok) throw responseError(`listReservations failed: ${res.status}`, res);
+      if (!res.ok) throw responseError(`Couldn't load your bookings. Try again.`, res);
       const data = await res.json();
-      if (!Array.isArray(data.results)) throw new Error('Invalid reservation page');
+      if (!Array.isArray(data.results)) throw new Error('Couldn\'t load your bookings. Try again.');
       rows.push(...data.results);
       const next = data.links?.next || data.next;
       if (!next) return rows;
@@ -280,7 +280,7 @@ class MarianaTekProvider extends GymProvider {
     let res = await fetch(authorizeUrl.toString(), { redirect: 'manual', headers: this.browserHeaders() });
     jar.absorb(res);
     if (res.status < 300 || res.status >= 400 || !res.headers.get('location')) {
-      throw new Error(`MarianaTek login step 1 (authorize) failed: expected a redirect, got ${res.status}`);
+      throw new Error(`Couldn't connect to your gym login. Try again.`);
     }
     let loginPageUrl = new URL(res.headers.get('location'), authorizeUrl).toString();
     // The post-login redirect target comes back as a `next` query param on the
@@ -291,7 +291,7 @@ class MarianaTekProvider extends GymProvider {
     // Step 2: GET the login page -> scrape CSRF token, absorb csrftoken/sessionid cookies.
     res = await fetch(loginPageUrl, { headers: { cookie: jar.header(), ...this.browserHeaders() } });
     jar.absorb(res);
-    if (!res.ok) throw new Error(`MarianaTek login step 2 (login page) failed: ${res.status}`);
+    if (!res.ok) throw new Error(`Couldn't load your gym login page. Try again.`);
     const loginPageHtml = await res.text();
     const csrfToken = extractCsrfToken(loginPageHtml);
 
@@ -360,7 +360,7 @@ class MarianaTekProvider extends GymProvider {
     });
     if (!tokenRes.ok) {
       const errData = await tokenRes.json().catch(() => ({}));
-      throw new Error(`MarianaTek token exchange failed: ${errData.error || tokenRes.status}`);
+      throw new Error(`Couldn't finish logging in to your gym. Try again.`);
     }
     const tokenData = await tokenRes.json(); // { access_token, expires_in, token_type, scope, refresh_token }
 
@@ -418,7 +418,7 @@ class MarianaTekProvider extends GymProvider {
       // commoner than having no token at all — so it descends the same ladder
       // rather than surfacing as an unrecoverable error while we hold working
       // credentials.
-      if (![400,401,403].includes(res.status)) throw Object.assign(new Error(`Gym refresh unavailable (${res.status})`), { status: res.status });
+      if (![400,401,403].includes(res.status)) throw Object.assign(new Error(`Couldn't reconnect to your gym. Try again.`), { status: res.status });
       if (credentials && credentials.email && credentials.password) {
         console.log(`[MarianaTek] Refresh rejected (${why}); falling back to a full re-login.`);
         const { session: fresh } = await this.login(credentials);
@@ -439,7 +439,7 @@ class MarianaTekProvider extends GymProvider {
   /** GET /me/account -> normalized profile. */
   async getProfile(session) {
     const res = await this.request('/me/account', { token: session.accessToken });
-    if (!res.ok) throw responseError(`getProfile failed: ${res.status}`, res);
+    if (!res.ok) throw responseError(`Couldn't load your gym profile. Try again.`, res);
     const a = await res.json();
     return makeProfile({
       id: a.id,
@@ -466,7 +466,7 @@ class MarianaTekProvider extends GymProvider {
   /** GET /me/credits -> raw credit packages (empty array if none/not applicable). */
   async getCredits(session) {
     const res = await this.request('/me/credits', { token: session.accessToken });
-    if (!res.ok) throw responseError(`getCredits failed: ${res.status}`, res);
+    if (!res.ok) throw responseError(`Couldn't load your credits. Try again.`, res);
     const data = await res.json();
     // Normalised like CodexFit's (the client's credit arithmetic reads `count`), raw fields kept.
     return (data.results || []).map((c) => ({
@@ -482,7 +482,7 @@ class MarianaTekProvider extends GymProvider {
   async getMemberships(session) {
     const res = await this.request('/me/memberships', { token: session.accessToken });
     if (!res.ok) {
-      const err = new Error(`getMemberships failed: ${res.status}`);
+      const err = new Error(`Couldn't load your memberships. Try again.`);
       err.status = res.status;
       throw err;
     }
@@ -567,7 +567,7 @@ class MarianaTekProvider extends GymProvider {
       qs.set('page', String(params.page));
 
       const res = await this.classListRequest(`/classes?${qs}`, session);
-      if (!res.ok) throw responseError(`fetchTimetable failed: ${res.status}`, res);
+      if (!res.ok) throw responseError(`Couldn't load the timetable. Try again.`, res);
       const data = await res.json();
       return (data.results || []).map((c) => this.mapClassToEvent(c));
     }
@@ -707,7 +707,7 @@ class MarianaTekProvider extends GymProvider {
     const getPage = async (path) => {
       const res = await this.classListRequest(path, session);
       if (!res.ok) {
-        const err = responseError(`fetchTimetable failed: ${res.status}`, res);
+        const err = responseError(`Couldn't load the timetable. Try again.`, res);
         noteThrottleError(this.gymId, err);
         throw err;
       }
@@ -772,7 +772,7 @@ class MarianaTekProvider extends GymProvider {
     const res = session
       ? await this.request(`/classes/${eventId}`, { token: session.accessToken, timeoutMs })
       : await this.publicRequest(`/classes/${eventId}`);
-    if (!res.ok) throw responseError(`fetchEventDetails failed: ${res.status}`, res);
+    if (!res.ok) throw responseError(`Couldn't load class details. Try again.`, res);
     const c = await res.json();
     if (!this.isClassInScope(c)) {
       throw new Error('Class is outside this gym’s configured regions');
@@ -882,6 +882,7 @@ class MarianaTekProvider extends GymProvider {
           // has none by definition.
           hasLayout: ev.layoutFormat === 'pick-a-spot',
           rowGroups: studioHasRowGroups(this.gym, { id: ev.studioId, name: ev.studioName }),
+          spotNoun: studioSpotNoun(this.gym, { id: ev.studioId, name: ev.studioName }),
           mobileRotation: studioMobileRotation(this.gym, { id: ev.studioId, name: ev.studioName }),
           front: studioFrontSide(this.gym, { id: ev.studioId, name: ev.studioName }),
           xStretch: studioXStretch(this.gym, { id: ev.studioId, name: ev.studioName }),
@@ -1047,7 +1048,7 @@ class MarianaTekProvider extends GymProvider {
   async getClassPaymentOptions(eventId, session, timeoutMs = MT_REQUEST_TIMEOUT_MS) {
     const res = await this.request(`/classes/${eventId}/payment_options`, { token: session.accessToken, timeoutMs });
     if (!res.ok) {
-      const err = new Error(`getClassPaymentOptions failed: ${res.status}`);
+      const err = new Error(`Couldn't check payment options. Try again.`);
       err.status = res.status;
       throw err;
     }
@@ -1167,7 +1168,7 @@ class MarianaTekProvider extends GymProvider {
       });
     }
     if (this.gym?.capabilities?.selfBookingPolicy === 'one-per-class' && slotIds && slotIds.length > 1) {
-      return makeBookingResult({ ok: false, status: 400, code: 'ATTENDEE_LIMIT_EXCEEDED', error: 'Only one self reservation is available per class.' });
+      return makeBookingResult({ ok: false, status: 400, code: 'ATTENDEE_LIMIT_EXCEEDED', error: spotCopy('You can only book one {spotNoun} for yourself in this class.') });
     }
     // A class flagged free (`is_free_class`) is booked without `payment_option`
     // (live free reservations carry payment_option null). Any other class with no
@@ -1183,7 +1184,7 @@ class MarianaTekProvider extends GymProvider {
     const res = await this.request('/me/reservations', { token: session.accessToken, method: 'POST', body, timeoutMs: remainingMs() });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const error = (data.non_field_errors && data.non_field_errors[0]) || data.detail || `HTTP ${res.status}`;
+      const error = (data.non_field_errors && data.non_field_errors[0]) || data.detail || `The gym did not respond. Try again.`;
       const normalizedError = String(error);
       const lower = normalizedError.toLowerCase();
       const code = /already\s+(?:have|booked|reserved)|duplicate\s+(?:booking|reservation)/.test(lower)
@@ -1237,7 +1238,7 @@ class MarianaTekProvider extends GymProvider {
     const res = await this.request('/me/reservations', { token: session.accessToken, method: 'POST', body });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const error = (data.non_field_errors && data.non_field_errors[0]) || data.detail || `HTTP ${res.status}`;
+      const error = (data.non_field_errors && data.non_field_errors[0]) || data.detail || `The gym did not respond. Try again.`;
       const lower = String(error).toLowerCase();
       const code = /guest.*(?:already|reserved|booked)|already.*guest/.test(lower) ? 'GUEST_ALREADY_BOOKED'
         : /guest.*(?:pass|usage|allowance)|usage.*limit/.test(lower) ? 'NO_GUEST_PASSES'
@@ -1258,7 +1259,7 @@ class MarianaTekProvider extends GymProvider {
   async getCancelPenalty(bookingId, session) {
     await this.assertReservationInScope(bookingId, session);
     const res = await this.request(`/me/reservations/${bookingId}/cancel_penalty`, { token: session.accessToken });
-    if (!res.ok) throw responseError(`getCancelPenalty failed: ${res.status}`, res);
+    if (!res.ok) throw responseError(`Couldn't check the cancellation policy. Try again.`, res);
     const data = await res.json();
     return classifyCancelPenalty(data);
   }
@@ -1372,7 +1373,7 @@ class MarianaTekProvider extends GymProvider {
     for (let pages = 0; path && pages < 60; pages++) {
       const res = await this.request(path, { token: session.accessToken });
       if (!res.ok) {
-        const err = new Error(`listBookingHistory failed: ${res.status}`);
+        const err = new Error(`Couldn't load your booking history. Try again.`);
         err.status = res.status;
         throw err;
       }
@@ -1414,7 +1415,7 @@ class MarianaTekProvider extends GymProvider {
    */
   async getMilestones(session) {
     const res = await this.request('/me/achievements', { token: session.accessToken });
-    if (!res.ok) throw responseError(`getMilestones failed: ${res.status}`, res);
+    if (!res.ok) throw responseError(`Couldn't load your milestones. Try again.`, res);
     const data = await res.json().catch(() => ({}));
     const attendedTotal = data && data.classes_completed;
     if (!Number.isInteger(attendedTotal) || attendedTotal < 0) {
@@ -1431,7 +1432,7 @@ class MarianaTekProvider extends GymProvider {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return makeBookingResult({ ok: false, error: data.detail || `HTTP ${res.status}`, raw: data });
+      return makeBookingResult({ ok: false, error: data.detail || `The gym did not respond. Try again.`, raw: data });
     }
     return makeBookingResult({ ok: true, bookingId: data.id, slotId: data.spot && data.spot.id, raw: data });
   }

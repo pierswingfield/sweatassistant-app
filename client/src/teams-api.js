@@ -32,7 +32,7 @@ async function call(path, { method = 'GET', body } = {}) {
   let data = null;
   try { data = await res.json(); } catch (_) { data = null; }
   if (!res.ok) {
-    throw new TeamsApiError((data && data.message) || `Request failed (${res.status})`, { status: res.status, code: (data && data.code) || '' });
+    throw new TeamsApiError((data && data.message) || `Something went wrong loading your Team. Try again.`, { status: res.status, code: (data && data.code) || '' });
   }
   if (method !== 'GET') {
     writeEpoch += 1;

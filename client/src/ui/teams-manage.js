@@ -169,9 +169,9 @@ function renderRequests(host, ctx, refresh) {
           ${avatarHtml(r, { size: 'lg' })}
           <div class="tm-grow tm-min0"><div class="tm-li-title tm-ellip">${escapeHtml(r.name)}</div><div class="tm-li-sub">${escapeHtml(fmt(T.requestedVia, { when: relativeTime(r.requestedAt, Date.now(), timeLabels()) }))}</div></div>
           <div class="tm-acts">
-            <button type="button" class="tm-btn tm-btn-sm tm-btn-primary" data-decide="approve">${escapeHtml(T.approve)}</button>
-            <button type="button" class="tm-btn tm-btn-sm" data-decide="decline">${escapeHtml(T.decline)}</button>
-            <button type="button" class="tm-btn tm-btn-sm tm-btn-danger-ghost" data-decide="block">${escapeHtml(T.declineBlock)}</button>
+            <button type="button" class="app-btn app-btn--sm app-btn--primary" data-decide="approve">${escapeHtml(T.approve)}</button>
+            <button type="button" class="app-btn app-btn--secondary app-btn--sm" data-decide="decline">${escapeHtml(T.decline)}</button>
+            <button type="button" class="app-btn app-btn--sm app-btn--destructive" data-decide="block">${escapeHtml(T.declineBlock)}</button>
           </div></div>`).join('') : `<div class="tm-li"><span class="tm-muted">${escapeHtml(T.noRequests)}</span></div>`}
       <div class="tm-info-row">
         <button type="button" class="tm-info-btn" data-info-toggle aria-expanded="false" aria-controls="${infoId}">${ICONS.info}<span>${escapeHtml(T.requestsInfoLabel)}</span></button>
@@ -215,8 +215,8 @@ export function renderMembers(host, ctx, refresh, { full = false } = {}) {
       ${avatarHtml(m, { size: 'lg' })}
       <div class="tm-grow tm-min0"><div class="tm-li-title"><span class="tm-ellip">${escapeHtml(m.isMe ? T.you : m.name)}</span>${m.isCaptain ? captainBadgeHtml() : ''}</div><div class="tm-li-sub">${escapeHtml(joinedLabel(m.joinedAt))}</div></div>
       ${captain ? `<div class="tm-acts">
-        <button type="button" class="tm-btn tm-btn-sm" data-captain="${m.isCaptain ? 'off' : 'on'}">${escapeHtml(m.isCaptain ? T.removeCaptain : T.makeCaptain)}</button>
-        ${m.isMe ? '' : `<button type="button" class="tm-btn tm-btn-sm tm-btn-danger-ghost" data-remove>${escapeHtml(T.removeFromTeam)}</button>`}
+        <button type="button" class="app-btn app-btn--secondary app-btn--sm" data-captain="${m.isCaptain ? 'off' : 'on'}">${escapeHtml(m.isCaptain ? T.removeCaptain : T.makeCaptain)}</button>
+        ${m.isMe ? '' : `<button type="button" class="app-btn app-btn--sm app-btn--destructive" data-remove>${escapeHtml(T.removeFromTeam)}</button>`}
       </div>` : ''}</div>`;
   host.innerHTML = `
     <h2 class="tm-group-title">${escapeHtml(T.members)} <span class="tm-muted tm-sm tm-sans">${escapeHtml(fmt(T.membersCount, { count: members.length }))}</span></h2>
@@ -392,7 +392,7 @@ export function openManage(teamId, { onChange = null } = {}) {
       page.body.innerHTML = `<div data-sec="me"></div><div data-sec="members"></div>
         <h2 class="tm-group-title">${escapeHtml(T.leave)}</h2>
         <section class="tm-card tm-card-flat"><p class="tm-sm">${escapeHtml(fmt(T.leaveBody, { name }))}</p>
-          <button type="button" class="tm-btn tm-btn-danger-ghost tm-btn-block tm-mt" data-leave>${escapeHtml(fmt(T.leaveTeam, { name }))}</button></section>`;
+          <button type="button" class="app-btn app-btn--destructive app-btn--block tm-mt" data-leave>${escapeHtml(fmt(T.leaveTeam, { name }))}</button></section>`;
       renderMemberSections(page.body.querySelector('[data-sec="me"]'), ctx, refresh);
       renderMembers(page.body.querySelector('[data-sec="members"]'), ctx, refresh);
     } else {
@@ -404,8 +404,8 @@ export function openManage(teamId, { onChange = null } = {}) {
         <div data-sec="members"></div><div data-sec="settings"></div>
         <h2 class="tm-group-title">${escapeHtml(T.leaveOrDelete)}</h2>
         <section class="tm-card tm-card-flat">
-          <button type="button" class="tm-btn tm-btn-danger-ghost tm-btn-block" data-leave>${escapeHtml(fmt(T.leaveTeam, { name }))}</button>
-          <button type="button" class="tm-btn tm-btn-danger tm-btn-block tm-mt-s" data-delete>${escapeHtml(T.deleteTeam)}</button>
+          <button type="button" class="app-btn app-btn--destructive app-btn--block" data-leave>${escapeHtml(fmt(T.leaveTeam, { name }))}</button>
+          <button type="button" class="app-btn app-btn--destructive app-btn--block tm-mt-s" data-delete>${escapeHtml(T.deleteTeam)}</button>
         </section>`;
       renderRequests(page.body.querySelector('[data-sec="requests"]'), ctx, refresh);
       renderMembers(page.body.querySelector('[data-sec="members"]'), ctx, refresh);

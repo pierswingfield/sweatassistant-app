@@ -1,4 +1,4 @@
-// Share My Bookings drawer (F-3). Reuses the filter drawer's shell (.fr-sheet*),
+// Share My Bookings drawer (F-3). Reuses the filter drawer's shell (.app-ovl--sheet),
 // layer handling and drag-to-dismiss; selection and text live in share-bookings.js.
 import { api } from '../api';
 import { cache, showToast } from '../main';
@@ -79,14 +79,14 @@ export async function openShareSheet() {
   const state = { windowId: loadWindow(), gyms: new Set(linked), includeTbc: true };
 
   overlay = document.createElement('div');
-  overlay.className = 'fr-sheet-overlay';
-  overlay.innerHTML = `<div class="fr-sheet share-sheet" role="dialog" aria-modal="true" aria-label="${COPY.share.title}"></div>`;
+  overlay.className = 'app-ovl app-ovl--sheet';
+  overlay.innerHTML = `<div class="app-ovl-card share-sheet" role="dialog" aria-modal="true" aria-label="${COPY.share.title}"></div>`;
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeShareSheet(); });
   document.body.appendChild(overlay);
   layer = pushLayer({ id: 'share-sheet', lock: true, escCloses: true, onBack: () => { layer = null; closeShareSheet(); } });
   void overlay.offsetWidth;
   overlay.classList.add('open');
-  const sheet = overlay.querySelector('.fr-sheet');
+  const sheet = overlay.querySelector('.app-ovl-card');
 
   const compute = () => {
     const picked = filterShareItems(items, { windowId: state.windowId, gymIds: [...state.gyms], includeTbc: state.includeTbc });
@@ -104,12 +104,12 @@ export async function openShareSheet() {
     const { counts, html } = compute();
     const empty = counts.total === 0;
     sheet.innerHTML = `
-      <div class="fr-grab" aria-hidden="true"></div>
-      <div class="fr-head">
+      <div class="app-ovl-grab" aria-hidden="true"></div>
+      <div class="app-ovl-header fr-head">
         <div class="fr-title">${COPY.share.title}</div><span class="fr-badge" aria-live="polite">${escapeHtml(countLabel(counts))}</span>
         <button type="button" class="fr-close" data-share-close="1" aria-label="${COPY.share.close}">&#x2715;</button>
       </div>
-      <div class="fr-body">
+      <div class="app-ovl-body fr-body">
         <div class="fr-sec fr-sec-plain share-sec">
           <div class="share-label">${COPY.share.window}</div>
           <div class="fr-pills" role="group" aria-label="${COPY.share.window}">${SHARE_WINDOWS.map((w) =>
@@ -124,7 +124,7 @@ export async function openShareSheet() {
         <label class="fr-sec fr-sec-plain share-sec share-tbc"><input type="checkbox" data-share-tbc="1"${state.includeTbc ? ' checked' : ''}><span>${COPY.share.includeTbc}</span></label>
         <div class="share-preview"><div class="share-label">${COPY.share.preview}</div><div class="share-preview-box">${empty ? `<p>${escapeHtml(COPY.share.countNone)}</p>` : html}</div></div>
       </div>
-      <div class="share-foot">
+      <div class="app-ovl-footer share-foot">
         <div class="share-cta${canNativeShare ? '' : ' is-single'}">
           <button type="button" class="fr-save" data-share-copy="1"${empty ? ' disabled' : ''}>${COPY.share.copy}</button>
           ${canNativeShare ? `<button type="button" class="fr-done" data-share-native="1"${empty ? ' disabled' : ''}>${COPY.share.share}</button>` : ''}

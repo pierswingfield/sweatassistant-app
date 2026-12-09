@@ -6,14 +6,14 @@ describe('booking spot action chooser', () => {
     expect(bookingSpotActions({ canAutoUpgrade: true, hasActiveUpgrade: false }))
       .toEqual([
         { id: 'change-spot', label: 'Change spot' },
-        { id: 'auto-upgrade', label: 'Enable Auto-Upgrade' },
+        { id: 'auto-upgrade', label: 'Turn on Auto-Upgrade' },
         { id: 'cancel', label: 'Cancel', danger: true },
       ]);
   });
 
   it('changes the available Auto-Upgrade action to disable for an active monitor', () => {
     expect(bookingSpotActions({ canAutoUpgrade: true, hasActiveUpgrade: true })[1])
-      .toEqual({ id: 'auto-upgrade', label: 'Disable Auto-Upgrade' });
+      .toEqual({ id: 'auto-upgrade', label: 'Turn off Auto-Upgrade' });
   });
 
   it('keeps change and cancel when the gym has no Auto-Upgrade capability', () => {

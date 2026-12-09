@@ -744,6 +744,9 @@ check('row groups: Psycle ride studios flagged, JAB studios never', async () => 
   assert.ok(ride.length > 0 && ride.every((s) => s.rowGroups === true), 'ride studios have rowGroups');
   assert.ok(a.studios.filter((s) => !/^ride/i.test(s.name)).every((s) => s.rowGroups === false), 'others off');
   assert.ok(b.studios.length > 0 && b.studios.every((s) => s.rowGroups === false), 'JAB studios off by default');
+  assert.ok(a.studios.filter((s) => /^ride/i.test(s.name)).every((s) => s.spotNoun === 'bike'), 'Psycle ride studios carry the config noun');
+  assert.ok(a.studios.filter((s) => !/^ride/i.test(s.name)).every((s) => s.spotNoun === undefined), 'other studios carry none');
+  assert.ok(b.studios.every((s) => s.spotNoun === undefined), 'JAB declares no noun');
 });
 
 check('both platforms return the identical metadata shape', async () => {
@@ -757,7 +760,7 @@ check('both platforms return the identical metadata shape', async () => {
   // mock without addresses would otherwise make a real contract look violated.
   const ALLOWED = {
     locations: ['id', 'name', 'address', 'timeZone'],
-    studios: ['id', 'name', 'locationId', 'locationName', 'hasLayout', 'rowGroups', 'mobileRotation', 'front', 'xStretch'],
+    studios: ['id', 'name', 'locationId', 'locationName', 'hasLayout', 'rowGroups', 'spotNoun', 'mobileRotation', 'front', 'xStretch'],
     instructors: ['id', 'name', 'imageUrl', 'thumbUrl'],
     classTypes: ['id', 'name', 'group'],
   };

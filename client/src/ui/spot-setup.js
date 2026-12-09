@@ -40,8 +40,8 @@ const previewSvg = `
 export function spotSetupHelperText(rowGroups, slots = []) {
   const hasSeveralRows = new Set(slots.map((slot) => slot.y)).size > 1;
   return rowGroups && hasSeveralRows
-    ? `${COPY.bookingFlow.helperSetup} ${COPY.bookingFlow.helperSetupRows}`
-    : COPY.bookingFlow.helperSetup;
+    ? `${formatCopyText(COPY.bookingFlow.helperSetup)} ${formatCopyText(COPY.bookingFlow.helperSetupRows)}`
+    : formatCopyText(COPY.bookingFlow.helperSetup);
 }
 
 // Step B takes over Step A's history slot. A completed Quick-Book then closes
@@ -67,22 +67,22 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
 
   const el = document.createElement('div');
   el.id = 'app-spot-setup';
-  el.className = 'app-modal app-setup-page';
+  el.className = 'app-ovl app-ovl--modal app-setup-page';
   el.style.display = 'flex';
   el.innerHTML = `
-    <div class="app-modal-overlay"></div>
-    <div class="app-modal-card">
-      <div class="app-modal-header">
+    <div class="app-ovl-scrim"></div>
+    <div class="app-ovl-card">
+      <div class="app-ovl-header">
         <h4 data-nav-title></h4>
-        <button type="button" class="app-modal-close-btn" data-nav-close aria-label="${COPY.credits.closeModal}">&times;</button>
+        <button type="button" class="app-ovl-close" data-nav-close aria-label="${COPY.credits.closeModal}">&times;</button>
       </div>
-      <div class="app-modal-body app-setup-body"></div>
-      <div class="app-modal-footer app-setup-footer"></div>
+      <div class="app-ovl-body app-setup-body"></div>
+      <div class="app-ovl-footer app-setup-footer"></div>
     </div>`;
   document.body.appendChild(el);
   const body = el.querySelector('.app-setup-body');
   const footer = el.querySelector('.app-setup-footer');
-  const closeBtn = el.querySelector('.app-modal-close-btn');
+  const closeBtn = el.querySelector('.app-ovl-close');
   let layer = null;
   let after = null;       // what to do once the A1 layer has finished popping
   let saved = null;       // { slots, rows } once saved
@@ -133,7 +133,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
     body.querySelector('.app-setup-where').textContent = where;
     body.querySelector('.p1').textContent = formatCopyText(COPY.spotSetup.point1, { studio: studioName });
     setFooter(
-      btn('app-btn primary app-setup-primary', COPY.spotSetup.choose, () => showA1()),
+      btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.choose, () => showA1()),
       ...(className && onChooseForNow ? [btn('app-setup-link', COPY.spotSetup.chooseForNow, () => {
         markSetupDeferred(gymId, event.studioId);
         onChooseForNow?.(el);
@@ -165,18 +165,18 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
       body.innerHTML = '';
       const msg = document.createElement('div');
       msg.className = 'app-setup-error';
-      msg.textContent = COPY.spotSetup.loadFailed;
+      msg.textContent = formatCopyText(COPY.spotSetup.loadFailed);
       body.appendChild(msg);
-      setFooter(btn('app-btn primary app-setup-primary', COPY.spotSetup.retry, () => { after = () => showA1(); layer?.release(); }));
+      setFooter(btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.retry, () => { after = () => showA1(); layer?.release(); }));
       return;
     }
     if (!slots?.length) { // no map after all: nothing to set up; carry on without prefs
       body.innerHTML = '';
       const msg = document.createElement('div');
       msg.className = 'app-setup-error';
-      msg.textContent = COPY.spotSetup.loadFailed;
+      msg.textContent = formatCopyText(COPY.spotSetup.loadFailed);
       body.appendChild(msg);
-      setFooter(btn('app-btn primary app-setup-primary', COPY.spotSetup.retry, () => {
+      setFooter(btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.retry, () => {
         after = () => showA1();
         layer?.release();
       }));
@@ -191,7 +191,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
     const errBox = document.createElement('div');
     errBox.className = 'app-setup-error';
     errBox.hidden = true;
-    const saveBtn = btn('app-btn primary app-setup-primary', COPY.spotSetup.save, () => save());
+    const saveBtn = btn('app-btn app-btn--primary app-btn--lg app-btn--block', COPY.spotSetup.save, () => save());
     setFooter(errBox, count, reason, saveBtn);
 
     const refreshFooter = (n) => {
@@ -251,7 +251,7 @@ export function openSpotSetup({ event, className, onSaved, onContinue, onChooseF
       </div>`;
     body.querySelector('.app-setup-reassure').textContent = formatCopyText(COPY.spotSetup.savedBody, { studio: studioName });
     setFooter(
-      btn('app-btn primary app-setup-primary', className ? formatCopyText(COPY.spotSetup.continueTo, { className }).trim() : COPY.settings.done, () => onContinue?.(el, saved)),
+      btn('app-btn app-btn--primary app-btn--lg app-btn--block', className ? formatCopyText(COPY.spotSetup.continueTo, { className }).trim() : COPY.settings.done, () => onContinue?.(el, saved)),
       btn('app-setup-link', COPY.spotSetup.editSpots, () => showA1()),
     );
     const h = body.querySelector('.app-setup-headline'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });

@@ -54,7 +54,7 @@ export function membershipHtml(gym, membership, credits) {
           <strong>${escapeHtml(membership.name || COPY.gymSettings.membershipName)}</strong>
           <div class="app-card-desc">${escapeHtml(membership.status || (membership.isActive ? COPY.gymSettings.membershipActive : COPY.credits.notActive))}${dates.length ? ` · ${escapeHtml(dates.join(' · '))}` : ''}</div>
         </div>
-        ${manageUrl ? `<a class="app-btn app-btn-mini" href="${escapeHtml(manageUrl)}" target="_blank" rel="noopener noreferrer">${COPY.gymSettings.openGymSite} ↗</a>` : ''}
+        ${manageUrl ? `<a class="app-btn app-btn--sm app-btn--secondary" href="${escapeHtml(manageUrl)}" target="_blank" rel="noopener noreferrer">${COPY.gymSettings.openGymSite} ↗</a>` : ''}
       </div>`;
   }
 
@@ -63,7 +63,7 @@ export function membershipHtml(gym, membership, credits) {
     return `
       <div class="app-gym-setting-summary">
         <div><strong>${total} ${total === 1 ? COPY.credits.creditAvailableOne : COPY.credits.creditAvailableMany}</strong><div class="app-card-desc">${COPY.gymSettings.activeCreditBundles}</div></div>
-        ${gym?.capabilities?.creditPurchase !== false ? `<button class="app-btn app-btn-mini" data-gym-action="buy-credits">${COPY.credits.buyCredits}</button>` : ''}
+        ${gym?.capabilities?.creditPurchase !== false ? `<button class="app-btn app-btn--sm app-btn--secondary" data-gym-action="buy-credits">${COPY.credits.buyCredits}</button>` : ''}
       </div>`;
   }
 
@@ -76,12 +76,15 @@ export function showCancelRebookSetting(gym) {
   return gym?.capabilities?.cancelRebookUpgrade !== false;
 }
 
-function autoUpgradeHtml(settings, gym = {}) {
+function autoUpgradeHtml(settings, gym = {}, { debugMode = false } = {}) {
+  // The polling switch is a developer control (R12, D11). It stays visible while polling is OFF so a member can never be left
+  // with the off note and no way to turn checks back on.
+  const showPollingSwitch = debugMode || settings.autoUpgradeEnabled === false;
   return `
-    <div class="app-setting-row">
-      <div class="app-setting-label"><span>${COPY.gymSettings.enablePolling}</span><small>${COPY.gymSettings.pollingHelp}</small></div>
+    ${showPollingSwitch ? `<div class="app-setting-row">
+      <div class="app-setting-label"><span>${formatCopyText(COPY.gymSettings.enablePolling)}</span><small>${COPY.gymSettings.pollingHelp}</small></div>
       <label class="app-switch"><input type="checkbox" data-gym-setting="autoUpgradeEnabled" ${settings.autoUpgradeEnabled !== false ? 'checked' : ''}><span class="app-slider"></span></label>
-    </div>
+    </div>` : ''}
     <p class="app-card-desc" data-autoupgrade-off-note ${settings.autoUpgradeEnabled === false ? '' : 'hidden'}>${COPY.gymSettings.pollingOffNote}</p>
     <div class="app-setting-row" data-autoupgrade-dependent ${settings.autoUpgradeEnabled === false ? 'aria-disabled="true"' : ''}>
       <div class="app-setting-label"><span>${COPY.gymSettings.autoUpgradeByDefault}</span><small>${COPY.gymSettings.autoUpgradeByDefaultHelp}</small></div>
@@ -145,28 +148,28 @@ export function renderGymSettingsSection(container, model, handlers = {}) {
   );
   const logoBannerHtml = model.logoHtml || (gymIdForTheme ? gymLogoBanner(gymIdForTheme, { settings: true }) : '');
   container.innerHTML = `
-    <div class="app-gym-settings-heading"><div class="app-gym-settings-brand">${logoBannerHtml}</div><div class="app-settings-btn-row"><span class="app-badge ${status === 'active' ? 'success' : 'warning'}">${escapeHtml(statusLabel)}</span></div></div>
+    <div class="app-gym-settings-heading"><div class="app-gym-settings-brand">${logoBannerHtml}</div><div class="app-settings-btn-row"><span class="app-pill app-pill--${status === 'active' ? 'success' : 'warning'}">${escapeHtml(statusLabel)}</span></div></div>
     <div class="app-settings-grid app-gym-settings-grid">
       <div class="app-settings-card">
         <h4>${COPY.gymSettings.connection}</h4>
-        ${needsRelogin ? '' : `<div class="app-setting-row"><div class="app-setting-label"><span>Enable this gym</span><small>Hide the gym everywhere in the app, and disables Auto-Book, Auto Upgrade, calendar and notifications. Your bookings and waitlists aren't changed.</small></div><label class="app-switch"><input type="checkbox" data-gym-enabled aria-label="Enable ${escapeHtml(gymName)}" ${gym.account_enabled !== 0 && gym.account_enabled !== false ? 'checked' : ''}><span class="app-slider"></span></label></div>`}
+        ${needsRelogin ? '' : `<div class="app-setting-row"><div class="app-setting-label"><span>Enable this gym</span><small>Hides this gym across the app and turns off Auto-Book, Auto-Upgrade, calendar and notifications. Your bookings and waitlists won't change.</small></div><label class="app-switch"><input type="checkbox" data-gym-enabled aria-label="Enable ${escapeHtml(gymName)}" ${gym.account_enabled !== 0 && gym.account_enabled !== false ? 'checked' : ''}><span class="app-slider"></span></label></div>`}
         <div class="app-gym-conn-inline-row${needsRelogin ? ' is-reconnecting' : ''}">
           <p class="app-card-desc">${gym.has_saved_login ? escapeHtml(gymEmail) : 'Session only'}</p>${status === 'syncing' ? '<p class="app-card-desc" role="status">Syncing…</p>' : ''}
           <div class="app-settings-btn-row">
-            <button class="app-btn app-btn-mini ${needsRelogin ? 'primary' : ''}" data-gym-action="reauth">${COPY.gymSettings.reauthenticate}</button>
-            ${gym.has_saved_login ? `<button class="app-btn app-btn-mini" data-gym-action="forget-login">Forget gym login</button>` : ''}
-            <button class="app-btn app-btn-mini variant-danger" data-gym-action="unlink">${COPY.gymSettings.unlink}</button>
+            <button class="app-btn app-btn--sm ${needsRelogin ? 'app-btn--primary' : 'app-btn--secondary'}" data-gym-action="reauth">${COPY.gymSettings.reauthenticate}</button>
+            ${gym.has_saved_login ? `<button class="app-btn app-btn--sm app-btn--secondary" data-gym-action="forget-login">Forget gym login</button>` : ''}
+            <button class="app-btn app-btn--sm app-btn--destructive" data-gym-action="unlink">${COPY.gymSettings.unlink}</button>
           </div>
         </div>
       </div>
       ${needsRelogin ? '' : `
-      ${capability(gym, 'spotMaps') ? `<div class="app-settings-card"><h4>${COPY.spotMaps.preferredSpotMaps}</h4><p class="app-card-desc">${COPY.gymSettings.spotMapHelp}</p><button class="app-btn" data-gym-action="spot-maps">${COPY.gymSettings.manageMaps}</button></div>` : ''}
+      ${capability(gym, 'spotMaps') ? `<div class="app-settings-card"><h4>${COPY.spotMaps.preferredSpotMaps}</h4><p class="app-card-desc">${formatCopyText(COPY.gymSettings.spotMapHelp)}</p><button class="app-btn" data-gym-action="spot-maps">${COPY.gymSettings.manageMaps}</button></div>` : ''}
       <div class="app-settings-card"><h4>${COPY.gymSettings.membershipCredits}</h4>${membershipHtml(gym, membership, credits)}</div>
       <div class="app-settings-card">
         <h4>${COPY.gymSettings.bookingWindow}</h4><p class="app-card-desc">${escapeHtml(windowDescription)}</p>
         ${model.debugMode && bookingKind !== 'per-class' ? `<div class="app-setting-row"><div class="app-setting-label"><span>${COPY.gymSettings.manualOverride}</span><small>${COPY.gymSettings.debugOverrideHelp}</small></div><select class="app-select" data-gym-setting="manualBookingWindowWeeks"><option value="" ${!settings.manualBookingWindowWeeks ? 'selected' : ''}>${COPY.gymSettings.autoDetected}</option>${[1,2,3,4].map(n => `<option value="${n}" ${Number(settings.manualBookingWindowWeeks) === n ? 'selected' : ''}>${formatCopyText(n === 1 ? COPY.gymSettings.weekOptionOne : COPY.gymSettings.weekOptionMany, { count: n })}</option>`).join('')}</select></div>` : ''}
       </div>
-      ${capability(gym, 'autoUpgrade') ? `<div class="app-settings-card"><h4>${COPY.gymSettings.autoUpgradeEngine}</h4>${autoUpgradeHtml(settings, gym)}</div>` : ''}
+      ${capability(gym, 'autoUpgrade') ? `<div class="app-settings-card"><h4>${COPY.gymSettings.autoUpgradeEngine}</h4>${autoUpgradeHtml(settings, gym, { debugMode: !!model.debugMode })}</div>` : ''}
       ${capability(gym, 'profile') ? `<div class="app-settings-card"><h4>${COPY.gymSettings.profileExplorer}</h4><p class="app-card-desc">${COPY.gymSettings.profileExplorerHelp}</p><button class="app-btn" data-gym-action="profile">${COPY.gymSettings.openProfileExplorer}</button></div>` : ''}
       `}
     </div>`;

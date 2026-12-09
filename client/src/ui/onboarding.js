@@ -11,7 +11,7 @@ import { gymLoginChoiceHtml, bindGymLoginChoice, setContinuePending } from './gy
 // skippable and steps that don't apply (already installed / already granted /
 // already has spot maps) auto-advance.
 //
-// Visual language follows DESIGN.md (warm token system) — all styling lives in
+// Visual language follows DESIGN.md (§3.14, warm token system) — all styling lives in
 // the `/* === ONBOARDING === */` section of styles.css. No inline colours here.
 
 import { publicTeamPreview, pendingTeamInvite, isTeamInviteSignup } from '../team-invite-intent.js';
@@ -166,7 +166,7 @@ async function runFrom(startIndex, optionalOnly = false) {
   focusedStep = '';
   finishDestination = '/';
   // Apply the body id that unlocks all #app-helper-container-scoped CSS
-  // (font-family, .app-btn-mini, etc.) so modals opened during onboarding
+  // (font-family, .app-btn, etc.) so modals opened during onboarding
   // look identical to those opened from the main app.
   document.body.id = 'app-helper-container';
   try {
@@ -262,7 +262,7 @@ async function finish({ completed = true } = {}) {
       // Keep setup visible and retryable until completion is saved server-side.
       if (!container().querySelector('[data-setup-retry]')) {
         const retry = document.createElement('button');
-        retry.type = 'button'; retry.className = 'app-btn-primary';
+        retry.type = 'button'; retry.className = 'app-btn app-btn--primary app-btn--block';
         retry.dataset.setupRetry = ''; retry.textContent = COPY.onboarding.retrySetup;
         retry.addEventListener('click', () => finish());
         container().append(retry);
@@ -360,7 +360,7 @@ function stepIntro() {
             ${slides.map((s) => s.welcome ? `
               <div class="app-onb-slide app-onb-slide-welcome">
                 <div class="app-onb-team-preview" aria-live="polite"></div>
-                ${setupGuideHtml({ title: `Welcome to ${appConfig.appName}`, message: COPY.onboarding.welcomeConcierge, id: 'app-onb-welcome-title' })}
+                ${setupGuideHtml({ title: `Welcome to ${appConfig.appName}`, message: appCopy(COPY.onboarding.welcomeConcierge), id: 'app-onb-welcome-title' })}
                 <ul class="app-onb-perks" role="list">
                   ${perks.map((p, i) => `
                   <li class="app-onb-perk" style="--i: ${i};">
@@ -382,14 +382,14 @@ function stepIntro() {
         </div>
           ${slides.length > 1 ? `<div class="app-onb-dots">${slides.map((_, i) => `<button class="app-onb-dot${i === 0 ? ' is-active' : ''}" type="button" aria-label="${COPY.onboarding.slideLabel.replace('{number}', i + 1)}"></button>`).join('')}</div>` : ''}
         <div class="app-onb-footer">
-          ${isLoggedIn() ? `<button class="app-btn-primary app-onb-auth" type="button" data-auth-mode="continue">${COPY.onboarding.continueSetup}</button>` : `<button class="app-btn-primary app-onb-auth" type="button" data-auth-mode="login">${COPY.onboarding.logInButton}</button><button class="app-btn-secondary app-onb-auth" type="button" data-auth-mode="signup">${COPY.onboarding.createAccountButton}</button>`}
+          ${isLoggedIn() ? `<button class="app-btn app-btn--primary app-btn--block app-btn--lg app-onb-auth" type="button" data-auth-mode="continue">${COPY.onboarding.continueSetup}</button>` : `<button class="app-btn app-btn--primary app-btn--block app-btn--lg app-onb-auth" type="button" data-auth-mode="login">${COPY.onboarding.logInButton}</button><button class="app-btn app-btn--secondary app-btn--block app-btn--lg app-onb-auth" type="button" data-auth-mode="signup">${COPY.onboarding.createAccountButton}</button>`}
         </div>
       </div>`;
 
     const previewTarget = c.querySelector('.app-onb-team-preview');
     publicTeamPreview().then((preview) => {
       if (!preview?.name || !previewTarget.isConnected) return;
-      previewTarget.innerHTML = `<p class="app-onb-lead">${escapeHtml(preview.emoji || '')} Sign in or join ${escapeHtml(appConfig.appName)} to join <strong>${escapeHtml(preview.name)}</strong>!</p>`;
+      previewTarget.innerHTML = `<div class="app-onb-invite"><span class="app-onb-perk-icon" aria-hidden="true">${ICON.users}</span><div class="app-onb-perk-body"><strong>${escapeHtml(preview.name)}</strong><span>${COPY.onboarding.inviteJoinLine}</span></div></div>`;
     });
     const track = c.querySelector('.app-onb-track');
     const dots = [...c.querySelectorAll('.app-onb-dot')];
@@ -506,8 +506,8 @@ function stepInstall({ dismissable = false, onBack = null } = {}) {
     // Android Chrome: a native one-tap Install when the browser handed us the prompt; steps otherwise.
     const body = `<p class="app-onb-lead">${lead}</p><div class="app-install-done" hidden><p class="app-onb-lead">${appCopy(O.installDoneOpenApp)}</p></div><div class="app-install-manual"${promptEvent ? ' hidden' : ''}>${installStepsHtml(ctx.platform)}</div>`;
     const primary = promptEvent
-      ? `<button class="app-btn-primary app-onb-install" type="button"><span>${O.installButton}</span></button>` : '';
-    const dismiss = dismissable ? `<button class="app-btn-mini app-onb-skip-inline" type="button">${O.installNotNow}</button>` : '';
+      ? `<button class="app-btn app-btn--primary app-btn--block app-onb-install" type="button"><span>${O.installButton}</span></button>` : '';
+    const dismiss = dismissable ? `<button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${O.installNotNow}</button>` : '';
 
     const sheet = renderSheet({
       title: appCopy(O.installTitle),
@@ -671,7 +671,7 @@ function stepGyms() {
                       ${gEmail ? `<div class="onb-gym-email">${escapeHtml(gEmail)}</div>` : ''}
                     </div>
                   </div>
-                  <span class="app-badge onb-gym-badge">${COPY.gyms.connected}</span>
+                  <span class="app-pill app-pill--success">${COPY.gyms.connected}</span>
                 </div>
               `;}).join('')}
             </div>
@@ -694,7 +694,7 @@ function stepGyms() {
             <div>
               <label class="onb-select-label" for="app-onb-gym-select">${COPY.onboarding.selectGym}</label>
               <select id="app-onb-gym-select" class="app-select onb-gym-select">
-                <option value="">Choose a gym or studio</option>
+                <option value="">Choose a gym</option>
                 ${unlinkedGyms.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join('')}
               </select>
             </div>
@@ -709,27 +709,23 @@ function stepGyms() {
               ${gymLoginChoiceHtml('app-onb-gym-remember')}
             </div>
             <div id="app-onb-gym-error" class="app-login-error" style="display:none;margin-top:4px;"></div>
-            <button type="button" id="app-onb-gym-submit" class="app-btn-primary onb-submit-button"><span>${escapeHtml(submitLabel(null))}</span></button>
+            <button type="button" id="app-onb-gym-submit" class="app-btn app-btn--primary app-btn--block onb-submit-button"><span>${escapeHtml(submitLabel(null))}</span></button>
             </div>
           </div>
         `;
       } else if (unlinkedGyms.length > 0 && hasLinked) {
-        formHtml = `<button type="button" id="app-onb-add-another" class="app-btn-secondary onb-gym-select">${COPY.onboarding.connectAnotherLower}</button>`;
+        formHtml = `<button type="button" id="app-onb-add-another" class="app-btn app-btn--secondary app-btn--block onb-gym-select">${COPY.onboarding.connectAnotherLower}</button>`;
       } else {
-        formHtml = `
-          <div class="onb-success-banner">
-            <strong class="onb-success-title">${COPY.onboarding.allGymsConnected}</strong><br>
-            <span class="onb-success-subtitle">${COPY.onboarding.allSetToBook}</span>
-          </div>
-        `;
+        // All gyms connected: the Continue button and the check on each gym row say it (07 item 27).
+        formHtml = '';
       }
 
       const continueBtnHtml = hasLinked
-        ? `<button class="app-btn-primary app-onb-continue" type="button" ><span>${COPY.onboarding.continue}</span></button>`
-        : `<button class="app-btn-mini app-onb-skip-inline" type="button">${COPY.onboarding.setupLater}</button>`;
+        ? `<button class="app-btn app-btn--primary app-btn--block app-onb-continue" type="button" ><span>${COPY.onboarding.continue}</span></button>`
+        : `<button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${COPY.onboarding.setupLater}</button>`;
 
       const sheet = renderSheet({
-        title: 'Your studios',
+        title: 'Your gyms',
         message: COPY.onboarding.studiosConcierge,
         hero: ICON.link,
         body: `
@@ -853,7 +849,7 @@ function stepName() {
           <label class="onb-select-label app-onb-last-name-label" for="app-onb-last-name">${escapeHtml(COPY.onboarding.lastNameInputLabel)}</label>
           <input class="onb-email-input" id="app-onb-last-name" autocomplete="family-name" maxlength="40" value="${escapeHtml(prefillLast)}">
           <div class="app-login-error app-onb-name-error" style="display:none;margin-top:8px;"></div>`,
-      footer: `<button class="app-btn-primary app-onb-name-save" type="button"><span>${COPY.onboarding.saveAndContinue}</span></button>`,
+      footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-name-save" type="button"><span>${COPY.onboarding.saveAndContinue}</span></button>`,
       onBack: () => resolve('back'),
     });
     const firstInput = sheet.querySelector('#app-onb-first-name');
@@ -905,7 +901,7 @@ function stepNotifications() {
         title: COPY.onboarding.iosNotificationTitle,
         hero: ICON.push,
         body: `<p class="app-onb-lead">${appCopy(COPY.onboarding.iosNotificationHelp)}</p>`,
-        footer: `<button class="app-btn-primary app-onb-continue" type="button"><span>${COPY.onboarding.continue}</span></button>`,
+        footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-continue" type="button"><span>${COPY.onboarding.continue}</span></button>`,
       });
       sheet.querySelector('.app-onb-continue').addEventListener('click', (e) => pressAndAdvance(e.currentTarget, resolve));
       return;
@@ -916,8 +912,8 @@ function stepNotifications() {
       title: COPY.onboarding.enablePushTitle,
       hero: ICON.push,
       body: `<p class="app-onb-lead">${COPY.onboarding.notificationsDescription}</p>`,
-      footer: `<button class="app-btn-primary app-onb-notif-enable" type="button"><span>${COPY.onboarding.enableNotifications}</span></button>
-        <button class="app-btn-mini app-onb-skip-inline" type="button">${COPY.onboarding.maybeLater}</button>`,
+      footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-notif-enable" type="button"><span>${COPY.onboarding.enableNotifications}</span></button>
+        <button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${COPY.onboarding.maybeLater}</button>`,
     });
 
     sheet.querySelector('.app-onb-skip-inline').addEventListener('click', (e) => pressAndAdvance(e.currentTarget, resolve));
@@ -963,11 +959,11 @@ async function stepCalendar() {
         body: `
           <p class="app-onb-lead">${COPY.onboarding.addLiveFeed}</p>
           <div class="app-onb-cal-links">
-            ${webcalUrl ? `<a href="${escapeHtml(webcalUrl)}" class="app-btn-primary onb-webcal-button"><span>${ios ? COPY.onboarding.appleCalendarButton : COPY.onboarding.webcalButton}</span></a>` : ''}
-            ${gcalUrl && !ios ? `<a href="${escapeHtml(gcalUrl)}" target="_blank" rel="noopener noreferrer" class="app-btn-secondary onb-webcal-button"><span>${COPY.onboarding.googleCalendarButton}</span></a>` : ''}
-            ${icsUrl ? `<button class="app-btn-mini app-onb-copy-ics onb-gym-select" type="button">${COPY.onboarding.copyFeedUrl}</button>` : ''}
+            ${webcalUrl ? `<a href="${escapeHtml(webcalUrl)}" class="app-btn app-btn--primary app-btn--block onb-webcal-button"><span>${ios ? COPY.onboarding.appleCalendarButton : COPY.onboarding.webcalButton}</span></a>` : ''}
+            ${gcalUrl && !ios ? `<a href="${escapeHtml(gcalUrl)}" target="_blank" rel="noopener noreferrer" class="app-btn app-btn--secondary app-btn--block onb-webcal-button"><span>${COPY.onboarding.googleCalendarButton}</span></a>` : ''}
+            ${icsUrl ? `<button class="app-btn app-btn--sm app-btn--secondary app-onb-copy-ics onb-gym-select" type="button">${COPY.onboarding.copyFeedUrl}</button>` : ''}
           </div>`,
-        footer: `<button class="app-btn-primary app-onb-continue" type="button"><span>${COPY.onboarding.done}</span></button>`,
+        footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-continue" type="button"><span>${COPY.onboarding.done}</span></button>`,
       });
 
       const copyBtn = sheet.querySelector('.app-onb-copy-ics');
@@ -989,8 +985,8 @@ async function stepCalendar() {
       title: COPY.onboarding.calendarDescription,
       hero: ICON.calendar,
       body: `<p class="app-onb-lead">${COPY.onboarding.calendarEnableDescription.replace('{calendar}', ios ? 'Apple' : 'your')}</p>`,
-      footer: `<button class="app-btn-primary app-onb-cal-enable" type="button"><span>${COPY.onboarding.enableCalendar}</span></button>
-        <button class="app-btn-mini app-onb-skip-inline" type="button">${COPY.onboarding.setupLater}</button>`,
+      footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-cal-enable" type="button"><span>${COPY.onboarding.enableCalendar}</span></button>
+        <button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${COPY.onboarding.setupLater}</button>`,
     });
 
     const enableBtn = sheet.querySelector('.app-onb-cal-enable');
@@ -1016,8 +1012,8 @@ async function stepSpotMaps() {
       title: COPY.onboarding.spotMapTitle,
       hero: ICON.quickbook,
       body: `<p class="app-onb-lead">${COPY.onboarding.spotMapDescription}</p>`,
-      footer: `<button class="app-btn-primary app-onb-setup" type="button"><span>${COPY.onboarding.setUpNow}</span></button>
-        <button class="app-btn-mini app-onb-skip-inline" type="button">${COPY.onboarding.maybeLater}</button>`,
+      footer: `<button class="app-btn app-btn--primary app-btn--block app-onb-setup" type="button"><span>${COPY.onboarding.setUpNow}</span></button>
+        <button class="app-btn app-btn--ghost app-btn--block app-onb-skip-inline" type="button">${COPY.onboarding.maybeLater}</button>`,
     });
 
     sheet.querySelector('.app-onb-skip-inline').addEventListener('click', (e) => pressAndAdvance(e.currentTarget, resolve));
@@ -1049,11 +1045,11 @@ function stepFeatures() {
       ${setupGuideHtml({ title: COPY.onboarding.makeItYours, message: appCopy(COPY.onboarding.optionalSetupDescription), id: 'app-onb-features-title' })}
       <div class="app-onb-feature-list">
         <section class="app-onb-feature-card" data-feature="notifications">
-          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.push}</span><div><h3>${COPY.static.notifications} <span class="app-onb-recommended">${COPY.onboarding.recommended}</span></h3><p>Booking, upgrade and cancellation updates.</p></div></div>
+          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.push}</span><div><h3>${COPY.static.notifications}</h3><p>Booking, upgrade and cancellation updates.</p></div></div>
           <div class="app-onb-feature-action"></div>
         </section>
         <section class="app-onb-feature-card" data-feature="calendar">
-          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.calendarSync}</span><div><h3>${COPY.onboarding.calendarFeatureTitle}</h3><p>All your connected studios in one live calendar.</p></div></div>
+          <div class="app-onb-feature-heading"><span class="app-onb-icon">${ICON.calendarSync}</span><div><h3>${COPY.onboarding.calendarFeatureTitle}</h3><p>All your connected gyms in one calendar.</p></div></div>
           <div class="app-onb-feature-action"></div>
         </section>
         <section class="app-onb-feature-card" data-feature="spotmaps">
@@ -1065,11 +1061,12 @@ function stepFeatures() {
           <div class="app-onb-auto-upgrade-slot">${upgradeOn.length
     ? `<p class="app-onb-auto-upgrade-note" role="note"><span aria-hidden="true">${ICON.check}</span><span>${escapeHtml(formatCopyText(COPY.onboarding.autoUpgradeAlreadyOn, { gyms: upgradeOnNames }))}</span></p>`
     : `<label class="app-onb-auto-upgrade-option"><input type="checkbox" role="switch" id="app-onb-auto-upgrade-all" disabled aria-describedby="app-onb-upgrade-requirement"><span class="app-onb-switch" aria-hidden="true"></span><span>${COPY.onboarding.autoUpgradeAllGyms}</span></label>`}</div>
-        <p id="app-onb-upgrade-requirement" class="app-onb-upgrade-requirement">${COPY.onboarding.preferredSpotsRequired}</p><div class="app-onb-feature-action"></div>
+        <div class="app-onb-feature-action"></div>
       </section>
       </div>
+      <p id="app-onb-upgrade-requirement" class="app-onb-upgrade-requirement">${COPY.onboarding.preferredSpotsRequired}</p>
       <div class="app-onb-footer">
-        <button class="app-btn-primary app-onb-finish" type="button">${appCopy(COPY.onboarding.continueToApp)}</button>
+        <button class="app-btn app-btn--primary app-btn--block app-btn--lg app-onb-finish" type="button">${appCopy(COPY.onboarding.continueToApp)}</button>
       </div>
     </div>`;
 
@@ -1100,7 +1097,7 @@ function stepFeatures() {
     const target = cards[name].querySelector('.app-onb-feature-action');
     const buttonText = done ? (name === 'calendar' ? COPY.onboarding.calendarSettings : COPY.onboarding.reviewSetup) : text;
     if (name === 'notifications' && done) target.textContent = COPY.onboarding.notificationEnabledNote;
-    else target.innerHTML = `<button class="app-btn-mini" type="button" data-feature-action="${name}" ${disabled ? 'disabled' : ''}>${buttonText}</button>`;
+    else target.innerHTML = `<button class="app-btn app-btn--tinted app-btn--sm" type="button" data-feature-action="${name}" ${disabled ? 'disabled' : ''}>${buttonText}</button>`;
     setCardStatus(cards[name], done);
   };
 

@@ -1,5 +1,25 @@
 # Current Dibs operations
 
+## Experiment design refresh release 36bd9f9 (Round 5 owner fixes) — 9 December 2026
+
+Branch `design-refresh` at `36bd9f9` is deployed to `sweatassistant-experiment` only; prod (`d626a80`) and dev containers untouched (IDs unchanged). Round 5 owner fixes: top bar ring, nav pill and "Me", page top bars, offline popover, filter drawer, date-strip dot, class menu, row tint, stats bars, Auto-Book Next line and single scheduling notification, Teams captain pill, iPhone status-bar colour. `npm test` (Node 22.23.4) passed: 157/157 server suites, 1436/1436 client tests (162 files); `build:client` passed. Container Up, restart 0; `/api/health` 200 ok. Real Chrome (SW, CacheStorage and IndexedDB cleared) loaded bundle `index-Dpj78Eoq.js`, matching the container's `/app/server/public/assets`. Spot-check was limited: the test account has 0 credits and no queued Auto-Book, and the Chrome window stayed desktop width, so the mobile filter drawer and Auto-Book Next line were not seen.
+
+Rollback image: `sweatassistant:rollback-experiment-before-36bd9f9`.
+
+## Experiment design refresh release b275082 — 8 December 2026
+
+Branch `design-refresh` at `b275082` (design refresh S1–S28) is deployed to `sweatassistant-experiment` only; prod (still `d626a80`, below) and dev untouched. This supersedes the earlier experiment entries below, which describe branches no longer running there. `npm test` passed: 157/157 server suites, 1409/1409 client tests. Container `sweatassistant-experiment` Up, restart 0; `/api/health` 200 ok; real Chrome loaded bundle `index-DW-nq6V8.js` after clearing the service worker, CacheStorage and IndexedDB.
+
+Rollback image: `sweatassistant:rollback-experiment-before-b275082`.
+
+## PROD release d626a80 — 8 December 2026
+
+Production at `app.dibs.fit` runs `origin/master` commit `d626a80`, rebuilt on Oracle with `deploy.sh --prod`. This release includes What's New, the mobile install gate, and timetable, account menu and My Bookings polish. SQLite added the announcements and announcement dismissals tables.
+
+GitHub CI passed 156/156 server suites and 1,290 client tests, plus the client build and mock Chromium smoke test. The production container runs Node 22.23.4 with zero restarts. Public health returned HTTP 200 with scheduler, poller and calendar healthy. The public bundle `index-DlAJGENU.js` matched the container hash and loaded in real Chrome. Home, the existing booking and timetable rows rendered. SQLite `quick_check` returned `ok`, with 14 users and 16 gym links before and after. Dev and experiment container IDs were unchanged.
+
+Rollback image: `sweatassistant:rollback-before-d626a80`. The verified pre-deploy SQLite backup is `~/services/sweatassistant/data/pre-d626a80.db`. Prefer rolling back the image first because the schema change is additive. Restoring the backup would discard subsequent database writes.
+
 ## Dev image pilot 98f9c6c — 7 December 2026
 
 Oracle dev runs the GitHub-built ARM64 image from [release run 47914758744](https://github.com/pierswingfield/sweatassistant-app/actions/runs/47914758744), digest `sha256:45ab60b946af9dc47f779d9bbda2747a9d8dd2ebe94a65f1af01030fc4f0174c`. The first apply took 14.37 s with a 0.51 s cached pull. The earlier download took 7.93 s. Rolling back to the previous image took 13.63 s and restored `index-BBQqYrh5.js`. Reapplying the candidate took 13.94 s. These measurements cover the image path only.

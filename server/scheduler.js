@@ -12,6 +12,7 @@ const gymOutbound = require('./gym-outbound');
 const { resolveZone, zoneOfGym } = require('./providers/timezone');
 const { getGymConfig } = require('./gyms.config');
 const { planAutoBookSlots, planCompanionSlots } = require('./spot-selection');
+const { spotCopy } = require('./providers/spot-map');
 
 // Interim single-gym bridge: until multi-gym login lands (WP-D3), the
 // scheduler only dispatches CodexFit / Psycle London bookings. See
@@ -404,7 +405,7 @@ async function executeAutoBookForClassInner(booking) {
     emitStatusUpdate(userId, {
       eventId,
       status: 'rate-limited',
-      message: 'Booking paused: the gym is rate-limiting requests. Will resume automatically.',
+      message: 'Booking paused: the gym is busy right now. It will resume automatically.',
     });
     return;
   }
@@ -463,7 +464,7 @@ async function executeAutoBookForClassInner(booking) {
       eventId,
       status: 'planning',
       plannedSlots: slotsToTry,
-      message: `Planning to book from: [${slotsToTry.join(', ')}]`
+      message: spotCopy(`Trying {spotNoun}s: ${slotsToTry.join(', ')}`)
     });
 
     // Try booking candidate slots. Two cross-user coordination sets are checked first:
@@ -482,7 +483,7 @@ async function executeAutoBookForClassInner(booking) {
         console.log(`[Scheduler] Slot ${targetSlot} (event ${eventId}) claimed by another user — skipping.`);
         emitStatusUpdate(userId, {
           eventId, status: 'slot-claimed', skippedSlot: targetSlot,
-          message: `Slot ${targetSlot} is being claimed by another user — trying next.`
+          message: spotCopy(`{SpotNoun} ${targetSlot} is being claimed by someone else — trying the next one.`)
         });
         continue;
       }
@@ -491,7 +492,7 @@ async function executeAutoBookForClassInner(booking) {
         console.log(`[Scheduler] Slot ${targetSlot} (event ${eventId}) already failed for another user — skipping.`);
         emitStatusUpdate(userId, {
           eventId, status: 'slot-burned', skippedSlot: targetSlot,
-          message: `Slot ${targetSlot} already taken externally — trying next.`
+          message: spotCopy(`{SpotNoun} ${targetSlot} is already taken — trying the next one.`)
         });
         continue;
       }
@@ -507,7 +508,7 @@ async function executeAutoBookForClassInner(booking) {
         attemptingSlot: targetSlot,
         isPreferred,
         attempt: attemptIdx,
-        message: `Attempting ${isPreferred ? 'preferred' : 'fallback'} slot ${targetSlot}...`
+        message: spotCopy(`Trying ${isPreferred ? 'preferred' : 'fallback'} {spotNoun} ${targetSlot}…`)
       });
 
       try {
@@ -544,7 +545,7 @@ async function executeAutoBookForClassInner(booking) {
             eventId,
             status: 'rate-limited',
             skippedSlot: targetSlot,
-            message: `Provider rate limit hit — pausing this gym's bookings until ${new Date(until).toISOString()}.`,
+            message: `This gym is busy right now — bookings are paused until ${formatTime(until)}.`,
           });
           break;
         } else {
@@ -616,7 +617,7 @@ async function executeAutoBookForClassInner(booking) {
           const targetSlot = guestOrder[guestIdx++];
           mutationGate.nextAction();
           try { guestResult = await provider.bookGuestSlot(eventId, targetSlot, guest.email, db.getUserSession(userId, gymId) || undefined); }
-          catch (err) { guestResult = err.code === 'GYM_DISABLED' ? { ok: false, code: 'GYM_DISABLED', error: 'Gym turned off before guest booking.' } : { ok: false, code: 'BOOKING_TIMEOUT', error: 'Guest booking result could not be confirmed.' }; }
+          catch (err) { guestResult = err.code === 'GYM_DISABLED' ? { ok: false, code: 'GYM_DISABLED', error: 'Gym turned off before guest booking.' } : { ok: false, code: 'BOOKING_TIMEOUT', error: 'Couldn\'t confirm your guest booking. Check My Bookings.' }; }
           if (guestResult?.code === 'GYM_DISABLED') return;
           if (guestResult?.ok) {
             db.markAutoBookingParticipant(booking.id, userId, key, { status: 'success', bookingId: guestResult.bookingId, slotId: guestResult.slotId || targetSlot });
@@ -633,7 +634,7 @@ async function executeAutoBookForClassInner(booking) {
               db.markAutoBookingParticipant(booking.id, userId, key, { status: 'success', bookingId: liveGuest.bookingId, slotId: liveGuest.slotId });
               db.upsertGuestBookingGroup(userId, gymId, eventId, primaryBookingId, liveGuest.bookingId);
             } else {
-              db.markAutoBookingParticipant(booking.id, userId, key, { status: 'unknown', failureCode: 'GUEST_RESULT_UNKNOWN', failureMessage: 'Guest booking result could not be confirmed.' });
+              db.markAutoBookingParticipant(booking.id, userId, key, { status: 'unknown', failureCode: 'GUEST_RESULT_UNKNOWN', failureMessage: 'Couldn\'t confirm your guest booking. Check My Bookings.' });
               guestUnknown = true;
             }
           } else {
@@ -741,7 +742,7 @@ async function executeAutoBookForClassInner(booking) {
       emitStatusUpdate(userId, {
         eventId,
         status: 'waitlist-fallback',
-        message: 'All slots taken. Attempting waitlist...'
+        message: spotCopy('All {spotNoun}s are taken. Trying the waitlist…')
       });
 
       const wlUrl = `/waitlists/${eventId}`;
@@ -765,12 +766,12 @@ async function executeAutoBookForClassInner(booking) {
       } else {
         const wlErr = await wlRes.json().catch(() => ({}));
         const errMsg = wlErr.message || 'Class is fully booked and waitlist closed';
-        db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', `Booking and Waitlist fallback failed: ${errMsg}`, new Date().toISOString());
+        db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', spotCopy(`Couldn't book a {spotNoun} or join the waitlist. Try again.`), new Date().toISOString());
 
         emitStatusUpdate(userId, {
           eventId,
           status: 'failed',
-          message: `Failed: ${errMsg}`
+          message: `Booking failed. Try again.`
         });
 
         pushService.sendNotification(

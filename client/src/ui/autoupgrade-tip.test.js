@@ -6,7 +6,7 @@ const canUpgrade = (_capability, id) => id !== 'unsupported';
 
 describe('Auto-Upgrade tip eligibility', () => {
   it('uses the requested concise tip copy', () => {
-    expect(COPY.timetable.autoUpgradeTip).toBe('💡 Tip: Enable Auto-Upgrade in gym settings so I can automatically grab you a better spot when one becomes available!');
+    expect(COPY.timetable.autoUpgradeTip).toBe('Tip: turn on Auto-Upgrade in gym settings to swap into better {spotNoun}s automatically.');
   });
 
   it('does not prompt when no linked gym supports Auto-Upgrade', () => {

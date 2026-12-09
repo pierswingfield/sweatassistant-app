@@ -10,7 +10,7 @@ import { teamsApi } from '../teams-api.js';
 import { escapeHtml } from './cards.js';
 import { showToast } from '../main.js';
 import { invitePageState, defaultShare, resolveMemberTeamId } from './teams-model.js';
-import { T, fmt, teamAvatar, teamTitleText, ICONS, errorText, renderSharingSheet } from './teams-ui.js';
+import { T, fmt, btnKind, teamAvatar, teamTitleText, ICONS, errorText, renderSharingSheet } from './teams-ui.js';
 import { goTeams } from './teams.js';
 
 function shell(el, { title = T.inviteTitle, hero = '', below = '', actions = [] }) {
@@ -20,7 +20,7 @@ function shell(el, { title = T.inviteTitle, hero = '', below = '', actions = [] 
       <h2 class="tm-invite-heading">${escapeHtml(title)}</h2>
       ${hero}
       ${below}
-      <div class="tm-invite-actions">${actions.map((a, i) => `<button type="button" class="tm-btn tm-btn-block ${a.kind ? `tm-btn-${a.kind}` : ''}" data-action="${i}">${escapeHtml(a.label)}</button>`).join('')}</div>
+      <div class="tm-invite-actions">${actions.map((a, i) => `<button type="button" class="app-btn app-btn--block ${btnKind(a.kind)}" data-action="${i}">${escapeHtml(a.label)}</button>`).join('')}</div>
     </section>
   </div>`;
   el.querySelector('[data-back]').addEventListener('click', (e) => { e.preventDefault(); goTeams({ view: 'list' }, { replace: true }); }); // the invite is a view of the Teams root, so Back leaves it for the list
@@ -83,7 +83,7 @@ export async function renderInvite(el, token, { stale = () => false } = {}) {
       }),
       below: `<div class="tm-card tm-card-flat tm-row tm-mt">
         <div class="tm-grow"><div class="tm-t">${escapeHtml(T.changedMind)}</div><div class="tm-muted tm-sm">${escapeHtml(T.withdrawHelp)}</div></div>
-        <button type="button" class="tm-btn tm-btn-danger-ghost" data-withdraw>${escapeHtml(T.withdraw)}</button></div>`,
+        <button type="button" class="app-btn app-btn--destructive" data-withdraw>${escapeHtml(T.withdraw)}</button></div>`,
       actions: [{ label: T.backToTeams, kind: 'ghost', onClick: () => goTeams({ view: 'list' }) }],
     });
     el.querySelector('[data-withdraw]').addEventListener('click', async (e) => {

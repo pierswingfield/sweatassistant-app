@@ -246,7 +246,7 @@ describe('SWR invalidation races', () => {
       await invalidateApiCache('/api/bookings');
       setCacheKeyPrefix('new-user');
       resolveFirst({ ok: true, json: async () => ({ value: 'old-account' }) });
-      await expect(pending).rejects.toThrow('Cache account changed during request');
+      await expect(pending).rejects.toThrow('Your account changed mid-request. Try again.');
       expect(fetcher).toHaveBeenCalledTimes(1);
       expect(db.rows.has('new-user:/api/bookings?gymId=gym-a')).toBe(false);
     } finally {

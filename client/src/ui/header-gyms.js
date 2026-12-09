@@ -14,7 +14,7 @@ import {
 } from './header-gyms-state.js';
 
 const END_HOLD_MS = 400;     // ring shows 100% briefly before going idle
-const TALL_RATIO = 0.3;      // transient extra bar height when the strip overflows
+const OPEN_EXTRA_PX = 14;    // R6 (owner round 4 d): 48px bar at rest grows to 62px while the chips are out
 
 let setting = 'auto';
 let ids = [];
@@ -112,9 +112,7 @@ export function setOverflow(overflowing) {
 export function getMode() { return mode; }
 
 function setExtra() {
-  // base bar height = current height minus whatever extra is already applied
-  const base = header.offsetHeight - (parseFloat(getComputedStyle(header).getPropertyValue('--hgym-x')) || 0);
-  header.style.setProperty('--hgym-extra', `${Math.round((base || 47) * TALL_RATIO)}px`);
+  header.style.setProperty('--hgym-extra', `${OPEN_EXTRA_PX}px`);
 }
 
 function render() {
@@ -171,13 +169,13 @@ function syncWave(fromStore) {
     ring.classList.remove('is-settled');
     const off = String(100 - Math.round(w.pct * 100));
     arc.style.strokeDashoffset = off;
-    if (glow) glow.style.strokeDashoffset = off;
+    if (glow) glow.style.strokeDashoffset = String(Number(off) - 100); // dot at the arc's leading end
     ring.dataset.progress = `${w.done}/${w.total}`;
     wasCollapsibleWave = collapsedNow;
   } else if (w.ended) {
     ring.classList.add('is-settled');
     arc.style.strokeDashoffset = '0';
-    if (glow) glow.style.strokeDashoffset = '0';
+    if (glow) glow.style.strokeDashoffset = '-100';
     if (wasCollapsibleWave && fromStore) announce(COPY.shell.hgymLiveEnd);
     endTimer = setTimeout(() => {
       endTimer = null;
@@ -257,9 +255,9 @@ function reflow() {
     measureTravel();
     const overflowing = stripOverflows();
     strip.classList.toggle('is-scrolling', overflowing);
-    header.classList.toggle('hgym-tall-open', overflowing);
-    if (overflowing) setExtra();
-    header.classList.toggle('hgym-tall', overflowing || header.classList.contains('hgym-tall-pinned'));
+    header.classList.add('hgym-tall-open');
+    setExtra();
+    header.classList.add('hgym-tall');
   });
 }
 
@@ -276,9 +274,9 @@ function applyState(state, { animate }) {
     requestAnimationFrame(() => {
       const overflowing = stripOverflows();
       strip.classList.toggle('is-scrolling', overflowing);
-      header.classList.toggle('hgym-tall-open', overflowing);
-      if (overflowing) setExtra();
-      header.classList.toggle('hgym-tall', overflowing || header.classList.contains('hgym-tall-pinned'));
+      header.classList.add('hgym-tall-open');
+      setExtra();
+      header.classList.add('hgym-tall');
       wrap.classList.add('is-open');
       labelRing();
       if (focusFirstChip) { focusFirstChip = false; strip.querySelector('button')?.focus(); } // only focusable once visible

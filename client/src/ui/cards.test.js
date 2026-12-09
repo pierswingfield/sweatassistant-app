@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cleanClassName, getDiscipline, SVG_PATHS } from './cards.js';
+import { cleanClassName, getDiscipline, SVG_PATHS, seatNoun } from './cards.js';
 
 it('has a distinct plus glyph for guest-booking actions', () => {
   expect(SVG_PATHS.plus).toContain('M8 3v10');
@@ -153,7 +153,7 @@ describe('concept aliases and glyphs', () => {
     for (const raw of ['RESET', 'Reset']) expect(getDiscipline(raw)).toEqual({ key: 'yoga', label: 'Reset', icon: 'yoga' });
   });
   it('At Home, Barre, Base, Endurance and Speed each get their own glyph and label', () => {
-    expect(getDiscipline('At Home')).toEqual({ key: 'other', label: 'At Home', icon: 'home' });
+    expect(getDiscipline('At Home')).toEqual({ key: 'other', label: 'At home', icon: 'home' });
     expect(getDiscipline('BARRE')).toEqual({ key: 'barre', label: 'Barre', icon: 'barre' });
     expect(getDiscipline('Base')).toEqual({ key: 'strength', label: 'Base', icon: 'strength' });
     expect(getDiscipline('Endurance')).toEqual({ key: 'conditioning', label: 'Endurance', icon: 'conditioning' });
@@ -162,5 +162,20 @@ describe('concept aliases and glyphs', () => {
   it('new glyphs exist, and a class name that merely contains the words is not aliased', () => {
     ['wellness', 'home', 'speed'].forEach((g) => expect(SVG_PATHS[g]).toBeTruthy());
     expect(getDiscipline('BOXING Drills & Endurance').label).toBe('Boxing');
+  });
+});
+
+describe('seatNoun (D6)', () => {
+  it('uses the studio noun from the server when there is one', () => {
+    expect(seatNoun('Barre', 'bike')).toBe('bike');
+    expect(seatNoun('Ride', 'Mat')).toBe('mat');
+    expect(seatNoun('Ride', ' ')).toBe('bike');
+  });
+  it('falls back unchanged: bike for cycle disciplines, spot for everything else', () => {
+    expect(seatNoun('Ride')).toBe('bike');
+    expect(seatNoun('Spin')).toBe('bike');
+    expect(seatNoun('Barre')).toBe('spot');
+    expect(seatNoun()).toBe('spot');
+    expect(seatNoun('Barre', null)).toBe('spot');
   });
 });

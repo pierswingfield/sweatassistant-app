@@ -165,18 +165,18 @@ export async function openTeamClass(c, byRef = new Map()) {
       cardHost.querySelector('.ab-card-rail')?.remove();
       cardHost.className = 'tm-class-card';
       const actions = document.createElement('div'); actions.className = 'tm-class-actions';
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'tm-btn tm-btn-primary tm-btn-block'; button.textContent = action.label; button.disabled = !!action.disabled || !action.run;
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'app-btn app-btn--primary app-btn--block'; button.textContent = action.label; button.disabled = !!action.disabled || !action.run;
       button.onclick = () => action.run?.(button);
       actions.appendChild(button); cardHost.appendChild(actions); page.body.appendChild(cardHost);
       const alternate = !disabledGym(c.gymId) && tt.actionModelForTeamEvent?.(event)?.alternate;
       if (alternate) {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'tm-btn tm-btn-block tm-mt-s'; button.textContent = alternate.label;
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'app-btn app-btn--secondary app-btn--block tm-mt-s'; button.textContent = alternate.label;
         button.onclick = () => alternate.run(button); actions.appendChild(button);
       }
     } else {
       const text = document.createElement('p'); text.className = 'tm-group-help';
       text.textContent = `${timeOf(c)} · ${c.instructorName || ''} · ${placeOf(c)}`;
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'tm-btn tm-btn-primary tm-btn-block'; button.textContent = T.viewInTimetable;
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'app-btn app-btn--primary app-btn--block'; button.textContent = T.viewInTimetable;
       button.onclick = () => page.closeThen(() => {
         window.switchTab?.('class-timetable');
         tt.restoreTimetableFromUrl({ day: DateTime.fromISO(c.startAt, { setZone: true }).setZone(c.timeZone || deviceZone()).toISODate(), gyms: [c.gymId] });
@@ -249,8 +249,8 @@ export function renderThisWeek(section, data, now) {
     section.innerHTML = `<div class="tm-card-head"><h3 class="tm-card-title">${escapeHtml(T.thisWeek)}</h3></div>
       <div class="tm-week" role="group" aria-label="${escapeHtml(T.thisWeek)}">${days.map(dayBtn).join('')}</div>
       <div id="tm-week-classes"${!d ? ' hidden' : ''}>${rows.length ? `<ul class="tm-workouts">${rows.map(rowHtml).join('')}</ul>` : d ? `<p class="tm-muted tm-sm tm-week-empty">${escapeHtml(T.noClassesDay)}</p>` : ''}</div>
-      ${hidden ? `<button type="button" class="tm-btn tm-btn-block tm-mt-s" data-more>${escapeHtml(fmt(T.seeMore, { count: hidden }))}</button>` : ''}
-      ${expanded && d && d.classes.length > 3 ? `<button type="button" class="tm-btn tm-btn-ghost tm-btn-block tm-mt-s" data-less>${escapeHtml(T.seeLess)}</button>` : ''}`;
+      ${hidden ? `<button type="button" class="app-btn app-btn--secondary app-btn--block tm-mt-s" data-more>${escapeHtml(fmt(T.seeMore, { count: hidden }))}</button>` : ''}
+      ${expanded && d && d.classes.length > 3 ? `<button type="button" class="app-btn app-btn--ghost app-btn--block tm-mt-s" data-less>${escapeHtml(T.seeLess)}</button>` : ''}`;
     wireWorkouts(section, rows, now, byRef);
     section.querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
       const tapped = Number(b.getAttribute('data-day'));

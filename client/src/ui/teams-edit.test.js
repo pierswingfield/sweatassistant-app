@@ -36,11 +36,11 @@ describe('Team name and emoji edit page (T12)', () => {
     edit.openEditTeamPage(team, { onSaved });
     const input = document.querySelector('.tm-cf-name');
     expect(input.value).toBe('Riders');
-    expect(document.querySelector('.tm-ovl-footer button').textContent).toBe('Save');
+    expect(document.querySelector('.app-ovl-footer button').textContent).toBe('Save');
     input.value = 'Night Riders';
     input.dispatchEvent(new Event('input'));
     [...document.querySelectorAll('[data-emoji]')].find((b) => b.getAttribute('data-emoji') === '🌙').click();
-    document.querySelector('.tm-ovl-footer button').click();
+    document.querySelector('.app-ovl-footer button').click();
     await vi.waitFor(() => expect(update).toHaveBeenCalledWith('t1', { name: 'Night Riders', emoji: '🌙' }));
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
   });
@@ -49,7 +49,7 @@ describe('Team name and emoji edit page (T12)', () => {
     edit.openEditTeamPage(team);
     const input = document.querySelector('.tm-cf-name');
     input.value = '   ';
-    document.querySelector('.tm-ovl-footer button').click();
+    document.querySelector('.app-ovl-footer button').click();
     expect(update).not.toHaveBeenCalled();
     expect(document.querySelector('[data-name-error]').hidden).toBe(false);
   });
@@ -61,7 +61,7 @@ describe('Team name and emoji edit page (T12)', () => {
     other.dispatchEvent(new Event('input'));
     const err = document.querySelector('.tm-cf-error:not([data-name-error])');
     expect(err.hidden).toBe(false);
-    document.querySelector('.tm-ovl-footer button').click();
+    document.querySelector('.app-ovl-footer button').click();
     expect(update).not.toHaveBeenCalled();
     other.value = '🌙';
     other.dispatchEvent(new Event('input'));

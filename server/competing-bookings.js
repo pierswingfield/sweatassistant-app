@@ -110,7 +110,7 @@ function detectCompetingBookings(subject, queued = [], booked = [], opts = {}) {
       warnings.push({
         code: 'DUPLICATE_QUEUED', severity: 'error', with: ref(q, 'queue'),
         crossGym: false,
-        message: 'This class is already in your auto-book queue.',
+        message: 'This class is already in your Auto-Book queue.',
       });
     } else if (overlaps(q)) {
       warnings.push({

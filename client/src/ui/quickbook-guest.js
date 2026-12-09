@@ -6,8 +6,8 @@ export async function bookGuestAfterPrimary({ guest, bookGuest, eventId, slotId 
   try {
     const result = await bookGuest(eventId, slotId, guest.email, gymId);
     if (result?.ok) return { attempted: true, ok: true, result };
-    return { attempted: true, ok: false, message: result?.error || 'Your guest could not be booked.' };
+    return { attempted: true, ok: false, message: result?.error || "Couldn't book your guest. Check their details and try again." };
   } catch (error) {
-    return { attempted: true, ok: false, message: error.message || 'Your guest could not be booked.' };
+    return { attempted: true, ok: false, message: error.message || "Couldn't book your guest. Check their details and try again." };
   }
 }

@@ -3,8 +3,8 @@ import { openPage, closePage, pushLayer, isMobile, openPageCount, setDesktopBack
 
 function mkModal(id) {
   const el = document.createElement('div');
-  el.id = id; el.className = 'app-modal'; el.style.display = 'none';
-  el.innerHTML = '<div class="app-modal-overlay"></div><div class="app-modal-card"><div class="app-modal-header"><h4>T</h4><button class="app-modal-close-btn">x</button></div><div class="app-modal-body"></div></div>';
+  el.id = id; el.className = 'app-ovl'; el.style.display = 'none';
+  el.innerHTML = '<div class="app-ovl-scrim"></div><div class="app-ovl-card"><div class="app-ovl-header"><h4>T</h4><button class="app-ovl-close">x</button></div><div class="app-ovl-body"></div></div>';
   document.body.appendChild(el);
   return el;
 }
@@ -92,11 +92,11 @@ describe('modal-nav', () => {
     const el = mkModal('c'); let dirty = true;
     openPage(el, { id: 'c', canClose: () => !dirty });
     await tick();
-    el.querySelector('.app-modal-close-btn').click();
+    el.querySelector('.app-ovl-close').click();
     await tick(50);
     expect(openPageCount()).toBe(1);
     dirty = false;
-    el.querySelector('.app-modal-close-btn').click();
+    el.querySelector('.app-ovl-close').click();
     await tick(50);
     expect(openPageCount()).toBe(0);
   });
@@ -185,12 +185,12 @@ describe('modal-nav', () => {
     const onBack = vi.fn();
     pushLayer({ id: 'j-sub', captureHeader: true, canClose: () => !dirty, onBack });
     await tick();
-    el.querySelector('.app-modal-close-btn').click();
+    el.querySelector('.app-ovl-close').click();
     await tick(60);
     expect(onBack).not.toHaveBeenCalled();     // vetoed
     expect(openPageCount()).toBe(2);
     dirty = false;
-    el.querySelector('.app-modal-close-btn').click();
+    el.querySelector('.app-ovl-close').click();
     await tick(60);
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(openPageCount()).toBe(1);           // the page itself stays
@@ -219,7 +219,7 @@ describe('modal-nav desktop flow steps (desktop mirrors mobile)', () => {
     setDesktopBack(el, true);
     const arrow = el.querySelector('.app-flow-back');
     expect(arrow.hidden).toBe(false);
-    el.querySelector('.app-modal-close-btn').click();
+    el.querySelector('.app-ovl-close').click();
     await tick(30);
     expect(onBack).not.toHaveBeenCalled();
     arrow.click();

@@ -27,6 +27,7 @@ export const SVG_PATHS = {
   location: '<path d="M12 6c0 3.5-4 8-4 8s-4-4.5-4-8a4 4 0 0 1 8 0Z"/><circle cx="8" cy="6" r="1.5"/>',
   user: '<circle cx="8" cy="5.5" r="2.7"/><path d="M2.8 13.8c.6-2.6 2.5-3.9 5.2-3.9s4.6 1.3 5.2 3.9"/>',
   plus: '<path d="M8 3v10M3 8h10"/>',
+  minus: '<path d="M3 8h10"/>',
   shield: '<path d="M8 1.8 2.8 3.8v4c0 3 2.3 5.5 5.2 6.4 2.9-.9 5.2-3.4 5.2-6.4v-4Z"/><path d="m5.9 8.1 1.5 1.5 2.8-2.9"/>',
   heart: '<path d="M8 13.5S2.5 10 2.5 6.2A2.7 2.7 0 0 1 8 5a2.7 2.7 0 0 1 5.5 1.2C13.5 10 8 13.5 8 13.5Z"/>',
   bolt: '<path d="M8.5 1.5 3.5 9h3.5l-1 5.5L13 6.5H9z"/>',
@@ -47,6 +48,7 @@ export const SVG_PATHS = {
   link: '<path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2-2a2.6 2.6 0 0 0-3.7-3.7l-.6.6"/><path d="M9.2 6.8a2.6 2.6 0 0 0-3.7 0l-2 2a2.6 2.6 0 0 0 3.7 3.7l.6-.6"/>',
   info: '<circle cx="8" cy="8" r="6.25"/><path d="M8 7.3v3.7M8 5h.01"/>',
   calendar: '<rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/>',
+  more: '<path d="M3.5 8h.01M8 8h.01M12.5 8h.01"/>',
   refresh: '<path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.8v2.6h-2.6"/>',
   power: '<path d="M8 2v5.2"/><path d="M4.9 4.4a5 5 0 1 0 6.2 0"/>',
   feedback: '<path d="M2.5 4.2A1.7 1.7 0 0 1 4.2 2.5h7.6a1.7 1.7 0 0 1 1.7 1.7v5.1a1.7 1.7 0 0 1-1.7 1.7H7l-3 2.5V11h.2a1.7 1.7 0 0 1-1.7-1.7Z"/><path d="M5.5 6h5M5.5 8h3"/>',
@@ -247,7 +249,11 @@ export function displayStudioName(gymId, name = '') {
 // auto-upgrade cards, auto-book queue cards). Do NOT use for studio-wide spot-map
 // editor text — the shared map serves all class types at a studio.
 // Capitalise the first letter when the word starts a sentence/label/title.
-export function seatNoun(groupName = '') {
+//
+// `studioNoun` is the studio's own word from the server (studio.spotNoun, set by gym
+// config); when present it wins. Without it the discipline fallback below applies.
+export function seatNoun(groupName = '', studioNoun = null) {
+  if (typeof studioNoun === 'string' && studioNoun.trim()) return studioNoun.trim().toLowerCase();
   // Discipline-driven, not gym-driven: any gym running a cycle class has bikes.
   return /^ride$|cycle|spin/i.test(String(groupName)) ? 'bike' : 'spot';
 }

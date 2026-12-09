@@ -13,7 +13,8 @@ import { isMobile } from './modal-nav.js';
 import { gymSquareChip, gymBrand, trimLocation, displayStudioName } from './cards.js';
 import { instructorAvatar } from './tooltips.js';
 import { formatInZone, zoneFor } from '../lib.js';
-import { getLinkedGyms } from '../gym-context.js';
+import { getAllLinkedGyms } from '../gym-context.js';
+import { connectionStates } from '../gym-availability.js';
 
 const HELPER_KEY = (id) => `appHelperDismissed:${id}`;
 
@@ -27,10 +28,10 @@ function dismissHelper(id) {
 export function applyBookingChrome(modal, { titleText, gymId, locationName, studioName, stepper = null, stepBookLabel = null }) {
   clearBookingFooter(modal);
   if (!isMobile() || !modal) return;
-  const title = modal.querySelector('.app-modal-header h4');
+  const title = modal.querySelector('.app-ovl-header h4');
   if (title && titleText) title.textContent = titleText;
-  const card = modal.querySelector('.app-modal-card');
-  const header = card?.querySelector('.app-modal-header');
+  const card = modal.querySelector('.app-ovl-card');
+  const header = card?.querySelector('.app-ovl-header');
   if (!card || !header) return;
   let strip = card.querySelector(':scope > .app-bk-identity');
   if (!strip) {
@@ -117,13 +118,13 @@ function startTicker() { if (!ticker) ticker = setInterval(tickReleases, 30000);
 /**
  * WN-19: the flow's controls (prompt, options, primary action) as a card-level footer on a mobile page,
  * outside the scrolling body, so it sits on the card's bottom edge at every scroll position
- * (DESIGN.md 6.2.1). A sticky footer inside the body floated above the body's bottom padding.
+ * (DESIGN.md §3.7). A sticky footer inside the body floated above the body's bottom padding.
  * No-op above 768px: the desktop card keeps the controls inline at the end of the body.
  */
 export function pinBookingFooter(modal, el) {
   if (!isMobile() || !modal?.classList.contains('app-page') || !el) return;
-  const card = modal.querySelector('.app-modal-card');
-  const body = card?.querySelector(':scope > .app-modal-body');
+  const card = modal.querySelector('.app-ovl-card');
+  const body = card?.querySelector(':scope > .app-ovl-body');
   if (!body) return;
   let foot = card.querySelector(':scope > .app-bk-footer');
   if (!foot) {
@@ -136,52 +137,54 @@ export function pinBookingFooter(modal, el) {
 
 /** Drop the previous flow's (or view's) footer; every flow that reuses the shell starts without one. */
 export function clearBookingFooter(modal) {
-  modal?.querySelector('.app-modal-card > .app-bk-footer')?.remove();
+  modal?.querySelector('.app-ovl-card > .app-bk-footer')?.remove();
 }
 
 // ── offline / reconnect guards (spec section 5) ─────────────────────────────
 const PRIMARY = '#btn-book-simple, #btn-save-autobook, #btn-submit-quickbook, #btn-book-any, #btn-save-simple-autobook, #btn-save-autobook-edit, #bk-edit-save';
 function guardState(gymId) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return { kind: 'offline' };
-  const link = (getLinkedGyms() || []).find((g) => String(g.gym_id ?? g.id) === String(gymId));
-  if (link && link.status === 'needs_relogin') return { kind: 'relogin', gymName: gymBrand(gymId).name };
+  // The available-gyms list hides a gym that needs a login, so read the unfiltered list and the stored connection state.
+  const link = (getAllLinkedGyms() || []).find((g) => String(g.gym_id ?? g.id) === String(gymId));
+  if ((link && link.status === 'needs_relogin') || connectionStates()[gymId]?.status === 'needs_relogin') return { kind: 'relogin', gymName: gymBrand(gymId).name };
   return null;
+}
+// 07 item 2: the primary button becomes the state, no strip. Offline: disabled, "Offline". Needs re-login:
+// enabled, "Reconnect {gym} to book", opening the gym's reconnect page. The original label and disabled
+// state are kept on the button and restored when the guard clears.
+function guardLabel(g) {
+  return g.kind === 'offline' ? COPY.bookingFlow.offlineAction : formatCopyText(COPY.bookingFlow.reconnectToBook, { gym: g.gymName });
+}
+function releaseGuard(b) {
+  if (b.dataset.bkLabel !== undefined) b.innerHTML = b.dataset.bkLabel;
+  b.disabled = b.dataset.bkDisabled === '1';
+  delete b.dataset.bkLabel; delete b.dataset.bkDisabled; delete b.dataset.bkGuard;
 }
 function applyGuards(modal, gymId) {
   if (!modal.classList.contains('app-page')) return;
-  const card = modal.querySelector('.app-modal-card');
+  const card = modal.querySelector('.app-ovl-card');
   if (!card) return;
   const g = guardState(gymId);
-  let n = card.querySelector(':scope > .app-bk-notice');
+  const foot = card.querySelector(':scope > .app-bk-footer');
   if (!g) {
-    n?.remove();
-    modal.querySelectorAll('[data-bk-guard]').forEach((b) => { b.disabled = false; b.removeAttribute('data-bk-guard'); });
+    modal.querySelectorAll('[data-bk-guard]').forEach(releaseGuard);
+    if (foot) { foot.classList.remove('is-guarded'); delete foot.dataset.guard; }
     return;
   }
-  const key = g.kind + (g.gymName || '');
-  if (!n || n.dataset.key !== key) {
-    n?.remove();
-    n = document.createElement('div');
-    n.className = 'app-bk-notice';
-    n.dataset.key = key;
-    n.setAttribute('role', 'status');
-    const t = document.createElement('span');
-    t.textContent = g.kind === 'offline' ? COPY.bookingFlow.offline : formatCopyText(COPY.bookingFlow.reconnectGym, { gym: g.gymName });
-    n.appendChild(t);
-    if (g.kind === 'relogin') {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'app-btn app-bk-notice-action'; b.textContent = COPY.bookingFlow.reconnectAction;
-      b.onclick = async () => {
-        const s = await import('./settings.js'); // the route change below closes this booking page itself
-        window.switchTab?.('settings');
-        s.openGymSettings?.(gymId);
-      };
-      n.appendChild(b);
-    }
-    const anchor = card.querySelector(':scope > .app-stepper') || card.querySelector(':scope > .app-bk-identity') || card.querySelector(':scope > .app-modal-header');
-    anchor.insertAdjacentElement('afterend', n);
-  }
-  modal.querySelectorAll(PRIMARY).forEach((b) => { if (!b.disabled) { b.disabled = true; b.setAttribute('data-bk-guard', '1'); } });
+  if (foot) { foot.classList.add('is-guarded'); if (foot.dataset.guard !== g.kind) foot.dataset.guard = g.kind; }
+  const label = guardLabel(g);
+  modal.querySelectorAll(PRIMARY).forEach((b) => {
+    if (b.dataset.bkGuard === undefined) { b.dataset.bkLabel = b.innerHTML; b.dataset.bkDisabled = b.disabled ? '1' : '0'; }
+    if (b.dataset.bkGuard !== g.kind) b.dataset.bkGuard = g.kind;
+    const disabled = g.kind === 'offline';
+    if (b.disabled !== disabled) b.disabled = disabled;
+    if (b.textContent !== label) b.textContent = label; // only on change, so the MutationObserver settles
+  });
+}
+async function openReconnect(gymId) {
+  const s = await import('./settings.js'); // the route change below closes this booking page itself
+  window.switchTab?.('settings');
+  s.openGymSettings?.(gymId);
 }
 
 /** Keep the primary actions honest: disabled with a visible reason while offline or while the gym needs re-login. */
@@ -189,8 +192,16 @@ export function watchBookingGuards(modal, gymId) {
   if (!isMobile() || !modal) return;
   const run = () => applyGuards(modal, gymId);
   modal.__bkGuardRun = run;
+  modal.__bkGuardGym = gymId;
   if (!modal.__bkGuardWired) {
     modal.__bkGuardWired = true;
+    // Capture phase: the relabelled primary reconnects instead of running its own booking handler.
+    modal.addEventListener('click', (e) => {
+      if (!e.target.closest?.('[data-bk-guard="relogin"]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openReconnect(modal.__bkGuardGym);
+    }, true);
     new MutationObserver(() => modal.__bkGuardRun?.()).observe(modal, { childList: true, subtree: true });
     window.addEventListener('online', () => modal.__bkGuardRun?.());
     window.addEventListener('offline', () => modal.__bkGuardRun?.());

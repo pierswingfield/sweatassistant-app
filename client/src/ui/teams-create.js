@@ -1,7 +1,7 @@
 // T10 Create a Team: a guided, multi-step flow (PLAN-teams.md §5.6 step 1, redesigned).
 // Name -> Emoji -> Your sharing -> Ready. The app mascot is the guide: one speech-bubble line
 // per step, above the Team avatar that builds up as the member goes (name, then the emoji
-// badge). One modal-nav page (full screen on mobile, DESIGN.md §6.2.1); steps swap its body.
+// badge). One modal-nav page (full screen on mobile, DESIGN.md §3.7); steps swap its body.
 // The pure rules (steps, validation, suggestions, emoji grid, share text) live in
 // teams-create-model.js. Every interpolated string goes through escapeHtml.
 
@@ -67,10 +67,10 @@ export function readyHtml(team) {
     <p class="tm-cf-cta">${escapeHtml(T.readyCta)}</p>
     <div class="tm-cf-actions">
       <div class="tm-cf-pair">
-        <button type="button" class="tm-btn tm-btn-primary tm-btn-pill tm-cf-btn" data-cf-share>${ICONS.share}<span>${escapeHtml(T.share)}</span></button>
-        <button type="button" class="tm-btn tm-btn-primary tm-btn-pill tm-cf-btn" data-cf-copy>${ICONS.copy}<span>${escapeHtml(T.copy)}</span></button>
+        <button type="button" class="app-btn app-btn--primary tm-cf-btn" data-cf-share>${ICONS.share}<span>${escapeHtml(T.share)}</span></button>
+        <button type="button" class="app-btn app-btn--primary tm-cf-btn" data-cf-copy>${ICONS.copy}<span>${escapeHtml(T.copy)}</span></button>
       </div>
-      <button type="button" class="tm-btn tm-btn-ghost tm-btn-pill tm-btn-block tm-cf-btn" data-cf-go>${escapeHtml(T.goToTeam)}</button>
+      <button type="button" class="app-btn app-btn--ghost app-btn--block tm-cf-btn" data-cf-go>${escapeHtml(T.goToTeam)}</button>
     </div>`;
 }
 

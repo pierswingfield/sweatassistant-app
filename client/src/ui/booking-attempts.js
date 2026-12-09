@@ -32,7 +32,7 @@ export async function bookCandidateSpots({ candidates, requiredCount = 1, book, 
       booked.push({ slotId, result });
       continue;
     }
-    terminalError = result || { ok: false, error: 'Booking was declined.' };
+    terminalError = result || { ok: false, error: 'Your booking was declined. Check your gym credits or try another class.' };
     if (!isRetryableSpotFailure(terminalError) || i === candidates.length - 1) break;
     if (deadline - Date.now() <= retryDelayMs) {
       terminalError = { ok: false, code: 'BOOKING_TIMEOUT', error: 'Booking timed out. Check My Bookings before trying again.' };

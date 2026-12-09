@@ -2,6 +2,7 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 const { encryptV2, decryptV2, isV2 } = require('./crypto');
+const { spotCopy } = require('./providers/spot-map');
 
 const dbPath = process.env.DB_PATH || path.join(__dirname, 'sqlite.db');
 
@@ -1648,7 +1649,7 @@ module.exports = {
       for (const row of current.filter((item) => item.status === 'success')) {
         const incoming = participants.find((item) => item.participantKey === row.participant_key);
         if (!incoming || incoming.participantType !== row.participant_type || incoming.guestEmail !== row.guest_email || incoming.guestName !== row.guest_name) {
-          const error = new Error('A participant with a successful reservation cannot be changed.');
+          const error = new Error('You can\'t change a participant whose booking is already confirmed.');
           error.code = 'BOOKED_PARTICIPANT_LOCKED'; error.status = 409; throw error;
         }
       }
@@ -1675,10 +1676,10 @@ module.exports = {
     const targetGym = resolveGymStrict(userId, gymId, 'saveAutoBookingWithStudioDraft');
     if (studioDraft) {
       if (String(studioDraft.studioId) !== String(booking?.studioId)) {
-        const error = new Error('The preferred-spot draft must belong to this class studio.'); error.code = 'STUDIO_DRAFT_MISMATCH'; error.status = 400; throw error;
+        const error = new Error(spotCopy('Your saved {spotNoun} picks are for a different studio. Pick {spotNoun}s for this studio instead.')); error.code = 'STUDIO_DRAFT_MISMATCH'; error.status = 400; throw error;
       }
       if (studioDraft.gymId && studioDraft.gymId !== targetGym) {
-        const error = new Error('The preferred-spot draft belongs to another gym.'); error.code = 'STUDIO_DRAFT_GYM_MISMATCH'; error.status = 400; throw error;
+        const error = new Error(spotCopy('Your saved {spotNoun} picks are for a different gym. Pick {spotNoun}s for this gym instead.')); error.code = 'STUDIO_DRAFT_GYM_MISMATCH'; error.status = 400; throw error;
       }
     }
     const writeParticipants = (autoBookingId) => {
@@ -1686,7 +1687,7 @@ module.exports = {
       for (const row of existing.filter((item) => item.status === 'success')) {
         const incoming = participants.find((item) => item.participantKey === row.participant_key);
         if (!incoming || incoming.participantType !== row.participant_type || incoming.guestEmail !== row.guest_email || incoming.guestName !== row.guest_name) {
-          const error = new Error('A participant with a successful reservation cannot be changed.'); error.code = 'BOOKED_PARTICIPANT_LOCKED'; error.status = 409; throw error;
+          const error = new Error('You can\'t change a participant whose booking is already confirmed.'); error.code = 'BOOKED_PARTICIPANT_LOCKED'; error.status = 409; throw error;
         }
       }
       db.prepare(`DELETE FROM auto_booking_participants WHERE auto_booking_id = ? AND user_id = ? AND status != 'success'`).run(autoBookingId, userId);
@@ -1712,7 +1713,7 @@ module.exports = {
         autoBookingId = result.lastInsertRowid;
       } else {
         const result = db.prepare('UPDATE auto_bookings SET preferences = ? WHERE id = ? AND user_id = ? AND gym_id = ?').run(JSON.stringify(preferences), id, userId, targetGym);
-        if (!result.changes) { const error = new Error('Auto-Book entry not found.'); error.code = 'AUTO_BOOK_NOT_FOUND'; error.status = 404; throw error; }
+        if (!result.changes) { const error = new Error('Auto-Book not found. Refresh and try again.'); error.code = 'AUTO_BOOK_NOT_FOUND'; error.status = 404; throw error; }
       }
       writeParticipants(autoBookingId);
       writeDraft();
@@ -1845,7 +1846,7 @@ module.exports = {
   },
   // A new group monitor REPLACES single-seat monitors already covering its reservations, so a
   // group and a lone-seat monitor can never act on the same booking at once. Returns the count.
-  replaceSingleAutoUpgradesForBookings(userId, gymId, bookingIds, message = 'Replaced by a group Auto-Upgrade monitor.') {
+  replaceSingleAutoUpgradesForBookings(userId, gymId, bookingIds, message = 'Replaced by a group Auto-Upgrade.') {
     const ids = (bookingIds || []).map(Number).filter(Number.isFinite);
     if (!ids.length) return 0;
     const q = ids.map(() => '?').join(',');
@@ -1914,7 +1915,7 @@ module.exports = {
   // A cancelled booking must end its monitor. Otherwise the poller sees a "better
   // seat" and books the class again for a member who just cancelled it.
   // gym_id is explicit: booking ids are unique only within a gym.
-  stopAutoUpgradesForBooking(userId, gymId, bookingId, message = 'Booking was cancelled — monitoring stopped.') {
+  stopAutoUpgradesForBooking(userId, gymId, bookingId, message = 'Booking was cancelled, so Auto-Upgrade stopped.') {
     if (bookingId == null || bookingId === '') return 0;
     const id = Number(bookingId);
     return db.prepare(`

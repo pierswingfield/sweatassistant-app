@@ -11,6 +11,7 @@ import { markScrollBusy, isScrollBusy } from './ui/scroll-state.js';
 import { nextCollapseState, collapseMode, MOBILE_QUERY, SHORT_LANDSCAPE_QUERY } from './ui/scroll-collapse.js';
 import { initGymLogoLoader } from './ui/gym-logo-loader.js';
 import { initNavLens } from './nav-lens.js';
+import { navNameLabel, measureNavLabel } from './ui/nav-name.js';
 import { setCacheKeyPrefix, clearApiCache, invalidateApiCache } from './cache.js';
 import { appConfig, initConfig } from './config';
 import { coldBootDestination, shouldOpenInviteImmediately } from './ui/onboarding-routing.js';
@@ -26,6 +27,7 @@ import { gymProblem, anyGymProblem, onGymProblemChange, syncLinkProblems } from 
 import * as headerGyms from './ui/header-gyms.js';
 import { applyStaticCopy } from './copy.js';
 import { COPY, formatCopyText } from './copy.js';
+import { isSessionExpiredError, friendlyError } from './error-mapper.js';
 import { resetWindowScroll, installStaleScrollGuard } from './scroll-reset.js';
 import { syncTabScrollState } from './tab-scroll-state.js';
 import { verifyEmailRequest, showVerifyEmailPage } from './ui/verify-email.js';
@@ -38,6 +40,8 @@ import { nav } from './nav-controller.js';
 import { openAccountMenu, closeAccountMenu, isAccountMenuOpen } from './ui/account-menu.js';
 import { initEdgeSwipeBack } from './ui/edge-swipe-back.js';
 import { initSafeArea } from './safe-area.js';
+import { initStatusBar, syncStatusBar } from './ui/status-bar.js';
+import { topPageEl } from './ui/modal-nav.js';
 import { installPressFeedback } from './ui/async-button.js';
 import { createToastStack } from './ui/toast-stack.js';
 
@@ -201,35 +205,9 @@ export function getTheme() {
 
 export function applyTheme(mode = getTheme()) {
   const root = document.documentElement;
-  let effective;
-  if (mode === 'light' || mode === 'dark') {
-    root.setAttribute('data-theme', mode);
-    effective = mode;
-  } else {
-    root.removeAttribute('data-theme'); // auto → CSS prefers-color-scheme decides
-    effective = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  syncThemeColorMeta();
-}
-
-// Status-bar / safe-area colour comes from the EXPLICIT solid tokens (--header-solid while the header
-// shows, --page-solid once it has scrolled away): no runtime alpha compositing, so the value is exactly
-// what the design tokens say (light #EBEAE4 / #F4F2EC, dark #070A12 / #090D16).
-function headerBackgroundHex() {
-  const cs = getComputedStyle(document.documentElement);
-  // Android / desktop Chrome only (iOS ignores theme-color). Always the header colour: the page-colour
-  // switch on header hide only flickered the Android bar.
-  return (cs.getPropertyValue('--header-solid').trim() || '#050505').toLowerCase();
-}
-// iOS does not re-read a media-scoped <meta name="theme-color"> when its content
-// attribute changes, so drop the static tags and REPLACE one unscoped tag each time.
-export function syncThemeColorMeta() {
-  if (!document.body) return;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
-  const meta = document.createElement('meta');
-  meta.name = 'theme-color';
-  meta.content = headerBackgroundHex();
-  document.head.appendChild(meta);
+  if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+  else root.removeAttribute('data-theme'); // auto → CSS prefers-color-scheme decides
+  syncStatusBar();
 }
 
 export function setTheme(mode) {
@@ -240,14 +218,10 @@ export function setTheme(mode) {
 
 // Apply persisted choice immediately (before first paint of the app shell).
 applyTheme();
-// <body> may not exist yet when this module first runs; colour it once it does.
-document.addEventListener('DOMContentLoaded', syncThemeColorMeta);
-
-// Re-sync theme-color when the OS theme changes (only matters in 'auto' mode,
-// where the app follows the system and the notch colour must follow too).
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  if (getTheme() === 'auto') applyTheme('auto');
-});
+// ui/status-bar.js owns the status-bar colour (theme-color tags): it re-derives it from the theme and
+// the surface on top (full-screen page, onboarding/login, app header) and re-runs on a system
+// appearance change, on return to the app, and when a page or flow opens or closes (R5m).
+initStatusBar({ getMode: getTheme, isPageOpen: () => !!topPageEl() });
 
 // --- TOAST NOTIFICATIONS ---
 let toastStack = null;
@@ -362,7 +336,7 @@ export function debugLog(message, type = 'info') {
     error: 'var(--danger)',
     warning: 'var(--warning)',
     network: 'var(--info)',
-    action: 'var(--feat-autoupgrade)'
+    action: 'var(--accent)'
   };
   const color = colors[type] || colors.info;
   const prefix = type === 'network' ? '→' : type === 'action' ? '⚡' : type === 'error' ? '✕' : type === 'success' ? '✓' : '•';
@@ -415,16 +389,13 @@ function applyCreditsTabGate() {
   applyBackupMigrationGate();
 }
 
-// TEMP: hidden unless debugMode. Backup & Migration (config export/import) card in
-// Settings > General. Export/import code is intact; remove this gate (and the card's
-// hidden/display:none in index.html) to restore it. Rides on applyCreditsTabGate's
-// call sites, so it applies at init and whenever debug toggles, no reload needed.
+// Developer group (Settings > General, R12 / D11): Timetable range, Backup & Migration and Test
+// notifications are hidden until Debug mode is on. Export/import code is intact. Rides on
+// applyCreditsTabGate's call sites, so it applies at init and whenever debug toggles, no reload needed.
 function applyBackupMigrationGate() {
-  const card = document.getElementById('app-settings-backup-card');
-  if (!card) return;
-  const allowed = !!userSettings.debugMode;
-  card.hidden = !allowed;
-  card.style.display = allowed ? '' : 'none';
+  const group = document.getElementById('app-settings-developer');
+  if (!group) return;
+  group.hidden = !userSettings.debugMode;
 }
 
 // --- TAB ROUTING ---
@@ -456,8 +427,22 @@ export function updateAccountNav() {
     button.setAttribute('aria-label', first ? `${first}, account menu` : 'Account menu');
     if (!button.querySelector('.app-account-initials')) button.innerHTML = '<span class="app-account-initials" aria-hidden="true"></span><span class="app-account-nav-name"></span>';
     button.querySelector('.app-account-initials').textContent = initials;
-    button.querySelector('.app-account-nav-name').textContent = first || 'Account';
+    const nameEl = button.querySelector('.app-account-nav-name');
+    const name = first || 'Account';
+    // R5c: in the bottom nav a name that does not fit its tab reads "Me".
+    nameEl.textContent = button.classList.contains('app-bottom-nav-btn')
+      ? navNameLabel(name, button.clientWidth, (t) => measureNavLabel(nameEl, t))
+      : name;
   });
+}
+if (typeof ResizeObserver !== 'undefined') {
+  let navW = 0;
+  const watch = () => {
+    const nav = document.querySelector('.app-bottom-nav');
+    if (!nav) return;
+    new ResizeObserver(() => { if (nav.clientWidth !== navW) { navW = nav.clientWidth; updateAccountNav(); } }).observe(nav);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 }
 window.addEventListener('app-account-name-changed', updateAccountNav);
 
@@ -596,7 +581,7 @@ async function triggerTabRender(tabId, { preserveTeams = false } = {}) {
     }
   } catch (err) {
     console.error(`Error rendering tab ${tabId}:`, err);
-    showToast(formatCopyText(COPY.static.errorOpeningTab, { error: err.message }), 'error');
+    showToast(COPY.static.errorOpeningTab, 'error');
   }
 }
 
@@ -917,12 +902,12 @@ export async function updatePushStatusUI() {
     : null;
   if (subscription) {
     toggleBtn.textContent = COPY.notifications.disablePush;
-    toggleBtn.className = 'app-btn-mini success';
+    toggleBtn.className = 'app-btn app-btn--sm app-btn--secondary ui-enable-push';
     statusDesc.textContent = COPY.notifications.pushEnabled;
   } else {
     toggleBtn.textContent = COPY.notifications.enablePush;
-    toggleBtn.className = 'app-btn-mini';
-    statusDesc.textContent = COPY.notifications.pushHelp;
+    toggleBtn.className = 'app-btn app-btn--sm app-btn--secondary ui-enable-push';
+    statusDesc.textContent = formatCopyText(COPY.notifications.pushHelp);
   }
 }
 
@@ -1014,7 +999,7 @@ async function runPushToggle() {
     showToast(COPY.notifications.pushEnabledToast, 'success');
   } catch (err) {
     console.error('[Push] Toggle failed:', err);
-    showToast(err.message, 'error');
+    showToast(friendlyError(err), 'error');
   } finally {
     setPushBusy(false);
     updatePushStatusUI();
@@ -1036,7 +1021,7 @@ function sumCredits(credits) {
 }
 
 // Gym logo on the gym's brand plate. The header ALWAYS uses the 1:1 (square) form on one fixed-size square
-// plate, so every gym's chip is the same size and shape (DESIGN.md logo-variant policy: one variant per surface).
+// plate, so every gym's chip is the same size and shape (DESIGN.md §3.3 gym identity: one variant per surface).
 // A gym with no mark asset gets its first letter (gymBrand's own fallback), never another form.
 function gymBadgeLogo(gymId) {
   const square = gymBrand(gymId, 'square');
@@ -1176,7 +1161,22 @@ function syncHeaderGyms() {
   const box = document.getElementById('app-header-credits');
   if (!box) return;
   const chips = [...box.querySelectorAll('.app-header-gym-badge[data-gym]')];
-  headerGyms.syncGyms(chips.map((c) => c.getAttribute('data-gym')), anyGymProblem(chips.map((c) => c.getAttribute('data-gym'))));
+  const attention = anyGymProblem(chips.map((c) => c.getAttribute('data-gym')));
+  headerGyms.syncGyms(chips.map((c) => c.getAttribute('data-gym')), attention);
+  syncSettingsTabDot(attention);
+}
+
+/** R6: a gym that needs a fresh login puts a warning dot on the Settings tab (where Your Gyms lives). */
+function syncSettingsTabDot(attention) {
+  document.querySelectorAll('.app-nav-btn[data-tab="settings"]').forEach((btn) => {
+    let dot = btn.querySelector('.app-tab-dot');
+    if (!attention) { dot?.remove(); return; }
+    if (dot) return;
+    dot = document.createElement('span');
+    dot.className = 'app-tab-dot';
+    dot.innerHTML = `<span class="app-tab-dot-label">${COPY.shell.hgymAttention}</span>`;
+    btn.appendChild(dot);
+  });
 }
 
 async function updateCreditBadgeInner(availableCredits = null) {
@@ -1276,7 +1276,7 @@ function setOffline(reason) {
   isOffline = true;
   document.documentElement.classList.add('app-offline');
   showOfflineBanner(reason);
-  debugLog(`Offline: ${reason}`, 'warning');
+  debugLog(`You're offline. Check your connection.`, 'warning');
 }
 
 function setOnline() {
@@ -1299,21 +1299,15 @@ function showOfflineBanner(reason) {
       })
       : COPY.shell.offline;
   }
-  if (banner.style.display === 'flex') return;
-  banner.style.display = 'flex';
-  void banner.offsetHeight;
-  banner.classList.add('show');
+  const pill = document.getElementById('app-offline-pill');
+  if (pill) pill.hidden = false;
 }
 
 function hideOfflineBanner() {
   const banner = document.getElementById('app-offline-banner');
-  if (!banner) return;
-  banner.classList.remove('show');
-  setTimeout(() => {
-    if (!isOffline) {
-      banner.style.display = 'none';
-    }
-  }, 350);
+  const pill = document.getElementById('app-offline-pill');
+  if (pill) { pill.hidden = true; pill.setAttribute('aria-expanded', 'false'); }
+  if (banner) banner.hidden = true;
 }
 
 // Real reachability check. ANY HTTP response from our own server (even 401/5xx)
@@ -1376,14 +1370,42 @@ function initConnectivity() {
   if (!container) return;
   if (document.getElementById('app-offline-banner')) return;
 
+  // R6 (07 item 1): the header carries a warning dot plus an "Offline" pill; tapping it opens a small
+  // popover with "Last updated {time}" and Retry. The popover lives on the container, not in the clipped header.
+  const pill = document.createElement('button');
+  pill.type = 'button';
+  pill.className = 'app-offline-pill';
+  pill.id = 'app-offline-pill';
+  pill.hidden = true;
+  pill.setAttribute('aria-expanded', 'false');
+  pill.setAttribute('aria-controls', 'app-offline-banner');
+  pill.innerHTML = `<span class="app-offline-dot" aria-hidden="true"></span><span>${COPY.shell.offlinePill}</span>`;
+  const actions = document.getElementById('app-header-user-status');
+  if (actions) actions.insertBefore(pill, actions.firstChild); else container.insertBefore(pill, container.firstChild);
+
   const banner = document.createElement('div');
   banner.className = 'app-offline-banner';
   banner.id = 'app-offline-banner';
-  banner.style.display = 'none';
+  banner.hidden = true;
   banner.setAttribute('role', 'status');
   banner.setAttribute('aria-live', 'polite');
-  banner.innerHTML = '<span class="offline-icon" aria-hidden="true">⚠</span><span class="offline-text"></span><button type="button" class="app-offline-retry">Retry</button>';
+  banner.innerHTML = '<span class="offline-text"></span><button type="button" class="app-offline-retry">Retry</button>';
   container.insertBefore(banner, container.firstChild);
+
+  const closePop = () => { banner.hidden = true; pill.setAttribute('aria-expanded', 'false'); };
+  pill.addEventListener('click', () => {
+    const open = banner.hidden;
+    banner.hidden = !open;
+    pill.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!banner.hidden && !banner.contains(e.target) && !pill.contains(e.target)) closePop();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !banner.hidden) { closePop(); pill.focus(); }
+  });
+  // R5b: scrolling anything (the page or any inner scroller) puts the popover away. Scroll does not bubble, so listen in the capture phase.
+  document.addEventListener('scroll', () => { if (!banner.hidden) closePop(); }, { capture: true, passive: true });
 
   banner.querySelector('.app-offline-retry')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
@@ -1763,8 +1785,8 @@ async function checkAuth() {
       // Distinguish auth failure (401) from network error (offline).
       // 401 errors fire 'app-logout-triggered' which already calls showLogin() + clears cache.
       // Network errors (offline) should NOT log out — the token may still be valid.
-      if (err.code === 'TEAM_SETUP_UNAVAILABLE') { showLogin(); showToast(err.message, 'error'); return; }
-      const isAuthError = err.message && err.message.includes('session has expired');
+      if (err.code === 'TEAM_SETUP_UNAVAILABLE') { showLogin(); showToast(friendlyError(err), 'error'); return; }
+      const isAuthError = isSessionExpiredError(err);
       if (isAuthError) {
         // 401 — showLogin() already called by app-logout-triggered handler
       } else if (getIsOffline() || err instanceof TypeError) {
@@ -1966,7 +1988,7 @@ function showNoGymScreen() {
     </div>
     ${gymLoginChoiceHtml('app-nogym-remember')}
     <div id="app-nogym-error" class="app-login-error" style="display:none;"></div>
-    <button type="button" id="app-nogym-submit" class="app-btn-primary"><span>${COPY.auth.connectGymButton}</span></button>
+    <button type="button" id="app-nogym-submit" class="app-btn app-btn--primary app-btn--block"><span>${COPY.auth.connectGymButton}</span></button>
   `;
 
   bindGymLoginChoice(panel);
@@ -2053,8 +2075,8 @@ function setAuthMode(mode) {
 
   const switcher = document.getElementById('app-auth-switcher');
   switcher.innerHTML = mode === 'login'
-    ? `<a href="#" id="app-auth-to-signup">${COPY.auth.createAnAccount}</a>&nbsp;·&nbsp;<a href="#" id="app-auth-to-recover">${COPY.auth.forgotPassword}</a>`
-    : `<a href="#" id="app-auth-to-login">${COPY.auth.backToLogIn}</a>`;
+    ? `<a href="#" class="app-auth-link" id="app-auth-to-signup">${COPY.auth.createAnAccount}</a><a href="#" class="app-auth-link" id="app-auth-to-recover">${COPY.auth.forgotPassword}</a>`
+    : `<a href="#" class="app-auth-link" id="app-auth-to-login">${COPY.auth.backToLogIn}</a>`;
   wireAuthSwitcher();
   applyAppName();
 }
@@ -2105,7 +2127,7 @@ if (signupForm) {
         const loginError = document.getElementById('app-login-error');
         loginError.textContent = COPY.onboarding.signupCreatedRetry;
         loginError.style.display = 'block';
-      } else fail(err instanceof TypeError ? COPY.auth.connectionFailed : err.message);
+      } else fail(err instanceof TypeError ? COPY.auth.connectionFailed : friendlyError(err));
     } finally {
       btn.disabled = false;
       btn.querySelector('span').textContent = COPY.auth.createAccountButton;
@@ -2132,7 +2154,7 @@ if (recoverFindBtn) {
       sentEl.textContent = COPY.auth.resetSent;
       sentEl.style.display = 'block';
     } catch (err) {
-      errorEl.textContent = err instanceof TypeError ? COPY.auth.connectionFailed : err.message;
+      errorEl.textContent = err instanceof TypeError ? COPY.auth.connectionFailed : friendlyError(err);
       errorEl.style.display = 'block';
     } finally {
       recoverFindBtn.disabled = false;
@@ -2244,7 +2266,7 @@ function initHeaderAutoHide() {
     movingTimer = setTimeout(() => { app.classList.remove('app-tt-moving'); measure(); }, 620); // measure once settled: mid-transition heights are not the expanded ones
     // Safe-area cap + theme-color follow the header: header colour while it shows, page colour once it is gone.
     document.documentElement.toggleAttribute('data-hdr-hidden', hide && mode().hideHeader);
-    syncThemeColorMeta();
+    syncStatusBar();
     markScrollBusy(COOLDOWN_MS);
   };
   resetHeaderAutoHide = () => {
@@ -2252,7 +2274,7 @@ function initHeaderAutoHide() {
     setHidden(false);
   };
   const modalOpen = () =>
-    !!document.querySelector('.app-modal[style*="display: flex"], .app-modal[style*="display: block"], .app-modal.open, .app-modal.active');
+    !!document.querySelector('.app-ovl[style*="display: flex"], .app-ovl[style*="display: block"], .app-ovl.open, .app-ovl.active');
 
   // Landscape only (the bars are hidden there): don't yank the filters away while the search field has focus or a dropdown is open.
   const filtersEngaged = () => {
@@ -2318,7 +2340,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ).then(() => requestAnimationFrame(reveal));
   initTooltips();
   initSafeArea();
-  installPressFeedback(); // app-wide tactile press state (DESIGN.md §6.5.1)
+  installPressFeedback(); // app-wide tactile press state (DESIGN.md §3.2)
   headerGyms.initHeaderGyms();
   initHeaderAutoHide();
 
@@ -2329,8 +2351,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Collect all visible modal candidates with their z-index
     const candidates = [];
 
-    // Static .app-modal elements (booking, profile explorer, debug)
-    document.querySelectorAll('.app-modal').forEach(m => {
+    // Static .app-ovl elements (booking, profile explorer, debug)
+    document.querySelectorAll('.app-ovl').forEach(m => {
       if (m.classList.contains('show') || m.style.display === 'flex') {
         const z = parseInt(getComputedStyle(m).zIndex) || 0;
         candidates.push({ el: m, z, type: 'static' });
@@ -2339,7 +2361,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Dynamic overlay divs (spot maps, auto-book favourites — direct children of body)
     document.body.querySelectorAll(':scope > div').forEach(d => {
-      if (d.classList.contains('app-modal')) return;
+      if (d.classList.contains('app-ovl')) return;
       const s = d.style;
       if (s.position === 'fixed' && s.display !== 'none' && s.zIndex) {
         const z = parseInt(s.zIndex) || 0;
@@ -2355,7 +2377,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (top.type === 'static') {
       // Click the close button to trigger existing cleanup handlers (state reset, etc.)
-      const closeBtn = top.el.querySelector('.app-modal-close-btn');
+      const closeBtn = top.el.querySelector('.app-ovl-close');
       if (closeBtn) {
         closeBtn.click();
       } else {

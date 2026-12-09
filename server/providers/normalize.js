@@ -313,6 +313,8 @@ function makeStudio(s) {
     // Whether the spot-map editor offers the whole-row preference for this studio.
     // Gym policy (gyms.config spotMap.rowGroupStudios); default off.
     rowGroups: s.rowGroups === true,
+    // The studio's own word for a place in a class (gym config spotMap.spotNounStudios); absent = default.
+    spotNoun: typeof s.spotNoun === 'string' && s.spotNoun.trim() ? s.spotNoun.trim() : undefined,
     // Mobile-only display orientation. Layout coordinates stay unchanged.
     mobileRotation: [0, 90, 180, 270].includes(Number(s.mobileRotation)) ? Number(s.mobileRotation) : 0,
     // Side of the room that is the front, in the original orientation (gym config); null = no marker.

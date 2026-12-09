@@ -23,7 +23,7 @@ describe('describeOverlap', () => {
     const d = describeOverlap([clash, { code: 'OVERLAP_BOOKED', with: { className: 'B' } }]);
     expect(d.title).toBe('Overlapping class');
     expect(d.lead).toContain('a class you have booked');
-    expect(d.lead).toContain('another class in your auto-book queue');
+    expect(d.lead).toContain('another class in your Auto-Book queue');
     expect(d.clashes.map((c) => c.tag)).toEqual(['In your queue', 'Booked']);
   });
   it('an already-booked class gets its own title', () => {
@@ -93,7 +93,7 @@ describe('confirmOverlap dialog', () => {
     expect(document.getElementById(d.getAttribute('aria-labelledby')).textContent).toBe('Overlapping class');
     expect(document.getElementById(d.getAttribute('aria-describedby')).textContent).toContain('overlaps');
     expect(d.querySelectorAll('.app-overlap-card')).toHaveLength(2);
-    expect(d.textContent).toContain('Auto-book anyway');
+    expect(d.textContent).toContain('Auto-Book anyway');
     expect(d.textContent).toContain('Cancel');
   });
 
@@ -103,7 +103,7 @@ describe('confirmOverlap dialog', () => {
     expect(dlg().contains(document.activeElement)).toBe(true);
   });
 
-  it('"Auto-book anyway" resolves true and returns focus to the trigger', async () => {
+  it('"Auto-Book anyway" resolves true and returns focus to the trigger', async () => {
     const p = open();
     dlg().querySelector('[data-overlap-confirm]').click();
     expect(await p).toBe(true);
@@ -111,7 +111,7 @@ describe('confirmOverlap dialog', () => {
   });
 
   it('Cancel, the close button and the backdrop all resolve false', async () => {
-    for (const sel of ['.app-overlap-actions [data-overlap-cancel]', '.app-modal-close-btn', '[data-overlap-dismiss]']) {
+    for (const sel of ['.app-overlap-actions [data-overlap-cancel]', '.app-ovl-close', '[data-overlap-dismiss]']) {
       const p = open();
       dlg().querySelector(sel).click();
       expect(await p).toBe(false);
@@ -163,9 +163,9 @@ describe('describeOverlap wording per action (U1-12)', () => {
 
   it('defaults to the auto-book wording (U1-6 unchanged)', () => {
     const d = describeOverlap(w);
-    expect(d.confirmLabel).toBe('Auto-book anyway');
-    expect(d.newLabel).toBe('New auto-book');
-    expect(d.lead).toMatch(/Auto-book will try to book both/);
+    expect(d.confirmLabel).toBe('Auto-Book anyway');
+    expect(d.newLabel).toBe('New Auto-Book');
+    expect(d.lead).toMatch(/Auto-Book will try to book both/);
   });
 
   it('book / quickbook talk about booking, not auto-book', () => {

@@ -771,7 +771,7 @@ describe('Home with no gym linked', () => {
     const section = document.querySelector('#app-home-widgets > section.home-widget');
     expect(section.querySelector('h3.home-widget-title').textContent).toBe(COPY.home.connectGymTitle);
     expect(section.querySelector('p').textContent).toBe(COPY.home.connectGymBody);
-    expect(section.querySelector('button.tm-btn-pill').textContent).toBe(COPY.home.connectGymAction);
+    expect(section.querySelector('button.app-btn--secondary').textContent).toBe(COPY.home.connectGymAction);
     expect(section.querySelector('.home-connect-gym, .home-connect-btn')).toBeNull();
   });
 });

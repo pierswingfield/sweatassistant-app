@@ -1,4 +1,4 @@
-// Pure back-navigation model (no DOM, no history). See Documentation/DESIGN.md "Back navigation".
+// Pure back-navigation model (no DOM, no history). See Documentation/Architecture/client.md "Back navigation".
 //
 // ONE linear stack of entries describes where "Back" goes. Every entry is a LEVEL:
 //   kind 'route'  a screen the URL can rebuild (tab root, Settings pane, Team page, Auto-Book...)

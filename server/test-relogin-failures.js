@@ -56,7 +56,7 @@ check('failures are counted per user AND gym, and reset on success', async () =>
   assert.strictEqual(link(uid, PSYCLE).relogin_failures, 1);
   assert.strictEqual(link(uid, JAB).relogin_failures, 0, 'the other gym is untouched');
   assert.ok(link(uid, PSYCLE).last_relogin_failure_at, 'timestamp recorded');
-  assert.match(link(uid, PSYCLE).last_relogin_error, /rejected your login/i);
+  assert.match(link(uid, PSYCLE).last_relogin_error, /didn't accept those login details/i);
   // A second user's same gym is independent too.
   const other = user();
   assert.strictEqual(link(other, PSYCLE).relogin_failures, 0);

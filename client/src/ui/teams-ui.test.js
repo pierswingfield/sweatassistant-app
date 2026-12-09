@@ -94,7 +94,7 @@ describe('sharing sheet (§3)', () => {
   });
 });
 
-describe('Teams pages use modal-nav (DESIGN.md §6.2.1)', () => {
+describe('Teams pages use modal-nav (DESIGN.md §3.7)', () => {
   it('is a full-screen page on mobile and closes once', async () => {
     mobile(true);
     const onClose = vi.fn();
@@ -120,8 +120,8 @@ describe('Teams pages use modal-nav (DESIGN.md §6.2.1)', () => {
   it('typed confirmation enables only on the exact name', async () => {
     mobile(false);
     const p = ui.confirmPage({ title: 'Delete', body: 'Sure?', confirmLabel: 'Delete Team', danger: true, typeToConfirm: 'Riders', typeLabel: 'Team name' });
-    const overlay = document.querySelector('.tm-ovl');
-    const [, ok] = overlay.querySelectorAll('.tm-ovl-footer button');
+    const overlay = document.querySelector('.app-ovl');
+    const [, ok] = overlay.querySelectorAll('.app-ovl-footer button');
     expect(ok.disabled).toBe(true);
     const input = overlay.querySelector('input.tm-input');
     input.value = 'riders';

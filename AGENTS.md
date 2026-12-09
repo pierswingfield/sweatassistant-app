@@ -8,7 +8,7 @@ Dibs (formerly Sweat Assistant / Psycle PWA) is a multi-gym class-booking assist
 - **What to work on next**: [Workstreams/README.md](Documentation/Workstreams/README.md), the roadmap and single source of status.
 - **How to work an item**: [Workstreams/AGENT_PROTOCOL.md](Documentation/Workstreams/AGENT_PROTOCOL.md). Mandatory: verify, change, re-verify.
 - **How the system works**: [Architecture/README.md](Documentation/Architecture/README.md) indexes one file per topic. Read the one matching the code you touch before editing it.
-- **Other references**: [DESIGN.md](Documentation/DESIGN.md) (UI rules), [TESTING.md](Documentation/TESTING.md) (test layers; read before adding a test), [LIVE_VERIFICATION_PLAYBOOK.md](Documentation/LIVE_VERIFICATION_PLAYBOOK.md) (any check against a live gym API), [Services/](Documentation/Services/) (provider platform notes), [QA/USER_FLOW_VALIDATION_PLAN.md](Documentation/QA/USER_FLOW_VALIDATION_PLAN.md).
+- **Other references**: [DESIGN.md](Documentation/DESIGN.md) (how the UI looks and reads; behaviour is in client.md), [TESTING.md](Documentation/TESTING.md) (test layers; read before adding a test), [LIVE_VERIFICATION_PLAYBOOK.md](Documentation/LIVE_VERIFICATION_PLAYBOOK.md) (any check against a live gym API), [Services/](Documentation/Services/) (provider platform notes), [QA/USER_FLOW_VALIDATION_PLAN.md](Documentation/QA/USER_FLOW_VALIDATION_PLAN.md).
 
 ## Commands
 
@@ -41,7 +41,7 @@ Each is enforced by a test or has bitten in production. Detail and history are i
 4. **Release times are computed on the server only.** The client reads the stamped `releaseAt`. An unknown release is `null` and means skip, never "open now".
 5. **Mocks mirror the live envelope.** Copy shapes from `server/fixtures/codexfit-v2/*.json`; this bug class has shipped three times. → [providers.md](Documentation/Architecture/providers.md)
 6. **Unknown means permissive.** An unknown capability flag is ON; an unloaded credit balance is `null`, not `0`; a capability or balance question in a list is asked per row with that row's gym (`canForGym`).
-7. **Every modal is a full-screen page on mobile via `client/src/ui/modal-nav.js`, and `nav-controller.js` is the only history writer.** → [client.md](Documentation/Architecture/client.md), DESIGN.md §6.2
+7. **Every modal is a full-screen page on mobile via `openPage` in `client/src/ui/modal-nav.js`, except a short-choice bottom sheet (no text entry except an in-place filter field, nothing opened further) via `pushLayer`; both register on the back stack, and `nav-controller.js` is the only history writer.** → [client.md](Documentation/Architecture/client.md), [DESIGN.md](Documentation/DESIGN.md) §3.7
 8. **Provider and server text in markup goes through the one `escapeHtml`**; URLs through `ui/safe-url.js`. Scripts and event handlers stay out of HTML (the CSP blocks them). → [accounts-security.md](Documentation/Architecture/accounts-security.md)
 9. **The Dibs account and gym logins are separate.** `users.email` is the account; `user_gyms.gym_email` is the gym login, and NULL never falls back. A gym credential is never a recovery factor.
 10. **Secrets at rest stay sealed.** `ENCRYPTION_KEY` is never rotated on a live DB; only `db.js` reads `user_gyms.session_json`.

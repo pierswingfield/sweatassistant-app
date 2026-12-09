@@ -36,7 +36,7 @@ export function renderHomeTeamsEmpty(el, { ui, onCreate }) {
   const { T, escapeHtml } = ui;
   const box = document.createElement('div');
   box.className = 'home-teams-empty';
-  box.innerHTML = `<p>${escapeHtml(T.homeEmpty)}</p><button type="button" class="tm-btn tm-btn-pill" data-home-team-create>${escapeHtml(T.homeCreate)}</button>`;
+  box.innerHTML = `<p>${escapeHtml(T.homeEmpty)}</p><button type="button" class="app-btn app-btn--secondary" data-home-team-create>${escapeHtml(T.homeCreate)}</button>`;
   box.querySelector('[data-home-team-create]').addEventListener('click', onCreate);
   el.appendChild(box);
 }

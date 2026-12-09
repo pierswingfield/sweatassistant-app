@@ -17,6 +17,7 @@ import { escapeHtml, icon } from './cards';
 import { COPY, appCopy, formatCopyText } from '../copy.js';
 import { openPage as openNavPage, closePage as closeNavPage } from './modal-nav.js';
 import { asyncHandler, okResult, failResult, cancelResult } from './async-button.js';
+import { friendlyError } from '../error-mapper.js';
 
 // Simplified inline marks (no hotlinking). They approximate the Apple and Google
 // Calendar app icons; they are not pixel-faithful reproductions.
@@ -58,7 +59,7 @@ function feedCardHtml(status, context = 'settings') {
       </div>
       <div class="app-cal-feed-actions">
         ${enabled ? (context === 'onboarding' ? '' : `<button class="app-btn app-cal-feed-btn" data-calendar-action="refresh">${icon('refresh', 16)}<span>${COPY.calendar.refreshNow}</span></button>
-        <button class="app-btn app-cal-feed-btn variant-danger" data-calendar-action="disable">${icon('power', 16)}<span>${COPY.calendar.turnOffFeed}</span></button>`)
+        <button class="app-btn app-btn--destructive app-cal-feed-btn" data-calendar-action="disable">${icon('power', 16)}<span>${COPY.calendar.turnOffFeed}</span></button>`)
         : `<button class="app-btn app-cal-feed-btn" data-calendar-action="enable">${icon('power', 16)}<span>${COPY.calendar.turnOnFeed}</span></button>`}
       </div>
     </div>`;
@@ -168,7 +169,7 @@ export async function renderCalendarSection(targetContainer = null, { context = 
         await rerender();
         showToast(COPY.calendar.updated, 'success');
       } catch (err) {
-        showToast(err.message, 'error');
+        showToast(friendlyError(err), 'error');
       } finally {
         notifyActionComplete();
       }
@@ -209,7 +210,7 @@ export async function renderCalendarSection(targetContainer = null, { context = 
         );
         return okResult();
       } catch (err) {
-        showToast(err.message, 'error');
+        showToast(friendlyError(err), 'error');
         return failResult(err);
       } finally {
         button.disabled = false;
@@ -239,11 +240,11 @@ export function openCalendarSettingsModal({ context = 'settings', zIndex = 2000,
       </div>
       <div class="app-ovl-body cal-modal-body"><div data-calendar-modal-section></div></div>
       <div class="cal-modal-footer">
-        <button type="button" class="app-btn-primary cal-modal-submit" data-calendar-modal-close></button>
+        <button type="button" class="app-btn app-btn--primary app-btn--block cal-modal-submit" data-calendar-modal-close></button>
       </div>
     </div>`;
   overlay.querySelector('h3').textContent = COPY.onboarding.calendarFeatureTitle;
-  overlay.querySelector('.app-btn-primary').textContent = COPY.onboarding.done;
+  overlay.querySelector('.app-btn--primary').textContent = COPY.onboarding.done;
 
   const section = overlay.querySelector('[data-calendar-modal-section]');
   let closed = false;

@@ -37,6 +37,7 @@ import { HOLD_MS } from './header-gyms-state.js';
 import { BOOKINGS_VIEW_KEY, normalizeBookingsView, resolveBookingsView, mergeBookingsTimeline } from './bookings-view.js';
 import { DateTime } from 'luxon';
 import { wireCardSwipe, peekFirstCardOnce } from './card-swipe.js';
+import { friendlyError } from '../error-mapper.js';
 
 // Class starts within the free-cancel cutoff (12h). Edit is hidden inside this
 // window; Cancel stays available but warns about the penalty.
@@ -283,7 +284,7 @@ function updateWaitlistAffordances() {
     const el = document.getElementById(id);
     if (!el) return;
     el.hidden = n === 0;
-    el.textContent = `(${n})`;
+    el.textContent = String(n);
   });
   if (!jump) return;
   setJumpVisible(jump, false);
@@ -764,14 +765,14 @@ export function openBookingSpotActionsModal({ group, eventId, gymId, bookingId, 
     setTimeout(() => { modal.style.display = 'none'; }, 300);
   };
   document.getElementById('app-booking-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
 
   const actions = bookingSpotActions({
     canAutoUpgrade: canForGym('autoUpgrade', gymId),
     hasActiveUpgrade: existingUpgradeId !== null,
   });
   body.innerHTML = `<div class="app-booking-action-chooser">${actions.map(({ id, label, danger }) =>
-    `<button type="button" class="app-btn app-booking-action${danger ? ' variant-danger' : ''}" data-booking-action="${id}">${escapeHtml(label)}</button>`
+    `<button type="button" class="app-btn app-btn--block app-booking-action ${danger ? 'app-btn--destructive' : 'app-btn--secondary'}" data-booking-action="${id}">${escapeHtml(label)}</button>`
   ).join('')}</div>`;
 
   body.querySelectorAll('[data-booking-action]').forEach((button) => {
@@ -811,8 +812,8 @@ export function openBookingCancellationModal(group, onChange = renderBookings) {
     setTimeout(() => { modal.style.display = 'none'; }, 300);
   };
   document.getElementById('app-booking-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
-  body.innerHTML = `<div class="app-booking-action-chooser"><p class="app-card-desc">${COPY.bookings.cancelBookingPrompt}</p><button type="button" class="app-btn variant-danger" id="confirm-booking-cancel">${COPY.bookings.cancel}</button></div>`;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
+  body.innerHTML = `<div class="app-booking-action-chooser"><p class="app-card-desc">${COPY.bookings.cancelBookingPrompt}</p><button type="button" class="app-btn app-btn--destructive app-btn--block" id="confirm-booking-cancel">${COPY.bookings.cancel}</button></div>`;
   body.querySelector('#confirm-booking-cancel').onclick = asyncHandler(async () => {
     const button = body.querySelector('#confirm-booking-cancel');
     button.disabled = true;
@@ -964,7 +965,7 @@ export function openGroupedCancellationModal(group, onChange = renderBookings) {
     void syncAfterClose();
   };
   document.getElementById('app-booking-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
 
   const labelFor = (booking) => formatSpotLabel(gymId, {
     label: booking.slotLabel ?? booking.raw?.spot?.name ?? booking.studio_slot?.label
@@ -997,7 +998,7 @@ export function openGroupedCancellationModal(group, onChange = renderBookings) {
           ${blocked ? '<span class="bk-guest-warning">Cancel guest spots first</span>' : ''}
           ${(() => { const info = cancelInfo.get(String(bookingId)); if (info && info.kind === 'free') return ''; return info ? `<span class="cancel-info is-${info.kind}" style="font-size:12px;color:${info.kind === 'free' ? 'var(--text-secondary)' : 'var(--warning)'};">${escapeHtml(info.text)}</span>` : '<span class="bk-cancel-meta">Checking cancellation policy…</span>'; })()}
         </div>
-        <button class="app-btn cancel-confirm grouped-cancel-one bk-cancel-action" data-booking-id="${escapeHtml(bookingId)}" ${disabled ? 'disabled' : ''}>${action}</button>
+        <button class="app-btn ${confirming ? 'app-btn--destructive-strong' : 'app-btn--destructive'} grouped-cancel-one bk-cancel-action" data-booking-id="${escapeHtml(bookingId)}" ${disabled ? 'disabled' : ''}>${action}</button>
       </div>`;
     }).join('');
     body.innerHTML = `
@@ -1005,7 +1006,7 @@ export function openGroupedCancellationModal(group, onChange = renderBookings) {
         <p class="bk-grouped-desc">Choose a ${escapeHtml(noun)} to cancel, or cancel every booked ${escapeHtml(noun)}. Guest spots are released before your own booking.</p>
         <div>${rows}</div>
         ${error}
-        <button class="app-btn cancel-confirm grouped-cancel-all bk-grouped-submit" ${busy ? 'disabled' : ''}>${confirmAll ? COPY.bookings.confirm : `Cancel all ${noun}s`}</button>
+        <button class="app-btn ${confirmAll ? 'app-btn--destructive-strong' : 'app-btn--destructive'} grouped-cancel-all bk-grouped-submit" ${busy ? 'disabled' : ''}>${confirmAll ? COPY.bookings.confirm : `Cancel all ${noun}s`}</button>
       </div>`;
 
     body.querySelectorAll('.grouped-cancel-one').forEach((button) => {
@@ -1093,7 +1094,7 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
   openNavPage(modal, { id: 'edit-spots', onClose: () => { if (modalRunId === editModalRunId) editModalRunId++; }, canClose: () => !editDirty() || confirm(COPY.bookingEditor.discardChanges) });
 
   const closeBtn = document.getElementById('app-booking-modal-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
   const closeModal = () => {
     if (closeNavPage(modal)) return;
     if (modalRunId === editModalRunId) editModalRunId++;
@@ -1204,7 +1205,7 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
       const left = widthRange === 0 ? 50 : ((obj.x - minX) / widthRange) * 80 + 10;
       const top = heightRange === 0 ? 10 : ((obj.y - minY) / heightRange) * 75 + 10;
       const stage = document.createElement('div');
-      stage.style.cssText = `position:absolute;left:${left}%;top:${top}%;transform:translate(-50%,-50%);background:color-mix(in srgb,var(--text) 15%,transparent);border:1px solid color-mix(in srgb,var(--text) 30%,transparent);padding:4px 16px;border-radius:6px;font-size:12px;font-weight:bold;color:#fff;letter-spacing:0.5px;`;
+      stage.style.cssText = `position:absolute;left:${left}%;top:${top}%;transform:translate(-50%,-50%);background:color-mix(in srgb,var(--text) 15%,transparent);border:1px solid color-mix(in srgb,var(--text) 30%,transparent);padding:4px 16px;border-radius:6px;font-size:12px;font-weight:bold;color:#fff;`;
       stage.textContent = COPY.timetable.stage;
       floorGrid.appendChild(stage);
     });
@@ -1279,8 +1280,8 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
           el.style.color = guestPendingCancel ? 'var(--danger)' : 'var(--info)';
           el.title = `${COPY.bookings.guestMapGuest}: ${slot.label || slotId}${guestPendingCancel ? ' (will be removed)' : ''}`;
         } else if (isSelected) {
-          el.style.background = 'var(--feat-autoupgrade)';
-          el.style.border = '2px solid color-mix(in srgb,var(--feat-autoupgrade) 70%,#000)';
+          el.style.background = 'var(--accent)';
+          el.style.border = '2px solid color-mix(in srgb,var(--accent) 70%,#000)';
           el.style.color = '#fff';
         } else if (isCurrent) {
           // Your seat, deselected → pending release
@@ -1517,7 +1518,7 @@ function buildWaitlistCard(w) {
       return okResult();
     } catch (err) {
       haptic('error');
-      showToast(err.message, 'error');
+      showToast(friendlyError(err), 'error');
       card.style.opacity = '1';
       card.querySelectorAll('button').forEach(b => b.disabled = false);
       labelSpan.textContent = COPY.bookings.leaveWaitlist;
@@ -1537,7 +1538,7 @@ function upgradeCreditShortfall(gymId) {
 // Quick-register or open modal, like the auto-book flow
 async function handleUpgradeClick({ currentSlotLabel, eventId, gymId, bookingId, currentSlotId, studioId, className, groupName, instructorName, studioName, locationName, startAt, existingUpgradeId, existingPrefs }) {
   if (!eventId || !bookingId || currentSlotId === '' || currentSlotId == null || isNaN(Number(currentSlotId))) {
-    showToast(COPY.bookings.currentSpotUnknown, 'error');
+    showToast(formatCopyText(COPY.bookings.currentSpotUnknown), 'error');
     return;
   }
 
@@ -1593,7 +1594,7 @@ async function handleUpgradeClick({ currentSlotLabel, eventId, gymId, bookingId,
       openUpgradeConfigModal({ eventId, gymId, bookingId, currentSlotId, currentSlotLabel, studioId, className, groupName, instructorName, studioName, locationName, startAt, existingUpgradeId: null, existingPrefs: null });
     }
   } catch (err) {
-    showToast(err.message, 'error');
+    showToast(friendlyError(err), 'error');
   }
 }
 
@@ -1605,14 +1606,14 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
   if (!modal || !body || !title) return;
 
   title.textContent = COPY.autoUpgrade.configureTitle;
-  body.innerHTML = renderFloorPlanSkeleton(COPY.bookings.fetchingFloorMap);
+  body.innerHTML = renderFloorPlanSkeleton(formatCopyText(COPY.bookings.fetchingFloorMap));
 
   const spotMapDirty = () => !!body.querySelector('[data-spotmap-root]')?.__isDirty?.();
   const discardOk = () => !spotMapDirty() || confirm(COPY.bookingEditor.discardChanges);
   openNavPage(modal, { id: 'upgrade-config', canClose: discardOk });
 
   const closeBtn = document.getElementById('app-booking-modal-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
   
   const closeModal = () => {
     if (closeNavPage(modal)) return;
@@ -1647,7 +1648,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
     if (isFcfs || layoutSlots.length === 0) {
       const why = isFcfs
         ? formatCopyText(COPY.bookingEditor.noAssignedUpgradeSpots, { noun: escapeHtml(noun) })
-        : COPY.bookingEditor.noMapForUpgrade;
+        : formatCopyText(COPY.bookingEditor.noMapForUpgrade);
       body.innerHTML = `<div class="bk-help-box">${why}</div>`;
       return;
     }
@@ -1736,7 +1737,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
           renderBookings();
           return okResult();
         } catch (err) {
-          showToast(err.message, 'error');
+          showToast(friendlyError(err), 'error');
           return failResult(err);
         }
       });
@@ -1762,13 +1763,13 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
               preferences: { keepOriginalOnCutoff, ...(grp.kind === 'group' ? { prioritizeTogether: true } : {}) },
               ...(grp.kind === 'group' ? { members: grp.members } : {}),
             });
-            showToast(COPY.bookings.monitorStarted, 'success');
+            showToast(formatCopyText(COPY.bookings.monitorStarted), 'success');
           }
           closeModal();
           renderBookings();
           return okResult();
         } catch (err) {
-          showToast(err.message, 'error');
+          showToast(friendlyError(err), 'error');
           return failResult(err);
         }
       });
@@ -1795,9 +1796,10 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
           state.rows = [...rows];
           showForm();
         } catch (err) {
-          showToast(err.message, 'error');
+          showToast(friendlyError(err), 'error');
         }
       }, {
+        spotNoun: noun,
         saveLabel: COPY.spotMapEditor.saveDefaults,
         layoutObjects,
         rowGroups: rowGroupsForStudio(resolvedStudioId, gymId),

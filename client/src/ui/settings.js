@@ -9,13 +9,13 @@ import { renderStudioFloorPlan } from './spotmap';
 import { currentRoute, navigate, pathFor } from '../router.js';
 import { openSpotSetup } from './spot-setup.js';
 import { nav } from '../nav-controller.js';
-import { cacheGet, resetTimetableForGymChange, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, xStretchForStudio } from './timetable';
+import { openMenuAt, cacheGet, resetTimetableForGymChange, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, xStretchForStudio } from './timetable';
 import { clearApiCache, invalidateApiCache, accountScopedKey } from '../cache.js';
 import { renderGymSettingsSection as renderGymSettingsSectionView } from './gym-settings-section.js';
 import { renderCalendarSection } from './calendar-section.js';
 import { getLinkedGyms, getAllLinkedGyms, getGymShortName } from '../gym-context.js';
 import { icon, gymSquareChip, gymBrand, gymLogoBanner, escapeHtml } from './cards.js';
-import { createRenderGuard, reconcileKeyed, lastAuthLabel, connectionHealth } from './gym-connections.js';
+import { createRenderGuard, reconcileKeyed, lastLoggedInLabel, connectionHealth } from './gym-connections.js';
 import { COPY, formatCopyText } from '../copy.js';
 import { renderCardSkeletons, renderFloorPlanSkeleton, renderPanelSkeleton } from './loading-skeleton.js';
 import { appConfig } from '../config.js';
@@ -24,6 +24,7 @@ import { cleanNameField, inferNames } from './name-capture.js';
 import * as headerGyms from './header-gyms.js';
 import { normaliseSetting as normaliseHeaderGymsSetting } from './header-gyms-state.js';
 import { asyncHandler, okResult, failResult, cancelResult } from './async-button.js';
+import { friendlyError } from '../error-mapper.js';
 
 let loadedProfile = null;
 let activeSpotEditorOverlay = null;
@@ -119,7 +120,7 @@ function renderCreditsHtml(credits) {
     <div class="set-credit-row">
       <div class="set-credit-stack">
         <strong class="set-credit-name">${escapeHtml(c.credit_type?.name || COPY.profileExplorer.unknown)}</strong>
-        <span class="set-credit-handle">${formatCopyText(COPY.profileExplorer.creditHandle, { handle: escapeHtml(c.credit_type?.handle || '—') })}</span>
+        ${userSettings.debugMode ? `<span class="set-credit-handle">${formatCopyText(COPY.profileExplorer.creditHandle, { handle: escapeHtml(c.credit_type?.handle || '—') })}</span>` : ''}
       </div>
       <span class="set-credit-badge">${formatCopyText(COPY.profileExplorer.creditsLeft, { count: escapeHtml(c.count) })}</span>
     </div>
@@ -139,9 +140,9 @@ function renderSubsHtml(subs, statuses) {
       <div class="set-studio-row">
         <div class="set-studio-stack">
           <span class="set-studio-name">${escapeHtml(s.name || '—')}</span>
-          <span class="set-credit-handle">${formatCopyText(COPY.profileExplorer.planHandle, { handle: escapeHtml(s.handle || '—') })}</span>
+          ${userSettings.debugMode ? `<span class="set-credit-handle">${formatCopyText(COPY.profileExplorer.planHandle, { handle: escapeHtml(s.handle || '—') })}</span>` : ''}
         </div>
-        <span style="background:${statusBg};border:1px solid ${statusBorder};color:${statusColor};border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">${escapeHtml(status)}</span>
+        <span style="background:${statusBg};border:1px solid ${statusBorder};color:${statusColor};border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;">${escapeHtml(status)}</span>
       </div>
     `;
   }).join('');
@@ -271,7 +272,7 @@ async function openProfileExplorerModal(gymId = null, gymName = null) {
 
 function setupExplorerModalClose(modal) {
   const closeBtn = document.getElementById('app-profile-explorer-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
   const closer = () => {
     modal.classList.remove('show');
     setTimeout(() => { modal.style.display = 'none'; }, 300);
@@ -293,7 +294,8 @@ function setupExplorerKonamiListener() {
   if (document.body.dataset.explorerKonamiAttached) return;
   document.body.dataset.explorerKonamiAttached = 'true';
   document.addEventListener('keydown', (e) => {
-    if (!explorerModalOpen) {
+    // Edit mode is a developer tool: the code does nothing unless Debug mode is on.
+    if (!explorerModalOpen || !userSettings.debugMode) {
       konamiProgress = 0;
       return;
     }
@@ -369,7 +371,7 @@ function renderExplorerBody(body) {
       </div>
     `;
     // Save Changes button
-    html += `<button id="app-profile-save-btn" class="app-btn" style="width:100%;margin-top:12px;background:color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent);border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 40%, transparent);color:var(--feat-autoupgrade);font-weight:700;display:none;">${COPY.profileExplorer.saveChanges}</button>`;
+    html += `<button id="app-profile-save-btn" class="app-btn" style="width:100%;margin-top:12px;background:color-mix(in srgb, var(--accent) 20%, transparent);border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);color:var(--accent);font-weight:700;display:none;">${COPY.profileExplorer.saveChanges}</button>`;
   }
 
   body.innerHTML = html;
@@ -704,7 +706,7 @@ export async function openManageSpotMapsModal(options = {}) {
     const footer = document.createElement('div');
     footer.style.cssText = 'padding:12px 16px;border-top:1px solid color-mix(in srgb, var(--text) 8%, transparent);flex-shrink:0;';
     const doneBtn = document.createElement('button');
-    doneBtn.className = 'app-btn-primary';
+    doneBtn.className = 'app-btn app-btn--primary app-btn--block';
     doneBtn.style.cssText = 'width:100%;';
     doneBtn.textContent = COPY.settings.done;
     doneBtn.addEventListener('click', () => { close(); onDone(); });
@@ -820,7 +822,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
 
   if (sortedGroups.length === 0) {
     const noData = studios.length === 0;
-    container.innerHTML = `<div class="set-seatmaps-empty"><div class="set-seatmaps-emoji">🗺️</div><p class="set-seatmaps-title">${noData ? COPY.spotMaps.noTimetableData : COPY.spotMaps.noSeatMaps}</p><p class="set-seatmaps-help">${noData ? COPY.spotMaps.loadTimetableFirst : COPY.spotMaps.noSeatLayouts}</p></div>`;
+    container.innerHTML = `<div class="set-seatmaps-empty"><div class="set-seatmaps-emoji">🗺️</div><p class="set-seatmaps-title">${noData ? COPY.spotMaps.noTimetableData : formatCopyText(COPY.spotMaps.noSeatMaps)}</p><p class="set-seatmaps-help">${noData ? COPY.spotMaps.loadTimetableFirst : formatCopyText(COPY.spotMaps.noSeatLayouts)}</p></div>`;
     return;
   }
 
@@ -842,7 +844,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
 
     const locHeader = document.createElement('div');
     locHeader.className = 'app-spm-loc';
-    locHeader.style.cssText = 'font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;padding:8px 0 6px 0;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;';
+    locHeader.style.cssText = 'font-size:12px;font-weight:700;color:var(--text-secondary);padding:8px 0 6px 0;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;';
     const chevron = document.createElement('span');
     chevron.textContent = '▼';
     chevron.style.cssText = 'transition:transform 0.2s;';
@@ -884,8 +886,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
       btns.style.cssText = 'display:flex;gap:6px;';
 
       const editBtn = document.createElement('button');
-      editBtn.className = 'app-btn-mini';
-      editBtn.style.cssText = 'font-size:12px;padding:4px 10px;';
+      editBtn.className = 'app-btn app-btn--sm app-btn--secondary';
       editBtn.textContent = hasPrefs ? COPY.spotMaps.editSpots : COPY.spotMaps.chooseSpots;
       editBtn.addEventListener('click', () => {
         // Desktop: transition between modals instead of stacking the editor over its
@@ -917,8 +918,7 @@ function renderManageSpotMapsModal(prefs, studios, locations, container, onClose
 
       if (hasPrefs) {
         const removeBtn = document.createElement('button');
-        removeBtn.className = 'app-btn-mini';
-        removeBtn.style.cssText = 'font-size:12px;padding:4px 10px;background:color-mix(in srgb, var(--danger) 10%, transparent);border-color:color-mix(in srgb, var(--danger) 25%, transparent);color:var(--danger);';
+        removeBtn.className = 'app-btn app-btn--sm app-btn--destructive';
         removeBtn.textContent = COPY.spotMaps.remove;
         removeBtn.addEventListener('click', asyncHandler(async () => {
           // In-app two-tap confirm (same pattern as Unlink gym): first tap arms the button and shows what depends
@@ -1070,7 +1070,7 @@ export async function openStudioFloorPlanEditor(studioId, studioName, onSaved, o
       body.innerHTML = `
         <div class="set-floor-empty">
           <div class="set-seatmaps-emoji">🗺️</div>
-          <p class="set-floor-title">${COPY.spotMaps.noFloorMapAvailable}</p>
+          <p class="set-floor-title">${formatCopyText(COPY.spotMaps.noFloorMapAvailable)}</p>
           <p class="set-floor-help">${COPY.spotMaps.anySpotHelp}</p>
           <button class="app-btn set-floor-save" id="spot-save-any">${COPY.spotMaps.saveAnySpot}</button>
         </div>
@@ -1243,7 +1243,7 @@ function gymModal() {
     setTimeout(() => { modal.style.display = 'none'; }, 300);
   };
   document.getElementById('app-gym-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
   // navOpts: { id, back, canClose } for the mobile page shell (ui/modal-nav.js).
   const open = (navOpts = {}) => {
     openNavPage(modal, { focusField: 'input, select', ...navOpts });
@@ -1274,59 +1274,51 @@ function ensureConnTable(list) {
   if (list.querySelector('.app-gym-conn-table')) return list.querySelector('.app-gym-conn-table');
   list.innerHTML = `
     <div class="app-card-desc app-gym-conn-empty set-gyms-empty" hidden>${COPY.settings.noGymsLinked}</div>
-    <div class="app-gym-conn-table" role="table" aria-label="${COPY.settings.gymConnections}">
-      <div class="app-gym-conn-head" role="row">
-        <span role="columnheader">${COPY.settings.gym}</span>
-        <span role="columnheader">${COPY.settings.connection}</span>
-      <span role="columnheader">${COPY.settings.lastAuthenticated}</span>
-        <span role="columnheader"><span class="u-visually-hidden">${COPY.settings.actions}</span></span>
-      </div>
-    </div>`;
+    <div class="app-gym-conn-table" role="list" aria-label="${COPY.settings.gymConnections}"></div>`;
   return list.querySelector('.app-gym-conn-table');
 }
 
 export function connRowCreate(g) {
   const row = document.createElement('div');
   row.className = 'app-gym-conn-row';
-  row.setAttribute('role', 'row');
+  row.setAttribute('role', 'listitem');
   const id = escapeHtml(g.gym_id);
+  // One row: gym plate, name / email / last login, and one action. A healthy row shows no status; a row that needs
+  // attention shows a pill and a visible "Log in again"; every other row has a ⋯ menu (log in again, unlink gym).
   row.innerHTML = `
-    <span role="cell" class="app-gym-conn-name"><span class="app-gym-conn-logo"></span><small></small></span>
-    <span role="cell" class="app-gym-conn-health"><span class="app-gym-conn-dot" aria-hidden="true"></span><span class="app-gym-conn-label"></span></span>
-    <span role="cell" class="app-gym-conn-when"></span>
-    <span role="cell" class="app-gym-conn-actions">
-      <button class="app-btn app-btn-mini" data-reauth-gym="${id}">${COPY.settings.reauthenticate}</button>
-      <button class="app-btn app-btn-mini variant-danger" data-unlink-gym="${id}">${COPY.settings.unlink}</button>
+    <span class="app-gym-conn-logo" aria-hidden="true"></span>
+    <span class="app-gym-conn-name"><strong></strong><small class="app-gym-conn-email"></small><small class="app-gym-conn-when"></small>
+      <span class="app-gym-conn-flag" hidden></span></span>
+    <span class="app-gym-conn-actions">
+      <button type="button" class="app-btn app-btn--tinted" data-reauth-gym="${id}" hidden>${COPY.settings.reauthenticate}</button>
+      <button type="button" class="app-btn app-btn--icon app-gym-conn-more" data-gym-more="${id}" aria-haspopup="menu">${icon('more', 22)}</button>
     </span>`;
   return row;
 }
 
 export function connRowUpdate(row, g) {
   const health = connectionHealth(g);
-  // Full logo; rebuilt when the resolved brand changes (a chip built before the catalogue loads is the neutral placeholder).
+  const gymName = g.gym_name || g.gym_id;
+  // The gym's square mark on its brand plate; rebuilt when the resolved brand changes (a chip built before the catalogue loads is the neutral placeholder).
   const logo = row.querySelector('.app-gym-conn-logo');
   const logoKey = `${g.gym_id}:${gymBrand(g.gym_id).id}`;
   if (logo.getAttribute('data-mark') !== logoKey) {
     logo.setAttribute('data-mark', logoKey);
-    logo.innerHTML = gymLogoBanner(g.gym_id, { settings: true });
+    logo.innerHTML = gymSquareChip(g.gym_id);
   }
-  const gymName = g.gym_name || g.gym_id;
-  logo.setAttribute('title', gymName);
-  logo.setAttribute('aria-label', gymName);
-  const img = logo.querySelector('img');
-  if (img) img.setAttribute('alt', gymName);
-  const svg = logo.querySelector('svg');
-  if (svg) svg.setAttribute('aria-label', gymName);
-
-  const strong = row.querySelector('.app-gym-conn-name strong');
-  if (strong) strong.remove();
-
-  row.querySelector('.app-gym-conn-name small').textContent = g.gym_email || g.provider || '';
-  const h = row.querySelector('.app-gym-conn-health');
-  h.className = `app-gym-conn-health ${health.cls}`;
-  h.querySelector('.app-gym-conn-dot').textContent = health.icon;
-  h.querySelector('.app-gym-conn-label').textContent = health.label;
-  row.querySelector('.app-gym-conn-when').textContent = lastAuthLabel(g.last_authenticated_at);
+  row.querySelector('.app-gym-conn-name strong').textContent = gymName;
+  row.querySelector('.app-gym-conn-email').textContent = g.gym_email || g.provider || '';
+  row.querySelector('.app-gym-conn-when').textContent = lastLoggedInLabel(g.last_authenticated_at);
+  const flag = row.querySelector('.app-gym-conn-flag');
+  const attention = health.cls !== 'is-ok';
+  flag.hidden = !attention;
+  flag.className = `app-gym-conn-flag ${health.cls}`;
+  flag.textContent = attention ? health.label : '';
+  const needsLogin = health.cls === 'is-warn';
+  row.querySelector('[data-reauth-gym]').hidden = !needsLogin;
+  const more = row.querySelector('[data-gym-more]');
+  more.hidden = needsLogin;
+  more.setAttribute('aria-label', formatCopyText(COPY.settings.moreFor, { gym: gymName }));
 }
 
 function gymNavCreate() {
@@ -1404,6 +1396,33 @@ function paintGyms(linked, { list, layout, menu, panesHost }) {
   }
 }
 
+// Two-tap confirm inside the ⋯ menu, as every other destructive action (cancel a booking, leave a waitlist).
+async function unlinkGymFromMenu(gymId, item) {
+  const label = item.querySelector('.app-menu-item-label');
+  if (item.dataset.armed !== '1') {
+    item.dataset.armed = '1';
+    label.textContent = COPY.settings.confirmUnlink;
+    clearTimeout(item._armTimer);
+    item._armTimer = setTimeout(() => { delete item.dataset.armed; label.textContent = COPY.settings.unlink; }, 4000);
+    return;
+  }
+  clearTimeout(item._armTimer);
+  item.style.pointerEvents = 'none';
+  try {
+    await api.unlinkGym(gymId);
+    document.querySelectorAll('body > .app-mobile-menu').forEach((m) => m.remove());
+    showToast(COPY.settings.gymUnlinked, 'success');
+    // C3-1: unlinking changes the linked-gym set the header badges and capability gates read; see syncAfterGymSetChange.
+    await syncAfterGymSetChange();
+    await renderGymsCard();
+  } catch (err) {
+    showToast(friendlyError(err), 'error');
+    item.style.pointerEvents = '';
+    delete item.dataset.armed;
+    label.textContent = COPY.settings.unlink;
+  }
+}
+
 async function onGymListClick(event) {
   const reauth = event.target.closest('[data-reauth-gym]');
   if (reauth) {
@@ -1411,37 +1430,17 @@ async function onGymListClick(event) {
     openLinkGymModal(gymId, connByGym.get(gymId));
     return;
   }
-  const btn = event.target.closest('[data-unlink-gym]');
-  if (btn) {
-    // Double-click confirm, matching how every other destructive action in the app
-    // behaves (cancel a booking, leave a waitlist).
-    if (btn.dataset.armed !== '1') {
-      btn.dataset.armed = '1';
-      btn.textContent = COPY.settings.confirmUnlink;
-      clearTimeout(btn._armTimer);
-      btn._armTimer = setTimeout(() => { delete btn.dataset.armed; btn.textContent = COPY.settings.unlink; }, 4000);
-      return;
-    }
-    clearTimeout(btn._armTimer);
-    btn.disabled = true;
-    try {
-      await api.unlinkGym(btn.dataset.unlinkGym);
-      showToast(COPY.settings.gymUnlinked, 'success');
-      // C3-1: unlinking changes the linked-gym set the header badges and
-      // capability gates read (client/src/gym-context.js), which settings.js
-      // re-rendering its own cards never refreshes — without this the header
-      // still shows the unlinked gym's badge until a full reload. loadGymContext()
-      // updates the linked-gym list capability gates read; refreshUserData()
-      // is what actually re-renders the header credit badges from that list
-      // (updateCreditBadge reads getLinkedGyms()).
-      await syncAfterGymSetChange();
-      await renderGymsCard();
-    } catch (err) {
-      showToast(err.message, 'error');
-      btn.disabled = false;
-      delete btn.dataset.armed;
-      btn.textContent = COPY.settings.unlink;
-    }
+  const more = event.target.closest('[data-gym-more]');
+  if (more) {
+    const gymId = more.dataset.gymMore;
+    const g = connByGym.get(gymId);
+    openMenuAt(more, [
+      { label: COPY.settings.reauthenticate, icon: 'refresh', variant: '', action: () => openLinkGymModal(gymId, g) },
+      {
+        label: COPY.settings.unlink, icon: 'close', variant: 'danger', keepOpen: true,
+        action: (item) => unlinkGymFromMenu(gymId, item),
+      },
+    ]);
     return;
   }
 
@@ -1525,7 +1524,7 @@ async function renderGymsCard() {
   if (!gymsRenderGuard.isCurrent(token)) return;
 
   actions.innerHTML = addable.length
-    ? `<button class="app-btn primary app-btn-mini" id="app-add-gym-btn">${COPY.settings.connectGymAction}</button>`
+    ? `<button type="button" class="app-btn app-btn--secondary app-btn--lg app-btn--block" id="app-add-gym-btn">${icon('plus', 18)}${COPY.settings.connectGymAction}</button>`
     : `<p class="app-card-desc set-seatmaps-title">${COPY.settings.noAvailableGyms}</p>`;
   const addBtn = document.getElementById('app-add-gym-btn');
   if (addBtn) addBtn.onclick = () => openLinkGymModal(null, null, addable);
@@ -1603,7 +1602,7 @@ export async function renderGymSettingsSection(requestedGymId = null, targetCont
         } catch (err) {
           input.checked = !enabled;
           input.disabled = false;
-          showToast(err.message, 'error');
+          showToast(friendlyError(err), 'error');
         }
       },
       onSettingChange: async (key, value, input) => {
@@ -1632,7 +1631,7 @@ export async function renderGymSettingsSection(requestedGymId = null, targetCont
         if (action === 'forget-login') {
           const modal = gymModal();
           modal.title.textContent = COPY.settings.forgetGymLoginTitle;
-          modal.body.innerHTML = `<p>${escapeHtml(appConfig.appName)} will remove your saved gym login details and keep your current session. You’ll need to log in again occasionally. Auto-Book, Auto-Upgrade and syncing will pause for this gym when its session expires.</p><div class="app-settings-btn-row"><button class="app-btn" data-keep-login>Keep saved login</button><button class="app-btn variant-danger" data-forget-login>Forget gym login</button></div><p data-forget-error role="alert"></p>`;
+          modal.body.innerHTML = `<p>${escapeHtml(appConfig.appName)} will remove your saved gym login details and keep your current session. You’ll need to log in again occasionally. Auto-Book, Auto-Upgrade and syncing will pause for this gym when its session expires.</p><div class="app-settings-btn-row"><button class="app-btn app-btn--secondary" data-keep-login>Keep saved login</button><button class="app-btn app-btn--destructive" data-forget-login>Forget gym login</button></div><p data-forget-error role="alert"></p>`;
           modal.open({ id: 'forget-gym-login', back: true });
           modal.body.querySelector('[data-keep-login]').onclick = modal.close;
           modal.body.querySelector('[data-forget-login]').onclick = asyncHandler(async () => {
@@ -1718,7 +1717,7 @@ export function openLinkGymModal(gymId, existing, addable = []) {
           >
     ${gymLoginChoiceHtml('app-link-gym-remember')}
     <div id="app-link-gym-error" style="display:none;color:var(--danger);font-size:12px;margin-bottom:10px;"></div>
-    <button class="app-btn primary set-gym-submit" id="app-link-gym-submit">
+    <button class="app-btn app-btn--primary app-btn--block set-gym-submit" id="app-link-gym-submit">
       ${isReauth ? COPY.settings.reauthenticate : COPY.settings.link}
     </button>
   `;
@@ -1808,7 +1807,7 @@ async function resendVerification(button) {
       showToast(r.sent ? COPY.settings.verificationSent : COPY.settings.verificationNotSent, r.sent ? 'success' : 'warning');
     }
   } catch (err) {
-    showToast(err.message, 'error');
+    showToast(friendlyError(err), 'error');
   } finally {
     button.disabled = false;
     button.textContent = label;
@@ -1828,7 +1827,7 @@ function openChangeEmailModal() {
     <input id="app-ce-password" type="password" class="app-input set-gym-password" autocomplete="current-password">
     <div id="app-ce-error" style="display:none;color:var(--danger);font-size:12px;margin-bottom:10px;" role="alert"></div>
     <div id="app-ce-done" class="app-card-desc" style="display:none;margin-bottom:10px;" role="status"></div>
-    <button class="app-btn primary set-gym-submit" id="app-ce-submit">${escapeHtml(COPY.settings.changeEmailSubmit)}</button>
+    <button class="app-btn app-btn--primary app-btn--block set-gym-submit" id="app-ce-submit">${escapeHtml(COPY.settings.changeEmailSubmit)}</button>
   `;
   let sent = false;
   open({
@@ -1883,7 +1882,7 @@ function openAccountPasswordModal() {
     <input id="app-pw-confirm" type="password" class="app-input set-gym-password" autocomplete="new-password"
           >
     <div id="app-pw-error" style="display:none;color:var(--danger);font-size:12px;margin-bottom:10px;"></div>
-    <button class="app-btn primary set-gym-submit" id="app-pw-submit">${COPY.settings.changePassword}</button>
+    <button class="app-btn app-btn--primary app-btn--block set-gym-submit" id="app-pw-submit">${COPY.settings.changePassword}</button>
   `;
   // Any typed value means unsaved work: ask before a mobile Back/X/Esc discards it.
   open({
@@ -2231,7 +2230,7 @@ function setupNotificationPrefs() {
     closeBtn.dataset.listener = 'true';
     const close = () => { modal.classList.remove('show'); };
     closeBtn.addEventListener('click', close);
-    modal.querySelector('.app-modal-overlay').addEventListener('click', close);
+    modal.querySelector('.app-ovl-scrim').addEventListener('click', close);
   }
 
   // Debug test-notification buttons
@@ -2256,8 +2255,8 @@ function setupNotificationPrefs() {
 }
 
 function updateTestNotifCardVisibility() {
-  const card = document.getElementById('app-test-notif-card');
-  if (card) card.style.display = userSettings.debugMode ? 'block' : 'none';
+  const group = document.getElementById('app-settings-developer');
+  if (group) group.hidden = !userSettings.debugMode;
 }
 
 function loadSettingsInputs() {
@@ -2342,7 +2341,7 @@ function setupSettingsListeners() {
     cancelPendingBtn.dataset.listener = 'true';
     cancelPendingBtn.addEventListener('click', async () => {
       cancelPendingBtn.disabled = true;
-      try { await api.cancelPendingEmailChange(); } catch (err) { showToast(err.message, 'error'); }
+      try { await api.cancelPendingEmailChange(); } catch (err) { showToast(friendlyError(err), 'error'); }
       cancelPendingBtn.disabled = false;
       renderPendingEmailChange();
     });
@@ -2379,7 +2378,7 @@ function setupSettingsListeners() {
       // visible as a side effect of logging, which is what made toggling ON
       // look "sometimes work": the very next network call papered over it.
       updateDebugTerminalVisibility();
-      renderGymSettingsSection().catch(() => {});
+      renderGymsCard().catch(() => {}); // per-gym panes show the Auto-Upgrade polling toggle only in Debug mode
       showToast(COPY.settings.settingsSaved, 'success');
     } catch (err) {
       showToast(formatCopyText(COPY.settings.settingsSaveFailed, { error: err.message }), 'error');
@@ -2486,7 +2485,7 @@ function setupSettingsListeners() {
       konamiProgress = 0;
     };
     explorerClose.addEventListener('click', closeExplorer);
-    const overlay = explorerModal.querySelector('.app-modal-overlay');
+    const overlay = explorerModal.querySelector('.app-ovl-scrim');
     if (overlay) {
       overlay.addEventListener('click', closeExplorer);
     }
@@ -2527,7 +2526,7 @@ function setupSettingsListeners() {
         deleteDataBtn.dataset.confirmState = 'confirm';
         deleteDataBtn.textContent = COPY.settings.confirmDelete;
         deleteDataBtn.style.background = 'var(--danger)';
-        deleteDataBtn.style.color = 'var(--on-accent)';
+        deleteDataBtn.style.color = 'var(--on-accent-fill)';
         deleteDataBtn.style.borderColor = 'var(--danger)';
         setTimeout(() => {
           if (deleteDataBtn.dataset.confirmState === 'confirm') {

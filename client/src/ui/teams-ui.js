@@ -1,6 +1,6 @@
 // T-1 Teams: shared DOM pieces (avatars, mascot, pages, confirm, share, sharing sheet).
 // Every user- or Team-supplied string goes through escapeHtml (AGENTS.md); copy lives in
-// copy.js (COPY.teams). Pages are modal-nav full-screen pages on mobile (DESIGN.md §6.2.1).
+// copy.js (COPY.teams). Pages are modal-nav full-screen pages on mobile (DESIGN.md §3.7).
 
 import { COPY, formatCopyText } from '../copy.js';
 import { appConfig } from '../config.js';
@@ -219,22 +219,23 @@ let pageSeq = 0;
  */
 export function openTeamsPage({ id, title, back = true, wide = false, onClose = null, backLabel = '' } = {}) {
   const overlay = document.createElement('div');
-  overlay.className = `app-ovl tm-ovl${wide ? ' tm-ovl-wide' : ''}`;
+  overlay.className = `app-ovl${wide ? ' app-ovl--wide' : ''}`;
+  overlay.dataset.teamsPage = '1';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
   overlay.innerHTML = `
-    <div class="app-ovl-card tm-ovl-card">
-      <div class="app-ovl-header tm-ovl-header${backLabel ? ' app-hbar tm-ovl-hbar' : ''}">
-        <h3 data-nav-title class="tm-ovl-title${backLabel ? ' app-hbar-title' : ''}"></h3>
-        <button type="button" class="tm-ovl-close${backLabel ? ' app-hbar-back' : ''}" data-nav-close aria-label="${escapeHtml(COPY.credits.closeModal)}">${backLabel ? `<span class="tm-ovl-x" aria-hidden="true">×</span>${BACK_ARROW}<span class="app-hbar-back-txt">${escapeHtml(backLabel)}</span>` : '×'}</button>
+    <div class="app-ovl-card">
+      <div class="app-ovl-header${backLabel ? ' app-hbar app-ovl-hbar' : ''}">
+        <h3 data-nav-title class="app-ovl-title${backLabel ? ' app-hbar-title' : ''}"></h3>
+        <button type="button" class="app-ovl-close${backLabel ? ' app-hbar-back' : ''}" data-nav-close aria-label="${escapeHtml(COPY.credits.closeModal)}">${backLabel ? `<span class="app-ovl-x" aria-hidden="true">×</span>${BACK_ARROW}<span class="app-hbar-back-txt">${escapeHtml(backLabel)}</span>` : '×'}</button>
       </div>
-      <div class="app-ovl-body tm-ovl-body"></div>
-      <div class="tm-ovl-footer" hidden></div>
+      <div class="app-ovl-body"></div>
+      <div class="app-ovl-footer" hidden></div>
     </div>`;
   const titleEl = overlay.querySelector('[data-nav-title]');
   titleEl.textContent = title || '';
-  const body = overlay.querySelector('.tm-ovl-body');
-  const footer = overlay.querySelector('.tm-ovl-footer');
+  const body = overlay.querySelector('.app-ovl-body');
+  const footer = overlay.querySelector('.app-ovl-footer');
   let closed = false;
   let after = null;
   const onKey = (e) => { if (e.key === 'Escape' && overlay === topOverlay()) close(); };
@@ -268,8 +269,13 @@ export function openTeamsPage({ id, title, back = true, wide = false, onClose = 
 }
 
 function topOverlay() {
-  const all = document.querySelectorAll('.tm-ovl');
+  const all = document.querySelectorAll('.app-ovl[data-teams-page]');
   return all[all.length - 1] || null;
+}
+
+/** Button variant class for a footer/action `kind`. 'danger' is only ever the final confirm of a destructive flow. */
+export function btnKind(kind) {
+  return { primary: 'app-btn--primary', ghost: 'app-btn--ghost', danger: 'app-btn--destructive-strong' }[kind] || 'app-btn--secondary';
 }
 
 /** Footer with buttons: [{ label, kind: 'primary'|'ghost'|'danger', onClick }]. */
@@ -279,10 +285,10 @@ export function setFooter(page, buttons) {
   for (const b of buttons) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `tm-btn ${b.kind ? `tm-btn-${b.kind}` : ''} tm-btn-block`;
+    btn.className = `app-btn ${btnKind(b.kind)} app-btn--block`;
     btn.textContent = b.label;
     if (b.disabled) btn.disabled = true;
-    // Tactile async footer (DESIGN.md §6.5.1): pending while onClick's work runs; an async onClick
+    // Tactile async footer (DESIGN.md §3.2): pending while onClick's work runs; an async onClick
     // returns okResult()/failResult()/cancelResult() and the button shows exactly that.
     btn.addEventListener('click', () => runButton(btn, () => b.onClick?.(btn), { showDelayMs: 120, rethrow: false }));
     page.footer.appendChild(btn);
@@ -410,7 +416,7 @@ export function sharingSummaryText(share, linkedCount = linkedGymIds().length) {
 }
 
 export function switchHtml(key, on, label, extra = '') {
-  return `<label class="tm-switch"><input type="checkbox" role="switch" data-share-key="${escapeHtml(key)}" ${on ? 'checked' : ''} aria-label="${escapeHtml(label)}" ${extra}><span class="tm-switch-track" aria-hidden="true"></span></label>`;
+  return `<label class="app-switch"><input type="checkbox" role="switch" data-share-key="${escapeHtml(key)}" ${on ? 'checked' : ''} aria-label="${escapeHtml(label)}" ${extra}><span class="app-slider" aria-hidden="true"></span></label>`;
 }
 
 /**

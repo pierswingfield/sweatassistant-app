@@ -1,4 +1,4 @@
-// Shared button interaction system (DESIGN.md §6.5.1).
+// Shared button interaction system (DESIGN.md §3.2).
 //
 // Two pieces, both app-wide:
 //
@@ -339,7 +339,7 @@ export function pressAndAdvance(btn, advance, { timeoutMs = 6000, ...opts } = {}
 }
 
 // ---- Press feedback ----------------------------------------------------------------
-export const PRESSABLE = 'button, [role="button"], a.app-btn-primary, a.app-btn-secondary, a.app-btn, input[type="button"], input[type="submit"]';
+export const PRESSABLE = 'button, [role="button"], a.app-btn, input[type="button"], input[type="submit"]';
 const PRESS_MIN_MS = 110;
 const MOVE_CANCEL_PX = 10;
 let installed = false;

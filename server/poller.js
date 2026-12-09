@@ -24,6 +24,7 @@ const { getGymConfig } = require('./gyms.config');
 const { policyOf, isRollingWeekly, mostRecentRelease } = require('./providers/booking-window');
 const { planGroupUpgrade } = require('./group-upgrade');
 const cancelRebook = require('./cancel-rebook-policy');
+const { spotCopy } = require('./providers/spot-map');
 
 // No module-level provider (WP-D7). Every fetch below resolves its gym — from
 // the ROW being processed where there is one (background work must run for a gym
@@ -80,7 +81,7 @@ async function apiCancelBooking(userId, gymId, bookingId) {
   const res = await fetchFromGym(userId, gymId, `/bookings/${bookingId}`, { method: 'DELETE' });
   if (!res.ok) {
     const errData = await res.json().catch(() => ({}));
-    throw new Error(errData.message || `Failed to cancel booking ${bookingId}`);
+    throw new Error(errData.message || `Couldn't cancel this booking. Try again.`);
   }
 }
 
@@ -437,8 +438,8 @@ async function attemptGroupUpgradeInner(upgrade, members, isCutoffMode) {
       const old = resolved.find((m) => m.slotId === mv.from);
       if (isAtomic) {
         const r = await swapSpotsWithRelogin(userId, gymId, old.bookingId, old.slotId, mv.to);
-        if (!r.ok && handleUpgradeThrottle(r, userId, gymId, `${gymId}:${eventId}:${mv.to}`)) { failure = { message: 'The gym is rate-limiting requests.', nochange: true }; return false; }
-        if (!r.ok) { failure = { message: r.error || 'Spot swap failed.', nochange: true }; return false; }
+        if (!r.ok && handleUpgradeThrottle(r, userId, gymId, `${gymId}:${eventId}:${mv.to}`)) { failure = { message: 'The gym is busy right now. Try again shortly.', nochange: true }; return false; }
+        if (!r.ok) { failure = { message: r.error || spotCopy('Couldn\'t swap {spotNoun}s. Try again.'), nochange: true }; return false; }
         // swap keeps the reservation id on this platform; follow whatever it reports.
         const nid = Number(r.bookingId) > 0 ? Number(r.bookingId) : Number(old.bookingId);
         db.replaceAutoUpgradeMember(upgrade.id, old.bookingId, nid, mv.to);
@@ -451,7 +452,7 @@ async function attemptGroupUpgradeInner(upgrade, members, isCutoffMode) {
         let r;
         try { r = await bookSlotWithRelogin(userId, gymId, eventId, mv.to); }
         catch (err) { failure = { message: `The new spot could not be booked (${err.message}); your current spot is untouched.`, nochange: true }; return false; }
-        if (!r.ok && handleUpgradeThrottle(r, userId, gymId, `${gymId}:${eventId}:${mv.to}`)) { failure = { message: 'The gym is rate-limiting requests.', nochange: true }; return false; }
+        if (!r.ok && handleUpgradeThrottle(r, userId, gymId, `${gymId}:${eventId}:${mv.to}`)) { failure = { message: 'The gym is busy right now. Try again shortly.', nochange: true }; return false; }
         if (!r.ok) { failure = { message: r.error || 'The new spot could not be booked; your current spot is untouched.', nochange: true }; return false; }
         const nid = await bookedIdFor(r, mv.to);
         if (!nid) { failure = { message: 'EXTRA spot held: the new spot was booked but could not be confirmed, so your old spot is still held too. Please check My Bookings.', extra: true }; return false; }
@@ -463,13 +464,13 @@ async function attemptGroupUpgradeInner(upgrade, members, isCutoffMode) {
         // Persist after EVERY mutation: the member now follows the new reservation.
         db.replaceAutoUpgradeMember(upgrade.id, old.bookingId, nid, mv.to);
         moved.push({ fromSlot: mv.from, toSlot: mv.to });
-        if (!cancelled) { failure = { message: `An extra spot is held: the new spot was booked but the old one (booking ${old.bookingId}, spot ${mv.from}) could not be cancelled. Please cancel it manually.`, extra: true, keep: true }; return false; }
+        if (!cancelled) { failure = { message: spotCopy(`Extra {spotNoun} held: your new {spotNoun} is booked, but {SpotNoun} ${mv.from} could not be cancelled. Cancel it in My Bookings.`), extra: true, keep: true }; return false; }
         return true;
       }
 
       // cancel-first: release, rebook; on failure recover original, then nearest.
       try { await cancelOld(old.bookingId); }
-      catch (err) { failure = { message: `Could not release the old spot: ${err.message}`, nochange: true }; return false; }
+      catch (err) { failure = { message: spotCopy(`Couldn't cancel your previous {spotNoun}. Check My Bookings.`), nochange: true }; return false; }
       // The old reservation is gone: persist that now, so a later failure never leaves a cancelled id behind.
       const origSlot = (db.getAutoUpgradeMembers(upgrade.id).find((m) => String(m.booking_id) === String(old.bookingId)) || {}).original_slot_id || old.slotId;
       db.removeAutoUpgradeMember(upgrade.id, old.bookingId);
@@ -496,7 +497,7 @@ async function attemptGroupUpgradeInner(upgrade, members, isCutoffMode) {
           if (rr.ok) { r = rr; landed = cand; break; }
         }
         if (landed === null) {
-          failure = { message: 'A spot was released but could not be re-booked.', lost: true };
+          failure = { message: spotCopy('Your {spotNoun} was released, but the new one could not be booked. Check My Bookings.'), lost: true };
           return false;
         }
         const rid = await bookedIdFor(r, landed);
@@ -522,7 +523,7 @@ async function attemptGroupUpgradeInner(upgrade, members, isCutoffMode) {
       try { okMove = await doMove(mv); }
       catch (err) {
         console.error(`[Poller] Group ${upgrade.id}: unexpected error during a move:`, err.message);
-        failure = failure || { message: `Unexpected error during the move: ${err.message}`, unexpected: true };
+        failure = failure || { message: spotCopy(`Couldn't complete the {spotNoun} move. Check My Bookings and try again.`), unexpected: true };
       }
       if (!okMove) break;
     }

@@ -38,8 +38,8 @@ beforeAll(async () => {
 });
 afterEach(() => { document.body.innerHTML = ''; Object.values(api).forEach((f) => f.mockReset()); });
 
-const body = () => document.querySelector('.tm-ovl-body');
-const footerLabel = () => document.querySelector('.tm-ovl-footer button').textContent;
+const body = () => document.querySelector('.app-ovl-body');
+const footerLabel = () => document.querySelector('.app-ovl-footer button').textContent;
 
 describe('Team settings page (T12)', () => {
   it('Captain: removed copy is gone, ONE My sharing row with a summary, emoji row merged into name', async () => {
@@ -139,14 +139,14 @@ describe('member list navigation threshold and permission boundary', () => {
     expect(host.querySelectorAll('[data-member]')).toHaveLength(0);
     expect(host.querySelector('[data-all-members]').textContent).toContain('View all 6 members');
     host.querySelector('[data-all-members]').click();
-    expect(document.querySelectorAll('.tm-ovl [data-member]')).toHaveLength(6);
-    expect(document.querySelector('.tm-ovl [data-captain]')).not.toBeNull();
+    expect(document.querySelectorAll('.app-ovl [data-member]')).toHaveLength(6);
+    expect(document.querySelector('.app-ovl [data-captain]')).not.toBeNull();
   });
   it('keeps ordinary members read-only on the full page', () => {
     const host = document.createElement('div'); document.body.appendChild(host);
     manage.renderMembers(host, ctx(6, 'member'), vi.fn()); host.querySelector('[data-all-members]').click();
-    expect(document.querySelectorAll('.tm-ovl [data-member]')).toHaveLength(6);
-    expect(document.querySelector('.tm-ovl [data-captain], .tm-ovl [data-remove]')).toBeNull();
+    expect(document.querySelectorAll('.app-ovl [data-member]')).toHaveLength(6);
+    expect(document.querySelector('.app-ovl [data-captain], .app-ovl [data-remove]')).toBeNull();
     expect(document.body.textContent).not.toContain('All Captains are equal');
   });
 });

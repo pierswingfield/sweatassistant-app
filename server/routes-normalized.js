@@ -38,6 +38,7 @@ const { countSelfBookings, validateSelfBookingLimit } = require('./booking-entit
 const calendar = require('./calendar');
 const scheduleCache = require('./schedule-cache');
 const freshness = require('./freshness');
+const { spotCopy } = require('./providers/spot-map');
 // Studio floor plans change rarely and are identical for every member: own cache
 // instance (own counters), keyed gymId:studioId — provider ids collide across gyms.
 const layoutCache = scheduleCache.createCache();
@@ -539,7 +540,7 @@ router.get('/studios/:id/layout', authenticateToken, refreshLimiter, readLimiter
 router.post('/book', authenticateToken, async (req, res) => {
   try {
     const { eventId, slotIds } = req.body;
-    if (!eventId) return res.status(400).json({ message: 'eventId is required' });
+    if (!eventId) return res.status(400).json({ message: 'Select a class and try again.' });
     const { gymId, provider, session } = resolveContext(req.userId);
     // Enforce provider-published per-class limits at the authenticated route,
     // so a caller cannot bypass the spot picker or the client's request check.
@@ -583,7 +584,7 @@ router.post('/book', authenticateToken, async (req, res) => {
 router.post('/book-guest', authenticateToken, async (req, res) => {
   try {
     const { eventId, slotId, guestEmail } = req.body || {};
-    if (!eventId) return res.status(400).json({ code: 'EVENT_REQUIRED', message: 'eventId is required' });
+    if (!eventId) return res.status(400).json({ code: 'EVENT_REQUIRED', message: 'Select a class and try again.' });
     const { gymId, provider, session } = resolveContext(req.userId);
     if (typeof provider.bookGuestSlot !== 'function') {
       return res.status(403).json({ code: 'GUEST_BOOKING_UNSUPPORTED', message: 'Guest booking is not available at this gym.' });
@@ -669,7 +670,7 @@ async function cancelReservationGroup({ userId, gymId, provider, session, bookin
 router.post('/cancel', authenticateToken, async (req, res) => {
   try {
     const { bookingId } = req.body;
-    if (!bookingId) return res.status(400).json({ message: 'bookingId is required' });
+    if (!bookingId) return res.status(400).json({ message: 'Select a booking and try again.' });
     const { gymId, provider, session } = resolveContext(req.userId);
     const result = await cancelReservationGroup({ userId: req.userId, gymId, provider, session, bookingId });
     if (result.ok) {
@@ -699,7 +700,7 @@ router.get('/cancel-penalty/:bookingId', authenticateToken, readLimiter, async (
 router.post('/waitlist/join', authenticateToken, async (req, res) => {
   try {
     const { eventId } = req.body;
-    if (!eventId) return res.status(400).json({ message: 'eventId is required' });
+    if (!eventId) return res.status(400).json({ message: 'Select a class and try again.' });
     const { gymId, provider, session } = resolveContext(req.userId);
     const ok = await provider.joinWaitlist(eventId, session);
     if (ok) { refreshCalendar(req.userId, gymId); invalidateSchedule(gymId); }
@@ -713,7 +714,7 @@ router.post('/waitlist/join', authenticateToken, async (req, res) => {
 router.post('/waitlist/leave', authenticateToken, async (req, res) => {
   try {
     const { eventId } = req.body;
-    if (!eventId) return res.status(400).json({ message: 'eventId is required' });
+    if (!eventId) return res.status(400).json({ message: 'Select a class and try again.' });
     const { gymId, provider, session } = resolveContext(req.userId);
     const ok = await provider.leaveWaitlist(eventId, session);
     if (ok) { refreshCalendar(req.userId, gymId); invalidateSchedule(gymId); }
@@ -727,7 +728,7 @@ router.post('/waitlist/leave', authenticateToken, async (req, res) => {
 router.post('/swap', authenticateToken, async (req, res) => {
   try {
     const { bookingId, currentSlotId, targetSlotId } = req.body;
-    if (!bookingId || !targetSlotId) return res.status(400).json({ message: 'bookingId and targetSlotId are required' });
+    if (!bookingId || !targetSlotId) return res.status(400).json({ message: spotCopy('Select a booking and a new {spotNoun}, then try again.') });
     const { gymId, provider, session } = resolveContext(req.userId);
     const result = await withRelogin(req.userId, session, (s) => provider.swapSpots(bookingId, currentSlotId, targetSlotId, s));
     if (result && result.ok) { refreshCalendar(req.userId, gymId); invalidateSchedule(gymId); }
@@ -781,7 +782,7 @@ router.post('/bookings/dismiss-cancelled', authenticateToken, (req, res) => {
     const ids = req.body && req.body.bookingIds;
     if (!Array.isArray(ids) || !ids.length || ids.length > 20
       || ids.some((id) => (typeof id !== 'string' && typeof id !== 'number') || !String(id) || String(id).length > 64)) {
-      return res.status(400).json({ message: 'bookingIds must be 1-20 booking ids' });
+      return res.status(400).json({ message: 'Select between 1 and 20 bookings.' });
     }
     const gymId = resolveGymOnly(req.userId);
     db.dismissCancelledBookings(req.userId, gymId, ids.map(String));
@@ -1152,7 +1153,7 @@ router.post('/cart/checkout/confirm', authenticateToken, extrasLimiter, async (r
     requireCapability(gymId, 'creditPurchase');
     const { instance, paymentMethodId } = req.body || {};
     if (!instance || !paymentMethodId) {
-      return res.status(400).json({ message: 'instance and paymentMethodId are required' });
+      return res.status(400).json({ message: 'Select a gym and payment method, then try again.' });
     }
 
     await withRelogin(req.userId, session, (s) => provider.attachCartPaymentMethod(instance, paymentMethodId, s));
@@ -1161,7 +1162,7 @@ router.post('/cart/checkout/confirm', authenticateToken, extrasLimiter, async (r
     }, s));
 
     if (!orderId) {
-      return res.status(502).json({ message: 'Checkout was accepted but no order ID was returned' });
+      return res.status(502).json({ message: 'Payment went through, but the order isn\'t confirmed. Check your email or credits.' });
     }
 
     const maxAttempts = 40; // ~40s, same window the retired v1 flow polled for
@@ -1178,7 +1179,7 @@ router.post('/cart/checkout/confirm', authenticateToken, extrasLimiter, async (r
         return res.json({
           status: needsAuth ? 'requires_action' : 'failed',
           orderId,
-          error: payErr.message || 'The card was declined.',
+          error: payErr.message || 'Your card was declined. Check your details or try another card.',
         });
       }
 
@@ -1187,7 +1188,7 @@ router.post('/cart/checkout/confirm', authenticateToken, extrasLimiter, async (r
 
     // Never settled in our window — almost always a 3-D Secure challenge the
     // saved-card off-session flow can't complete.
-    res.json({ status: 'requires_action', orderId, error: 'Payment requires authentication.' });
+    res.json({ status: 'requires_action', orderId, error: 'Complete your bank\'s verification check and try again.' });
   } catch (err) {
     handleError(res, err);
   }

@@ -203,12 +203,12 @@ function authenticateToken(req, res, next) {
   const token = authHeader && authHeader.split(' ')[1];
 
   if (!token) {
-    return res.status(401).json({ message: 'Authorization token required' });
+    return res.status(401).json({ message: 'Log in to continue.' });
   }
 
   jwt.verify(token, JWT_SECRET, (err, decoded) => {
     if (err || !tokenStillValid(decoded)) {
-      return res.status(403).json({ message: 'Invalid or expired session token' });
+      return res.status(403).json({ message: 'Your session has expired. Log in again.' });
     }
     req.userId = decoded.userId;
     req.email = decoded.email;
@@ -260,7 +260,7 @@ function authenticateTokenSSE(req, res, next) {
   const ticket = req.query.ticket;
   if (ticket) {
     const entry = redeemSseTicket(ticket);
-    if (!entry) return res.status(403).json({ message: 'Invalid or expired stream ticket' });
+    if (!entry) return res.status(403).json({ message: 'Live updates disconnected. Refresh to reconnect.' });
     req.userId = entry.userId;
     req.email = entry.email;
     if (entry.gymId && !req.headers['x-gym-id']) req.headers['x-gym-id'] = entry.gymId;
@@ -277,12 +277,12 @@ function authenticateTokenSSE(req, res, next) {
   }
 
   if (!token) {
-    return res.status(401).json({ message: 'Authorization token required' });
+    return res.status(401).json({ message: 'Log in to continue.' });
   }
 
   jwt.verify(token, JWT_SECRET, (err, decoded) => {
     if (err || !tokenStillValid(decoded)) {
-      return res.status(403).json({ message: 'Invalid or expired session token' });
+      return res.status(403).json({ message: 'Your session has expired. Log in again.' });
     }
     req.userId = decoded.userId;
     req.email = decoded.email;
@@ -339,7 +339,7 @@ async function renewGymSession(userId, targetGymId) {
       if (current?.accessToken && latest.status === 'active') return current.accessToken;
       throw connection.expiredError(targetGymId);
     }
-    db.recordReloginFailure(userId, targetGymId, { rejected: err.code === 'GYM_CREDENTIAL_REJECTED', error: err.code === 'GYM_CREDENTIAL_REJECTED' ? 'Gym rejected your login' : 'Session renewal unavailable', maxRejections: RELOGIN_MAX_REJECTIONS });
+    db.recordReloginFailure(userId, targetGymId, { rejected: err.code === 'GYM_CREDENTIAL_REJECTED', error: err.code === 'GYM_CREDENTIAL_REJECTED' ? 'Your gym didn\'t accept those login details. Check them and try again.' : 'Couldn\'t keep you logged in. Log in to this gym again.', maxRejections: RELOGIN_MAX_REJECTIONS });
     // Adapters classify definitive auth failure; outages/429 never discard a session.
     const definitive = err.code === 'GYM_AUTH_REQUIRED' || err.code === 'GYM_CREDENTIAL_REJECTED';
     if (!definitive) throw err;

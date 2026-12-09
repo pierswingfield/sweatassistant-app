@@ -34,7 +34,7 @@ describe('renderGymSettingsSection', () => {
     expect(root.textContent).toContain('Connection');
     expect(root.textContent).toContain('7 credits available');
     expect(root.textContent).toContain('Set by your membership');
-    expect(root.textContent).toContain('Auto-Upgrade Engine');
+    expect(root.textContent).toContain('Auto-Upgrade');
     expect(root.textContent).toContain('Preferred Spot Maps');
     expect(root.textContent).toContain('Profile Explorer');
     // The calendar feed is ACCOUNT-level (ui/calendar-section.js), so a gym
@@ -72,11 +72,20 @@ describe('renderGymSettingsSection', () => {
     expect(root.textContent).not.toContain('Published per class');
   });
 
+  it('the polling switch is a Debug mode control (R12, D11)', () => {
+    const off = document.createElement('div');
+    renderGymSettingsSection(off, { gym: baseGym, settings: { autoUpgradeEnabled: true }, credits: [] });
+    expect(off.querySelector('[data-gym-setting="autoUpgradeEnabled"]')).toBeNull();
+    const stuck = document.createElement('div');
+    renderGymSettingsSection(stuck, { gym: baseGym, settings: { autoUpgradeEnabled: false }, credits: [] });
+    expect(stuck.querySelector('[data-gym-setting="autoUpgradeEnabled"]')).not.toBeNull();
+  });
+
   it('binds actions and per-gym setting changes', () => {
     const root = document.createElement('div');
     const onAction = vi.fn();
     const onSettingChange = vi.fn();
-    renderGymSettingsSection(root, { gym: baseGym, settings: {}, calendar: {} }, { onAction, onSettingChange });
+    renderGymSettingsSection(root, { gym: baseGym, settings: {}, calendar: {}, debugMode: true }, { onAction, onSettingChange });
 
     root.querySelector('[data-gym-action="profile"]').click();
     const enabled = root.querySelector('[data-gym-setting="autoUpgradeEnabled"]');

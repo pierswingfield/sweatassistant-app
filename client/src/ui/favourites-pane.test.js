@@ -39,8 +39,7 @@ describe('Favourites pane', () => {
     state.cache.favouritesByGym = { 'psycle-london': indexFavourites([]), 'jab-boxing': indexFavourites([]) };
     const host = mount();
     renderFavouritesPane(host);
-    expect(host.querySelector('.app-fav-empty').textContent).toContain('No favourites yet');
-    expect(host.querySelector('.app-fav-empty').textContent).toContain('timetable');
+    expect(host.querySelector('.app-fav-empty').textContent).toBe('No favourites yet. Add one from the timetable, using the menu on the class.');
   });
 
   it('groups by weekday Monday first, shows the instructor note, and a muted line when no class is loaded', () => {

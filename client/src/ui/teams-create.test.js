@@ -26,7 +26,7 @@ afterEach(() => {
 
 const byEmoji = (e) => [...document.querySelectorAll('[data-emoji]')].find((b) => b.getAttribute('data-emoji') === e);
 const step = () => document.querySelector('[data-cf-step]').dataset.cfStep;
-const primary = () => document.querySelector('.tm-ovl-footer .tm-btn-primary');
+const primary = () => document.querySelector('.app-ovl-footer .app-btn--primary');
 
 describe('create flow markup (T10)', () => {
   it('progress indicator: "Step n of 3", hidden on ready', () => {
@@ -67,7 +67,7 @@ describe('create flow walk-through (T10)', () => {
     flow.openCreateTeamFlow({ onCreated, onGoToTeam });
     expect(step()).toBe('name');
     // No Back on the first step, and no "Up to 40 characters" helper.
-    expect(document.querySelectorAll('.tm-ovl-footer button')).toHaveLength(1);
+    expect(document.querySelectorAll('.app-ovl-footer button')).toHaveLength(1);
     expect(document.body.textContent).not.toContain('Up to 40 characters');
 
     // Continue with no name: a gentle error, still on step 1.
@@ -103,7 +103,7 @@ describe('create flow walk-through (T10)', () => {
     expect(document.querySelectorAll('.tm-cf-emo.is-on')).toHaveLength(0);
 
     // Back keeps the draft.
-    document.querySelector('.tm-ovl-footer .tm-btn-ghost').click();
+    document.querySelector('.app-ovl-footer .app-btn--ghost').click();
     expect(step()).toBe('name');
     expect(document.querySelector('.tm-cf-name').value).toBe('Run Club');
     primary().click();
@@ -121,8 +121,8 @@ describe('create flow walk-through (T10)', () => {
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Run Club', emoji: '🏃' }));
     expect(onCreated).toHaveBeenCalled();
     expect(step()).toBe('ready');
-    expect(document.querySelector('.tm-ovl').classList.contains('is-untitled')).toBe(true);
-    expect(document.querySelector('.tm-ovl-footer').hidden).toBe(true);
+    expect(document.querySelector('.app-ovl').classList.contains('is-untitled')).toBe(true);
+    expect(document.querySelector('.app-ovl-footer').hidden).toBe(true);
     expect(document.querySelector('.tm-cf-readyname').textContent).toBe('Run Club');
 
     const share = vi.fn().mockResolvedValue();

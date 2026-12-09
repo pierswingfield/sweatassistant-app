@@ -161,14 +161,14 @@ function updateQueueDisplayForEvent(eventId, update) {
   if (update.status === 'prefetching') {
     statusColor = 'var(--text-tertiary)';
   } else if (update.status === 'planning') {
-    statusColor = 'var(--feat-autoupgrade)';
-    if (update.plannedSlots) fallbackText = COPY.autoBook.planningSlots.replace('{slots}', update.plannedSlots.join(', '));
+    statusColor = 'var(--accent)';
+    if (update.plannedSlots) fallbackText = formatCopyText(COPY.autoBook.planningSlots).replace('{slots}', update.plannedSlots.join(', '));
   } else if (update.status === 'attempting') {
     statusColor = 'var(--warning)';
-    fallbackText = COPY.autoBook.attemptingSlot.replace('{slot}', update.attemptingSlot).replace('{kind}', update.isPreferred ? 'preferred' : 'fallback');
+    fallbackText = formatCopyText(COPY.autoBook.attemptingSlot).replace('{slot}', update.attemptingSlot).replace('{kind}', update.isPreferred ? 'preferred' : 'fallback');
   } else if (update.status === 'success') {
     statusColor = 'var(--success)';
-    fallbackText = COPY.autoBook.bookedSlotsStatus.replace('{slots}', (update.bookedSlots || []).join(', '));
+    fallbackText = formatCopyText(COPY.autoBook.bookedSlotsStatus).replace('{slots}', (update.bookedSlots || []).join(', '));
   } else if (update.status === 'waitlist-fallback') {
     statusColor = 'var(--warning)';
   } else if (update.status === 'waitlist-success') {
@@ -176,7 +176,7 @@ function updateQueueDisplayForEvent(eventId, update) {
     fallbackText = COPY.autoBook.joinedWaitlistStatus;
   } else if (update.status === 'failed') {
     statusColor = 'var(--danger)';
-    fallbackText = `❌ Failed: ${update.message || ''}`.trim();
+    fallbackText = `Booking failed. Try again.`.trim();
   }
 
   statusEl.style.color = statusColor;
@@ -191,10 +191,12 @@ function renderAutoBookControls() {
   bar.innerHTML = '';
 
   const isPaused = !!userSettings.autoBookPaused;
+  const tile = document.querySelector('.ab-banner-tile');
+  if (tile && !tile.firstChild) tile.innerHTML = icon('bolt', 22);
 
   // Pause / Resume button
   const pauseBtn = document.createElement('button');
-  pauseBtn.className = `ab-footer-btn ${isPaused ? 'state-paused' : ''}`;
+  pauseBtn.className = `app-btn app-btn--block ${isPaused ? 'app-btn--primary' : 'app-btn--secondary'}`;
   pauseBtn.innerHTML = isPaused
     ? `${icon('play', 14)}<span>${COPY.autoBook.resume}</span>`
     : `${icon('pause', 14)}<span>${COPY.autoBook.pause}</span>`;
@@ -222,7 +224,7 @@ function renderAutoBookControls() {
   // Simulate button (debug mode only)
   if (userSettings.debugMode) {
     const simBtn = document.createElement('button');
-    simBtn.className = 'ab-footer-btn';
+    simBtn.className = 'app-btn app-btn--block app-btn--secondary';
     simBtn.innerHTML = `${icon('bolt', 14)}<span>${COPY.autoBook.simulateRelease}</span>`;
     simBtn.addEventListener('click', asyncHandler(async () => {
       simBtn.disabled = true;
@@ -294,6 +296,11 @@ async function renderAutoBookTab() {
 }
 
 
+function setQueueCount(n) {
+  const el = document.getElementById('app-autobook-queue-count');
+  if (el) el.textContent = n ? formatCopyText(n === 1 ? COPY.autoBook.classCountOne : COPY.autoBook.classCountMany, { count: n }) : '';
+}
+
 function renderQueue(queue) {
   const container = document.getElementById('app-autobook-queue-container');
   if (!container) return;
@@ -301,13 +308,19 @@ function renderQueue(queue) {
   if (queue.length === 0) {
     container.__abSig = null;
     container.innerHTML = `
-      <div class="fav-empty-state ab-empty-spacing">
-        ${COPY.autoBook.noScheduledClasses}
+      <div class="app-tt-empty ab-empty" role="status">
+        <span class="app-tt-empty-ico" aria-hidden="true">${icon('bolt', 40)}</span>
+        <p>${COPY.autoBook.noScheduledClasses}</p>
+        <button type="button" class="app-btn app-btn--primary" data-ab-open-timetable="1">${COPY.autoBook.openTimetable}</button>
       </div>
     `;
+    const openTt = container.querySelector('[data-ab-open-timetable]');
+    if (openTt) openTt.onclick = () => window.switchTab('class-timetable');
+    setQueueCount(0);
     return;
   }
 
+  setQueueCount(queue.length);
   // Sort chronologically by class start time
   const sorted = [...queue].sort((a, b) => new Date(a.start_at) - new Date(b.start_at));
   // Skip a re-render that would produce identical cards: entering the tab fires cache paint,
@@ -369,7 +382,7 @@ function renderQueue(queue) {
         <div class="ab-card-body">
           <div class="ab-card-lines">
             <div class="ab-card-line1">
-              <span class="ab-card-date">${dateStr.toUpperCase()}</span>
+              <span class="ab-card-date">${escapeHtml(dateStr)}</span>
               <span class="ab-card-time">${timeOnly}</span>
             </div>
             <div class="ab-card-line2">
@@ -673,8 +686,12 @@ function nextQueuedRelease() {
     if (!Number.isFinite(at)) return;
     if (!best || at < best.at) {
       const card = el.closest('.ab-card-main') || el.parentElement;
-      const label = card ? ((card.querySelector('.ab-card-class') || {}).textContent || null) : null;
-      best = { at, label: label ? label.trim().slice(0, 40) : null };
+      const text = (sel) => ((card && card.querySelector(sel)) || {}).textContent?.trim() || '';
+      // "Class · Gym · Tue 10 Dec, 07:00": the gym name comes from the gym metadata (getGymShortName), never a literal id.
+      const cls = text('.ab-card-class').slice(0, 40);
+      const gym = getGymShortName(el.getAttribute('data-gym-id') || '');
+      const when = [text('.ab-card-date'), text('.ab-card-time')].filter(Boolean).join(', ');
+      best = { at, label: cls ? [cls, gym, when].filter(Boolean).join(' · ') : null };
     }
   });
   return best;
@@ -691,34 +708,34 @@ function updateCountdowns() {
   if (mainCountdown) {
     let paused = false, urgent = false, active = false;
     let statusGlyph = 'checkCircle', statusLabel = 'Standing by to book';
+    // The next release among the QUEUED classes — not a fixed weekly instant.
+    // A rolling-continuous gym has no weekly release at all, and even on Psycle
+    // different membership tiers open the same class at different times, so a
+    // single hardcoded Monday was only ever right by coincidence.
+    const next = nextQueuedRelease();
+    const diffMs = next ? next.at - Date.now() : null;
     if (userSettings.autoBookPaused) {
-      // The whole headline becomes the pause status (icon + label); the
-      // separate status line and "Next booking in" label are hidden by CSS.
-      mainCountdown.innerHTML = `${icon('pause', 18)}<span>${COPY.autoBook.pausedHeadline}</span>`;
+      // Paused keeps the figure (it is what would open) and the Paused pill says it once.
       paused = true;
-      statusGlyph = 'pause'; statusLabel = 'Auto-book paused';
+      mainCountdown.textContent = next ? formatBannerCountdown(Math.max(0, diffMs)) : '—';
+      statusGlyph = 'pause'; statusLabel = COPY.autoBook.bookingPaused;
+    } else if (!next) {
+      // Nothing queued: the banner is hidden (is-idle) and the queue's empty state is the only statement.
+      mainCountdown.textContent = '—';
+      statusGlyph = 'clock'; statusLabel = COPY.autoBook.noClassesWaiting;
+    } else if (diffMs <= 0) {
+      mainCountdown.textContent = COPY.autoBook.openNow;
+      active = true;
+      statusGlyph = 'bolt'; statusLabel = COPY.autoBook.bookingWindowOpen;
     } else {
-      // The next release among the QUEUED classes — not a fixed weekly instant.
-      // A rolling-continuous gym has no weekly release at all, and even on Psycle
-      // different membership tiers open the same class at different times, so a
-      // single hardcoded Monday was only ever right by coincidence.
-      const next = nextQueuedRelease();
-      if (!next) {
-        mainCountdown.textContent = COPY.autoBook.nothingQueued;
-        statusGlyph = 'clock'; statusLabel = 'No classes waiting to book';
-      } else {
-        const diffMs = next.at - Date.now();
-        if (diffMs <= 0) {
-          mainCountdown.textContent = COPY.autoBook.openNow;
-          active = true;
-          statusGlyph = 'bolt'; statusLabel = 'Booking window open';
-        } else {
-          mainCountdown.textContent = formatBannerCountdown(diffMs);
-          urgent = diffMs <= 30000;
-          statusLabel = next.label ? COPY.autoBook.nextLabel.replace('{label}', next.label) : COPY.autoBook.standingBy;
-        }
-      }
+      mainCountdown.textContent = formatBannerCountdown(diffMs);
+      urgent = diffMs <= 30000;
+      statusLabel = next.label ? COPY.autoBook.nextLabel.replace('{label}', next.label) : COPY.autoBook.standingBy;
     }
+    const lab = banner && banner.querySelector('.ab-banner-label');
+    if (lab) lab.textContent = paused ? COPY.autoBook.wouldOpenIn : COPY.static.nextBookingIn;
+    const pill = banner && banner.querySelector('.ab-banner-pill');
+    if (pill) pill.hidden = !paused;
     if (statusText && statusText.textContent !== statusLabel) {
       statusText.textContent = statusLabel;
       if (statusIcon) {
@@ -731,6 +748,7 @@ function updateCountdowns() {
     }
     if (banner) {
       banner.classList.toggle('is-paused', paused);
+      banner.classList.toggle('is-idle', !paused && !next);
       const qc = document.getElementById('app-autobook-queue-container');
       if (qc) qc.classList.toggle('is-paused', paused);
       banner.classList.toggle('is-urgent', urgent);

@@ -6,12 +6,12 @@ import { invalidateApiCache } from '../cache.js';
 import { appConfig } from '../config.js';
 import { buildWorkoutOptions, stripVariantSuffix } from './workout-options.js';
 import { effectiveFilterState } from './effective-filters.js';
-import { COPY, appCopy, formatCopyText } from '../copy.js';
+import { COPY, formatCopyText } from '../copy.js';
 import { getAvailableCreditsForEvent, hasUsableCredit, getIneligibleReason, isMetered, creditShortfall as missingCredits, creditsNeededFor } from './credit-allowance.js';
 import { autoBookTapAction, findScheduledEntry } from './autobook-tap.js';
 import { guestUnavailableMessage } from './guest-access.js';
 import { loadCancelInfo } from './cancel-penalty-info.js';
-import { autoBookOutcomeToasts, autoBookFailureToast } from './autobook-outcome.js';
+import { autoBookFailureToast, queueAutoBook } from './autobook-outcome.js';
 import { bookStepLabel, preferredSummaryText, autoBookCreditWarning } from './booking-copy.js';
 import { resolveSpotLabels } from './spot-labels.js';
 import { makeDisplayRotator, makeUniformFit, ROTATED_MIN_GAP_PX, displayFrontSide, makeFrontBar, FRONT_BAR_PX } from './spot-rotation.js';
@@ -42,7 +42,8 @@ import { decideRefresh } from './refresh-policy.js';
 import { bookingNotifyPayload } from './booking-notify.js';
 import { spotSelectionRule } from './spot-selection.js';
 import { scheduleCardMarquees, classNameHtml } from './card-marquee';
-import { disciplineTag, seatNoun, sparklesIcon, trendingUpIcon, icon, pulseIcon, trimLocation, displayStudioName, equalizeDiscTagWidths , gymChip , cleanClassName, getDiscipline, passesDisciplineFilter, escapeHtml } from './cards';
+import { disciplineTag, seatNoun, sparklesIcon, trendingUpIcon, icon, pulseIcon, trimLocation, displayStudioName, equalizeDiscTagWidths , gymChip , cleanClassName, getDiscipline, passesDisciplineFilter, escapeHtml, shortSlotLabels } from './cards';
+import { chooseSpotSize, columnCount, hitPad, mountMapViewport, spotLegendHtml } from './map-viewport.js';
 import { openEditBookingModal, openGroupedCancellationModal, syncBookingCache } from './bookings';
 import { openStudioFloorPlanEditor } from './settings';
 import { studioHasRowGroups, rowSelectorVisible } from './spotmap.js';
@@ -71,6 +72,7 @@ import { instructorToken, addInstructorSearchFilter, migrateInstructorSelection,
 import { bookCandidateSpots } from './booking-attempts.js';
 import { bookingQuantityOptions, maxAttendeesPerClass, normalizeGroupOptions, showTogetherOption, autoBookEditDirty, applyTogetherChange, applyCountChange, applyFallbackChange, scheduledGuestLimit, placeOptions, guestSlotCount, placesLabel, seedGuestDrafts, validateGuestDrafts, buildGuests } from './booking-limits.js';
 import { bookGuestAfterPrimary as bookGuestAfterPrimaryStep } from './quickbook-guest.js';
+import { renderGymBanner, expiredGymsFromStates } from './gym-banner.js';
 import { orderCompanionSlots, orderTogetherSlots } from './companion-slots.js';
 import { guestFieldsHtml, wireGuestFields } from './guest-fields.js';
 import { renderStudioFloorPlan } from './spotmap.js';
@@ -239,6 +241,13 @@ export function rowGroupsForStudio(studioId, gymId) {
   const studio = gymScopedGet(studioObjMap, studioId, gymId)
     || metadata.studios.find(s => sameId(s.id, studioId) && (!gymId || s.gymId === gymId));
   return studioHasRowGroups(studio);
+}
+
+/** The studio's own word for a place in a class ('bike', ...), from gym config via the server; null = use the default. */
+export function spotNounForStudio(studioId, gymId) {
+  const studio = gymScopedGet(studioObjMap, studioId, gymId)
+    || metadata.studios.find(s => sameId(s.id, studioId) && (!gymId || s.gymId === gymId));
+  return typeof studio?.spotNoun === 'string' && studio.spotNoun.trim() ? studio.spotNoun.trim() : null;
 }
 
 /** Mobile-only map orientation supplied by the server's per-studio policy. */
@@ -411,7 +420,7 @@ function renderWeekStrip(carousel, daysWithEvents) {
       const disabled = past || !withEvents.has(iso);
       const cls = ['app-wk-day', iso === selectedTimetableDate ? 'active' : '', iso === todayIso ? 'is-today' : '', past ? 'is-past' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ');
       cells.push(`<button type="button" class="${cls}" data-day="${iso}" ${disabled ? 'disabled' : ''} aria-pressed="${iso === selectedTimetableDate}" aria-label="${d.setLocale('en-GB').toFormat('cccc d LLLL')}">`
-        + `<span class="wk-num">${d.day}</span><span class="wk-name">${d.setLocale('en-GB').toFormat('ccc').toUpperCase()}</span></button>`);
+        + `<span class="wk-num">${d.day}</span><span class="wk-name">${d.setLocale('en-GB').toFormat('ccc')}</span></button>`);
     }
     pages.push(`<div class="app-wk-page">${cells.join('')}</div>`);
   }
@@ -1114,7 +1123,7 @@ export async function prefetchTimetableData(force = false) {
         <div style="padding: 40px 20px; text-align: center; color: var(--text-secondary);">
           <p style="font-size:16px;margin-bottom:8px">${COPY.timetable.noCachedTimetable}</p>
           <p style="font-size:13px;color:var(--text-tertiary)">${COPY.timetable.connectInternet}</p>
-          <button id="app-timetable-retry-btn" class="app-btn variant-danger" style="margin-top: 12px; display: inline-block; width: auto; padding: 8px 16px; border-radius: 8px;">${COPY.timetable.retry}</button>
+          <button id="app-timetable-retry-btn" class="app-btn app-btn--secondary" style="margin-top: 12px;">${COPY.timetable.retry}</button>
         </div>
       `;
       const retryBtn = document.getElementById('app-timetable-retry-btn');
@@ -1582,7 +1591,7 @@ function setupFilterEventListeners() {
         setTimeout(() => {
           saveDefaultFiltersBtn.innerHTML = COPY.timetable.savedFilters;
           saveDefaultFiltersBtn.style.background = 'var(--success)';
-          saveDefaultFiltersBtn.style.color = 'var(--on-accent)';
+          saveDefaultFiltersBtn.style.color = 'var(--on-accent-fill)';
           showToast(COPY.timetable.filtersSaved, 'success');
           
           setTimeout(() => {
@@ -1939,7 +1948,20 @@ export function scrollResultsToTop() {
   } catch (e) { /* jsdom */ }
 }
 
+function renderTimetableGymBanner() {
+  const host = document.getElementById('app-timetable-gym-banner');
+  const expired = expiredGymsFromStates();
+  renderGymBanner(host, expired, {
+    onReconnectOne: async (gym) => {
+      const { openLinkGymModal } = await import('./settings.js');
+      openLinkGymModal(gym.gym_id, null);
+    },
+    onReconnectMany: () => (window.switchTab ? window.switchTab('settings', { section: 'gyms' }) : null),
+  });
+}
+
 export async function renderTimetableGrid(reason = 'interaction') {
+  renderTimetableGymBanner();
   if (isResultSetChangeReason(reason)) scrollResultsToTop();
   const renderStartedAt = timetablePerfNow();
   const ttGrid = document.getElementById('app-timetable-grid');
@@ -2200,10 +2222,14 @@ export async function renderTimetableGrid(reason = 'interaction') {
       return;
     }
     ttGrid.innerHTML = `
-      <div style="text-align: center; color: var(--text-secondary); padding: 40px; font-style: italic;">
-        ${COPY.timetable.noClasses}
+      <div class="app-tt-empty" role="status">
+        <span class="app-tt-empty-ico" aria-hidden="true">${icon('calendar', 40)}</span>
+        <p>${COPY.timetable.noClasses}</p>
+        ${document.getElementById('app-btn-clear-all-filters') ? `<button type="button" class="app-btn app-btn--primary" data-tt-clear-filters="1">${COPY.timetable.clearFilters}</button>` : ''}
       </div>
     `;
+    const clearAll = ttGrid.querySelector('[data-tt-clear-filters]');
+    if (clearAll) clearAll.onclick = () => document.getElementById('app-btn-clear-all-filters')?.click();
     announceTimetableRendered();
     return;
   }
@@ -2400,15 +2426,15 @@ function buildEventRow(event, autoBookedIds) {
   if (!isLive) {
     if (isScheduled) {
       rowClass = 'app-table-row row-beyond-cutoff row-scheduled';
-      statusBadge = `<span class="badge-pill scheduled app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${pulseIcon(12)}${COPY.timetable.autoBook.toUpperCase()}</span>`;
+      statusBadge = `<span class="app-pill app-pill--accent app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${pulseIcon(12)}${COPY.timetable.autoBook}</span>`;
     } else {
       rowClass = 'app-table-row row-beyond-cutoff';
-      statusBadge = `<span class="badge-pill not-live app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${COPY.timetable.notLive}</span>`;
+      statusBadge = `<span class="app-pill app-pill--neutral app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${COPY.timetable.notLive}</span>`;
     }
   } else if (isBooked) {
     const eventBookings = userBookings().filter(b => matchesEvent(b, event));
     slotsBookedCount = eventBookings.length;
-    statusBadge = `<span class="badge-pill yes app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.booked}${slotsBookedCount > 1 ? ` (${slotsBookedCount})` : ''}</span>`;
+    statusBadge = `<span class="app-pill app-pill--success app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.booked}${slotsBookedCount > 1 ? ` (${slotsBookedCount})` : ''}</span>`;
     if (slotsBookedCount === 1) {
       bookingId = eventBookings[0].bookingId ?? eventBookings[0].id;
       const bookedAt = eventBookings[0].bookedAt ?? eventBookings[0].booked_at;
@@ -2419,7 +2445,7 @@ function buildEventRow(event, autoBookedIds) {
       }
     }
   } else if (isOnWaitlist) {
-    statusBadge = `<span class="badge-pill waitlisted app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.waitlisted}</span>`;
+    statusBadge = `<span class="app-pill app-pill--info app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.waitlisted}</span>`;
     const waitlistEntry = userWaitlists().find(w => matchesEvent(w, event));
     // C2-2 fix (2026-09-26): this read `waitlistEntry.id`, a field that has
     // never existed on a NormalizedBooking (it's `bookingId` — see base.js's
@@ -2432,8 +2458,8 @@ function buildEventRow(event, autoBookedIds) {
     if (waitlistEntry) waitlistId = event.id;
   } else if (isFullyBooked) {
     statusBadge = canWaitlist
-      ? `<span class="badge-pill waitlist-open app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.waitlist}</span>`
-      : `<span class="badge-pill no fully-booked app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${COPY.timetable.full}</span>`;
+      ? `<span class="app-pill app-pill--info app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${COPY.timetable.waitlist}</span>`
+      : `<span class="app-pill app-pill--danger app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${COPY.timetable.full}</span>`;
   } else if (!hasCredit) {
     // Short label in the pill, full reason in the tooltip — the column is
     // narrow and "NO CREDITS AVAILABLE" spends all of it restating "no".
@@ -2441,9 +2467,9 @@ function buildEventRow(event, autoBookedIds) {
     // says "Buy Credits", so a "No credits" pill beside it is the same fact
     // twice — and it was spending the narrowest column in the table to do it.
     // The reason still reaches the user: it's the button's tooltip.
-    statusBadge = `<span class="badge-pill yes app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;" title="${escapeHtml(getIneligibleReason(event.gymId) || COPY.timetable.noCredits)}">${spotsText}</span>`;
+    statusBadge = `<span class="app-pill app-pill--success app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;" title="${escapeHtml(getIneligibleReason(event.gymId) || COPY.timetable.noCredits)}">${spotsText}</span>`;
   } else {
-    statusBadge = `<span class="badge-pill yes app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${spotsText}</span>`;
+    statusBadge = `<span class="app-pill app-pill--success app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}" style="cursor: pointer;">${spotsText}</span>`;
   }
 
   const actionModel = buildActionModel(event, {
@@ -2459,13 +2485,14 @@ function buildEventRow(event, autoBookedIds) {
   if (window.matchMedia('(max-width: 768px)').matches) {
     return buildMobileClassRow(event, {
       timeStr, hasTimezone, groupName, strippedClassName, instrName, locName,
-      isBookmarked, heartChar, heartClass, rowClass, teamChip
+      isBookmarked, heartChar, heartClass, rowClass, teamChip,
+      rowState: isBooked ? 'booked' : (isOnWaitlist ? 'waitlisted' : '')
     }, actionModel); // skip desktop rendering for this row
   }
   // === END MOBILE TIMETABLE BLOCK ===
 
   const row = document.createElement('tr');
-  row.className = rowClass;
+  row.className = rowClass + (isBooked ? ' row-booked' : (isOnWaitlist ? ' row-waitlisted' : ''));
   row.setAttribute('data-gym', event.gymId || getDefaultGymId());
   // Identity and layout kind on the row itself. Without these a rendered row
   // cannot be traced back to its event from the DOM, which made verifying
@@ -2589,7 +2616,7 @@ export function equalizePrimaryCTAWidths(container = document) {
   // Measure natural content width for each button on this page/date
   // Auto-Book buttons are excluded: their CSS width is derived FROM --timetable-cta-w (+14px), so measuring them
   // fed that width back into the variable and grew every button on each render.
-  buttons.filter((b) => !b.classList.contains('variant-autoupgrade')).forEach((btn) => {
+  buttons.filter((b) => !b.classList.contains('seg-autoupgrade')).forEach((btn) => {
     btn.style.width = 'max-content';
     btn.style.minWidth = '0px';
     btn.style.maxWidth = 'none';
@@ -2788,7 +2815,7 @@ function buildActionModel(event, ctx) {
   if (!hasCredit) {
     if (isMetered(event.gymId)) {
       return {
-        primary: { label: COPY.timetable.buyCredits, variant: 'danger', run: () => window.switchTab('buy-credits') },
+        primary: { label: COPY.timetable.buyCredits, variant: 'danger', topup: true, run: () => window.switchTab('buy-credits') },
         secondary: null, config: null,
       };
     }
@@ -2801,7 +2828,7 @@ function buildActionModel(event, ctx) {
     };
   }
 
-  // Bookable now — ONE primary, always "Quick Book". `doQuickBook` routes all
+  // Bookable now — ONE primary, always "Quick-Book". `doQuickBook` routes all
   // three cases, so the label is the same everywhere and the row never asks the
   // user to understand which of them they are in:
   //
@@ -2816,7 +2843,7 @@ function buildActionModel(event, ctx) {
   // the spot map on its way through.
   //
   // `alternate` is the other way to do the same thing, offered in the overflow:
-  // "Book (choose a spot)" is the escape hatch when you don't want your
+  // the menu's "Book" is the escape hatch when you don't want your
   // preferred spot this time. It only exists where there are spots to choose.
   return {
     primary: { label: COPY.timetable.book, variant: 'success', title: COPY.timetable.quickBookTitle, run: (btn) => doQuickBook(event, btn) },
@@ -3083,7 +3110,7 @@ async function doLeaveWaitlist(waitlistId, btn, gymId = null) {
   }
 }
 
-// ---- Tactile CTAs (DESIGN.md §6.5.1) ------------------------------------------------
+// ---- Tactile CTAs (DESIGN.md §3.2) ------------------------------------------------
 // Every row CTA runs through runButton: pressed state, spinner while the request is in flight,
 // then the re-rendered row's button arrives with a check (success) or the old one shakes
 // (error). Each flow returns its own outcome (okResult/failResult/cancelResult), reported to
@@ -3124,7 +3151,7 @@ function runCta(btn, fn, event) {
 
 // Unicode (non-emoji) glyph that prefixes certain action labels.
 export function actionGlyph(label) {
-  if (label === 'Quick-Book' || label === 'Quick Book' || label === COPY.timetable.book) return '⚡︎';
+  if (label === 'Quick-Book' || label === COPY.timetable.book) return '⚡︎';
   if (label === COPY.timetable.autoBook || label === COPY.timetable.autoBook.replace('-', ' ') || label === COPY.timetable.scheduled || label === COPY.timetable.scheduledShort) return sparklesIcon(16, 'currentColor');
   return '';
 }
@@ -3153,7 +3180,7 @@ function shortIneligibleLabel(reason) {
  *
  * Desktop had no overflow at all: its extra actions were a single ⚙ and
  * whatever fitted as a second button, so "Favourite", "Studio Occupancy" and —
- * once Quick Book became the default — "Book (choose a spot)" were simply
+ * once Quick Book became the default — the menu's "Book" were simply
  * unreachable on a wide screen while being present on a narrow one. Two menus
  * would drift; this is the menu.
  */
@@ -3259,7 +3286,7 @@ function buildDesktopActions(model, event, debugMode, isBookmarked = false) {
   group.className = 'app-tt-seg-group' + (model.config && model.showConfigButton !== false ? ' has-caret' : '');
 
   const pbtn = document.createElement('button');
-  pbtn.className = `app-tt-seg primary variant-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '');
+  pbtn.className = `app-tt-seg primary seg-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '') + (model.primary.topup ? ' is-topup' : '');
   setSegLabel(pbtn, model.primary.label);
   if (model.primary.title) { pbtn.title = model.primary.title; pbtn.setAttribute('aria-label', model.primary.title); }
   if (model.primary.disabled) pbtn.disabled = true;
@@ -3269,7 +3296,7 @@ function buildDesktopActions(model, event, debugMode, isBookmarked = false) {
 
   if (model.config && model.showConfigButton !== false) {
     const caret = document.createElement('button');
-    caret.className = `app-tt-seg app-tt-seg-caret primary variant-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '');
+    caret.className = `app-tt-seg app-tt-seg-caret primary seg-${model.primary.variant}` + (model.primary.scheduled ? ' scheduled' : '');
     caret.innerHTML = '⚙';
     caret.title = model.config === 'autobook' ? COPY.timetable.configureAutoBookAria : COPY.timetable.configureQuickBookAria;
     caret.onclick = (e) => { e.stopPropagation(); openBookingModal(event, model.config); };
@@ -3283,7 +3310,7 @@ function buildDesktopActions(model, event, debugMode, isBookmarked = false) {
 
   if (model.secondary) {
     const sbtn = document.createElement('button');
-    sbtn.className = `app-tt-seg secondary variant-${model.secondary.variant}`;
+    sbtn.className = `app-tt-seg secondary seg-${model.secondary.variant}`;
     setSegLabel(sbtn, model.secondary.label);
     if (model.secondary.disabled) sbtn.disabled = true;
     else if (model.secondary.run) bindCta(sbtn, model.secondary.run, event, 'secondary');
@@ -3296,7 +3323,7 @@ function buildDesktopActions(model, event, debugMode, isBookmarked = false) {
   }
 
   // Overflow — the SAME menu the mobile card gets. Desktop previously had no
-  // way to reach "Book (choose a spot)", "Favourite" or "Studio Occupancy": its
+  // way to reach the menu's "Book", "Favourite" or "Studio Occupancy": its
   // extras were a lone ⚙ plus whatever second button fitted, so a wide screen
   // offered FEWER actions than a narrow one.
   const menuItems = buildActionMenuItems(event, model, isBookmarked);
@@ -3322,6 +3349,22 @@ function wireMobileMenuToggle(btn, menu, onOpen) {
     document.querySelectorAll('.app-mobile-menu').forEach(m => { if (m !== menu) m.style.display = 'none'; });
     if (wasOpen) { menu.style.display = 'none'; return; }
     if (onOpen) onOpen();
+    placeMenuAt(btn, menu);
+  };
+}
+
+/** Build a one-off action menu from `items` ({ label, icon, variant, action, keepOpen }) and open it at `btn`.
+ *  Used by Settings (Your Gyms ⋯): the menu is built per open, so a timetable re-render that clears body menus cannot orphan it. */
+export function openMenuAt(btn, items) {
+  const open = btn._menuAt && btn._menuAt.isConnected && btn._menuAt.style.display === 'block';
+  document.querySelectorAll('body > .app-mobile-menu').forEach((m) => m.remove());
+  if (open) return;
+  btn._menuAt = buildActionMenuElement(items);
+  placeMenuAt(btn, btn._menuAt);
+}
+
+function placeMenuAt(btn, menu) {
+  {
     const rect = btn.getBoundingClientRect();
     menu.style.position = 'fixed';
     menu.style.right = `${window.innerWidth - rect.right}px`;
@@ -3374,7 +3417,7 @@ function wireMobileMenuToggle(btn, menu, onOpen) {
       window.addEventListener('scroll', close, true);
       window.addEventListener('resize', close);
     }, 0);
-  };
+  }
 }
 
 // === MOBILE TIMETABLE — injectMobileFilterHamburger (added Jun 2026; delete this block to revert) ===
@@ -3440,7 +3483,7 @@ function injectMobileFilterHamburger() {
 function buildMobileClassRow(event, ctx, model) {
   const {
     timeStr, hasTimezone, groupName, strippedClassName, instrName, locName,
-    isBookmarked, heartChar, heartClass, rowClass, teamChip = ''
+    isBookmarked, heartChar, heartClass, rowClass, teamChip = '', rowState = ''
   } = ctx;
 
   const tr = document.createElement('tr');
@@ -3450,7 +3493,7 @@ function buildMobileClassRow(event, ctx, model) {
   td.colSpan = 6;
 
   const card = document.createElement('div');
-  card.className = `app-mobile-class-card${hasTimezone ? ' has-tz' : ''}`;
+  card.className = `app-mobile-class-card${hasTimezone ? ' has-tz' : ''}${rowState ? ` is-${rowState}` : ''}`;
   card.setAttribute('data-gym', event.gymId || getDefaultGymId());
 
   // Row 3 shows the studio's FULL location name ("Oxford Circus"), not the gym's contracted alias ("OC").
@@ -3488,6 +3531,7 @@ function buildMobileClassRow(event, ctx, model) {
           <span class="app-mobile-location">${escapeHtml(displayLoc)}</span>
           ${instrName ? `<span class="app-mobile-dot">&middot;</span><span class="app-mobile-instructor app-instructor-hover" ${instructorHoverAttrs(event.instructors?.[0], event.gymId, instrName)}>${escapeHtml(instrName)}</span>` : ''}
         </div>
+        ${rowState ? `<div class="app-mobile-status" data-state="${rowState}"><span class="app-mobile-status-ico" aria-hidden="true">${icon(rowState === 'booked' ? 'checkCircle' : 'clock', 16)}</span>${rowState === 'booked' ? COPY.timetable.booked : COPY.timetable.waitlisted}</div>` : ''}
         ${teamChip}
       </div>
     </div>
@@ -3532,7 +3576,7 @@ function buildMobileClassRow(event, ctx, model) {
   // Primary action — a full-height segment flush to the card edge (mirrors the
   // desktop primary segment and the My Bookings rail, but laid out horizontally).
   const pbtn = document.createElement('button');
-  pbtn.className = `app-mobile-seg primary variant-${mobilePrimary.variant}` + (mobilePrimary.scheduled ? ' scheduled' : '');
+  pbtn.className = `app-mobile-seg primary seg-${mobilePrimary.variant}` + (mobilePrimary.scheduled ? ' scheduled' : '') + (mobilePrimary.topup ? ' is-topup' : '');
   if (mobilePrimary.scheduled && mobilePrimary.variant === 'autoupgrade') {
     // "Scheduled" is too wide for 52px — abbreviate it.
     setSegLabel(pbtn, COPY.timetable.scheduledShort);
@@ -3588,25 +3632,25 @@ function buildMobileClassRow(event, ctx, model) {
 // === MOBILE TIMETABLE — openOccupancyModal (added Jun 2026; delete this block to revert) ===
 async function openOccupancyModal(event) {
   const overlay = document.createElement('div');
-  overlay.className = 'app-modal';
+  overlay.className = 'app-ovl app-ovl--modal';
   overlay.style.display = 'flex';
   overlay.style.zIndex = '2000001';
 
   const modalOverlay = document.createElement('div');
-  modalOverlay.className = 'app-modal-overlay';
+  modalOverlay.className = 'app-ovl-scrim';
 
   const card = document.createElement('div');
-  card.className = 'app-modal-card app-occupancy-card';
+  card.className = 'app-ovl-card app-occupancy-card';
 
   const header = document.createElement('div');
-  header.className = 'app-modal-header';
+  header.className = 'app-ovl-header';
   header.innerHTML = `
     <h4>${COPY.timetable.studioOccupancy}</h4>
-    <button class="app-modal-close-btn">&times;</button>
+    <button class="app-ovl-close">&times;</button>
   `;
 
   const body = document.createElement('div');
-  body.className = 'app-modal-body';
+  body.className = 'app-ovl-body';
   body.innerHTML = `
     ${renderFloorPlanSkeleton(COPY.occupancy.loadingLayout)}
   `;
@@ -3624,7 +3668,7 @@ async function openOccupancyModal(event) {
     setTimeout(() => overlay.remove(), 300);
   };
 
-  header.querySelector('.app-modal-close-btn').onclick = closeModal;
+  header.querySelector('.app-ovl-close').onclick = closeModal;
   modalOverlay.onclick = closeModal;
 
   try {
@@ -3634,7 +3678,7 @@ async function openOccupancyModal(event) {
   } catch (err) {
     body.innerHTML = `
       <div style="padding: 20px; text-align: center; color: var(--danger); font-size: 13px;">
-        ${COPY.timetable.failedOccupancy}
+        ${formatCopyText(COPY.timetable.failedOccupancy)}
       </div>
     `;
   }
@@ -3820,8 +3864,8 @@ async function quickBookClass(eventId, prefs, btn, gymId = null) {
 
     if (slotsToTry.length === 0) {
       haptic('error');
-      showToast(COPY.timetable.noEligibleSlots, 'error');
-      return failResult(COPY.timetable.noEligibleSlots);
+      showToast(formatCopyText(COPY.timetable.noEligibleSlots), 'error');
+      return failResult(formatCopyText(COPY.timetable.noEligibleSlots));
     }
 
     // Several own spots with togetherness: book the tightest set (adjacent when free).
@@ -3843,7 +3887,7 @@ async function quickBookClass(eventId, prefs, btn, gymId = null) {
       const slot = slots.find(s => sameId(s.id, slotId));
       return formatSpotLabel(gymId, slot || slotId);
     });
-    const qbNoun = seatNoun(event.discipline || eventData.discipline);
+    const qbNoun = seatNoun(event.discipline || eventData.discipline, spotNounForStudio(event.studioId || eventData.studioId, gymId));
 
     if (bookedCount > 0) {
       // The primary result is durable before this call. Do not retry or roll it
@@ -3856,7 +3900,7 @@ async function quickBookClass(eventId, prefs, btn, gymId = null) {
           : guestPool[0]) || null
         : null;
       const guestOutcome = guest && !guestCandidate
-        ? { attempted: false, ok: false, message: 'No remaining spot was available for your guest.' }
+        ? { attempted: false, ok: false, message: formatCopyText('No remaining {spotNoun} was available for your guest.', { spotNoun: qbNoun }) }
         : await bookGuestAfterPrimary(guestCandidate);
       haptic('success');
       api.notifyBookingSuccess(bookingNotifyPayload(event, { source: 'quickbook', gymId, slots: bookedSlotLabels })).catch(() => {});
@@ -3882,7 +3926,7 @@ async function quickBookClass(eventId, prefs, btn, gymId = null) {
         if (!upgradeRegistered
           && hasDisabledAutoUpgradeGym(getLinkedGyms(), canForGym, gymSetting)
           && claimAutoUpgradeTipOnce(localStorage, accountScopedKey('timetableAutoUpgradeTipShown'))) {
-          showToast(COPY.timetable.autoUpgradeTip, 'info');
+          showToast(formatCopyText(COPY.timetable.autoUpgradeTip), 'info');
         }
       }, 2500);
       return true;
@@ -3931,7 +3975,7 @@ export async function openGuestBookingModal(c) {
     setTimeout(() => { modal.style.display = 'none'; }, 300);
   };
   document.getElementById('app-booking-modal-close').onclick = close;
-  modal.querySelector('.app-modal-overlay').onclick = close;
+  modal.querySelector('.app-ovl-scrim').onclick = close;
 
   try {
     const [entitlement, details] = await Promise.all([
@@ -4063,7 +4107,8 @@ export async function openBookingModal(c, mode, opts = {}) {
   const title = document.getElementById('app-booking-modal-title');
   if (!modal || !body || !title) return;
 
-  const noun = seatNoun(c.discipline);
+  const studioNoun = spotNounForStudio(c.studioId, c.gymId);
+  const noun = seatNoun(c.discipline, studioNoun);
   title.textContent = isAutoBookMode ? COPY.timetable.configureAutoBook : (isQuickBookMode ? COPY.bookingFlow.titleFinishQuickBook : `Select a ${noun} in the studio`);
   const bookingChrome = () => applyBookingChrome(modal, {
     titleText: isAutoBookMode ? COPY.bookingFlow.titleAutoBook : (isQuickBookMode ? COPY.bookingFlow.titleFinishQuickBook : COPY.bookingFlow.titleBook),
@@ -4080,13 +4125,13 @@ export async function openBookingModal(c, mode, opts = {}) {
   const hasLayout = cachedLayout?.slots?.length > 0;
 
   body.innerHTML = `
-    ${renderFloorPlanSkeleton(hasLayout ? COPY.timetable.checkingAvailability : COPY.timetable.loadingFloorMap)}
+    ${renderFloorPlanSkeleton(hasLayout ? COPY.timetable.checkingAvailability : formatCopyText(COPY.timetable.loadingFloorMap))}
   `;
 
   openNavPage(modal, { id: 'booking', replaceEl: opts.replaceEl });
 
   const closeBtn = document.getElementById('app-booking-modal-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
 
   // Final preferred-map summary: its header Back arrow is a nav layer (see goBackToPreferredEditor).
   let summaryLayer = null;
@@ -4180,9 +4225,12 @@ export async function openBookingModal(c, mode, opts = {}) {
     const guestPlacesFor = (qty) => guestSlotCount({ qty, selfLimit: selfLimitForMode, guestLimit: guestLimitForMode });
     const showAutoBookAttendeeSelector = autoBookAttendeeOptions.length > 1;
     // Shown only for a group (more than one of your own spots); wording follows the gym's swap capability.
-    const groupUpgradeNote = (qty, gymId) => (qty - guestPlacesFor(qty)) > 1
-      ? `<div class="u-caption">${canForGym('atomicSwap', gymId) ? COPY.timetable.autoUpgradeGroupAtomic : COPY.timetable.autoUpgradeGroupCancelRebook}</div>`
-      : '';
+    // 07 item 17: an info icon on the Auto-Upgrade row; the sentence appears on tap (progressive disclosure).
+    const withGroupUpgradeInfo = (rowHtml, qty, gymId) => {
+      if ((qty - guestPlacesFor(qty)) <= 1) return rowHtml;
+      const text = canForGym('atomicSwap', gymId) ? COPY.timetable.autoUpgradeGroupAtomic : COPY.timetable.autoUpgradeGroupCancelRebook;
+      return `<div class="app-au-line">${rowHtml}<button type="button" class="app-btn app-btn--icon app-btn--ghost app-au-info" aria-expanded="false" aria-controls="app-au-group-note" aria-label="${COPY.bookingFlow.groupUpgradeInfo}">${icon('info', 16)}</button></div><div class="u-caption app-au-note" id="app-au-group-note" hidden>${text}</div>`;
+    };
 
     // Determine if booking window is already open
     const classReleaseTime = getClassReleaseTime(c);
@@ -4191,7 +4239,7 @@ export async function openBookingModal(c, mode, opts = {}) {
     const instrName = metadata.instructors.find(i => sameId(i.id, c.instructors?.[0]?.id) && (!c.gymId || i.gymId === c.gymId))?.name || '';
     const eventType = metadata.eventTypes.find(t => sameId(t.id, c.classTypeId) && (!c.gymId || t.gymId === c.gymId));
     const groupName = c.discipline || eventType?.group || eventType?.name || COPY.autoBook.class;
-    const nounCap = seatNoun(groupName)[0].toUpperCase() + seatNoun(groupName).slice(1);
+    const nounCap = seatNoun(groupName, studioNoun)[0].toUpperCase() + seatNoun(groupName, studioNoun).slice(1);
     const startDate = new Date(c.startAt);
     const timeStr = formatInZone(c.startAt, zoneFor(c)).timeLabel;
     const studioName = c.studioName || gymScopedGet(studioMap, c.studioId, c.gymId) || COPY.spotSelection.thisStudio;
@@ -4201,7 +4249,7 @@ export async function openBookingModal(c, mode, opts = {}) {
     } else if (isQuickBookMode) {
       title.textContent = formatCopyText(COPY.timetable.quickBookModalTitle, { studio: studioName, time: timeStr, className: groupName, instructor: instrName ? ` with ${instrName}` : '' });
     } else {
-      title.textContent = formatCopyText(COPY.timetable.chooseSeatFor, { noun: seatNoun(groupName), time: timeStr, className: groupName, instructor: instrName ? ` with ${instrName}` : '' });
+      title.textContent = formatCopyText(COPY.timetable.chooseSeatFor, { noun: seatNoun(groupName, studioNoun), time: timeStr, className: groupName, instructor: instrName ? ` with ${instrName}` : '' });
     }
     // Mobile: static title + identity strip (class details move to the class card above the map).
     applyBookingChrome(modal, {
@@ -4239,15 +4287,15 @@ export async function openBookingModal(c, mode, opts = {}) {
       const compactAuto = isAutoBookMode;
       body.innerHTML = compactAuto ? `
         <div class="app-bk-compact">
-          <p>${isLive ? COPY.bookingFlow.fcfsAutoBookOpen : COPY.bookingFlow.fcfsAutoBook}</p>
+          <p>${isLive ? formatCopyText(COPY.bookingFlow.fcfsAutoBookOpen) : formatCopyText(COPY.bookingFlow.fcfsAutoBook)}</p>
           ${showAttendeeSelector ? `<label class="app-bk-compact-qty"><span>${COPY.bookingFlow.spotsToBook}</span>
             <select id="compact-autobook-qty" class="app-select">${attendeeOptions.map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>` : ''}
-          <button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent); display:flex; align-items:center; justify-content:center; gap:6px;">${COPY.bookingFlow.titleAutoBook}</button>
+          <button class="app-btn" id="btn-save-simple-autobook" style="background:var(--accent-fill); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${COPY.bookingFlow.titleAutoBook}</button>
         </div>` : `
         <div style="padding: 24px; text-align: center; color: var(--text-secondary);">
-          <p style="margin-bottom: 16px;">${isAutoBookMode ? COPY.timetable.noFloorMap : COPY.bookingFlow.fcfsBook}</p>
+          <p style="margin-bottom: 16px;">${isAutoBookMode ? formatCopyText(COPY.timetable.noFloorMap) : formatCopyText(COPY.bookingFlow.fcfsBook)}</p>
           ${isAutoBookMode
-            ? `<button class="app-btn" id="btn-save-simple-autobook" style="background: var(--feat-autoupgrade); color:var(--on-accent); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${COPY.timetable.scheduleAnySeat}</button>`
+            ? `<button class="app-btn" id="btn-save-simple-autobook" style="background:var(--accent-fill); color:var(--on-accent-fill); display:flex; align-items:center; justify-content:center; gap:6px;">${sparklesIcon(14, 'currentColor')} ${formatCopyText(COPY.timetable.scheduleAnySeat)}</button>`
             : `<button class="app-btn" id="btn-book-any" style="background:var(--accent-fill);color:var(--on-accent-fill);">${formatCopyText(COPY.timetable.bookAnyAvailable, { noun: nounCap })}</button>`
           }
         </div>
@@ -4299,10 +4347,25 @@ export async function openBookingModal(c, mode, opts = {}) {
     const SUMMARY_MAP_MAX_H = 140;
     let initialMapHeight = isPreferredSummaryFlow ? Math.min(200, minMapHeight) : minMapHeight;
     // One uniform scale for both axes (relative geometry kept); grow the box when a tall rotated room needs it.
-    const fitBoxW = Math.max(240, (body.clientWidth || 340) - 2);
+    // The map's box is the body's CONTENT width (clientWidth includes the 16px side padding, which made
+    // the % layout squeeze every pitch by ~8% and broke the 44px pitch).
+    const bodyCs = getComputedStyle(body);
+    const bodyContentW = (body.clientWidth || 340) - (parseFloat(bodyCs.paddingLeft) || 0) - (parseFloat(bodyCs.paddingRight) || 0);
+    const fitBoxW = Math.max(240, bodyContentW);
     // Vertical padding is 6px (spot edge to map edge) unless the front bar sits on the top or bottom edge.
     const padY = frontSide === 'top' || frontSide === 'bottom' ? 10 + FRONT_BAR_PX : 6;
-    const fitOpts = { boxW: fitBoxW, pad: frontSide ? 10 + FRONT_BAR_PX : 10, padY, padRight: rowGroupsForStudio(c.studioId, c.gymId) ? 36 : (frontSide ? 10 + FRONT_BAR_PX : 10), lockWidth: mobileRotation !== 0 || isPreferredSummaryFlow, rotated: mobileRotation !== 0, minGapPx: mobileRotation !== 0 ? ROTATED_MIN_GAP_PX : undefined };
+    // D12: 32px spots at a 44px pitch; a few-column room that fits at 72px uses 48px spots (size per room).
+    const padX = frontSide ? 10 + FRONT_BAR_PX : 10;
+    const padRightX = rowGroupsForStudio(c.studioId, c.gymId) ? 36 : padX;
+    let nearestUnits = Infinity;
+    for (let i = 0; i < displaySlots.length; i++) for (let j = i + 1; j < displaySlots.length; j++) {
+      const d = Math.hypot(displaySlots[i].x - displaySlots[j].x, displaySlots[i].y - displaySlots[j].y);
+      if (d > 0 && d < nearestUnits) nearestUnits = d;
+    }
+    const spotSize = mobileRotation !== 0
+      ? { spotPx: 32, pitchPx: ROTATED_MIN_GAP_PX }
+      : chooseSpotSize({ cols: columnCount(displaySlots), availW: fitBoxW - padX - padRightX, widthUnits: widthRange, minNeighbourUnits: nearestUnits });
+    const fitOpts = { boxW: fitBoxW, pad: padX, padY, padRight: padRightX, lockWidth: mobileRotation !== 0 || isPreferredSummaryFlow, rotated: mobileRotation !== 0, itemPx: spotSize.spotPx, minGapPx: spotSize.pitchPx };
     let fit = makeUniformFit(displaySlots, { ...fitOpts, boxH: initialMapHeight });
     // Fit the box to the spots: the row-count floor above only guards against overlap, which the uniform scale
     // already guarantees, and it left tall blank bands above and below a wide map. Refit at the needed height so
@@ -4314,38 +4377,46 @@ export async function openBookingModal(c, mode, opts = {}) {
       ? `<div class="app-preferred-summary-identity"><strong>${escapeHtml(classCtx.className)}</strong>${classCtx.instructorName ? `<span>${escapeHtml(formatCopyText(COPY.bookingFlow.withInstructor, { instructor: classCtx.instructorName }))}</span>` : ''}</div>${isAutoBookMode && !opts.autoBookEdit ? '<p class="app-preferred-summary-impact">Changing these studio preferences also affects your other Auto-Books here.</p>' : ''}`
       : '';
     body.innerHTML = `
-      <div id="app-modal-info-banner" style="margin-bottom:10px;"></div>
+      <div id="app-ovl-info-banner" style="margin-bottom:10px;"></div>
       ${preferredSummaryIdentity}
-      <div id="app-floor-plan-container" class="app-floor-plan-container${isPreferredSummaryFlow ? ' is-preferred-summary' : ''}" style="position:relative;height:${isPreferredSummaryFlow ? Math.min(initialMapHeight, SUMMARY_MAP_MAX_H) : initialMapHeight}px;background:var(--surface-inset);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;">
-        <div id="app-floor-plan-grid" style="width:100%;height:${isPreferredSummaryFlow ? `${initialMapHeight}px` : '100%'};"></div>
+      <div id="app-floor-plan-container" class="app-floor-plan-container${isPreferredSummaryFlow ? ' is-preferred-summary' : ''}" style="position:relative;height:${isPreferredSummaryFlow ? Math.min(initialMapHeight, SUMMARY_MAP_MAX_H) : initialMapHeight}px;overflow:hidden;--spot-hit-pad:${hitPad(spotSize.spotPx, spotSize.pitchPx)}px;">
+        <div id="app-floor-plan-grid" style="position:relative;width:100%;height:${isPreferredSummaryFlow ? `${initialMapHeight}px` : '100%'};"></div>
       </div>
-      ${isPreferredSummaryFlow ? '' : '<div id="app-map-hint"></div>'}
+      ${isPreferredSummaryFlow ? '' : `${spotLegendHtml()}<div id="app-map-hint"></div>`}
       <div id="app-slot-summary" style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;min-height:16px;${opts.setupFlow ? 'display:none;' : ''}"></div>
-      <div id="app-modal-controls-container"></div>
+      <div id="app-ovl-controls-container"></div>
     `;
 
     const floorGrid = body.querySelector('#app-floor-plan-grid');
     const floorContainer = body.querySelector('#app-floor-plan-container');
     // WN-19: on a phone the controls leave the scrolling body for a footer on the card's bottom edge.
-    const controls = body.querySelector('#app-modal-controls-container');
+    const controls = body.querySelector('#app-ovl-controls-container');
+    controls.addEventListener('click', (e) => {
+      const info = e.target.closest?.('.app-au-info');
+      if (!info) return;
+      const note = controls.querySelector(`#${info.getAttribute('aria-controls')}`);
+      if (!note) return;
+      note.hidden = !note.hidden;
+      info.setAttribute('aria-expanded', String(!note.hidden));
+    });
     pinBookingFooter(modal, controls);
     // Unrotated maps keep a minimum spot size: wider than the box = pan sideways (rotated maps and the
     // blurred summary preview are width-locked and never scroll).
+    // The class context sits above the map (and above the crowded-room tools row mounted below).
+    if (!isPreferredSummaryFlow) mountBookingContext(body, floorContainer, classCtx, classHelper);
+    // Crowded room (D12, 07 item 14): natural spot size, pan and pinch-zoom, edge fades, minimap and zoom
+    // buttons; no "Drag to pan" sentence. The grid is zoomed; the box grows with it so the page scrolls.
     if (fit.scrolls) {
       floorContainer.style.overflowX = 'auto';
       floorContainer.style.overflowY = 'hidden';
-      floorContainer.style.touchAction = 'pan-x pan-y';
       floorGrid.style.width = `${fit.boxWUsed}px`;
-      const mapHint = body.querySelector('#app-map-hint');
-      if (mapHint) {
-        const pan = document.createElement('div');
-        pan.className = 'app-pan-hint';
-        pan.style.cssText = 'font-size:11px;color:var(--text-tertiary);font-style:italic;margin:0 0 10px;text-align:center;';
-        pan.textContent = COPY.spotMapEditor.dragToPan;
-        mapHint.appendChild(pan);
-      }
+      floorGrid.style.height = `${initialMapHeight}px`;
+      mountMapViewport({
+        scroller: floorContainer, content: floorGrid,
+        onZoom: (z) => { floorContainer.style.height = `${Math.ceil(initialMapHeight * z)}px`; },
+        fitZoom: () => (floorContainer.clientWidth || fitBoxW) / fit.boxWUsed,
+      });
     }
-    if (!isPreferredSummaryFlow) mountBookingContext(body, floorContainer, classCtx, classHelper);
     { const frontBar = makeFrontBar(frontSide); if (frontBar) floorContainer.appendChild(frontBar); }
 
     // Render Stage — NormalizedLayoutObject[]; empty for providers with none.
@@ -4354,7 +4425,7 @@ export async function openBookingModal(c, mode, opts = {}) {
       const top = fit.yPct(obj.y);
       const stage = document.createElement('div');
       stage.className = 'app-minimap-stage';
-      stage.style.cssText = `position: absolute; left: ${left}%; top: ${top}%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--text) 15%, transparent); border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); padding: 4px 16px; border-radius: 6px; font-size: 12px; font-weight: bold; color: #fff; letter-spacing: 0.5px;`;
+      stage.style.cssText = `position: absolute; left: ${left}%; top: ${top}%; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--text) 15%, transparent); border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); padding: 4px 16px; border-radius: 6px; font-size: 12px; font-weight: bold; color: #fff;`;
       stage.textContent = COPY.timetable.stage;
       floorGrid.appendChild(stage);
     });
@@ -4525,14 +4596,15 @@ export async function openBookingModal(c, mode, opts = {}) {
 
     // ── Render floor plan with row selection overlay ──────────────────
     const rowYs = [...new Set(layoutSlots.map(s => s.y))].sort((a, b) => a - b);
+    // The spot shows its number ("12", not "Bike 12"); the full label stays in the title and aria-label.
+    const shortLabels = shortSlotLabels(layoutSlots);
     const slotsByRow = new Map(); // y → slots
     rowYs.forEach(y => { slotsByRow.set(y, layoutSlots.filter(s => s.y === y)); });
 
     // Hoisted so the read-only map's edit toggle can refresh banners/controls
     let updateSimpleBookControls = null;
-    let simpleSelectedHtml = ''; // regular flow: the chosen spots, shown in the footer bar instead of the body
     // Auto-Upgrade without saved spots: a visible, tappable way to fix it (never a silently greyed box).
-    const upgradeNeedsRowHtml = () => `<div class="app-au-needs"><span class="t">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.spotSetup.needsSpots}</span><button type="button" class="app-btn app-au-setup" data-au-setup>${COPY.spotSetup.setUpSpots}</button></div>`;
+    const upgradeNeedsRowHtml = () => `<div class="app-au-row app-au-needs"><span class="t">${COPY.spotSetup.needsSpots}</span><button type="button" class="app-btn app-btn--secondary app-btn--sm app-au-setup" data-au-setup>${COPY.spotSetup.setUpSpots}</button></div>`;
     let openSetupChild = () => {};
     let updateQuickBookControls = null;
     let updateAutoBookControls = null;
@@ -4563,8 +4635,8 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         const width = fit.wPct(maxXinRow - minXinRow);
         const height = fit.hPct(maxYinRow - minYinRow);
-        const left = fit.xPct(minXinRow) - (14 / fitBoxW * 100);
-        const top = fit.yPct(minYinRow) - (14 / initialMapHeight * 100);
+        const left = fit.xPct(minXinRow) - (spotSize.spotPx / 2 / fit.boxWUsed * 100);
+        const top = fit.yPct(minYinRow) - (spotSize.spotPx / 2 / initialMapHeight * 100);
 
         const backdrop = document.createElement('div');
         backdrop.className = 'app-spot-rowband';
@@ -4584,24 +4656,26 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         const left = fit.xPct(slot.x);
         const top = fit.yPct(slot.y);
-        const label = slot.label || String(slotId);
+        const fullLabel = slot.label || String(slotId);
+        const label = shortLabels.get(String(slot.id)) || fullLabel;
 
         const bubble = document.createElement('div');
-        bubble.className = 'app-spot';
+        bubble.className = 'app-spot' + (spotSize.spotPx > 32 ? ' app-spot--lg' : '');
         bubble.style.left = `${left}%`;
         bubble.style.top = `${top}%`;
         if (mapEditing) bubble.classList.add('is-editable');
-        bubble.title = formatCopyText(COPY.timetable.seatTitle, { label });
+        bubble.title = formatCopyText(COPY.timetable.seatTitle, { label: fullLabel });
 
         if (opts.setupFlow && isQuickBookMode && priority > 0) {
-          // On the final setup step, make the actual current candidate obvious
-          // instead of presenting every preferred spot as if all were chosen.
-          bubble.classList.add('is-pref');
+          // On the final setup step only the actual candidate is marked (is-chosen below); preferred
+          // spots are never marked on the map (owner, round 3), so the rest show their live state.
+          bubble.classList.add(isAvailable ? 'is-available' : 'is-occupied');
           bubble.textContent = label;
         } else if (priority > 0) {
           // Selected
           bubble.classList.add('is-selected');
-          bubble.textContent = String(priority);
+          // Preference flows rank picks (1, 2, ...); a plain booking names the spot, matching its footer chip (S16).
+          bubble.textContent = isSimpleBookMode ? label : String(priority);
           // Occupied but selected = danger ring
           if (!isAvailable) bubble.classList.add('is-conflict');
         } else if (inRow) {
@@ -4613,15 +4687,23 @@ export async function openBookingModal(c, mode, opts = {}) {
           bubble.classList.add('is-available');
           bubble.textContent = label;
         } else {
-          // Occupied, not selected
+          // Occupied, not selected: taken (hatched, not tappable)
           bubble.classList.add('is-occupied');
           bubble.textContent = label;
+          bubble.setAttribute('aria-label', formatCopyText(COPY.timetable.seatTaken, { label: fullLabel }));
         }
 
         if (chosenSlotId === slotId) {
+          // 07 item 13: the chosen spot is selected on the map with a small "Auto" tag; no sentence.
+          bubble.classList.remove('is-available', 'is-occupied');
           bubble.classList.add('is-chosen');
-          bubble.textContent = layoutSlots.find(s => String(s.id) === chosenSlotId)?.label || chosenSlotId;
-          bubble.setAttribute('aria-label', `Automatically chosen spot ${bubble.textContent}`);
+          bubble.textContent = label;
+          const tag = document.createElement('span');
+          tag.className = 'app-spot-auto';
+          tag.setAttribute('aria-hidden', 'true');
+          tag.textContent = COPY.bookingFlow.autoTag;
+          bubble.appendChild(tag);
+          bubble.setAttribute('aria-label', formatCopyText(COPY.bookingFlow.autoChosenSpot, { label: fullLabel }));
         }
 
         if (mapEditing) bubble.addEventListener('click', () => {
@@ -4634,7 +4716,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             // occupied spot; quick-book / auto-book are choosing PREFERENCES.
             const rule = spotSelectionRule({ mode, isAvailable });
             if (!rule.allowed) {
-              showToast(formatCopyText(COPY.timetable.occupiedUnavailable, { noun: seatNoun(groupName) }), 'warning');
+              showToast(formatCopyText(COPY.timetable.occupiedUnavailable, { noun: seatNoun(groupName, studioNoun) }), 'warning');
               return;
             }
             if (rule.notice === 'will-target') {
@@ -4650,7 +4732,7 @@ export async function openBookingModal(c, mode, opts = {}) {
               // Single-spot limit: replace existing choice with new spot
               state.selectedSlots = [slotId];
             } else {
-              showToast(formatCopyText(COPY.timetable.maxSpots, { count: state.qty, noun: seatNoun(groupName), plural: state.qty !== 1 ? 's' : '' }), 'info');
+              showToast(formatCopyText(COPY.timetable.maxSpots, { count: state.qty, noun: seatNoun(groupName, studioNoun), plural: state.qty !== 1 ? 's' : '' }), 'info');
               return;
             }
           }
@@ -4660,17 +4742,6 @@ export async function openBookingModal(c, mode, opts = {}) {
         floorGrid.appendChild(bubble);
       });
 
-      if (chosenSlotId) {
-        const chosen = layoutSlots.find(s => String(s.id) === chosenSlotId);
-        const chosenLabel = escapeHtml(formatSpotLabel(c.gymId, chosen || chosenSlotId));
-        const notice = document.createElement('div');
-        notice.className = 'app-auto-chosen-spot';
-        notice.setAttribute('role', 'status');
-        notice.setAttribute('aria-live', 'polite');
-        const sentence = escapeHtml(appCopy(COPY.bookingFlow.autoChosenSpotSentence));
-        notice.innerHTML = sentence.replace('{slot}', `<span class="app-auto-chosen-spot__badge">${chosenLabel}</span>`);
-        floorGrid.appendChild(notice);
-      }
 
       floorContainer.querySelector('.app-preferred-summary-overlay')?.remove();
       if (preferredSummary) {
@@ -4724,18 +4795,9 @@ export async function openBookingModal(c, mode, opts = {}) {
 
       // Update summary
       if (summaryEl && isSimpleBookMode) {
-        // Regular choose-a-spot flow: the choice is "Selected spots" in the pinned bar, never in the body
+        // Regular choose-a-spot flow: the choice is chips in the pinned footer (S16), never in the body
         // ("Preferred" belongs to the spot-map editor and Auto-Upgrade).
         summaryEl.style.display = 'none';
-        const { labels: pickedLabels, unresolved: pickedUnresolved } = resolveSpotLabels(state.selectedSlots, layoutSlots, {
-          format: (slot) => formatSpotLabel(c.gymId, slot),
-        });
-        const shown = pickedLabels.slice(0, 3).map(escapeHtml).join(', ');
-        const more = pickedLabels.length > 3 ? ` ${formatCopyText(COPY.timetable.moreCount, { count: pickedLabels.length - 3 })}` : '';
-        const unresolvedText = pickedUnresolved > 0 ? `${pickedLabels.length ? ', ' : ''}${pickedUnresolved} ${pickedLabels.length ? 'more' : ''}`.trim() : '';
-        simpleSelectedHtml = (pickedLabels.length || pickedUnresolved)
-          ? `${formatCopyText(COPY.timetable.selectedSpotsLabel, { noun: seatNoun(groupName) })}: <strong class="u-strong">${shown}${more}${unresolvedText ? escapeHtml(unresolvedText) : ''}</strong>.`
-          : '';
       } else if (summaryEl) {
         const { labels: spotLabels, unresolved: unresolvedSpots } = resolveSpotLabels(state.selectedSlots, layoutSlots, {
           format: (slot) => formatSpotLabel(c.gymId, slot),
@@ -4747,14 +4809,14 @@ export async function openBookingModal(c, mode, opts = {}) {
           const fmt = (labels, noun) => {
             const shown = labels.slice(0, 3);
             const rest = labels.length > 3 ? ` <span style="color:var(--text-tertiary);">${formatCopyText(COPY.timetable.moreCount, { count: labels.length - 3 })}</span>` : '';
-            return `<span style="color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">${noun}</span> <span class="u-strong">${shown.map(escapeHtml).join(', ')}</span>${rest}`;
+            return `<span style="color:var(--text-secondary);font-size:12px;">${noun}</span> <span class="u-strong">${shown.map(escapeHtml).join(', ')}</span>${rest}`;
           };
           const parts = [];
           if (spotLabels.length > 0) parts.push(fmt(spotLabels, COPY.timetable.spotLabel));
-          if (unresolvedSpots > 0) parts.push(`<span class="u-strong">${unresolvedSpots}</span> <span style="color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;">${COPY.timetable.spotLabel}${spotLabels.length ? ' more' : ''}</span>`);
+          if (unresolvedSpots > 0) parts.push(`<span class="u-strong">${unresolvedSpots}</span> <span style="color:var(--text-secondary);font-size:12px;">${COPY.timetable.spotLabel}${spotLabels.length ? ' more' : ''}</span>`);
           if (rowLabels.length > 0) parts.push(fmt(rowLabels, COPY.timetable.rowLabel));
           const sep = ' <span style="color:var(--text-tertiary);margin:0 4px;">›</span> ';
-          summaryEl.innerHTML = `<span style="color:var(--text-tertiary);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;margin-right:6px;">${COPY.timetable.preferredLabel}</span>${parts.join(sep)}`;
+          summaryEl.innerHTML = `<span style="color:var(--text-tertiary);font-size:12px;margin-right:6px;">${COPY.timetable.preferredLabel}</span>${parts.join(sep)}`;
         }
       }
 
@@ -4766,10 +4828,12 @@ export async function openBookingModal(c, mode, opts = {}) {
         if (unmappedEl) {
           unmappedEl.style.display = unmappedSlots.length > 0 ? 'block' : 'none';
           if (unmappedSlots.length > 0) {
-            unmappedEl.innerHTML = `<strong>${COPY.timetable.additionalAvailableSpots}</strong> ${unmappedSlots.map(escapeHtml).join(', ')}`;
+            unmappedEl.innerHTML = `<strong>${formatCopyText(COPY.timetable.additionalAvailableSpots, { spotNoun: noun })}</strong> ${unmappedSlots.map(escapeHtml).join(', ')}`;
           }
         }
       }
+
+      floorContainer.__mapViewport?.refresh(); // minimap dots follow the picks
 
       // Update simple book controls to reflect current selection
       if (isSimpleBookMode && typeof updateSimpleBookControls !== 'undefined') {
@@ -4793,8 +4857,8 @@ export async function openBookingModal(c, mode, opts = {}) {
         const hasEnoughCredits = availableCredits >= creditsNeeded;
         const creditWarning = hasEnoughCredits ? '' : autoBookCreditWarning(missingCredits(availableCredits, creditsNeeded));
 
-        body.querySelector('#app-modal-info-banner').hidden = !!(opts.setupFlow || opts.oneOffSpots);
-        body.querySelector('#app-modal-info-banner').innerHTML = mapEditing
+        body.querySelector('#app-ovl-info-banner').hidden = !!(opts.setupFlow || opts.oneOffSpots);
+        body.querySelector('#app-ovl-info-banner').innerHTML = mapEditing
           ? `<div class="app-hint app-hint--upgrade">${formatCopyText(COPY.timetable.editingSharedMapHtml, { studio: escapeHtml(studioName), features: 'Quick-Book and Auto-Upgrade too' })}</div>`
           : `<div class="app-hint app-hint--upgrade">${formatCopyText(COPY.timetable.sharedMapForStudioHtml, { studio: escapeHtml(studioName) })}</div>`;
 
@@ -4805,7 +4869,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             const h = document.createElement('div');
             h.className = 'ab-map-hint';
             h.style.cssText = 'font-size:12px;color:var(--text-secondary);font-style:italic;margin:8px 0 4px;';
-            h.textContent = `${COPY.timetable.mapEditInstructionHtml}${rowGroups && rowYs.length > 1 ? ` ${COPY.timetable.mapEditRowsInstruction}` : ''}`;
+            h.textContent = `${formatCopyText(COPY.timetable.mapEditInstructionHtml, { spotNoun: noun })}${rowGroups && rowYs.length > 1 ? ` ${formatCopyText(COPY.timetable.mapEditRowsInstruction, { spotNoun: noun })}` : ''}`;
             toggleEl.appendChild(h);
           }
         }
@@ -4816,7 +4880,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}
             <div style="display:flex;gap:14px;align-items:center;${guestLimitForMode > 0 ? 'flex-wrap:wrap;' : ''}">
               ${showAutoBookAttendeeSelector ? `<div style="${guestLimitForMode > 0 ? 'flex:1 1 100%;min-width:0;' : 'width:110px;'}">
-                <label class="u-field-label">${COPY.timetable.slotsToBook}</label>
+                <label class="u-field-label">${formatCopyText(COPY.timetable.slotsToBook, { spotNoun: noun })}</label>
                 <select id="autobook-qty" class="app-select" style="width:100%;padding:6px 8px;font-size:13px;">
                   ${autoBookQtyOptions.map(n => `<option value="${n}" ${state.qty===n?'selected':''}>${placesLabel(n, { selfLimit: selfLimitForMode, guestLimit: guestLimitForMode })}</option>`).join('')}
                 </select>
@@ -4824,7 +4888,7 @@ export async function openBookingModal(c, mode, opts = {}) {
               <div style="flex:1;padding-top:14px;">
                 <label class="app-check-row">
                   <input type="checkbox" class="app-ms-checkbox" id="autobook-fallback-any" ${state.bookAny ? 'checked' : ''}>
-                  <span>${COPY.timetable.bookAnyPreferredFallback}</span>
+                  <span>${formatCopyText(COPY.timetable.bookAnyPreferredFallback, { spotNoun: noun })}</span>
                 </label>
                 ${showTogetherOption({ qty: selectedQty }) ? `<label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;color:var(--text-secondary);user-select:none;margin-top:8px;">
                   <input type="checkbox" class="app-ms-checkbox" id="autobook-prioritize-together" ${state.prioritizeTogether ? 'checked' : ''}>
@@ -4846,13 +4910,12 @@ export async function openBookingModal(c, mode, opts = {}) {
                   <input type="checkbox" class="app-ms-checkbox" id="autobook-auto-upgrade" disabled>
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeConfigurePrompt}</span>
                 </label>`;
-              return `
-                <label class="app-check-row">
+              return withGroupUpgradeInfo(`<label class="app-check-row">
                   <input type="checkbox" class="app-ms-checkbox" id="autobook-auto-upgrade" ${(state.autoUpgrade ?? isAutoUpgradeDefaultEnabled(c.gymId)) ? 'checked' : ''}>
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeKeepSearchingLabel}</span>
-                </label>${groupUpgradeNote(selectedQty, c.gymId)}`;
+                </label>`, selectedQty, c.gymId);
             })()}
-            <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--feat-autoupgrade);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
+            <button class="app-btn" id="btn-save-autobook" style="width:100%;background:var(--accent-fill);color:var(--on-accent-fill);display:flex;align-items:center;justify-content:center;gap:6px;">${sparklesIcon(14, 'currentColor')} ${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.scheduleAutoBook}</button>
             ${opts.autoBookEdit?.onRemove ? `<button type="button" class="app-btn" id="btn-remove-autobook" style="width:100%;background:transparent;border:1px solid var(--danger);color:var(--danger);">${COPY.timetable.removeAutoBook}</button>` : ''}
             <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
             <div class="app-ab-release" style="font-size:12px;text-align:center;color:${isLive ? 'var(--success)' : 'var(--text-tertiary)'};">
@@ -4894,7 +4957,7 @@ export async function openBookingModal(c, mode, opts = {}) {
           const dirty = autoBookEditDirty(editBaseline(), editCurrent());
           saveCta.dataset.dirty = dirty ? '1' : '0';
           if (dirty) {
-            saveCta.style.cssText = 'width:100%;background:var(--feat-autoupgrade);color:var(--on-accent);display:flex;align-items:center;justify-content:center;gap:6px;';
+            saveCta.style.cssText = 'width:100%;background:var(--accent-fill);color:var(--on-accent-fill);display:flex;align-items:center;justify-content:center;gap:6px;';
             saveCta.innerHTML = `${sparklesIcon(14, 'currentColor')} ${COPY.timetable.saveChanges}`;
             saveCta.classList.remove('is-secondary');
           } else {
@@ -4958,47 +5021,63 @@ export async function openBookingModal(c, mode, opts = {}) {
         updateSimpleBookControls();
       }, { gymId: c.gymId });
 
+      // S16 (R1, DESIGN.md 3.7 "Booking page footer"): the chosen spots as removable chips with the
+      // credits at the right, the Auto-Upgrade row, ONE primary that names the pick, then PR #33's text Cancel.
+      // Each banner state lives on the primary (07 items 2 and 9): "Not enough credits" here, Offline and
+      // Reconnect from booking-chrome.js.
+      const primaryLabel = () => {
+        const n = state.selectedSlots.length;
+        if (n === 1) {
+          const slot = layoutSlots.find((ls) => String(ls.id) === String(state.selectedSlots[0]));
+          return formatCopyText(COPY.bookingFlow.bookPick, { label: formatSpotLabel(c.gymId, slot || state.selectedSlots[0]) });
+        }
+        const noun = seatNoun(groupName, studioNoun);
+        return n > 1 ? formatCopyText(COPY.bookingFlow.bookCount, { count: n, noun }) : formatCopyText(COPY.bookingFlow.bookNone, { noun });
+      };
       updateSimpleBookControls = () => {
         const slotsSelected = state.selectedSlots.length || 0;
         const isDataLoaded = isCreditInventoryLoaded(cache, c.gymId, isMetered(c.gymId));
         const hasEnoughCredits = slotsSelected === 0 || availableCredits >= slotsSelected;
-        const needsMoreCredits = slotsSelected > availableCredits ? slotsSelected - availableCredits : 0;
-        const creditWarning = needsMoreCredits > 0 && isDataLoaded
-          ? `${formatCopyText(COPY.timetable.simpleBookCreditShortfall, { count: needsMoreCredits, plural: needsMoreCredits !== 1 ? 's' : '' })}`
+        const short = isDataLoaded && !hasEnoughCredits;
+        const noun = seatNoun(groupName, studioNoun);
+        const chips = state.selectedSlots.map((id) => {
+          const slot = layoutSlots.find((ls) => String(ls.id) === String(id));
+          const label = formatSpotLabel(c.gymId, slot || id);
+          return `<button type="button" class="app-bk-chip" data-remove-slot="${escapeHtml(String(id))}" aria-label="${escapeHtml(formatCopyText(COPY.bookingFlow.removePick, { label }))}">${escapeHtml(label)}${icon('close', 14)}</button>`;
+        }).join('');
+        // Unknown balance (not loaded, or a membership / free balance of Infinity) says nothing, never 0 (invariant 6).
+        const credits = isDataLoaded && Number.isFinite(availableCredits)
+          ? `<span class="app-bk-credits${short ? ' is-short' : ''}">${formatCopyText(availableCredits === 1 ? COPY.bookingFlow.creditLeft : COPY.bookingFlow.creditsLeft, { count: availableCredits })}</span>`
           : '';
+        const upgradeRow = (() => {
+          if (!layoutSlots.length || !canForGym('autoUpgrade', c.gymId)) return '';
+          // tryAutoRegisterUpgrade bails without a preferred map, so the switch is replaced, never shown off.
+          if (!hasExistingPrefs) return upgradeNeedsRowHtml();
+          return `<label class="app-au-row">
+              <span class="app-au-text"><span class="app-au-label">${COPY.bookingFlow.autoUpgradeLabel}</span><span class="app-au-help">${escapeHtml(formatCopyText(COPY.bookingFlow.autoUpgradeHelp, { noun }))}</span></span>
+              <span class="app-switch"><input type="checkbox" role="switch" id="simplebook-auto-upgrade" ${isAutoUpgradeDefaultEnabled(c.gymId) ? 'checked' : ''}><span class="app-slider"></span></span>
+            </label>`;
+        })();
 
         controls.innerHTML = `
-          <div class="app-booking-controls${isSpotFlowStep ? ' is-spot-flow' : ''}" style="display:flex;flex-direction:column;gap:12px;background:var(--surface-inset);padding:14px;border-radius:12px;border:1px solid var(--border);">
-            <div class="app-bk-prompt" style="font-size:12px;color:var(--text-secondary);${simpleSelectedHtml ? '' : 'font-style:italic;'}">${simpleSelectedHtml || formatCopyText(COPY.timetable.simpleBookPrompt, { noun: state.qty > 1 ? `${seatNoun(groupName)}(s)` : seatNoun(groupName) })}${
-              // A membership, free or not-yet-known balance is Infinity: say nothing rather than "Infinity credits".
-              !isDataLoaded || Number.isFinite(availableCredits) ? formatCopyText(COPY.timetable.simpleBookCredits, { count: `<strong>${isDataLoaded ? availableCredits : '?'}</strong>`, plural: availableCredits !== 1 ? 's' : '' }) : ''}</div>
-            ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}
-            ${(() => {
-              const hasLayout = layoutSlots.length > 0;
-              const hasPrefs = hasExistingPrefs;
-              if (!hasLayout || !canForGym('autoUpgrade', c.gymId)) return '';
-              if (!hasPrefs && isMobile()) return upgradeNeedsRowHtml();
-              if (!hasPrefs) return `
-                <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-tertiary);user-select:none;cursor:not-allowed;font-weight:500;">
-                  <input type="checkbox" class="app-ms-checkbox" id="simplebook-auto-upgrade" disabled>
-                  <span style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">${trendingUpIcon(12, 'currentColor', 2)} ${formatCopyText(COPY.timetable.autoUpgradeConfigureFirstHtml, { studio: escapeHtml(studioName) })}</span>
-                </label>`;
-              return `
-                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:var(--text-secondary);user-select:none;font-weight:500;">
-                  <input type="checkbox" class="app-ms-checkbox" id="simplebook-auto-upgrade" ${isAutoUpgradeDefaultEnabled(c.gymId) ? 'checked' : ''}>
-                  <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeKeepSearchingLabel}</span>
-                </label>`;
-            })()}
-            <div style="display:flex;gap:8px;">
-              <button class="app-btn" id="btn-book-simple" style="flex:1;background:var(--accent-fill);color:var(--on-accent-fill);" ${!isDataLoaded || !hasEnoughCredits ? 'disabled' : ''}>${formatCopyText(COPY.timetable.bookSelectedPlain, { noun: nounCap })}</button>
+          <div class="app-booking-controls app-bk-foot${isSpotFlowStep ? ' is-spot-flow' : ''}">
+            <div class="app-bk-picks">
+              <div class="app-bk-chips">${chips || `<span class="app-bk-prompt">${formatCopyText(COPY.timetable.simpleBookPrompt, { noun })}</span>`}</div>
+              ${credits}
             </div>
+            ${upgradeRow}
+            <button class="app-btn app-btn--primary app-btn--lg app-btn--block" id="btn-book-simple" ${!isDataLoaded || short ? 'disabled' : ''}>${short ? COPY.bookingFlow.notEnoughCredits : escapeHtml(primaryLabel())}</button>
             <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
           </div>
         `;
 
-        controls.querySelector('[data-au-setup]')?.addEventListener('click', () => openSimpleSetup());
+        controls.querySelectorAll('[data-remove-slot]').forEach((chip) => chip.addEventListener('click', () => {
+          const idx = state.selectedSlots.indexOf(chip.dataset.removeSlot);
+          if (idx !== -1) state.selectedSlots.splice(idx, 1);
+          render();
+        }));
         controls.querySelector('[data-bk-cancel]')?.addEventListener('click', () => closeModal());
-        const configLink = controls.querySelector('#simplebook-configure-link');
+        const configLink = controls.querySelector('[data-au-setup]');
         if (configLink) {
           configLink.onclick = (e) => {
             e.preventDefault();
@@ -5016,11 +5095,11 @@ export async function openBookingModal(c, mode, opts = {}) {
 
         controls.querySelector('#btn-book-simple').onclick = asyncHandler(async () => {
           if (state.selectedSlots.length === 0) {
-            showToast(formatCopyText(COPY.timetable.pleaseSelectSpots, { noun: seatNoun(groupName) }), 'warning');
+            showToast(formatCopyText(COPY.timetable.pleaseSelectSpots, { noun: seatNoun(groupName, studioNoun) }), 'warning');
             return failResult('no spot selected');
           }
           if (state.selectedSlots.length > availableCredits) {
-            showToast(formatCopyText(COPY.timetable.simpleBookSelectedCredits, { credits: availableCredits, creditPlural: availableCredits !== 1 ? 's' : '', count: state.selectedSlots.length, noun: seatNoun(groupName), nounPlural: state.selectedSlots.length !== 1 ? 's' : '' }), 'warning');
+            showToast(formatCopyText(COPY.timetable.simpleBookSelectedCredits, { credits: availableCredits, creditPlural: availableCredits !== 1 ? 's' : '', count: state.selectedSlots.length, noun: seatNoun(groupName, studioNoun), nounPlural: state.selectedSlots.length !== 1 ? 's' : '' }), 'warning');
             return failResult('not enough credits');
           }
           const btn = controls.querySelector('#btn-book-simple');
@@ -5031,7 +5110,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             setTimeout(() => {
               if (btn.dataset.confirmState === 'confirm') {
                 delete btn.dataset.confirmState;
-                btn.textContent = formatCopyText(COPY.timetable.bookSelected, { noun: nounCap });
+                btn.textContent = primaryLabel();
                 btn.style.background = '';
               }
             }, 4000);
@@ -5076,7 +5155,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             }
             if (results.length === state.selectedSlots.length) {
               const upgradeNote = upgradeRegistered ? COPY.timetable.upgradeEnabledNote : '';
-              showToast(formatCopyText(COPY.timetable.bookedCount, { count: state.selectedSlots.length, noun: seatNoun(groupName), plural: state.selectedSlots.length > 1 ? 's' : '', note: upgradeNote }), 'success');
+              showToast(formatCopyText(COPY.timetable.bookedCount, { count: state.selectedSlots.length, noun: seatNoun(groupName, studioNoun), plural: state.selectedSlots.length > 1 ? 's' : '', note: upgradeNote }), 'success');
             }
             await refreshUserData(true);
             await refreshBookingState();
@@ -5084,7 +5163,7 @@ export async function openBookingModal(c, mode, opts = {}) {
           } catch (err) {
             showToast(formatCopyText(COPY.timetable.bookingFailed, { error: err.message }), 'error');
             btn.disabled = false;
-            btn.textContent = formatCopyText(COPY.timetable.bookSelected, { noun: nounCap });
+            btn.textContent = primaryLabel();
             return failResult(err);
           }
         });
@@ -5102,19 +5181,19 @@ export async function openBookingModal(c, mode, opts = {}) {
           ? `${formatCopyText(COPY.timetable.quickBookCreditShortfall, { count: creditsNeeded - availableCredits, plural: creditsNeeded - availableCredits !== 1 ? 's' : '' })}`
           : '';
 
-        body.querySelector('#app-modal-info-banner').hidden = !!(opts.setupFlow || opts.oneOffSpots);
-        body.querySelector('#app-modal-info-banner').innerHTML = !mapEditing
+        body.querySelector('#app-ovl-info-banner').hidden = !!(opts.setupFlow || opts.oneOffSpots);
+        body.querySelector('#app-ovl-info-banner').innerHTML = !mapEditing
           ? `<div class="app-hint app-hint--upgrade">${COPY.timetable.quickBookBannerHtml}</div>`
           : (hasExistingPrefs
             ? `<div class="app-hint app-hint--upgrade">${formatCopyText(COPY.timetable.editingQuickBookMapHtml, { studio: escapeHtml(studioName) })}</div>`
-            : `<div style="font-size:12px;color:var(--text-tertiary);background:color-mix(in srgb,var(--feat-autoupgrade) 7%,transparent);border:1px solid color-mix(in srgb,var(--feat-autoupgrade) 15%,transparent);border-radius:8px;padding:10px 12px;line-height:1.5;">${formatCopyText(COPY.timetable.quickBookFirstSetupHtml, { studio: escapeHtml(studioName) })}</div>`);
+            : `<div style="font-size:12px;color:var(--text-tertiary);background:color-mix(in srgb,var(--accent) 7%,transparent);border:1px solid color-mix(in srgb,var(--accent) 15%,transparent);border-radius:8px;padding:10px 12px;line-height:1.5;">${formatCopyText(COPY.timetable.quickBookFirstSetupHtml, { studio: escapeHtml(studioName) })}</div>`);
 
         const qbToggleEl = body.querySelector('#app-map-hint');
         if (qbToggleEl && mapEditing && !opts.setupFlow && !opts.oneOffSpots && !qbToggleEl.querySelector('.ab-map-hint')) {
           const h = document.createElement('div');
           h.className = 'ab-map-hint';
           h.style.cssText = 'font-size:12px;color:var(--text-secondary);font-style:italic;margin:8px 0 4px;';
-          h.textContent = `${COPY.timetable.mapEditInstructionHtml}${rowGroups && rowYs.length > 1 ? ` ${COPY.timetable.mapEditRowsInstruction}` : ''}`;
+          h.textContent = `${formatCopyText(COPY.timetable.mapEditInstructionHtml, { spotNoun: noun })}${rowGroups && rowYs.length > 1 ? ` ${formatCopyText(COPY.timetable.mapEditRowsInstruction, { spotNoun: noun })}` : ''}`;
           qbToggleEl.appendChild(h);
         } else if (qbToggleEl && !mapEditing) {
           const existing = qbToggleEl.querySelector('.ab-map-hint');
@@ -5126,7 +5205,7 @@ export async function openBookingModal(c, mode, opts = {}) {
             ${creditWarning ? `<div class="app-hint app-hint--danger">${creditWarning}</div>` : ''}
             <div style="display:flex;gap:14px;align-items:center;${quickGuestMax > 0 ? 'flex-wrap:wrap;' : ''}">
               ${quickBookOptions.length > 1 ? `<div style="${quickGuestMax > 0 ? 'flex:1 1 100%;min-width:0;' : 'width:110px;'}">
-                <label class="u-field-label">${COPY.timetable.slotsToBook}</label>
+                <label class="u-field-label">${formatCopyText(COPY.timetable.slotsToBook, { spotNoun: noun })}</label>
                 <select id="quickbook-qty" class="app-select" style="width:100%;padding:6px 8px;font-size:13px;">
                   ${quickBookOptions.map(n => `<option value="${n}" ${state.qty===n?'selected':''}>${placesLabel(n, { selfLimit: attendeeLimit, guestLimit: quickGuestMax })}</option>`).join('')}
                 </select>
@@ -5134,7 +5213,7 @@ export async function openBookingModal(c, mode, opts = {}) {
               <div style="flex:1;padding-top:14px;">
                 <label class="app-check-row">
                   <input type="checkbox" class="app-ms-checkbox" id="quickbook-fallback-any" ${state.bookAny ? 'checked' : ''}>
-                  <span>${COPY.timetable.bookAnyPreferredFallback}</span>
+                  <span>${formatCopyText(COPY.timetable.bookAnyPreferredFallback, { spotNoun: noun })}</span>
                 </label>
                 ${showTogetherOption({ qty: selectedQty }) ? `<label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;color:var(--text-secondary);user-select:none;margin-top:8px;">
                   <input type="checkbox" class="app-ms-checkbox" id="quickbook-prioritize-together" ${state.prioritizeTogether ? 'checked' : ''}>
@@ -5154,11 +5233,10 @@ export async function openBookingModal(c, mode, opts = {}) {
                   <input type="checkbox" class="app-ms-checkbox" id="quickbook-auto-upgrade" disabled>
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeConfigurePrompt}</span>
                 </label>`;
-              return `
-                <label class="app-check-row">
+              return withGroupUpgradeInfo(`<label class="app-check-row">
                   <input type="checkbox" class="app-ms-checkbox" id="quickbook-auto-upgrade" ${isAutoUpgradeDefaultEnabled(c.gymId) ? 'checked' : ''}>
                   <span class="app-upgrade-label-text">${trendingUpIcon(12, 'currentColor', 2)} ${COPY.timetable.autoUpgradeKeepSearchingLabel}</span>
-                </label>${groupUpgradeNote(selectedQty, c.gymId)}`;
+                </label>`, selectedQty, c.gymId);
             })()}
             <button class="app-btn" id="btn-submit-quickbook" style="width:100%;background:var(--accent-fill);color:var(--on-accent-fill);">${!opts.oneOffSpots && mapChanged() ? `${COPY.spotMapEditor.saveMapAnd} ` : ''}${COPY.timetable.quickBook}</button>
             <button type="button" class="app-bk-cancel" data-bk-cancel>${COPY.common.cancel}</button>
@@ -5170,7 +5248,7 @@ export async function openBookingModal(c, mode, opts = {}) {
         wireGuestFields(controls, { state, count: guestPlacesFor(selectedQty), cta: controls.querySelector('#btn-submit-quickbook') })();
         controls.querySelector('#btn-submit-quickbook').onclick = asyncHandler(async () => {
           if (state.selectedSlots.length === 0 && state.selectedRows.size === 0) {
-            showToast(formatCopyText(COPY.timetable.pleaseSelectSpotOrRow, { noun: seatNoun(groupName) }), 'warning');
+            showToast(formatCopyText(COPY.timetable.pleaseSelectSpotOrRow, { noun: seatNoun(groupName, studioNoun) }), 'warning');
             return failResult('no spot selected');
           }
           const btn = controls.querySelector('#btn-submit-quickbook');
@@ -5231,7 +5309,7 @@ export async function openBookingModal(c, mode, opts = {}) {
                 await api.updateStudioPreferences(c.studioId, { preferredSlots: slots, preferredRows: rows }, c.gymId);
                 cache.studioPreferences = { ...(cache.studioPreferences || {}), [`${c.gymId}:${c.studioId}`]: { preferredSlots: slots, preferredRows: rows } };
               } catch (mapError) {
-                showToast(`Your class was booked, but preferred spots were not saved: ${mapError.message}`, 'warning');
+                showToast(formatCopyText("Your class is booked, but your preferred {spotNoun}s didn't save. Edit them in your bookings.", { spotNoun: noun }), 'warning');
               }
             }
             closeModal();
@@ -5479,7 +5557,7 @@ async function cancelBookingDirect(bookingId, isPenalty, btn, gymId) {
     loadCancelInfo(api, bookingId, gymId).then((info) => showToast(info.text, info.kind === 'free' ? 'info' : 'warning'));
     btn.style.background = 'var(--danger)';
     btn.style.borderColor = 'var(--danger)';
-    btn.style.color = 'var(--on-accent)';
+    btn.style.color = 'var(--on-accent-fill)';
 
     // Auto-reset confirmation state after 4 seconds
     setTimeout(() => {
@@ -5531,8 +5609,6 @@ async function saveAutoBookPreferences(c, slots, rows, qty, bookAny, callback, s
   const strippedClassName = cleanClassName(fullClassName, groupName) || fullClassName;
 
   try {
-    showToast(COPY.timetable.scheduling, 'info');
-
     // Keep a map change as a wizard draft until the queue save succeeds. The
     // server commits this with the queue and participants in one transaction.
     const studioPreferenceDraft = persistStudioMap && c.studioId
@@ -5580,13 +5656,13 @@ async function saveAutoBookPreferences(c, slots, rows, qty, bookAny, callback, s
     // nothing inserted) until the member has seen what it clashes with. Show it as
     // a confirmation; only "Auto-book anyway" resubmits with confirmOverlap. Backing
     // out leaves the config modal open and nothing queued. (An exact duplicate is a
-    // different, unconfirmable 409 and falls through to the error toast below.)
-    let queued;
-    try {
-      queued = await api.addAutoBooking(autoBookBody);
-    } catch (err) {
-      if (err.code !== 'OVERLAP_CONFIRM_REQUIRED') throw err;
-      const confirmed = await confirmOverlap({
+    // different, unconfirmable 409 and falls through to the error toast.)
+    // R5j: no "Scheduling…" toast. The tapped button's spinner (runButton) is the working
+    // state; queueAutoBook announces once, on success, or one error.
+    const outcome = await queueAutoBook({
+      body: autoBookBody,
+      submit: (b) => api.addAutoBooking(b),
+      confirmOverlap: (warnings) => confirmOverlap({
         subject: {
           gymId: c.gymId || null,
           startAt: c.startAt,
@@ -5597,18 +5673,18 @@ async function saveAutoBookPreferences(c, slots, rows, qty, bookAny, callback, s
           studioName: studio.name,
           locationName: location.name,
         },
-        warnings: err.warnings,
-      });
-      if (!confirmed) return cancelResult(); // member backed out of the overlap confirm
-      queued = await api.addAutoBooking({ ...autoBookBody, confirmOverlap: true });
-    }
+        warnings,
+      }),
+      notify: showToast,
+      className: strippedClassName,
+      shortfall: creditShortfall,
+    });
+    if (outcome.status === 'cancelled') return cancelResult(); // member backed out of the overlap confirm
+    if (outcome.status === 'failed') return failResult(outcome.error);
 
     if (studioPreferenceDraft) {
       cache.studioPreferences = { ...(cache.studioPreferences || {}), [`${c.gymId}:${c.studioId}`]: studioPreferenceDraft.preferences };
     }
-    autoBookOutcomeToasts({
-      className: strippedClassName, warnings: queued?.warnings, shortfall: creditShortfall, guestWarning: queued?.guestEligibilityWarning,
-    }).forEach((t) => showToast(t.text, t.type));
     callback();
     renderTimetableGrid();
     return okResult();
@@ -5637,7 +5713,7 @@ export async function openDebugModal(event) {
   openNavPage(modal, { id: 'debug-class', closeFooter: true });
 
   const closeBtn = document.getElementById('app-debug-modal-close');
-  const overlay = modal.querySelector('.app-modal-overlay');
+  const overlay = modal.querySelector('.app-ovl-scrim');
 
   const closeModal = () => {
     modal.classList.remove('show');
@@ -5690,9 +5766,9 @@ export async function openDebugModal(event) {
       tabBar.querySelectorAll('.app-debug-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabId);
         const isActive = btn.dataset.tab === tabId;
-        btn.style.background = isActive ? 'color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent)' : 'transparent';
-        btn.style.borderColor = isActive ? 'color-mix(in srgb, var(--feat-autoupgrade) 40%, transparent)' : 'var(--border)';
-        btn.style.color = isActive ? 'var(--feat-autoupgrade)' : 'var(--text-secondary)';
+        btn.style.background = isActive ? 'color-mix(in srgb, var(--accent) 20%, transparent)' : 'transparent';
+        btn.style.borderColor = isActive ? 'color-mix(in srgb, var(--accent) 40%, transparent)' : 'var(--border)';
+        btn.style.color = isActive ? 'var(--accent)' : 'var(--text-secondary)';
       });
 
       // Slots tab: show layout vs availability breakdown
@@ -5710,8 +5786,8 @@ export async function openDebugModal(event) {
         }).join('');
 
         contentArea.innerHTML = `
-          <div style="background:color-mix(in srgb, var(--feat-autoupgrade) 8%, transparent);border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent);border-radius:10px;padding:14px;margin-bottom:12px;">
-            <h5 style="color:var(--feat-autoupgrade);margin:0 0 10px 0;font-size:13px;font-weight:700;">Spot Availability</h5>
+          <div style="background:color-mix(in srgb, var(--accent) 8%, transparent);border:1px solid color-mix(in srgb, var(--accent) 20%, transparent);border-radius:10px;padding:14px;margin-bottom:12px;">
+            <h5 style="color:var(--accent);margin:0 0 10px 0;font-size:13px;font-weight:700;">Spot Availability</h5>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 0;font-size:12px;">
               <span class="u-text-2">Layout spots:</span><span class="u-strong">${totalLayout}</span><span></span>
               <span class="u-text-2">Available:</span><span style="color:var(--success);font-weight:600;">${totalAvail}</span><span></span>
@@ -5722,7 +5798,7 @@ export async function openDebugModal(event) {
           </div>
           ${unmapped.length > 0 ? `<div style="font-size:12px;color:var(--warning);background:color-mix(in srgb, var(--warning) 8%, transparent);border:1px solid color-mix(in srgb, var(--warning) 20%, transparent);border-radius:6px;padding:8px 12px;margin-bottom:12px;">⚠ ${unmapped.length} available slot${unmapped.length>1?'s are':' is'} not on the layout map — IDs: ${escapeHtml(unmapped.join(', '))}</div>` : ''}
           ${rows.length > 0 ? `<table style="width:100%;border-collapse:collapse;"><thead><tr style="font-size:12px;color:var(--text-tertiary);"><th class="u-cell">Row</th><th class="u-cell">Total</th><th class="u-cell">Available</th><th class="u-cell">Occupied</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : ''}
-          <div style="margin-top:12px;"><h5 style="color:var(--feat-autoupgrade);margin:0 0 6px 0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">Available Slot IDs</h5><pre style="background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:0;">${escapeHtml(JSON.stringify(availableSlots))}</pre></div>
+          <div style="margin-top:12px;"><h5 style="color:var(--accent);margin:0 0 6px 0;font-size:12px;font-weight:600;">Available Slot IDs</h5><pre style="background:var(--surface-inset);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;color:var(--text);white-space:pre-wrap;word-break:break-all;margin:0;">${escapeHtml(JSON.stringify(availableSlots))}</pre></div>
         `;
         return;
       }
@@ -5754,8 +5830,8 @@ export async function openDebugModal(event) {
         const typeInfo = metadata.eventTypes.find(t => sameId(t.id, event.classTypeId) && (!event.gymId || t.gymId === event.gymId));
 
         computedHtml = `
-          <div class="app-debug-computed" style="background:color-mix(in srgb, var(--feat-autoupgrade) 8%, transparent); border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent); border-radius:10px; padding:14px; margin-bottom:16px;">
-            <h5 style="color:var(--feat-autoupgrade); margin:0 0 10px 0; font-size:13px; font-weight:700;">Key Computed Values</h5>
+          <div class="app-debug-computed" style="background:color-mix(in srgb, var(--accent) 8%, transparent); border:1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius:10px; padding:14px; margin-bottom:16px;">
+            <h5 style="color:var(--accent); margin:0 0 10px 0; font-size:13px; font-weight:700;">Key Computed Values</h5>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; font-size:12px;">
               <span class="u-text-2">isLive:</span><span class="u-strong">${isLive}</span>
               <span class="u-text-2">classReleaseTime:</span><span class="u-strong">${classRelease ? classRelease.toISO() : 'unknown'}</span>
@@ -5785,7 +5861,7 @@ export async function openDebugModal(event) {
         ${computedHtml}
         ${relationsMapHtml}
         <div class="app-debug-json-block">
-          <h5 style="color:var(--feat-autoupgrade); margin:0 0 8px 0; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">${tabLabel}</h5>
+          <h5 style="color:var(--accent); margin:0 0 8px 0; font-size:12px; font-weight:600; ">${tabLabel}</h5>
           <pre style="background:var(--surface-inset); border:1px solid var(--border); border-radius:8px; padding:14px; font-size:12px; line-height:1.5; color:var(--text); max-height:440px; overflow:auto; white-space:pre-wrap; word-break:break-all; margin:0;">${escapeHtml(JSON.stringify(redactSensitivePayload(jsonData), null, 2))}</pre>
         </div>
       `;
@@ -5793,8 +5869,8 @@ export async function openDebugModal(event) {
 
     // Helper: build human-readable relations map
     function buildRelationsMapHtml(rels, evt) {
-      let html = '<div class="app-debug-relations-map" style="background:color-mix(in srgb, var(--feat-autoupgrade) 8%, transparent); border:1px solid color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent); border-radius:10px; padding:14px; margin-bottom:16px;">';
-      html += '<h5 style="color:var(--feat-autoupgrade); margin:0 0 10px 0; font-size:13px; font-weight:700;">Relations Map</h5>';
+      let html = '<div class="app-debug-relations-map" style="background:color-mix(in srgb, var(--accent) 8%, transparent); border:1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius:10px; padding:14px; margin-bottom:16px;">';
+      html += '<h5 style="color:var(--accent); margin:0 0 10px 0; font-size:13px; font-weight:700;">Relations Map</h5>';
 
       // Studios
       const studioList = rels.studios || [];
@@ -5859,9 +5935,9 @@ export async function openDebugModal(event) {
       <div style="display:flex; flex-direction:column; gap:4px;">
         <!-- Quick-Book / Auto-Book / native page buttons -->
         <div id="app-debug-action-bar" style="display:flex; gap:8px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:4px; flex-wrap:wrap;">
-          <button id="app-debug-quick-book-btn" class="app-btn-mini variant-success-muted">Quick-Book</button>
-          <button id="app-debug-auto-book-btn" class="app-btn-mini variant-neutral">Auto-Book Config</button>
-          ${nativePageUrl ? `<a href="${escapeHtml(nativePageUrl)}" target="_blank" rel="noopener noreferrer" class="app-btn-mini" style="display:inline-flex; align-items:center; gap:5px; background:color-mix(in srgb, var(--info) 14%, transparent); border-color:color-mix(in srgb, var(--info) 30%, transparent); color:var(--info); text-decoration:none;">
+          <button id="app-debug-quick-book-btn" class="app-btn app-btn--sm app-btn--tinted">Quick-Book</button>
+          <button id="app-debug-auto-book-btn" class="app-btn app-btn--sm app-btn--secondary">Auto-Book settings</button>
+          ${nativePageUrl ? `<a href="${escapeHtml(nativePageUrl)}" target="_blank" rel="noopener noreferrer" class="app-btn app-btn--sm app-btn--secondary">
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             Open native booking page
           </a>` : ''}
@@ -5869,7 +5945,7 @@ export async function openDebugModal(event) {
         <!-- Tab bar -->
         <div class="app-debug-tab-bar" style="display:flex; gap:4px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px; flex-wrap:wrap;">
           ${tabs.map(t => `
-            <button class="app-debug-tab-btn" data-tab="${t.id}" style="background:${t.id === activeTab ? 'color-mix(in srgb, var(--feat-autoupgrade) 20%, transparent)' : 'transparent'}; border:1px solid ${t.id === activeTab ? 'color-mix(in srgb, var(--feat-autoupgrade) 40%, transparent)' : 'var(--border)'}; color:${t.id === activeTab ? 'var(--feat-autoupgrade)' : 'var(--text-secondary)'}; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; transition:all 0.15s;">
+            <button class="app-debug-tab-btn" data-tab="${t.id}" style="background:${t.id === activeTab ? 'color-mix(in srgb, var(--accent) 20%, transparent)' : 'transparent'}; border:1px solid ${t.id === activeTab ? 'color-mix(in srgb, var(--accent) 40%, transparent)' : 'var(--border)'}; color:${t.id === activeTab ? 'var(--accent)' : 'var(--text-secondary)'}; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; transition:all 0.15s;">
               ${t.label}
             </button>
           `).join('')}
@@ -5910,8 +5986,8 @@ export async function openDebugModal(event) {
     console.error('[Debug Modal] Failed to load event data:', err);
     body.innerHTML = `
       <div style="padding:20px; text-align:center;">
-        <p style="color:var(--danger); margin-bottom:12px;">Error loading debug data: ${escapeHtml(err.message)}</p>
-        <button class="app-btn-mini variant-autoupgrade" id="app-debug-retry-btn">Retry</button>
+        <p style="color:var(--danger); margin-bottom:12px;">Couldn't load debug data. Tap Retry.</p>
+        <button class="app-btn app-btn--sm app-btn--tinted" id="app-debug-retry-btn">Retry</button>
       </div>
     `;
     const retryBtn = body.querySelector('#app-debug-retry-btn');

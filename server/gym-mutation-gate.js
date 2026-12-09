@@ -11,7 +11,7 @@ function beforeRequest(gymId, method) {
   const current = context.getStore();
   if (!current || current.gymId !== gymId || !['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return;
   if (!current.issued && (isClosing(current.userId, gymId) || !db.isUserGymAvailable(current.userId, gymId))) {
-    const error = new Error('Gym was turned off before the provider mutation');
+    const error = new Error('This gym was turned off before your change went through.');
     error.code = 'GYM_DISABLED';
     throw error;
   }

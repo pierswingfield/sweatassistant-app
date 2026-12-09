@@ -1,4 +1,5 @@
 import { connectionEpoch } from './gym-availability.js';
+import { COPY } from './copy.js';
 // IndexedDB-based read-through cache for API GET responses
 // Uses the same 'app-cache' DB as timetable.js but version 2, adding an 'api-responses' store.
 // Raw IndexedDB (no idb library) — matches pattern in timetable.js.
@@ -73,7 +74,7 @@ function cacheKey(endpoint) {
 export function openDB() {
   return new Promise((resolve, reject) => {
     if (!window.indexedDB) {
-      reject(new Error('IndexedDB not available'));
+      reject(new Error(COPY.errors.storageUnavailable));
       return;
     }
     const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -275,7 +276,7 @@ export async function getCached(endpoint, options = {}) {
 
   try {
     const res = await doFetch(endpoint);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw Object.assign(new Error(COPY.errors.load), { status: res.status });
     const data = await res.json();
     // On success: write to cache (failures silently ignored)
     try {
@@ -332,7 +333,7 @@ export async function getCachedSWR(endpoint, options = {}) {
   const pending = getCached(endpoint, { ttlMs, allowStale: true, fetcher, shouldCache: () => versionOf(key) === version })
     .then((result) => {
       if (versionOf(key) === version) return result;
-      if (cacheKey(endpoint) !== key) throw new Error('Cache account changed during request');
+      if (cacheKey(endpoint) !== key) throw new Error(COPY.errors.accountChanged);
       return getCachedSWR(endpoint, options);
     })
     .finally(() => pendingSWR.delete(flightKey));

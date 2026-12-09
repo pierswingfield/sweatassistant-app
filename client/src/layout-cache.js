@@ -89,7 +89,7 @@ export function createLayoutCache({ read, write, fetchLayout, now = () => Date.n
     const fresh = await revalidate(gymId, studioId);
     if (fresh && !(fresh.empty && entry)) return { slots: fresh.slots, objects: fresh.objects, fromCache: false };
     if (entry) return { slots: entry.slots, objects: entry.objects, fromCache: true }; // expired but better than nothing
-    throw new Error('Failed to load studio layout');
+    throw new Error("Couldn't load the studio map. Try again.");
   }
 
   return { get, peek, remember, revalidate };

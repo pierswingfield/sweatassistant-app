@@ -26,6 +26,7 @@ Dev login: `dev@psycle.com` (any password) links every gym that declares a `devM
 - **Verify first, in a real browser.** Before changing code for a backlog item, confirm the bug or change in the code and, for anything user-visible, in a real browser; for server-only items use a failing test or a request. Record the evidence.
 - **Real browser = the user's Google Chrome**: CDP on `127.0.0.1:9222`, the Claude for Chrome extension, or ChatGPT Chrome. jsdom, curl and fresh headless browsers do not count. If none is reachable, stop and report `BLOCKED: no real-browser access`.
 - **Measure what the user sees.** A fix is done when the visible symptom is gone in the browser, measured on the element the user looks at, not on a proxy (cell edges, a green suite).
+- **Verify pushed changes through GitHub Actions.** Use checks for the latest PR revision or exact pushed commit as the full-suite and build evidence. For local-only work and failure triage, follow [Agent protocol §3](Documentation/Workstreams/AGENT_PROTOCOL.md#3-re-verify-after-the-change).
 - **Offload bulk reading to Gemini** (`gemini-delegate`, `Model: 'flash'`) for summarising, triage and locating code. It has no browser and makes no edits.
 - **Every ID gets a gloss.** Item IDs (`C3-4`, `U1-2`) are stable; use them bare in commits and code comments. In chat, reports and doc prose, add a few words: "C2-4 (the single ranged timetable fetch)".
 - **Large designs get a spec** in `Documentation/Workstreams/`, linked from the item. Archived docs stay archived.

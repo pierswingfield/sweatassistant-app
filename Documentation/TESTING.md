@@ -11,6 +11,8 @@ npm run test:client   # client only (vitest)
 Server suites need Node 22.23.4 (use `nvm use`) and an `ENCRYPTION_KEY`; `server/run-tests.js` generates a throwaway
 one and forces `DB_PATH=':memory:'`, so `npm test` works from a clean checkout.
 
+GitHub runs **Dibs CI** on pull requests to `master` and pushes to `master`. The server suites and client tests/build run in separate jobs with Node from `.nvmrc`. The run summary shows counts and timings. Use `gh pr checks` for the current PR and `gh run view RUN_ID --log-failed` for failed steps. For unpushed changes, run the relevant commands above locally.
+
 ---
 
 ## The three layers, and what each can actually catch
@@ -70,6 +72,10 @@ Monday.
 - **`credit-allowance.test.js`** — that an unmetered (membership) gym reports `Infinity`, not
   `0`. Returning 0 makes every downstream `total < needed` check render "cannot book" at a gym
   where there is simply nothing to charge.
+
+### Automated mock browser smoke
+
+Run `npx playwright install chromium` after `npm run install:all`, then `npm run test:smoke`. The check starts its own loopback servers and tests mock login, Home, and Psycle and JAB timetable filtering. It uses a disposable database and bookings file. **Dibs mock smoke** runs the same check on pull requests to `master`, with screenshots and traces saved on failure. Use the real Chrome check below for release acceptance.
 
 ### Browser smoke test — Claude for Chrome
 

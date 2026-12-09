@@ -1,0 +1,91 @@
+name: Dibs CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dibs-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NO_COLOR: '1'
+
+jobs:
+  server:
+    name: Server tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci --prefix server --no-audit --no-fund
+      - name: Run server suites
+        id: tests
+        run: /usr/bin/time -p npm run test:server 2>&1 | tee "$RUNNER_TEMP/server-tests.log"
+      - name: Summarize server checks
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          {
+            printf '### Server tests (%s)\n\n' "$TEST_OUTCOME"
+            if [[ -f "$RUNNER_TEMP/server-tests.log" ]]; then
+              grep -E 'server suites (passed|FAILED)|^real |^[[:space:]]+[^[:space:]]+[[:space:]]+FAIL$' "$RUNNER_TEMP/server-tests.log" || true
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  client:
+    name: Client tests and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci --prefix client --no-audit --no-fund
+        id: install
+      - name: Run client tests
+        id: tests
+        run: /usr/bin/time -p npm run test:client 2>&1 | tee "$RUNNER_TEMP/client-tests.log"
+      - name: Build client
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: /usr/bin/time -p npm run build:client 2>&1 | tee "$RUNNER_TEMP/client-build.log"
+      - name: Summarize client checks
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        run: |
+          {
+            printf '### Client tests (%s)\n\n' "$TEST_OUTCOME"
+            if [[ -f "$RUNNER_TEMP/client-tests.log" ]]; then
+              grep -E 'Test Files|^[[:space:]]+Tests[[:space:]]|^ FAIL |^real ' "$RUNNER_TEMP/client-tests.log" | sed -n '1,15p' || true
+            fi
+            printf '\n### Client build (%s)\n\n' "$BUILD_OUTCOME"
+            if [[ -f "$RUNNER_TEMP/client-build.log" ]]; then
+              grep -E 'built in|^real ' "$RUNNER_TEMP/client-build.log" || true
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

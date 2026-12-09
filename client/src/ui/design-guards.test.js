@@ -969,4 +969,38 @@ describe('R5 a/c/e: header ring, nav pill, page top bars', () => {
     expect(body).toMatch(/addEventListener\('scroll',[^\n]*closePop\(\)[^\n]*capture:\s*true/);
   });
 
+  it('R5f: the filter drawer has no duplicate match count, a right-aligned reset and 44px close circle, and a shared page dim', () => {
+    const fr = read(join(SRC, 'ui/filter-rail.js'));
+    expect(fr).not.toMatch(/fr-match|matchLabel/);
+    expect(COPY.filters.matchCount).toBeUndefined();
+    const tail = css.slice(css.indexOf('/* R5: owner feedback round 5'));
+    expect(tail).toMatch(/\.app-ovl--sheet \.app-ovl-header \.fr-title \{ flex: 1 1 auto/);
+    expect(tail).toMatch(/\.fr-close \{[^}]*width: 44px; height: 44px; border-radius: 50%/);
+    expect(tail).toMatch(/\.app-ovl\.app-ovl--sheet \{ background: var\(--scrim-dim\)/);
+    expect(css).toMatch(/\.app-acct-scrim::before \{[^}]*background: var\(--scrim-dim\)/);
+    expect(tail).toMatch(/--scrim-dim: rgba\(0, 0, 0, \.2\)/);
+    // The Gyms group is a section like the others whatever the gym count.
+    expect(fr).not.toMatch(/ctx\.gyms\.length > 4/);
+    expect(fr).toMatch(/section\('gyms'/);
+    // Selected options: ring + check badge, beating the :not() pill rule.
+    expect(tail).toMatch(/\.app-ovl-body :is\(\.fr-gymrow, \.fr-opt\)\.on \{[^}]*box-shadow: inset 0 0 0 2px var\(--accent\)/);
+    expect(tail).toMatch(/\.on::after \{/);
+  });
+
+  it('R5g: the collapsed date strip lifts the weekday and drops the today dot so they never overlap', () => {
+    expect(css).toMatch(/app-tt-compact \.app-wk-day \.wk-name \{ transform: translateY\(-5\.5px\)/);
+    expect(css).toMatch(/app-tt-compact \.app-wk-day\.is-today::after \{ bottom: 2px; \}/);
+  });
+
+  it('R5h: the class action menu carries the shared page dim and its item is just "Book"', () => {
+    expect(COPY.timetable.chooseSpotBook).toBe('Book');
+    expect(css).toMatch(/\.app-mobile-menu \{ box-shadow: var\(--shadow-card\), 0 0 0 100vmax var\(--scrim-dim\)/);
+  });
+
+  it('R5i: no timetable row (mobile class rows especially) changes background on :hover, which touch leaves stuck', () => {
+    const hoverRules = css.match(/[^{}]*#app-timetable-rows[^{}]*:hover[^{}]*\{/g) || [];
+    expect(hoverRules.length).toBeGreaterThan(0);
+    hoverRules.forEach((r) => expect(r).toMatch(/:not\(\.app-mobile-row\)|tr\[data-gym\]:not\(\.app-mobile-row\)/));
+    expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\) \{\s*#app-helper-container \.app-table tr:not\(\.app-mobile-row\):hover/);
+  });
 });

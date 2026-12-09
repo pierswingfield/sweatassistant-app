@@ -2843,7 +2843,7 @@ function buildActionModel(event, ctx) {
   // the spot map on its way through.
   //
   // `alternate` is the other way to do the same thing, offered in the overflow:
-  // "Book (choose a spot)" is the escape hatch when you don't want your
+  // the menu's "Book" is the escape hatch when you don't want your
   // preferred spot this time. It only exists where there are spots to choose.
   return {
     primary: { label: COPY.timetable.book, variant: 'success', title: COPY.timetable.quickBookTitle, run: (btn) => doQuickBook(event, btn) },
@@ -3180,7 +3180,7 @@ function shortIneligibleLabel(reason) {
  *
  * Desktop had no overflow at all: its extra actions were a single ⚙ and
  * whatever fitted as a second button, so "Favourite", "Studio Occupancy" and —
- * once Quick Book became the default — "Book (choose a spot)" were simply
+ * once Quick Book became the default — the menu's "Book" were simply
  * unreachable on a wide screen while being present on a narrow one. Two menus
  * would drift; this is the menu.
  */
@@ -3323,7 +3323,7 @@ function buildDesktopActions(model, event, debugMode, isBookmarked = false) {
   }
 
   // Overflow — the SAME menu the mobile card gets. Desktop previously had no
-  // way to reach "Book (choose a spot)", "Favourite" or "Studio Occupancy": its
+  // way to reach the menu's "Book", "Favourite" or "Studio Occupancy": its
   // extras were a lone ⚙ plus whatever second button fitted, so a wide screen
   // offered FEWER actions than a narrow one.
   const menuItems = buildActionMenuItems(event, model, isBookmarked);

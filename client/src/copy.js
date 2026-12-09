@@ -709,7 +709,7 @@ export const COPY = Object.freeze({
     quickBookConfirmSoon: 'Starts soon — confirm?', confirm: 'Confirm?',
     cancelBooking: 'Cancelling booking…', occupiedNow: 'Currently taken — Auto-Book will try for it when booking opens.',
 
-    chooseSpotBook: 'Book (choose a spot)', unfavourite: 'Unfavourite', favourite: 'Favourite',
+    chooseSpotBook: 'Book', unfavourite: 'Unfavourite', favourite: 'Favourite',
     clearFilters: 'Clear filters', saveDefaults: 'Save as default',
     scheduledNotFound: 'This Auto-Book is no longer in your queue.',
     removeAutoBook: 'Remove Auto-Book', confirmRemoveAutoBook: 'Tap again to remove',
@@ -888,7 +888,6 @@ export const COPY = Object.freeze({
     noClassesAdjust: 'No classes – adjust filters',
     showClasses: 'Show classes',
     showCount: 'Show {count} classes', showOne: 'Show 1 class',
-    matchCount: '{count} classes match', matchOne: '1 class matches',
     activeFilters: '{count} active',
     searchInstructorsAria: 'Search instructors',
     search: 'Search classes',

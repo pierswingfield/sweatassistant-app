@@ -473,7 +473,6 @@ function reveal(el, alignTopIfTall) {
 // The footer says what the primary will show: "Show 14 classes", or what to do when nothing matches.
 const doneLabel = (ctx) => ctx.resultCount === 0 ? COPY.filters.noClassesAdjust
   : (ctx.resultCount === 1 ? COPY.filters.showOne : formatCopyText(COPY.filters.showCount, { count: ctx.resultCount }));
-const matchLabel = (ctx) => ctx.resultCount === 1 ? COPY.filters.matchOne : formatCopyText(COPY.filters.matchCount, { count: ctx.resultCount });
 
 function paintSheet(ctx) {
   const sheet = sheetEl.querySelector('.app-ovl-card');
@@ -491,9 +490,9 @@ function paintSheet(ctx) {
     const on = ctx.isOn('gyms', g.id);
     return `<button type="button" class="fr-gymrow${on ? ' on' : ''}" data-fr-toggle="gyms" data-id="${escapeHtml(g.id)}" aria-pressed="${on}" aria-label="${escapeHtml(gymBrand(g.id).name)}">${gymPlate(g.id)}</button>`;
   }).join('')}</div>`;
-  const gymBlock = !showGyms ? '' : ctx.gyms.length > 4
-    ? section('gyms', COPY.filters.gyms, summarise(viewOf(ctx).gyms.map(gymName)), viewOf(ctx).gyms.length, gymInner, 'gyms')
-    : `<div class="fr-sec fr-sec-plain">${gymInner}</div>`;
+  // R5f: the Gyms group is a section like Locations / Workouts / Instructors, whatever the gym count.
+  const gymBlock = !showGyms ? ''
+    : section('gyms', COPY.filters.gyms, summarise(viewOf(ctx).gyms.map(gymName)), viewOf(ctx).gyms.length, gymInner, 'gyms');
 
   // Keep small lists compact; larger lists use the same gym headings as workouts.
   const locationButton = (l) => {
@@ -536,18 +535,18 @@ function paintSheet(ctx) {
     <div class="app-ovl-header fr-head">
       <div class="fr-title">${COPY.filters.filters}</div>
       <button type="button" class="fr-reset" data-fr-reset="1"${total ? '' : ' disabled'}>${COPY.filters.resetAll}</button>
-      <button type="button" class="fr-close" data-fr-close="1" aria-label="${COPY.filters.closeFilters}">${icon('close', 22)}</button>
+      <button type="button" class="fr-close" data-fr-close="1" aria-label="${COPY.filters.closeFilters}">${icon('close', 26)}</button>
     </div>
     <div class="app-ovl-body fr-body">
       ${favRow}
-      ${gymBlock}
       <div class="fr-card">
+        ${gymBlock}
         ${section('locations', COPY.filters.locations, ...sums.locations, locInner, 'locations')}
         ${section('workouts', COPY.filters.workouts, ...sums.workouts, workInner, 'eventTypes')}
         ${section('instructors', COPY.filters.instructors, ...sums.instructors, instInner, 'instructors')}
       </div>
     </div>
-    <div class="app-ovl-footer fr-foot"><p class="fr-match" aria-live="polite">${matchLabel(ctx)}</p><button type="button" class="fr-done" data-fr-close="1">${doneLabel(ctx)}</button><button type="button" class="fr-save" data-fr-save="1">${COPY.filters.saveAsDefault}</button></div>`;
+    <div class="app-ovl-footer fr-foot"><button type="button" class="fr-done" aria-live="polite" data-fr-close="1">${doneLabel(ctx)}</button><button type="button" class="fr-save" data-fr-save="1">${COPY.filters.saveAsDefault}</button></div>`;
 
   sheet.querySelector('.fr-body').scrollTop = scrollTop;
   const list = sheet.querySelector('.fr-list');
@@ -617,9 +616,6 @@ function updateSheetState(sheet, ctx) {
   if (!sheet) return;
   const { state } = ctx;
   const total = selectedCount(state);
-
-  const match = sheet.querySelector('.fr-match');
-  if (match) match.textContent = matchLabel(ctx);
 
   const resetBtn = sheet.querySelector('.fr-reset');
   if (resetBtn) resetBtn.disabled = !total;

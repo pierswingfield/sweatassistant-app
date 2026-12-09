@@ -2889,8 +2889,11 @@ html, body, * {
   transition: background-color var(--dur-base) var(--ease-out) !important;
 }
 
-#app-helper-container .app-table tr:hover {
-  background: color-mix(in srgb, var(--text) 4%, transparent) !important;
+/* R5i: hover tints only where a real hover exists, and never on the mobile class rows (a touch leaves :hover stuck on the row under the finger). */
+@media (hover: hover) and (pointer: fine) {
+  #app-helper-container .app-table tr:not(.app-mobile-row):hover {
+    background: color-mix(in srgb, var(--text) 4%, transparent) !important;
+  }
 }
 
 #app-helper-container #app-timetable-rows {
@@ -2901,8 +2904,10 @@ html, body, * {
   background: var(--surface) !important;
 }
 
-#app-helper-container #app-timetable-rows tr:hover {
-  background: color-mix(in srgb, var(--tone-ink) 4%, var(--surface)) !important;
+@media (hover: hover) and (pointer: fine) {
+  #app-helper-container #app-timetable-rows tr:not(.app-mobile-row):hover {
+    background: color-mix(in srgb, var(--tone-ink) 4%, var(--surface)) !important;
+  }
 }
 
 /* Row tint by gym identity (2026-09-02, re-fixed same day) — same colours/
@@ -2915,8 +2920,10 @@ html, body, * {
 #app-helper-container #app-timetable-rows tr[data-gym] {
   background: color-mix(in srgb, var(--gym-tint) 3%, var(--surface)) !important;
 }
-#app-helper-container #app-timetable-rows tr[data-gym]:hover {
-  background: color-mix(in srgb, var(--gym-tint) 7%, var(--surface)) !important;
+@media (hover: hover) and (pointer: fine) {
+  #app-helper-container #app-timetable-rows tr[data-gym]:not(.app-mobile-row):hover {
+    background: color-mix(in srgb, var(--gym-tint) 7%, var(--surface)) !important;
+  }
 }
 
 #app-helper-container .app-table th {
@@ -10714,8 +10721,8 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   #app-container.app-tt-compact .app-body.app-timetable-active .app-sticky-top.app-dates-first { margin-bottom: 0 !important; }
   #app-container.app-tt-compact .app-body.app-timetable-active .app-wk-scroller { height: calc(58px - var(--tt-collapse-d, 16px)); }
   /* 20px -> 17px and 11px -> 10px as scale; translateY keeps the old 4px -> 2px gap between them. */
-  #app-container.app-tt-compact .app-wk-day .wk-num { transform: translateY(1.5px) scale(0.85); }
-  #app-container.app-tt-compact .app-wk-day .wk-name { transform: translateY(-2.5px) scale(0.909); }
+  #app-container.app-tt-compact .app-wk-day .wk-num { transform: translateY(-1.5px) scale(0.85); }
+  #app-container.app-tt-compact .app-wk-day .wk-name { transform: translateY(-5.5px) scale(0.909); }
   /* Location / instructor chips: full tile fades out, "N locations" fades in (widths measured in filter-rail.js). */
   #app-container.app-tt-compact #app-filter-rail .fr-tile-full { max-width: 0; opacity: 0; }
   #app-container.app-tt-compact #app-filter-rail .fr-tile-compact { max-width: var(--fr-cw, 120px); opacity: 1; }
@@ -13386,7 +13393,7 @@ button.dibs-sticker { cursor: pointer; }
    the labels slide out leftwards. Below the desktop top nav it scales and fades down. */
 .app-acct-scrim { position: fixed; inset: 0; z-index: 9500; background: transparent; -webkit-tap-highlight-color: transparent; }
 /* Light page dim (no blur) behind the menu; the menu is a child so the dim is a pseudo-element. */
-.app-acct-scrim::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, .2); opacity: 0; transition: opacity 160ms linear; pointer-events: none; }
+.app-acct-scrim::before { content: ''; position: absolute; inset: 0; background: var(--scrim-dim); opacity: 0; transition: opacity 160ms linear; pointer-events: none; }
 .app-acct-scrim.open::before { opacity: 1; }
 /* Glass material shared with the mobile bottom nav (--lg-* tokens), sized to its content. */
 .app-acct-menu {
@@ -13918,3 +13925,35 @@ button.dibs-sticker { cursor: pointer; }
   border-bottom: 1px solid var(--border);
 }
 :is(#app-helper-container, html) .app-ovl.app-page.is-untitled .app-ovl-header { border-bottom-color: transparent; }
+
+/* R5: owner feedback round 5 (timetable). */
+:root { --scrim-dim: rgba(0, 0, 0, .2); } /* the one page dim: Settings account menu, filter drawer, class action menu */
+/* R5g: collapsed date strip: the today dot sits under the (raised) weekday with at least 2px between. */
+#app-helper-container .app-wk-day.is-today::after { transition: bottom var(--tt-collapse-t, 0ms); }
+#app-container.app-tt-compact .app-wk-day.is-today::after { bottom: 2px; }
+/* R5f/h: the filter drawer and the class action menu dim the page exactly like the account menu (rgba(0,0,0,.2), 160ms linear). */
+.app-ovl.app-ovl--sheet { background: var(--scrim-dim); transition: opacity 160ms linear; }
+.app-mobile-menu { box-shadow: var(--shadow-card), 0 0 0 100vmax var(--scrim-dim); animation: app-menu-scrim-in 160ms linear; }
+@keyframes app-menu-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app-mobile-menu { animation-duration: 100ms; } }
+/* R5f: filter drawer header: title left, Reset all and the close circle right-aligned on one centre line. */
+.app-ovl--sheet .app-ovl-header.fr-head { align-items: center; padding: 8px 8px 0 16px; gap: 4px; }
+.app-ovl--sheet .app-ovl-header .fr-title { flex: 1 1 auto; min-width: 0; }
+.app-ovl--sheet .app-ovl-header .fr-reset { flex: 0 0 auto; height: 44px; }
+.app-ovl .app-ovl-header.fr-head .fr-close, .app-ovl--sheet .app-ovl-header .fr-close {
+  flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; background: var(--control-fill); color: var(--text); display: inline-grid; place-items: center;
+}
+.app-ovl--sheet .app-ovl-header .fr-close:hover { background: var(--control-fill); }
+/* R5f: one footer line less (no match count), and a smaller bottom safe area than the 8px + full inset it had. */
+.app-ovl--sheet .fr-foot { padding: 8px 16px calc(4px + env(safe-area-inset-bottom, 0px) * .5); }
+/* R5f: selected options read at a glance: stronger fill, accent ring and a check badge (unselected keep the control fill). */
+.app-ovl--sheet :is(.fr-gymrow, .fr-opt) { position: relative; }
+.app-ovl--sheet .app-ovl-body :is(.fr-gymrow, .fr-opt).on {
+  background: color-mix(in srgb, var(--accent) 52%, transparent); box-shadow: inset 0 0 0 2px var(--accent); color: var(--text);
+}
+.app-ovl--sheet .app-ovl-body :is(.fr-gymrow, .fr-opt).on::after {
+  content: ''; position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--accent-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat;
+}
+/* R5f: an expanded group carries its own slightly lighter fill. */
+.app-ovl--sheet .fr-card > .fr-sec.open { background: color-mix(in srgb, var(--text) 5%, transparent) !important; }

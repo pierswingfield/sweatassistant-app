@@ -169,13 +169,13 @@ function syncWave(fromStore) {
     ring.classList.remove('is-settled');
     const off = String(100 - Math.round(w.pct * 100));
     arc.style.strokeDashoffset = off;
-    if (glow) glow.style.strokeDashoffset = off;
+    if (glow) glow.style.strokeDashoffset = String(Number(off) - 100); // dot at the arc's leading end
     ring.dataset.progress = `${w.done}/${w.total}`;
     wasCollapsibleWave = collapsedNow;
   } else if (w.ended) {
     ring.classList.add('is-settled');
     arc.style.strokeDashoffset = '0';
-    if (glow) glow.style.strokeDashoffset = '0';
+    if (glow) glow.style.strokeDashoffset = '-100';
     if (wasCollapsibleWave && fromStore) announce(COPY.shell.hgymLiveEnd);
     endTimer = setTimeout(() => {
       endTimer = null;

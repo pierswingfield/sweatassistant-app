@@ -928,3 +928,44 @@ describe('S27: retired tokens (R0)', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('R5 a/c/e: header ring, nav pill, page top bars', () => {
+  const css = read(join(SRC, 'styles.css'));
+  const ruleBody = (selector) => {
+    const i = css.indexOf('\n' + selector + ' {');
+    return i < 0 ? '' : css.slice(i, css.indexOf('}', i));
+  };
+
+  it('R5a: the loading ring is sized from the bar growth and only a dot at the arc end glows', () => {
+    expect(ruleBody('.app-hgym-ring')).toMatch(/--hgym-size:\s*calc\(32px \+ var\(--hgym-x/);
+    expect(ruleBody('.app-hgym-ring')).toMatch(/width:\s*var\(--hgym-size\)/);
+    expect(css).toMatch(/#app-helper-container \.app-hgym-ring \{ margin: calc\(\(32px - var\(--hgym-size\)\) \/ 2\)/);
+    // the glow is a zero-length dash (its round cap is the dot), not a blurred copy of the whole arc
+    expect(css).toMatch(/\.app-hgym-glow \{[^}]*stroke-dasharray:\s*0\.0\d* /);
+    const js = read(join(SRC, 'ui', 'header-gyms.js'));
+    expect(js).not.toMatch(/glow\.style\.strokeDashoffset = off;/);
+  });
+
+  it('R5c: the nav pill is sized from the tab content, and a long name falls back to "Me"', () => {
+    const lens = read(join(SRC, 'nav-lens.js'));
+    expect(lens).toMatch(/lensBox\(/);
+    expect(lens).not.toMatch(/setProperty\('--lens-w', `\$\{btn\.offsetWidth\}px`\)/);
+    expect(read(join(SRC, 'main.js'))).toMatch(/navNameLabel\(/);
+  });
+
+  it('R5e: every full-screen page header is the flat Settings bar material, not the glass fill', () => {
+    const body = css.slice(css.lastIndexOf('.app-ovl.app-page .app-ovl-header { /* the :is()'));
+    const rule = body.slice(0, body.indexOf('}'));
+    expect(rule).toMatch(/background:\s*linear-gradient\(var\(--surface-inset\), var\(--surface-inset\)\), var\(--bg\)/);
+    expect(rule).toMatch(/backdrop-filter:\s*none/);
+    expect(rule).toMatch(/border-bottom:\s*1px solid var\(--border\)/);
+  });
+
+  it('R5b: the Offline popover is dismissed only by an outside tap, Escape, Retry succeeding or going online, never by scrolling', () => {
+    const main = read(join(SRC, 'main.js'));
+    const start = main.indexOf('function initConnectivity()');
+    const body = main.slice(start, main.indexOf('\n}\n', start));
+    expect(start).toBeGreaterThan(0);
+    expect(body).not.toMatch(/['"](scroll|touchmove|wheel)['"]/);
+  });
+});

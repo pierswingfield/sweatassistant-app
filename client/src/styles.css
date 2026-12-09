@@ -12627,10 +12627,14 @@ html.sa-cover .app-onboarding-container, html.sa-cover .app-login-container { he
 
 .app-hgym-ring {
   --hgym-track: color-mix(in srgb, var(--text) 14%, transparent);
-  position: relative; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none;
+  /* R5a: 32px at the 48px rest bar, 41px at the 62px expanded bar; --hgym-x (0..14px) animates with the bar. */
+  --hgym-size: calc(32px + var(--hgym-x, 0px) * 0.643);
+  translate: 0 calc(var(--hgym-x, 0px) / 2); /* and it stays centred in the growing bar */
+  position: relative; flex: none; width: var(--hgym-size); height: var(--hgym-size); padding: 0; border: 0; border-radius: 50%; background: none;
   display: grid; place-items: center; cursor: pointer; z-index: 2; color: var(--text); font-family: inherit;
   transition: transform 180ms var(--ease-out);
 }
+#app-helper-container .app-hgym-ring { margin: calc((32px - var(--hgym-size)) / 2); } /* the layout box stays 32px so the growing ring never adds bar height */
 :root[data-theme="dark"] .app-hgym-ring { --hgym-track: color-mix(in srgb, var(--text) 16%, transparent); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .app-hgym-ring { --hgym-track: color-mix(in srgb, var(--text) 16%, transparent); } }
 .app-hgym-ring::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; } /* 44px hit target */
@@ -12638,7 +12642,7 @@ html.sa-cover .app-onboarding-container, html.sa-cover .app-login-container { he
 .app-hgym-ring:focus-visible { outline: 2px solid var(--nav-ink-active, var(--accent)); outline-offset: 2px; }
 .app-hgym-ring.is-absorb { transform: scale(1.06); }
 .app-hgym-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; overflow: visible; }
-/* Flat ring: 1.5px neutral track, accent arc that only fills; a blurred copy of the arc is the soft glow. */
+/* Flat ring: 1.5px neutral track, accent arc that only fills. R5a: no glow on the arc; only a soft blurred dot rides its leading end. */
 .app-hgym-track, .app-hgym-arc, .app-hgym-glow { fill: none; stroke-linecap: round; }
 .app-hgym-track { stroke: var(--hgym-track); stroke-width: 1.5; }
 .app-hgym-arc, .app-hgym-glow {
@@ -12646,9 +12650,9 @@ html.sa-cover .app-onboarding-container, html.sa-cover .app-login-container { he
   transition: stroke-dashoffset 600ms var(--ease-out), opacity 600ms var(--ease-out);
 }
 .app-hgym-arc { stroke-width: 1.5; }
-.app-hgym-glow { stroke-width: 5.2; }
+.app-hgym-glow { stroke-width: 5.2; stroke-dasharray: 0.01 200; stroke-dashoffset: 0; } /* a zero-length dash: the round cap is the dot; JS parks it at -progress */
 .app-hgym-ring.is-active .app-hgym-arc { opacity: 1; }
-.app-hgym-ring.is-active .app-hgym-glow { opacity: 0.45; }
+.app-hgym-ring.is-active .app-hgym-glow { opacity: 0.85; }
 .app-hgym-ring.is-settled .app-hgym-glow { opacity: 0; }
 /* Problem dot: 7px warning, flat 2px cut-out in the header colour, no glow. */
 .app-hgym-attn { position: absolute; top: 1px; right: 1px; width: 7px; height: 7px; border-radius: 50%; background: var(--warning, #d98a00); box-shadow: 0 0 0 2px var(--header-solid, var(--surface-inset)); }
@@ -13901,3 +13905,16 @@ button.dibs-sticker { cursor: pointer; }
 .app-acct-glyph { width: 24px; height: 24px; }
 .app-acct-item.is-current { background: color-mix(in srgb, var(--lg-lens) 70%, transparent); outline: none; }
 .app-acct-item.is-current, .app-acct-item.is-current .app-acct-ico { color: var(--nav-ink-active); font-weight: 600; }
+
+/* R5c: the bottom-nav name is fitted in JS (ui/nav-name.js: "Me" when it would not fit), so no ellipsis there. */
+#app-helper-container .app-bottom-nav-btn .app-account-nav-name { max-width: none; overflow: visible; text-overflow: clip; }
+
+/* R5e: one top bar for every full-screen page. The page header is the same flat material as the Settings pane bar and the
+   sticky .app-hbar: the soft tint over --bg and the --border hairline. The glass fill and its saturating backdrop blur
+   (right for sheets and the nav) shifted a page's bar to a different colour from every other page's. */
+:is(#app-helper-container, html) .app-ovl.app-page .app-ovl-header { /* the :is() id arm outranks .app-hbar's own background */
+  background: linear-gradient(var(--surface-inset), var(--surface-inset)), var(--bg);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-bottom: 1px solid var(--border);
+}
+:is(#app-helper-container, html) .app-ovl.app-page.is-untitled .app-ovl-header { border-bottom-color: transparent; }

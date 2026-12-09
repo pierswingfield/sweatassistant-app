@@ -11,6 +11,7 @@ import { markScrollBusy, isScrollBusy } from './ui/scroll-state.js';
 import { nextCollapseState, collapseMode, MOBILE_QUERY, SHORT_LANDSCAPE_QUERY } from './ui/scroll-collapse.js';
 import { initGymLogoLoader } from './ui/gym-logo-loader.js';
 import { initNavLens } from './nav-lens.js';
+import { navNameLabel, measureNavLabel } from './ui/nav-name.js';
 import { setCacheKeyPrefix, clearApiCache, invalidateApiCache } from './cache.js';
 import { appConfig, initConfig } from './config';
 import { coldBootDestination, shouldOpenInviteImmediately } from './ui/onboarding-routing.js';
@@ -454,8 +455,22 @@ export function updateAccountNav() {
     button.setAttribute('aria-label', first ? `${first}, account menu` : 'Account menu');
     if (!button.querySelector('.app-account-initials')) button.innerHTML = '<span class="app-account-initials" aria-hidden="true"></span><span class="app-account-nav-name"></span>';
     button.querySelector('.app-account-initials').textContent = initials;
-    button.querySelector('.app-account-nav-name').textContent = first || 'Account';
+    const nameEl = button.querySelector('.app-account-nav-name');
+    const name = first || 'Account';
+    // R5c: in the bottom nav a name that does not fit its tab reads "Me".
+    nameEl.textContent = button.classList.contains('app-bottom-nav-btn')
+      ? navNameLabel(name, button.clientWidth, (t) => measureNavLabel(nameEl, t))
+      : name;
   });
+}
+if (typeof ResizeObserver !== 'undefined') {
+  let navW = 0;
+  const watch = () => {
+    const nav = document.querySelector('.app-bottom-nav');
+    if (!nav) return;
+    new ResizeObserver(() => { if (nav.clientWidth !== navW) { navW = nav.clientWidth; updateAccountNav(); } }).observe(nav);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 }
 window.addEventListener('app-account-name-changed', updateAccountNav);
 

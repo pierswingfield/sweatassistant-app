@@ -95,6 +95,28 @@ describe('syncStatusBar', () => {
   });
 });
 
+describe('the band under an in-app notification (R5o)', () => {
+  it('publishes the status-bar token as --status-bar-bg for whatever slides over the band, and follows a page opening', () => {
+    initStatusBar({ getMode: () => mode, isPageOpen: () => pageOpen, readToken });
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue('--status-bar-bg')).toBe('var(--header-solid)');
+    pageOpen = true; window.dispatchEvent(new Event('app-pages-change'));
+    expect(root.style.getPropertyValue('--status-bar-bg')).toBe('var(--bg)');
+    pageOpen = false; window.dispatchEvent(new Event('app-pages-change'));
+    expect(root.style.getPropertyValue('--status-bar-bg')).toBe('var(--header-solid)');
+  });
+
+  it('re-states the theme-color tags (new nodes) when a toast arrives or leaves, so iOS re-reads the band', () => {
+    initStatusBar({ getMode: () => mode, isPageOpen: () => pageOpen, readToken });
+    const before = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
+    window.dispatchEvent(new CustomEvent('app-toast-change', { detail: { count: 0 } }));
+    const after = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
+    expect(after.length).toBe(before.length);
+    expect(after.some((m) => before.includes(m))).toBe(false);
+    expect(tags()).toEqual([['#eee7da', '(prefers-color-scheme: light)'], ['#101010', '(prefers-color-scheme: dark)']]);
+  });
+});
+
 describe('modal-nav announces page open and close', () => {
   it('fires app-pages-change when a mobile page opens and when it closes', async () => {
     stubMatchMedia(true);

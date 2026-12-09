@@ -1036,3 +1036,15 @@ describe('R5 a/c/e: header ring, nav pill, page top bars', () => {
     expect(css).not.toMatch(/tcard-role/);
   });
 });
+
+describe('status-bar band under a toast (R5o)', () => {
+  const css = read(join(SRC, 'styles.css'));
+  it('the toast stack paints the inset band in --status-bar-bg (not its --surface-raised) and leaves no empty top-edge layer', () => {
+    const band = css.match(/html\.sa-cover #app-helper-container #app-toast-container::before \{([^}]*)\}/);
+    expect(band, 'band rule').not.toBeNull();
+    expect(band[1]).toMatch(/height: var\(--sa-top\)/);
+    expect(band[1]).toMatch(/background: var\(--status-bar-bg/);
+    expect(band[1]).toMatch(/z-index: 1;/);
+    expect(css).toMatch(/#app-helper-container #app-toast-container:empty \{ display: none; \}/);
+  });
+});

@@ -9,6 +9,9 @@
 // In Auto the tags stay media-scoped (one per scheme), so the browser itself follows a system switch
 // even while the app is suspended and no script runs. A forced theme writes one unscoped tag.
 // Tags are REPLACED, never edited: iOS does not re-read a theme-color whose content attribute changes.
+// The same decision is published to CSS as --status-bar-bg (`var(<token>)` on <html>), so anything that
+// slides over the inset band (the toast stack, R5o) paints the band in the status-bar colour instead of
+// its own surface: a toast's --surface-raised there turned the notch white on iOS 26+.
 
 const FLOW_SEL = '.app-onboarding-container, .app-login-container';
 
@@ -72,7 +75,12 @@ export function statusBarState(doc = document, win = window) {
   const read = deps.readToken || ((scheme, t) => readTokenFor(doc, win, scheme, t, flowOpen));
   const colours = {};
   for (const scheme of mode === 'auto' ? ['light', 'dark'] : [mode]) colours[scheme] = read(scheme, token);
-  return { mode, token, tags: themeColorTags(mode, colours) };
+  return { mode, token, tags: themeColorTags(mode, colours), cssValue: statusBarCssValue(token) };
+}
+
+/** The --status-bar-bg value for a token: the token itself, so it follows the theme with no re-sync. */
+export function statusBarCssValue(token) {
+  return `var(${token})`;
 }
 
 /** Re-derive the colour and replace the theme-color tags. Safe to call at any time and often. */
@@ -87,14 +95,15 @@ export function syncStatusBar(doc = document) {
     meta.setAttribute('content', t.content);
     doc.head.appendChild(meta);
   }
+  doc.documentElement.style.setProperty('--status-bar-bg', state.cssValue);
   return state;
 }
 
 let wired = false;
 /**
  * Wire the re-sync triggers once: system appearance change, return to the app (visibilitychange,
- * pageshow), full-screen page open/close (modal-nav's `app-pages-change`), and a pre-app flow showing
- * or hiding. Theme preference changes call syncStatusBar() directly (main.js applyTheme).
+ * pageshow), full-screen page open/close (modal-nav's `app-pages-change`), a toast showing or leaving
+ * (toast-stack's `app-toast-change`), and a pre-app flow showing or hiding. Theme preference changes call syncStatusBar() directly (main.js applyTheme).
  */
 export function initStatusBar({ getMode, isPageOpen, readToken } = {}, win = window, doc = document) {
   deps = { getMode: getMode || deps.getMode, isPageOpen: isPageOpen || deps.isPageOpen, readToken: readToken || null };
@@ -105,6 +114,9 @@ export function initStatusBar({ getMode, isPageOpen, readToken } = {}, win = win
     doc.addEventListener('visibilitychange', () => { if (doc.visibilityState === 'visible') sync(); });
     win.addEventListener('pageshow', sync);
     win.addEventListener('app-pages-change', sync);
+    // A toast arriving over or leaving the band (toast-stack.js): re-state the tags so iOS re-reads the
+    // band colour once the notification is gone instead of keeping the toast's (R5o).
+    win.addEventListener('app-toast-change', sync);
     if (typeof win.MutationObserver === 'function') {
       const watch = () => {
         const mo = new win.MutationObserver(sync);

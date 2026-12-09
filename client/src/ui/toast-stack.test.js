@@ -119,4 +119,16 @@ describe('toast stack', () => {
     expect(b.style.transform).toBe('');
     expect(b.style.transition).toBe('');
   });
+
+  it('R5o: announces app-toast-change when a toast enters and again once it is removed, for the status-bar owner', () => {
+    const seen = [];
+    const on = (e) => seen.push(e.detail.count);
+    window.addEventListener('app-toast-change', on);
+    const h = stack.show(mk(container, 'a'));
+    expect(seen).toEqual([1]);
+    h.dismiss();
+    vi.advanceTimersByTime(500);
+    expect(seen).toEqual([1, 0]);
+    window.removeEventListener('app-toast-change', on);
+  });
 });

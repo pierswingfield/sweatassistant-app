@@ -8,6 +8,11 @@ export const TOAST_LEAVE_FALLBACK_MS = 420;
 
 export function createToastStack(container, { max = TOAST_MAX_VISIBLE, leaveFallbackMs = TOAST_LEAVE_FALLBACK_MS, reducedMotion = defaultReducedMotion } = {}) {
   const live = []; // handles still on screen and not leaving, oldest first
+  // Tell the status-bar owner (ui/status-bar.js) a toast entered or left the top band (R5o).
+  const announce = () => {
+    const win = container.ownerDocument?.defaultView;
+    try { win?.dispatchEvent(new win.CustomEvent('app-toast-change', { detail: { count: container.children.length } })); } catch (_) {}
+  };
 
   function reflow(before) {
     if (reducedMotion()) return;
@@ -62,6 +67,7 @@ export function createToastStack(container, { max = TOAST_MAX_VISIBLE, leaveFall
         clearTimeout(fallback);
         el.removeEventListener('transitionend', onEnd);
         el.remove();
+        announce();
       };
       const onEnd = (e) => { if (e.target === el && (e.propertyName === 'opacity' || e.propertyName === 'transform')) finish(); };
       el.addEventListener('transitionend', onEnd);
@@ -71,6 +77,7 @@ export function createToastStack(container, { max = TOAST_MAX_VISIBLE, leaveFall
 
     container.appendChild(el);
     live.push(handle);
+    announce();
     // Enter on the next frames so the start state is painted first.
     const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
     raf(() => raf(() => { if (!handle.leaving) el.classList.add('show'); }));

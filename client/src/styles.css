@@ -12587,6 +12587,14 @@ html.sa-cover[data-hdr-hidden] body::before { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { html.sa-cover body::before { transition: none; } }
 /* Controls sit below the OS edge blur (--sa-edge): toast text, onboarding Back + progress, login card, page headers. */
 html.sa-cover #app-helper-container .app-toast { padding-top: calc(var(--sa-top) + var(--sa-edge) + 8px); }
+/* R5o: a toast slides over the status-bar band; the band keeps the status-bar colour (ui/status-bar.js publishes
+   --status-bar-bg) instead of the toast's --surface-raised, which turned the notch white on iOS 26+. The empty
+   stack is display:none so no zero-height top-edge fixed layer outlives the notification. */
+#app-helper-container #app-toast-container:empty { display: none; }
+html.sa-cover #app-helper-container #app-toast-container::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--sa-top); z-index: 1; pointer-events: none;
+  background: var(--status-bar-bg, var(--header-solid));
+}
 html.sa-cover .app-onb-top { padding-top: calc(var(--sa-top) + var(--sa-edge) + 8px); }
 html.sa-cover .app-login-container .app-login-card { padding-top: calc(var(--sa-top) + var(--sa-edge) + 12px); }
 @media (max-width: 768px) {

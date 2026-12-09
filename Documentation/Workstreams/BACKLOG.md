@@ -22,6 +22,7 @@ This is the single home for deferred, low-priority, research-first, and user-dep
 - **F-14 — SoulCycle provider integration.** Research and implement a separate provider adapter.
 - **F-16 — Admin gym onboarding/editor** after auditing which per-gym settings are safe to manage.
 - **F-17 — Instructor-change notification.** Spec exists; detect changes in the booking poll and notify the member.
+- **R5m-1 — iOS status-bar colour on a manual theme change.** Open. The status-bar colour does not update when the user changes the app's light/dark setting by hand (the in-app preference); a relaunch is needed. Follow-up to R5m (one owner of the status-bar colour, `ui/status-bar.js`).
 
 ## Admin, operations, and tenant expansion
 

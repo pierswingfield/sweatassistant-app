@@ -12239,7 +12239,9 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .personal-volume-day i { border-radius: 2px 2px 0 0; }
 /* Pager dots are 8px inside a 44px tap area (R14); the negative margin keeps the card's height. */
 #app-helper-container .personal-stats-dots { gap: 0; margin-top: -6px; margin-bottom: -10px; }
-#app-helper-container .personal-stats-dots button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+/* R5n: same 14px dot pitch as the Team card (.tm-dots: 8px dot + 6px gap). Each button is one pitch wide and 44px tall; ::before widens its hit area to 44px, overlapping its neighbours. */
+#app-helper-container .personal-stats-dots button { position: relative; display: grid; place-items: center; width: 14px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+#app-helper-container .personal-stats-dots button::before { content: ''; position: absolute; inset: 0 -15px; }
 #app-helper-container .personal-chart-period { font-size: 12px; color: var(--text-secondary); }
 #app-helper-container .personal-stats-carousel.has-edge-fade { -webkit-mask-image: none; mask-image: none; }
 

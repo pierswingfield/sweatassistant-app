@@ -760,7 +760,13 @@ describe('S22: Home (R14)', () => {
   });
   it('pager dots are 8px inside a 44px tap area', () => {
     expect(css()).toMatch(/\.tm-dots i \{ width: 8px; height: 8px;/);
-    expect(css()).toMatch(/\.personal-stats-dots button \{[^}]*width: 44px; height: 44px/);
+  });
+  it('Home stats dots keep the Team card pitch (14px = 8px dot + 6px gap) with a 44px tap area (R5n)', () => {
+    const btn = css().match(/\.personal-stats-dots button \{[^}]*\}/)[0];
+    const gap = Number(css().match(/\.tm-dots \{[^}]*gap: (\d+)px/)[1]);
+    expect(btn).toMatch(new RegExp(`width: ${8 + gap}px; height: 44px`));
+    const inset = Number(css().match(/\.personal-stats-dots button::before \{[^}]*inset: 0 -(\d+)px/)[1]);
+    expect(8 + gap + 2 * inset).toBeGreaterThanOrEqual(44);
   });
   it('the reconnect banner is the one Home slot: role=status, no legacy connections card', () => {
     const src = read(join(SRC, 'ui', 'home-connections.js'));

@@ -11,7 +11,7 @@ import { getAvailableCreditsForEvent, hasUsableCredit, getIneligibleReason, isMe
 import { autoBookTapAction, findScheduledEntry } from './autobook-tap.js';
 import { guestUnavailableMessage } from './guest-access.js';
 import { loadCancelInfo } from './cancel-penalty-info.js';
-import { autoBookOutcomeToasts, autoBookFailureToast } from './autobook-outcome.js';
+import { autoBookFailureToast, queueAutoBook } from './autobook-outcome.js';
 import { bookStepLabel, preferredSummaryText, autoBookCreditWarning } from './booking-copy.js';
 import { resolveSpotLabels } from './spot-labels.js';
 import { makeDisplayRotator, makeUniformFit, ROTATED_MIN_GAP_PX, displayFrontSide, makeFrontBar, FRONT_BAR_PX } from './spot-rotation.js';
@@ -5609,8 +5609,6 @@ async function saveAutoBookPreferences(c, slots, rows, qty, bookAny, callback, s
   const strippedClassName = cleanClassName(fullClassName, groupName) || fullClassName;
 
   try {
-    showToast(COPY.timetable.scheduling, 'info');
-
     // Keep a map change as a wizard draft until the queue save succeeds. The
     // server commits this with the queue and participants in one transaction.
     const studioPreferenceDraft = persistStudioMap && c.studioId
@@ -5658,13 +5656,13 @@ async function saveAutoBookPreferences(c, slots, rows, qty, bookAny, callback, s
     // nothing inserted) until the member has seen what it clashes with. Show it as
     // a confirmation; only "Auto-book anyway" resubmits with confirmOverlap. Backing
     // out leaves the config modal open and nothing queued. (An exact duplicate is a
-    // different, unconfirmable 409 and falls through to the error toast below.)
-    let queued;
-    try {
-      queued = await api.addAutoBooking(autoBookBody);
-    } catch (err) {
-      if (err.code !== 'OVERLAP_CONFIRM_REQUIRED') throw err;
-      const confirmed = await confirmOverlap({
+    // different, unconfirmable 409 and falls through to the error toast.)
+    // R5j: no "Scheduling…" toast. The tapped button's spinner (runButton) is the working
+    // state; queueAutoBook announces once, on success, or one error.
+    const outcome = await queueAutoBook({
+      body: autoBookBody,
+      submit: (b) => api.addAutoBooking(b),
+      confirmOverlap: (warnings) => confirmOverlap({
         subject: {
           gymId: c.gymId || null,
           startAt: c.startAt,
@@ -5675,18 +5673,18 @@ async function saveAutoBookPreferences(c, slots, rows, qty, bookAny, callback, s
           studioName: studio.name,
           locationName: location.name,
         },
-        warnings: err.warnings,
-      });
-      if (!confirmed) return cancelResult(); // member backed out of the overlap confirm
-      queued = await api.addAutoBooking({ ...autoBookBody, confirmOverlap: true });
-    }
+        warnings,
+      }),
+      notify: showToast,
+      className: strippedClassName,
+      shortfall: creditShortfall,
+    });
+    if (outcome.status === 'cancelled') return cancelResult(); // member backed out of the overlap confirm
+    if (outcome.status === 'failed') return failResult(outcome.error);
 
     if (studioPreferenceDraft) {
       cache.studioPreferences = { ...(cache.studioPreferences || {}), [`${c.gymId}:${c.studioId}`]: studioPreferenceDraft.preferences };
     }
-    autoBookOutcomeToasts({
-      className: strippedClassName, warnings: queued?.warnings, shortfall: creditShortfall, guestWarning: queued?.guestEligibilityWarning,
-    }).forEach((t) => showToast(t.text, t.type));
     callback();
     renderTimetableGrid();
     return okResult();

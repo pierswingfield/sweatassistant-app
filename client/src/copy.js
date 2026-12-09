@@ -724,7 +724,6 @@ export const COPY = Object.freeze({
     joining: 'Joining...', leaving: 'Leaving...', booking: 'Booking...',
     cancel: 'Cancel', cancelling: 'Cancelling...',
     cancelled: 'Booking cancelled successfully!',
-    scheduling: 'Scheduling auto-booking...',
     noDates: 'No dates match filter criteria.',
     prevWeek: 'Previous week', nextWeek: 'Next week',
     noClasses: 'No classes match your filters.',

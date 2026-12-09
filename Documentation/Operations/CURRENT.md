@@ -1,5 +1,11 @@
 # Current Dibs operations
 
+## Experiment design refresh release 36bd9f9 (Round 5 owner fixes) — 9 December 2026
+
+Branch `design-refresh` at `36bd9f9` is deployed to `sweatassistant-experiment` only; prod (`d626a80`) and dev containers untouched (IDs unchanged). Round 5 owner fixes: top bar ring, nav pill and "Me", page top bars, offline popover, filter drawer, date-strip dot, class menu, row tint, stats bars, Auto-Book Next line and single scheduling notification, Teams captain pill, iPhone status-bar colour. `npm test` (Node 22.23.4) passed: 157/157 server suites, 1436/1436 client tests (162 files); `build:client` passed. Container Up, restart 0; `/api/health` 200 ok. Real Chrome (SW, CacheStorage and IndexedDB cleared) loaded bundle `index-Dpj78Eoq.js`, matching the container's `/app/server/public/assets`. Spot-check was limited: the test account has 0 credits and no queued Auto-Book, and the Chrome window stayed desktop width, so the mobile filter drawer and Auto-Book Next line were not seen.
+
+Rollback image: `sweatassistant:rollback-experiment-before-36bd9f9`.
+
 ## Experiment design refresh release b275082 — 8 December 2026
 
 Branch `design-refresh` at `b275082` (design refresh S1–S28) is deployed to `sweatassistant-experiment` only; prod (still `d626a80`, below) and dev untouched. This supersedes the earlier experiment entries below, which describe branches no longer running there. `npm test` passed: 157/157 server suites, 1409/1409 client tests. Container `sweatassistant-experiment` Up, restart 0; `/api/health` 200 ok; real Chrome loaded bundle `index-DW-nq6V8.js` after clearing the service worker, CacheStorage and IndexedDB.

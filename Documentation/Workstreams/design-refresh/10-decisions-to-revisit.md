@@ -77,3 +77,22 @@ Format: slice — decision — why — doc link
 - S28 — DESIGN.proposed.md kept as a one-line pointer to DESIGN.md (so links in 05/09 still work).
 - S28 — Deleted 7 old design docs (PLAN-app-restyling, H-home-design-spec, TEAMS-ONBOARDING-DESIGN, TEAMS-UX-REVISION, css-debt-audit, cssv2-baseline, cssv2-spinner-audit); trimmed 3.
 - S28 — Dated records (design-refresh audits, whats-new-mobile-polish.md, psycle-naming-audit.md) keep old token names and section numbers as history.
+
+## Round 5 fixes (2026-12-09)
+- R5c — Nav shows the name if it fits in 66px (tab 72px minus 6px), else "Me" (e.g. "Alexandria" fits; "Christopher", "Maximilian-Hugo" → "Me"). Bottom nav only; desktop top nav unchanged.
+- R5e — Full-screen page top bars lost their glass/blur and now use the Settings bar's flat tint and border.
+- R5f — Selected filter options: 2px accent ring + check badge + stronger fill.
+- R5f — Filter drawer and account menu share one scrim (`--scrim-dim`, 20% black).
+- R5f — Gyms filter section starts collapsed like the others.
+- R5f — Filter drawer bottom padding: 4px + half the iPhone inset (chosen by eye; untested on a real iPhone).
+- R5h — Class-menu dimming done as a large shadow around the menu rather than a separate layer.
+- R5d — Home stats non-peak bars raised to 90% accent (contrast 3.47 light / 4.78 dark). This made the peak bar barely distinct; follow-up below.
+- R5k — Auto-Book "Next:" shows class start date/time (not release time): "Next: Barre 55 · Psycle · Fri 18 Dec, 18:30".
+- R5l — Captain role still announced to screen readers after the pill was removed.
+- R5j — The double notification was two in-app toasts ("Scheduling auto-booking..." then "Auto-Book scheduled..."). The first is removed; the tapped button's spinner shows work in progress.
+- R5j — With low credits, scheduling still sends a phone notification on top of the in-app warning (left as is).
+- R5j — Rate-limit failure shows "Too many requests" (existing error mapping), not the server's wording.
+- R5d2 — Stats peak bar now stands out (2.1–2.2:1 vs other bars); training-volume chart has no peak and keeps the 90% fill.
+- R5m — iPhone status-bar colour now follows whatever is on top: a full-screen page or onboarding makes it the page colour; otherwise the header colour. One module (`ui/status-bar.js`) owns it.
+- R5m — With the header scrolled away, the status bar keeps the header colour while a 3px strip under it shows the page colour.
+- R5m — Untested on a real iPhone and a real system light/dark switch (WebKit emulation only).

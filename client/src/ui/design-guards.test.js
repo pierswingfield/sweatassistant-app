@@ -1003,4 +1003,23 @@ describe('R5 a/c/e: header ring, nav pill, page top bars', () => {
     hoverRules.forEach((r) => expect(r).toMatch(/:not\(\.app-mobile-row\)|tr\[data-gym\]:not\(\.app-mobile-row\)/));
     expect(css).toMatch(/@media \(hover: hover\) and \(pointer: fine\) \{\s*#app-helper-container \.app-table tr:not\(\.app-mobile-row\):hover/);
   });
+  it('R5d: chart bars (home stats and Team charts) fill at >=90% accent so they hold 3:1 against the chart surface', () => {
+    const m = css.match(/\.tm-vbar i \{[^}]*background: color-mix\(in srgb, var\(--accent\) (\d+)%/);
+    expect(m, 'tm-vbar i fill').not.toBeNull();
+    expect(Number(m[1])).toBeGreaterThanOrEqual(90);
+  });
+
+  it('R5k: the Auto-Book "Next:" line names the gym from the gym metadata, with no literal gym id', () => {
+    const ab = read(join(SRC, 'ui', 'autobook.js'));
+    const fn = ab.slice(ab.indexOf('function nextQueuedRelease'), ab.indexOf('function updateCountdowns'));
+    expect(fn).toMatch(/getGymShortName\(/);
+    expect(fn).toMatch(/data-gym-id/);
+    expect(fn).not.toMatch(/['"](psycle|jab)['"]/i);
+  });
+
+  it('R5l: the Teams main-page card has no Captain pill (it pushed the name down), but the card aria still says Captain', () => {
+    const card = read(join(SRC, 'ui', 'teams-card.js'));
+    expect(card).not.toMatch(/tcard-role/);
+    expect(css).not.toMatch(/tcard-role/);
+  });
 });

@@ -686,8 +686,12 @@ function nextQueuedRelease() {
     if (!Number.isFinite(at)) return;
     if (!best || at < best.at) {
       const card = el.closest('.ab-card-main') || el.parentElement;
-      const label = card ? ((card.querySelector('.ab-card-class') || {}).textContent || null) : null;
-      best = { at, label: label ? label.trim().slice(0, 40) : null };
+      const text = (sel) => ((card && card.querySelector(sel)) || {}).textContent?.trim() || '';
+      // "Class · Gym · Tue 10 Dec, 07:00": the gym name comes from the gym metadata (getGymShortName), never a literal id.
+      const cls = text('.ab-card-class').slice(0, 40);
+      const gym = getGymShortName(el.getAttribute('data-gym-id') || '');
+      const when = [text('.ab-card-date'), text('.ab-card-time')].filter(Boolean).join(', ');
+      best = { at, label: cls ? [cls, gym, when].filter(Boolean).join(' · ') : null };
     }
   });
   return best;

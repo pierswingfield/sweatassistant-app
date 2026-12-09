@@ -11177,7 +11177,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .tm-chart-empty { margin: 8px 0; }
 #app-helper-container .tm-vbars { display: flex; align-items: flex-end; gap: 4px; height: 128px; padding-bottom: 18px; position: relative; }
 #app-helper-container .tm-vbar { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; position: relative; min-width: 0; }
-#app-helper-container .tm-vbar i { display: block; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+#app-helper-container .tm-vbar i { display: block; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 90%, var(--surface)); } /* R5d: >=3:1 non-text against the chart surface in both themes (was 45%: 1.6:1 light, 2.0:1 dark) */
 #app-helper-container .tm-vbar.is-peak i { background: var(--accent); }
 #app-helper-container .tm-vbar-lab {
   position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
@@ -11562,11 +11562,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 }
 #app-helper-container .tcard-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; color: var(--text-secondary); font-size: var(--text-sm); }
 #app-helper-container .tcard-count { font-weight: 500; }
-#app-helper-container .tcard-role {
-  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 7px; border-radius: 999px; font-size: var(--text-xs); font-weight: 700;
-  background: color-mix(in srgb, var(--accent) 14%, transparent); color: color-mix(in srgb, var(--accent) 80%, var(--text));
-}
-#app-helper-container .tcard-role .tcard-glyph { width: 13px; height: 13px; }
 #app-helper-container .tcard-lines {
   display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 14px; min-width: 0;
   background: color-mix(in srgb, var(--text) 4.5%, transparent); border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
@@ -11948,8 +11943,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 /* Teams refinement: shared workout hierarchy, quiet glass and clipped-rail edges. */
 #app-helper-container .tcard-id { padding-right: 0; }
 #app-helper-container .tcard-name { max-width: 28ch; padding-right: 52px; }
-#app-helper-container .tcard-role { position: absolute; top: 14px; right: 14px; white-space: nowrap; }
-#app-helper-container .tcard:has(.tm-pin) .tcard-role { right: 56px; }
 #app-helper-container .tcard.is-compact { padding: 14px 16px; }
 #app-helper-container .tcard.is-compact .tcard-head { gap: 14px; }
 #app-helper-container .tcard.is-compact .tcard-name { padding-right: 0; font-size: 21px; }
@@ -12055,7 +12048,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 #app-helper-container .app-about-feature p { font-size: 12px; line-height: 1.5; margin: 0; color: var(--text-secondary); }
 #app-helper-container .app-about-privacy { margin-top: 18px; }
 #app-helper-container .tcard-name { padding-right: 0; }
-#app-helper-container .tcard:not(.is-compact):has(.tcard-role) .tcard-id { padding-top: 14px; }
 #app-helper-container .tm-workout-mark { grid-column: 4; }
 #app-helper-container .tm-workout-inst { grid-column: 3; }
 #app-helper-container .tm-goal-set { border: 0; }

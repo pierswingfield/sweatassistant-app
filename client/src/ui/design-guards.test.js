@@ -961,11 +961,12 @@ describe('R5 a/c/e: header ring, nav pill, page top bars', () => {
     expect(rule).toMatch(/border-bottom:\s*1px solid var\(--border\)/);
   });
 
-  it('R5b: the Offline popover is dismissed only by an outside tap, Escape, Retry succeeding or going online, never by scrolling', () => {
+  it('R5b: the Offline popover closes when anything scrolls (capture-phase scroll listener), as well as on outside tap and Escape', () => {
     const main = read(join(SRC, 'main.js'));
     const start = main.indexOf('function initConnectivity()');
     const body = main.slice(start, main.indexOf('\n}\n', start));
     expect(start).toBeGreaterThan(0);
-    expect(body).not.toMatch(/['"](scroll|touchmove|wheel)['"]/);
+    expect(body).toMatch(/addEventListener\('scroll',[^\n]*closePop\(\)[^\n]*capture:\s*true/);
   });
+
 });

@@ -1432,6 +1432,8 @@ function initConnectivity() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !banner.hidden) { closePop(); pill.focus(); }
   });
+  // R5b: scrolling anything (the page or any inner scroller) puts the popover away. Scroll does not bubble, so listen in the capture phase.
+  document.addEventListener('scroll', () => { if (!banner.hidden) closePop(); }, { capture: true, passive: true });
 
   banner.querySelector('.app-offline-retry')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;

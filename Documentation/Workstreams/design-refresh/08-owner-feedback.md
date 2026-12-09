@@ -101,3 +101,27 @@ The mockups are untouched. A "before" frame is stale when the shipped UI it clai
 - *D9 B (Home tiles), light and dark: partly stale.* Home now opens with the What's New card when a post exists (first widget, before connections and Booked classes), the greeting text aligns with the card headers with the mascot after it, and "All teams" shows only for members of more than one Team. The section title is "Booked classes", which the frame already uses (earlier text was "Booked Classes"). The tonal gradient and inset highlight on tiles are unchanged, which is what D9 B keeps.
 - *D4 B, Home top section: partly stale* for the same Home header and What's New reasons; the Fraunces titles it shows are unchanged.
 - *D4 B, My Bookings: stale.* Real My Bookings entries are swipe cards (swipe left to reveal the action rail, a quiet 20px more glyph instead of Edit, the discipline chip before the class name with a 52px figure, marquee for long names; WP8, WN-16/17), not the flat avatar and text tiles shown.
+
+## Round 5 (2026-12-09, experiment review)
+
+Owner feedback after reviewing the experiment build. These items are binding.
+
+1. Top-bar loading ring scales up and down in proportion to the expanded top bar height; remove its glow, and keep a glow only at the leading end of the round progress arc.
+2. The Offline popover disappears on scroll.
+3. The nav selector (active pill) does not fully cover "Timetable", is close on "Bookings", and may be worse on the user's name. It should expand smoothly to fit the label. For long names, past a length threshold, show "Me".
+4. Home stats widget bars do not contrast enough with their background.
+5. My Bookings > Class history top bar colour does not match any other navigation (e.g. the Settings top bar). Same for the Teams > team settings top bar.
+6. Timetable filter drawer:
+   - Selected gyms are barely distinguishable from unselected.
+   - The bottom safe area is a bit too large.
+   - "Reset all" and the close × are misaligned: both right-aligned, with the × larger and more obvious.
+   - Remove the duplicate class-match count; keep it only in the Show button.
+   - The scrim should darken (like the Settings nav-item menu), not lighten.
+   - The Gyms group selector must match the other groups' treatment.
+   - An expanded group gets a slightly different fill.
+7. Timetable date strip, collapsed on scroll: the indicator dot overlaps the weekday.
+8. Class context menu: use the same darken/fade scrim as the main nav's expanded menu; rename "Book (choose a spot)" to "Book".
+9. Timetable dark mode: the row under the finger when scrolling changes background; remove that.
+10. Scheduling an Auto-Book still produces two notifications: show a working state in the UI and notify only on success.
+11. Auto-Book: include the gym name in the "Next:" line.
+12. Teams main page: remove the Captain pill (it pushes the team name down and leaves the pin in place).

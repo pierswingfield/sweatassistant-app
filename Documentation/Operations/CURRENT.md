@@ -1,5 +1,19 @@
 # Current Dibs operations
 
+## Experiment design refresh release b275082 — 8 December 2026
+
+Branch `design-refresh` at `b275082` (design refresh S1–S28) is deployed to `sweatassistant-experiment` only; prod (still `d626a80`, below) and dev untouched. This supersedes the earlier experiment entries below, which describe branches no longer running there. `npm test` passed: 157/157 server suites, 1409/1409 client tests. Container `sweatassistant-experiment` Up, restart 0; `/api/health` 200 ok; real Chrome loaded bundle `index-DW-nq6V8.js` after clearing the service worker, CacheStorage and IndexedDB.
+
+Rollback image: `sweatassistant:rollback-experiment-before-b275082`.
+
+## PROD release d626a80 — 8 December 2026
+
+Production at `app.dibs.fit` runs `origin/master` commit `d626a80`, rebuilt on Oracle with `deploy.sh --prod`. This release includes What's New, the mobile install gate, and timetable, account menu and My Bookings polish. SQLite added the announcements and announcement dismissals tables.
+
+GitHub CI passed 156/156 server suites and 1,290 client tests, plus the client build and mock Chromium smoke test. The production container runs Node 22.23.4 with zero restarts. Public health returned HTTP 200 with scheduler, poller and calendar healthy. The public bundle `index-DlAJGENU.js` matched the container hash and loaded in real Chrome. Home, the existing booking and timetable rows rendered. SQLite `quick_check` returned `ok`, with 14 users and 16 gym links before and after. Dev and experiment container IDs were unchanged.
+
+Rollback image: `sweatassistant:rollback-before-d626a80`. The verified pre-deploy SQLite backup is `~/services/sweatassistant/data/pre-d626a80.db`. Prefer rolling back the image first because the schema change is additive. Restoring the backup would discard subsequent database writes.
+
 ## Experiment What's New polish release d276f0c — 7 December 2026
 
 Branch `feat/whats-new-mobile-polish` at `d276f0c` (working tree, not pushed) is deployed to `sweatassistant-experiment` only; dev and prod untouched. Adds since `fe6f675`: nav menu polish and Home greeting (fdc26f0), My Bookings whole-card swipe and chip placement (b58c047), aliases, Teams icon, stickers, booking Cancel (28c8726), timetable rows, marquee, filter chips (cc03ce5), filter drawer and effective counts (71af176), collapsed gym stack (169d760), collapsed unselected gym logos at opacity 1 greyscale (d276f0c). No schema change. Pre-deploy backup: `~/services/sweatassistant-experiment/data/pre-polish2-20261207.db` (integrity ok). `npm test` passed on Node 22.23.4 (156/156 server suites, 1290 client tests). Container Up, restart 0; public health 200; served bundle `index-BQxRjBjd.js` (was `index-BalKpS5t.js`); What's New post 1 still published. Rollback: restore the backup and redeploy `fe6f675`.

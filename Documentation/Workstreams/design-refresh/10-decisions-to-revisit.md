@@ -1,0 +1,79 @@
+Owner review 2026-12-09: the Home 'syncing' message and offline toasts removal (S10/S26) and the ride→bike rule (S12) accepted.
+
+# Decisions made on the owner's behalf (from /goal onward, 2026-12-08)
+
+Format: slice — decision — why — doc link
+
+- S6 — Timetable split-button classes renamed `variant-*` → `seg-*` (styling left for S17). Why: keep the "no legacy variant" guard clean.
+- S6 — Home widget call-to-action fills: tinted for book/edit, neutral grey for neutral actions, red for cancel. Why: §2.7 needed a mapping; none was specified.
+- S6 — "← All gyms" back button is a ghost (no-fill) button.
+- S6 — Log out and Delete account buttons are now red, full width.
+- S6 — Every plain `.app-btn` is borderless, not just the ones S6 listed. Why: follows your no-border rule (DESIGN.proposed.md §2.7).
+- S6 — Home-card tinted text darkened toward body text (dark mode contrast 4.3 → 5.3).
+- S6 — `--surface-2` (neutral fill) left at its old ~4.5% value instead of the spec's 16%; buttons use the new `--control-fill` instead. Why: changing it touches 57 non-button uses. Spec and code now differ here.
+- S7 — Full-screen page titles left-aligned (old pages centred them).
+- S7 — Sheet header/footer blur only when content scrolls under them.
+- S8 — Modal backdrop lightened to 60% (was ~88%).
+- S8 — Modal body padding standardised to 16px (was 12 and 18).
+- S8 — Desktop modal card uses the sheet shadow token.
+- S8 — Untested in browser: occupancy, purchase, overlap, profile, debug, notification-prefs and policy modals (class check only); drag-to-dismiss; real iOS safe areas.
+- S9 — Text fields keep a visible outline (`--border-strong`), per R8 mockup; switches and segmented controls borderless.
+- S10 — Warning pill text is a darker blend (no warning-ink token existed; plain warning colour failed contrast at 4.15:1).
+- S10 — Timetable "gym session expired" banner holds a fixed slot above the list instead of scrolling away.
+- S10 — Only "gym session expired" shows as a banner; the Home "syncing" message no longer appears. Why: 07-banners.md keeps only that one banner.
+- S10 — Native select left at natural width (not stretched full-width).
+- S10 — Untested in browser: error and empty-state helpers; live Credits and onboarding pills (Credits tab hidden in dev).
+- S11 — Error mapper passes hand-written sentences through unchanged; only technical text (raw messages, HTTP codes, placeholders) is replaced with a friendly line.
+- S11 — Manifest description (copy row 401) also changed in manifest.json (app install text).
+- S12 — "Bike" applies to Psycle studios whose name starts with "ride" (config pattern, same as the existing staggered-row rule). Only the booking sheet and Quick-Book use it; My Bookings, Auto-Book and Auto-Upgrade keep the old noun logic.
+- S12 — Untested in browser: booking sheet title showing "bike" (only the API response was checked).
+- S13 — "About Dibs" (row 11) built as "About" + the app name from config, not hard-coded (invariant 11).
+- S13 — Push notification body no longer includes the app name (row 357); app name stays in the title.
+- S13 — Rows marked "remove" (47, 370, 373) blank the text but keep the element in place.
+- S13 — "+N more" casing (rows 205/350) applied by pattern: Auto-Book in copy.js; credits as "All credits", "Buy credits", "{count} credits".
+- S13/S14 — Where a message mentions a spot but has no studio context, it says "spot" (most server messages). "{spotNoun} map" outside the copy table became "studio map".
+- S14 — Rows 26, 405–407 left: log and database strings, not shown to users.
+- S15 — Spots grow to 48px in small rooms (5 columns or fewer); 32px elsewhere.
+- S15 — Rotated maps allow a tighter 35px minimum gap (test limits rescaled to match).
+- S15 — Zoom steps 1.25×, from fit to 2×; edge fades use the page colour.
+- S15 — Spot labels are short numbers ("11", not "Bike 11").
+- S15 — Your current spot is marked with a dashed outline (was violet).
+- S16 — Primary button names the pick ("Book Bike 15", "Book 2 bikes") and replaces banners: "Offline", "Reconnect {gym} to book", "Not enough credits".
+- S16 — In a plain booking the selected spot shows its number, not pick order.
+- S16 — Group Auto-Upgrade note moved behind an info icon.
+- S16 — Credit warning boxes on Auto-Book and Quick-Book left as they were.
+- S16 — Untested in browser: Auto-Upgrade switch on, "Reconnect", "Not enough credits", info icon.
+- S16b — Settings spot-map editors say "spot" when the studio has no noun.
+- S17 — Booked/waitlisted rows get a short status line (no spot number or waitlist position).
+- S17 — Filter sheet: per-section "Clear" pill removed; footer button "Show N classes"; "N classes match" copy added; empty-state copy shortened.
+- S17 — "Buy credits" row action tinted accent (not red); Cancel and Leave waitlist use the muted red tint.
+- S17→S18 — Penalty (late) cancel lost its extra emphasis in S17; I had it restored as a strong red so a paid cancel stays visually distinct.
+- S17 — Untested: filter sheet in dark, Instructors section open, rail collapse on scroll, desktop status line.
+- S18 — Auto-Book empty state uses copy row 194's text; the old "Nothing queued" string from S2 is deleted. Summary card hidden when nothing is queued.
+- S18 — Auto-Book refresh button moved to the page header; this dropped it on desktop. I had it restored on desktop in S18b.
+- S19 — Your Gyms: old table (Connection column, header row) replaced by one list row per gym; "Connected" status label removed; unlink is two taps behind the ⋯ menu.
+- S20 — Polling switch stays visible outside Debug mode when polling is already off, so nobody gets stuck with it off.
+- S18–S20 — Untested with real data: Auto-Book queue rows, paused state, healthy gym row, real Debug-mode toggle (all simulated in the page).
+- S18b — Desktop Auto-Book refresh is a 44px icon next to "Queued classes"; mobile relies on pull-to-refresh (as before).
+- S21 — Onboarding "Tap to enable" became a tinted "Turn on" at the row end; Calendar and Preferred spots say "Set up"; "Recommended" pill removed; Auto-Upgrade shown as a disabled switch row.
+- S21 — Login/signup/reset lose the glass card behind the form; password rule moved to a helper line.
+- S21 — A finished onboarding row shows a check that still reopens the action when tapped (kept to match an existing test; mockup showed a plain check).
+- S23 — Teams section headings use Fraunces 18px per D4, not the mockup's 14px.
+- S23 — Hidden-team state: "Until {date}" + quiet Unhide under the card's status line (no pill); dashboard Unhide is a header action next to Invite and Edit Team (tight at 390px).
+- S23 — Sticker hint moved behind a 44px info button.
+- S21–S23 — Untested with real state: finished onboarding rows, pinned Team headings, Teams dashboard in dark.
+- S24 — Credits: "EXPERIMENTAL" box replaced by a Beta pill; "Cart" renamed "Basket"; result screens use icons instead of emoji.
+- S24 — Workout log disabled-Save hint reads "Add an exercise to save." (mockup said weight or reps; one exercise is enough to enable Save).
+- S24 — "✔ Rtn Customer" / "✔ Rpt Purchase" pill glyphs and the star button left unchanged.
+- S25 — My Bookings spot chip keeps its clay colour (mockup showed violet).
+- S25 — Booking rail restyle applies on desktop as well as mobile.
+- S24–S25 — Untested: waitlisted card (no mock data; CSS untouched), Credits with real gym data.
+- S26 — Header gym chips are 36px with a 13px count (from the mockup's change list, not your written rulings).
+- S26 — Header grows by a fixed 14px (48→62) while chips slide out, replacing the old "grow only on overflow" rule.
+- S26 — Offline strip replaced by an "Offline" pill in the header (tap for last-updated time and Retry); the "You're offline" / "Back online" toasts dropped.
+- S26 — Settings tab shows a warning dot when a gym needs a login.
+- S27 — Old violet colours remapped: text and tints → clay accent; solid fills → accent fill; waitlist and Auto-Book row buttons are accent-fill blends.
+- S26–S27 — Untested: real iPhone safe-area padding; booking-sheet Auto-Upgrade colours after S27.
+- S28 — DESIGN.proposed.md kept as a one-line pointer to DESIGN.md (so links in 05/09 still work).
+- S28 — Deleted 7 old design docs (PLAN-app-restyling, H-home-design-spec, TEAMS-ONBOARDING-DESIGN, TEAMS-UX-REVISION, css-debt-audit, cssv2-baseline, cssv2-spinner-audit); trimmed 3.
+- S28 — Dated records (design-refresh audits, whats-new-mobile-polish.md, psycle-naming-audit.md) keep old token names and section numbers as history.

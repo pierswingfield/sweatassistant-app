@@ -20,15 +20,11 @@
        html.sa-cover (safe-area.js) so their header clears the status bar; re-adding to Home Screen restores `default`. -->
   <meta name="apple-mobile-web-app-status-bar-style" content="default" id="app-sbs-meta">
   <meta name="apple-mobile-web-app-title" content="__APP_NAME__">
-  <!-- Status bar / notch area colour. Two media-query-based tags let iOS
-       pick the correct colour at initial render (before JS runs), avoiding
-       a black notch in light mode. applyTheme() in main.js overrides both
-       tags for manual light/dark modes. This serves Android and desktop Chrome only: iOS 26+
-       ignores theme-color, and an installed iOS 26+ app paints its own band (html.sa-cover). -->
+  <!-- Status bar / notch area colour, pre-JS: one media-scoped tag per scheme. ui/status-bar.js then owns
+       these tags (R5m): it replaces them from the theme and the surface on top, keeping both media-scoped
+       tags in Auto so a system appearance switch applies even while the app is suspended. -->
   <meta name="theme-color" content="#eee7da" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
-  <!-- Pre-JS fallbacks only: main.js syncThemeColorMeta() replaces both with one live tag
-       holding the header's resolved background whenever the theme changes. -->
+  <meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)">
   <script>
     // Set data-theme from localStorage before CSS applies so the correct
     // --bg is active at first paint (fixes iOS 26+ status-bar sampling and

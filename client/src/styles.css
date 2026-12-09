@@ -7903,7 +7903,7 @@ html, body, * {
 
 /* ---- Safe-area cap: the status-bar region always wears the HEADER colour ----
    Header colour = translucent --surface-inset composited over --bg (same maths as
-   syncThemeColorMeta in main.js). A fixed cap sits above content and stays put when the
+   the theme-color owner, ui/status-bar.js). A fixed cap sits above content and stays put when the
    header slides away (it is independent of the header's transform), and html/body carry the
    same colour so any overscroll at the top shows it too; content areas keep their own --bg. */
 html { background: var(--header-solid); }
@@ -12372,7 +12372,7 @@ html:has(> body > .app-login-container:not([style*="display: none"])) body::afte
    the same black. Light mode is untouched: every rule is scoped to dark.
    ========================================================================== */
 :root[data-theme="dark"]:has(> body > :is(.app-onboarding-container, .app-login-container):not([style*="display: none"])) {
-  --header-solid: #050505; /* theme-color (syncThemeColorMeta) matches the page while no app header shows */
+  --header-solid: #050505; /* theme-color (ui/status-bar.js) matches the page while no app header shows */
   --border: rgba(255, 255, 255, 0.10);
   --border-strong: rgba(255, 255, 255, 0.18);
   --surface-inset: rgba(0, 0, 0, 0.55);

@@ -40,6 +40,8 @@ import { nav } from './nav-controller.js';
 import { openAccountMenu, closeAccountMenu, isAccountMenuOpen } from './ui/account-menu.js';
 import { initEdgeSwipeBack } from './ui/edge-swipe-back.js';
 import { initSafeArea } from './safe-area.js';
+import { initStatusBar, syncStatusBar } from './ui/status-bar.js';
+import { topPageEl } from './ui/modal-nav.js';
 import { installPressFeedback } from './ui/async-button.js';
 import { createToastStack } from './ui/toast-stack.js';
 
@@ -203,35 +205,9 @@ export function getTheme() {
 
 export function applyTheme(mode = getTheme()) {
   const root = document.documentElement;
-  let effective;
-  if (mode === 'light' || mode === 'dark') {
-    root.setAttribute('data-theme', mode);
-    effective = mode;
-  } else {
-    root.removeAttribute('data-theme'); // auto → CSS prefers-color-scheme decides
-    effective = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  syncThemeColorMeta();
-}
-
-// Status-bar / safe-area colour comes from the EXPLICIT solid tokens (--header-solid while the header
-// shows, --bg once it has scrolled away): no runtime alpha compositing, so the value is exactly
-// what the design tokens say (light #EBEAE4 / #F4F2EC, dark #070A12 / #090D16).
-function headerBackgroundHex() {
-  const cs = getComputedStyle(document.documentElement);
-  // Android / desktop Chrome only (iOS ignores theme-color). Always the header colour: the page-colour
-  // switch on header hide only flickered the Android bar.
-  return (cs.getPropertyValue('--header-solid').trim() || '#050505').toLowerCase();
-}
-// iOS does not re-read a media-scoped <meta name="theme-color"> when its content
-// attribute changes, so drop the static tags and REPLACE one unscoped tag each time.
-export function syncThemeColorMeta() {
-  if (!document.body) return;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
-  const meta = document.createElement('meta');
-  meta.name = 'theme-color';
-  meta.content = headerBackgroundHex();
-  document.head.appendChild(meta);
+  if (mode === 'light' || mode === 'dark') root.setAttribute('data-theme', mode);
+  else root.removeAttribute('data-theme'); // auto → CSS prefers-color-scheme decides
+  syncStatusBar();
 }
 
 export function setTheme(mode) {
@@ -242,14 +218,10 @@ export function setTheme(mode) {
 
 // Apply persisted choice immediately (before first paint of the app shell).
 applyTheme();
-// <body> may not exist yet when this module first runs; colour it once it does.
-document.addEventListener('DOMContentLoaded', syncThemeColorMeta);
-
-// Re-sync theme-color when the OS theme changes (only matters in 'auto' mode,
-// where the app follows the system and the notch colour must follow too).
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  if (getTheme() === 'auto') applyTheme('auto');
-});
+// ui/status-bar.js owns the status-bar colour (theme-color tags): it re-derives it from the theme and
+// the surface on top (full-screen page, onboarding/login, app header) and re-runs on a system
+// appearance change, on return to the app, and when a page or flow opens or closes (R5m).
+initStatusBar({ getMode: getTheme, isPageOpen: () => !!topPageEl() });
 
 // --- TOAST NOTIFICATIONS ---
 let toastStack = null;
@@ -2294,7 +2266,7 @@ function initHeaderAutoHide() {
     movingTimer = setTimeout(() => { app.classList.remove('app-tt-moving'); measure(); }, 620); // measure once settled: mid-transition heights are not the expanded ones
     // Safe-area cap + theme-color follow the header: header colour while it shows, page colour once it is gone.
     document.documentElement.toggleAttribute('data-hdr-hidden', hide && mode().hideHeader);
-    syncThemeColorMeta();
+    syncStatusBar();
     markScrollBusy(COOLDOWN_MS);
   };
   resetHeaderAutoHide = () => {

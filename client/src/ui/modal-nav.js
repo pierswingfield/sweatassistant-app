@@ -67,6 +67,11 @@ function unlockScroll() {
   savedScrollEl = null;
 }
 
+// The status bar (ui/status-bar.js) wears the page colour while a page is open: tell it when that changes.
+function announcePages() {
+  try { window.dispatchEvent(new Event('app-pages-change')); } catch (_) { /* no window */ }
+}
+
 // ── background inertness: only the topmost page is reachable ────────────────
 function applyInert() {
   const pages = stack.filter((e) => !e.layer);
@@ -162,6 +167,7 @@ function teardown(entry, ctx = {}) {
   el.removeAttribute('role');
   unlockScroll();
   applyInert();
+  announcePages();
   try { entry.opener?.focus?.({ preventScroll: true }); } catch (_) { /* opener gone */ }
   try { entry.opts.onClose?.(); } catch (e) { console.error('[modal-nav] onClose failed', e); }
 }
@@ -277,6 +283,7 @@ export function openPage(el, opts = {}) {
   }
   applyInert();
   syncVvh();
+  announcePages();
   setTimeout(() => {
     if (!stack.includes(entry)) return; // closed again within the first frame
     el.classList.add('show');

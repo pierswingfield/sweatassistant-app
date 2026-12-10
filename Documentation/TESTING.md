@@ -23,7 +23,7 @@ Each layer exists because the one above it demonstrably missed a real bug in thi
 |---|---|---|---|
 | Server suites | `npm run test:server` | Adapter contracts, gym isolation, booking-window equivalence, relogin ladders | Anything in the browser |
 | Client units | `npm run test:client` | Pure logic in `lib.js` — release resolution, offsets, formatting | Anything needing the DOM or a live API |
-| Browser smoke | manual, via Claude for Chrome | Wiring: does the real app render real data | Not automated; run it before a deploy |
+| Browser smoke | manual, preferably via Oracle agent browser | Wiring: does the real app render real data | Not automated; run it before a deploy |
 
 ### Server suites — `server/test-*.js`
 
@@ -75,19 +75,20 @@ Monday.
 
 ### Automated mock browser smoke
 
-Run `npx playwright install chromium` after `npm run install:all`, then `npm run test:smoke`. The check starts its own loopback servers and tests mock login, Home, and Psycle and JAB timetable filtering. It uses a disposable database and bookings file. **Dibs mock smoke** runs the same check on pull requests to `master`, with screenshots and traces saved on failure. Use the real Chrome check below for release acceptance.
+Run `npx playwright install chromium` after `npm run install:all`, then `npm run test:smoke`. The check starts its own loopback servers and tests mock login, Home, and Psycle and JAB timetable filtering. It uses a disposable database and bookings file. **Dibs mock smoke** runs the same check on pull requests to `master`, with screenshots and traces saved on failure. Use the real-browser check below for release acceptance.
 
-### Browser smoke test — Claude for Chrome
+### Browser smoke test — headed browser
 
-> Drive the user's real Google Chrome: CDP on `127.0.0.1:9222`, or the Claude for Chrome extension.
-> If neither is available, stop with `BLOCKED`; don't substitute a headless or fresh browser. Backlog work
-> also needs a browser check **before** the change. See [Workstreams/AGENT_PROTOCOL.md](Workstreams/AGENT_PROTOCOL.md).
+> Prefer the headed Oracle project browser; use the user's Chrome when necessary. If no suitable
+> browser is available, stop with `BLOCKED`. Backlog work also needs a browser check **before**
+> the change. See [Workstreams/AGENT_PROTOCOL.md](Workstreams/AGENT_PROTOCOL.md#browser-access-required-fail-hard-without-it).
 
 ```bash
 npm run dev     # server :3000, client :5173
 ```
 
-Then, in the browser: log in as `dev@psycle.com` (any password) to get the mock gym data, and
+The Oracle container cannot reach the dev server using the container's `localhost`; arrange private
+connectivity, or use an available local browser. Then, in the browser: log in as `dev@psycle.com` (any password) to get the mock gym data, and
 walk the five tabs checking each renders and the console is clean.
 
 **This layer is not optional, and it is not redundant.** It has caught things the other two

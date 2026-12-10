@@ -13746,7 +13746,7 @@ button.dibs-sticker { cursor: pointer; }
 .app-onb-features .app-onb-switch { background: var(--surface-2); }
 .app-onb-features .app-onb-auto-upgrade-option input:checked + .app-onb-switch { background: var(--accent-fill); }
 /* The ring is gone; a finished row shows its check in place of the button, and tapping the check reopens the action. */
-.app-onb-features .app-onb-feature-card:not(.is-complete) .app-onb-feature-status { display: none; }
+#app-helper-container .app-onb-features .app-onb-feature-card:not(.is-complete) .app-onb-feature-status { display: none; }
 #app-helper-container .app-onb-features .app-onb-feature-status { position: static; grid-column: 2; grid-row: 1; justify-self: end; margin: -8px -6px -8px 0; }
 .app-onb-features .app-onb-feature-card.is-complete { box-shadow: none; }
 .app-onb-features .app-onb-feature-card.is-complete:not(.is-expanded) .app-onb-feature-heading p { display: block; }

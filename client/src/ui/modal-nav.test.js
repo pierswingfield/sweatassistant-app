@@ -244,4 +244,36 @@ describe('modal-nav desktop flow steps (desktop mirrors mobile)', () => {
     expect(document.getElementById('ra')).toBeNull();
     expect(b.classList.contains('show')).toBe(true);
   });
+
+  describe('--vvh (iOS keyboard height)', () => {
+    const fakeVV = (height) => {
+      const vv = new EventTarget(); vv.height = height; vv.offsetTop = 0;
+      Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true });
+      return vv;
+    };
+    it('applies only while an editable field in the page has focus', async () => {
+      setMobile(true);
+      const vv = fakeVV(587);
+      const el = mkModal('vv'); el.querySelector('.app-ovl-body').innerHTML = '<input id="vi" type="text"><button id="vb">b</button>';
+      openPage(el, { id: 'vv' });
+      await tick();
+      // stale shrunk visualViewport, nothing focused: fall back to 100dvh
+      vv.dispatchEvent(new Event('resize'));
+      expect(el.style.getPropertyValue('--vvh')).toBe('');
+      // button focus is not a keyboard
+      el.querySelector('#vb').focus();
+      vv.dispatchEvent(new Event('resize'));
+      expect(el.style.getPropertyValue('--vvh')).toBe('');
+      // focused input: page follows the visual viewport
+      el.querySelector('#vi').focus();
+      await tick();
+      expect(el.style.getPropertyValue('--vvh')).toBe('587px');
+      // focus leaves: removed
+      el.querySelector('#vi').blur();
+      await tick();
+      expect(el.style.getPropertyValue('--vvh')).toBe('');
+      expect(el.style.getPropertyValue('--vvt')).toBe('');
+      delete window.visualViewport;
+    });
+  });
 });

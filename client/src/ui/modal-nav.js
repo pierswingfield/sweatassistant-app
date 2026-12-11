@@ -92,9 +92,13 @@ function syncVvh() {
   // keyboard up, the layout viewport does not shrink and the page is scrolled to reveal the
   // input, so a page pinned to the layout viewport leaves the app showing around the keyboard's
   // accessory bar. Pinning to the visual viewport keeps the page filling exactly what is visible.
+  // Only while an editable field inside the open page has focus (keyboard plausibly open). iOS can
+  // leave visualViewport.height stale (keyboard-shrunk) after the keyboard closes; honouring it then
+  // made every later page short with a bare backdrop below, so otherwise the 100dvh fallback applies.
   const vv = window.visualViewport;
-  const h = vv ? `${Math.round(vv.height)}px` : '';
-  const t = vv ? `${Math.round(vv.offsetTop)}px` : '';
+  const on = !!vv && editableFocusedInPage();
+  const h = on ? `${Math.round(vv.height)}px` : '';
+  const t = on ? `${Math.round(vv.offsetTop)}px` : '';
   for (const e of stack) {
     if (!e.el) continue;
     if (h) { e.el.style.setProperty('--vvh', h); e.el.style.setProperty('--vvt', t); }
@@ -102,7 +106,15 @@ function syncVvh() {
   }
 }
 
+function editableFocusedInPage() {
+  const a = document.activeElement;
+  if (!a || a === document.body) return false;
+  if (!stack.some((e) => e.el && e.el.contains(a))) return false;
+  return /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable === true;
+}
+
 function onFocusIn(e) {
+  syncVvh();
   const top = stack[stack.length - 1];
   if (!top || !top.el || !top.el.contains(e.target)) return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
@@ -131,6 +143,7 @@ function ensureListeners() {
   listening = true;
   document.addEventListener('keydown', onKeyDown, true);
   document.addEventListener('focusin', onFocusIn);
+  document.addEventListener('focusout', () => setTimeout(syncVvh, 0));
   window.visualViewport?.addEventListener('resize', syncVvh);
   window.visualViewport?.addEventListener('scroll', syncVvh);
 }

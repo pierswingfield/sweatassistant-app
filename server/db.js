@@ -876,6 +876,27 @@ if (!hadGymDisabledIntervals) {
     SELECT user_id,gym_id,strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM user_gyms WHERE account_enabled = 0`);
 }
 
+// Retain failed queue entries even when the member removes them from My Bookings.
+// Account deletion still cascades to these records. No credentials or provider
+// response bodies are stored in this diagnostic snapshot.
+const hadAutoBookingFailures = !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'auto_booking_failures'").get();
+db.exec(`CREATE TABLE IF NOT EXISTS auto_booking_failures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+  auto_booking_id INTEGER NOT NULL UNIQUE, gym_id TEXT NOT NULL, event_id TEXT NOT NULL,
+  snapshot_json TEXT NOT NULL, recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+)`);
+function archiveAutoBookingFailure(row, trace = []) {
+  const participants = db.prepare('SELECT * FROM auto_booking_participants WHERE auto_booking_id = ? AND user_id = ? ORDER BY id').all(row.id, row.user_id);
+  db.prepare('INSERT OR IGNORE INTO auto_booking_failures (user_id, auto_booking_id, gym_id, event_id, snapshot_json) VALUES (?, ?, ?, ?, ?)')
+    .run(row.user_id, row.id, row.gym_id, String(row.event_id), JSON.stringify({ booking: row, participants, trace }));
+}
+if (!hadAutoBookingFailures) {
+  db.transaction(() => {
+    for (const row of db.prepare("SELECT * FROM auto_bookings WHERE status = 'failed'").all()) archiveAutoBookingFailure(row);
+  })();
+}
+
 // --- Gym registry mirror ---
 // Keeps the `gyms` table in sync with the static registry (server/gyms.config.js
 // is authoritative) on every boot; user_gyms and the per-gym tables reference it.
@@ -1734,11 +1755,14 @@ module.exports = {
   // `booking.gym_id` from the row being executed.
   markAutoBookingExecuted(eventId, userId, gymId, status, message, executedAt, statusUpdates = {}) {
     if (!gymId) throw new Error('markAutoBookingExecuted requires the gym_id of the row being executed');
-    db.prepare(`
-      UPDATE auto_bookings
-      SET status = ?, execution_message = ?, executed_at = ?
-      WHERE event_id = ? AND user_id = ? AND gym_id = ? AND executed_at IS NULL
-    `).run(status, message, executedAt, eventId, userId, gymId);
+    db.transaction(() => {
+      const rows = db.prepare('SELECT id FROM auto_bookings WHERE event_id = ? AND user_id = ? AND gym_id = ? AND executed_at IS NULL').all(eventId, userId, gymId);
+      db.prepare(`UPDATE auto_bookings SET status = ?, execution_message = ?, executed_at = ?
+        WHERE event_id = ? AND user_id = ? AND gym_id = ? AND executed_at IS NULL`).run(status, message, executedAt, eventId, userId, gymId);
+      if (status === 'failed') {
+        for (const { id } of rows) archiveAutoBookingFailure(db.prepare('SELECT * FROM auto_bookings WHERE id = ?').get(id), statusUpdates.trace || []);
+      }
+    })();
   },
 
   // A studio-cancelled class can never be booked: retire its pending queue entries as

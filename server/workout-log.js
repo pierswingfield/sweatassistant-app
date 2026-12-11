@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const { db } = require('./db');
 const history = require('./class-history');
 const catalog = require('./exercise-catalog/exercises.json');
+const { exerciseMatchRank } = require('../client/src/exercise-search.mjs');
 const catalogById = new Map(catalog.map(e => [e.id, e]));
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const exerciseNames = exercise => [exercise.name, ...(exercise.aliases || [])];
@@ -16,9 +17,8 @@ function searchExercises(userId, query = '') {
     const names = exerciseNames(e).map(norm);
     if (names[0] === q) return 0;
     if (names.slice(1).includes(q)) return 1;
-    if (names[0].startsWith(q)) return 2;
-    if (names.slice(1).some(name => name.startsWith(q))) return 3;
-    return names.some(name => name.includes(q)) ? 4 : Infinity;
+    const best = Math.min(...names.map(name => exerciseMatchRank(name, q)));
+    return Number.isFinite(best) ? best + 1 : Infinity;
   };
   return rows.map(e => ({ e, rank: score(e) })).filter(x => Number.isFinite(x.rank))
     .sort((a,b) => a.rank-b.rank || a.e.name.localeCompare(b.e.name) || a.e.id.localeCompare(b.e.id)).map(x => x.e);

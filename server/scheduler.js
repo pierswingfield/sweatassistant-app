@@ -325,12 +325,13 @@ async function bookSlotWithRelogin(userId, gymId, eventId, targetSlot) {
   let session = db.getUserSession(userId, gymId);
   if (!session || !session.accessToken) throw new Error('User has no active session. Please log in.');
   const provider = getProvider(gymId);
-  let result = await provider.bookSlot(eventId, [targetSlot], session);
+  const slotIds = targetSlot == null ? [] : [targetSlot];
+  let result = await provider.bookSlot(eventId, slotIds, session);
   if (!result.ok && result.status === 401) {
     log.info('booking got 401, attempting relogin and retry', { component: 'scheduler', userId, gymId });
     const newJwt = await triggerAutoRelogin(userId, gymId);
     session = { accessToken: newJwt };
-    result = await require('./gym-connection').retrySessionCall(userId, gymId, newJwt, () => provider.bookSlot(eventId, [targetSlot], session));
+    result = await require('./gym-connection').retrySessionCall(userId, gymId, newJwt, () => provider.bookSlot(eventId, slotIds, session));
   }
   return result;
 }
@@ -356,6 +357,7 @@ async function executeAutoBookForClassInner(booking) {
   const gymId = booking.gym_id;
   const mutationGate = require('./gym-mutation-gate');
   let releaseMutation = null;
+  const trace = [];
   const prefs = JSON.parse(booking.preferences) || { preferredSlots: [], preferredRows: [], requiredCount: 1, bookAny: true };
   // Slots/rows come from the LIVE shared studio map; requiredCount/bookAny are per-entry.
   const liveMap = resolveLiveMap(userId, booking.studio_id, gymId);
@@ -383,17 +385,6 @@ async function executeAutoBookForClassInner(booking) {
 
   // No preferred map for this studio (removed, or never set): explain why the
   // booking is not following one. Once per class, respects notification prefs.
-  if (!liveMap.exists) {
-    const key = `nomap:autobook:${gymId}:${eventId}`;
-    if (!db.wasNotificationSent(userId, key)) {
-      db.markNotificationSent(userId, key);
-      notifications.notify(userId, 'booking', {
-        source: 'autobook', kind: 'noSpotMap', bookAny, gymId,
-        startAt: booking.start_at, groupName: booking.group_name,
-        className: booking.class_name, studioName: booking.studio_name,
-      });
-    }
-  }
 
   // C2-3: a prior attempt this window already got PROVIDER_RATE_LIMITED for
   // this gym — don't start a new attempt (no network call at all) until the
@@ -432,6 +423,19 @@ async function executeAutoBookForClassInner(booking) {
     }
 
     const layoutSlots = details.slots || [];
+    const firstCome = details.event?.layoutFormat === 'first-come-first-serve';
+    trace.push({ stage: 'class', layoutFormat: details.event?.layoutFormat || null, slotCount: layoutSlots.length });
+    if (!liveMap.exists && !firstCome) {
+      const key = `nomap:autobook:${gymId}:${eventId}`;
+      if (!db.wasNotificationSent(userId, key)) {
+        db.markNotificationSent(userId, key);
+        notifications.notify(userId, 'booking', {
+          source: 'autobook', kind: 'noSpotMap', bookAny, gymId,
+          startAt: booking.start_at, groupName: booking.group_name,
+          className: booking.class_name, studioName: booking.studio_name,
+        });
+      }
+    }
     const liveAvailable = layoutSlots.filter((slot) => slot.isAvailable).map((slot) => String(slot.id));
 
     console.log(`[Scheduler] Live available slots for event ${eventId}:`, liveAvailable);
@@ -440,7 +444,7 @@ async function executeAutoBookForClassInner(booking) {
     // normalised x/y layout data only (never labels), detects aisle-sized gaps,
     // and appends every permitted fallback so a smaller contiguous group cannot
     // reduce the total number of successful reservations.
-    const slotsToTry = planAutoBookSlots({
+    const slotsToTry = firstCome ? [null] : planAutoBookSlots({
       layoutSlots,
       availableSlotIds: liveAvailable,
       preferredSlots,
@@ -448,6 +452,7 @@ async function executeAutoBookForClassInner(booking) {
       bookAny,
       prioritizeTogether,
     });
+    trace.push({ stage: 'plan', availableSlots: liveAvailable, candidateSlots: slotsToTry, preferredSlots, preferredRows, bookAny });
 
     const selfAlreadySucceeded = selfParticipant?.status === 'success' && selfParticipant.booking_id;
     let bookedCount = selfAlreadySucceeded ? selfRequiredCount : 0;
@@ -457,14 +462,16 @@ async function executeAutoBookForClassInner(booking) {
     const bookedPairs = selfAlreadySucceeded ? [{ bookingId: String(selfParticipant.booking_id), slotId: selfParticipant.slot_id }] : [];
     let attemptIdx = 0;
 
-    console.log(`[Scheduler] Event ${eventId}: planning to attempt slots in order: [${slotsToTry.join(', ')}]`);
+    console.log(firstCome
+      ? `[Scheduler] Event ${eventId}: planning a booking without a selected spot.`
+      : `[Scheduler] Event ${eventId}: planning to attempt slots in order: [${slotsToTry.join(', ')}]`);
 
     // Emit status: planned slots
     emitStatusUpdate(userId, {
       eventId,
       status: 'planning',
       plannedSlots: slotsToTry,
-      message: spotCopy(`Trying {spotNoun}s: ${slotsToTry.join(', ')}`)
+      message: firstCome ? 'Trying to book the class…' : spotCopy(`Trying {spotNoun}s: ${slotsToTry.join(', ')}`)
     });
 
     // Try booking candidate slots. Two cross-user coordination sets are checked first:
@@ -479,7 +486,7 @@ async function executeAutoBookForClassInner(booking) {
       // Gym-qualified: provider slot ids collide across gyms (WP-G).
       const claimKey = `${gymId}:${eventId}:${targetSlot}`;
 
-      if (claimedSlots.has(claimKey)) {
+      if (targetSlot !== null && claimedSlots.has(claimKey)) {
         console.log(`[Scheduler] Slot ${targetSlot} (event ${eventId}) claimed by another user — skipping.`);
         emitStatusUpdate(userId, {
           eventId, status: 'slot-claimed', skippedSlot: targetSlot,
@@ -488,7 +495,7 @@ async function executeAutoBookForClassInner(booking) {
         continue;
       }
 
-      if (burnedSlots.has(claimKey)) {
+      if (targetSlot !== null && burnedSlots.has(claimKey)) {
         console.log(`[Scheduler] Slot ${targetSlot} (event ${eventId}) already failed for another user — skipping.`);
         emitStatusUpdate(userId, {
           eventId, status: 'slot-burned', skippedSlot: targetSlot,
@@ -498,9 +505,9 @@ async function executeAutoBookForClassInner(booking) {
       }
 
       // Claim before POST so concurrent users see it immediately (Node.js Set ops are synchronous)
-      claimedSlots.add(claimKey);
+      if (targetSlot !== null) claimedSlots.add(claimKey);
       const isPreferred = preferredSlots.includes(targetSlot);
-      console.log(`[Scheduler] Attempting to book ${isPreferred ? 'preferred' : 'fallback'} slot ${targetSlot} for event ${eventId}...`);
+      console.log(firstCome ? `[Scheduler] Attempting to book event ${eventId} without a selected spot...` : `[Scheduler] Attempting to book ${isPreferred ? 'preferred' : 'fallback'} slot ${targetSlot} for event ${eventId}...`);
 
       emitStatusUpdate(userId, {
         eventId,
@@ -508,7 +515,7 @@ async function executeAutoBookForClassInner(booking) {
         attemptingSlot: targetSlot,
         isPreferred,
         attempt: attemptIdx,
-        message: spotCopy(`Trying ${isPreferred ? 'preferred' : 'fallback'} {spotNoun} ${targetSlot}…`)
+        message: firstCome ? 'Trying to book the class…' : spotCopy(`Trying ${isPreferred ? 'preferred' : 'fallback'} {spotNoun} ${targetSlot}…`)
       });
 
       try {
@@ -519,17 +526,19 @@ async function executeAutoBookForClassInner(booking) {
         // the 401-relogin ladder (bookSlotWithRelogin, defined above).
         mutationGate.nextAction();
         const result = await bookSlotWithRelogin(userId, gymId, eventId, targetSlot);
+        trace.push({ stage: 'booking', slotId: targetSlot, ok: result.ok === true, status: result.status || null, code: result.code || null });
+        const classFull = result.code === 'CLASS_FULL' || (firstCome && /class\s+(?:is\s+)?full|fully booked|no (?:spots|spaces|places) (?:are )?(?:left|available)/i.test(result.error || ''));
 
         if (result.ok) {
           bookedCount++;
-          bookedSlots.push(targetSlot);
+          if (targetSlot != null) bookedSlots.push(targetSlot);
           const thisBookingId = result.bookingId != null ? String(result.bookingId) : null;
           bookedPairs.push({ bookingId: thisBookingId, slotId: targetSlot });
           if (selfParticipant) db.markAutoBookingParticipant(booking.id, userId, 'self', { status: 'success', bookingId: thisBookingId, slotId: targetSlot });
-          console.log(`[Scheduler] Successfully booked slot ${targetSlot} for event ${eventId} (booking ID: ${thisBookingId})`);
+          console.log(firstCome ? `[Scheduler] Successfully booked event ${eventId} (booking ID: ${thisBookingId})` : `[Scheduler] Successfully booked slot ${targetSlot} for event ${eventId} (booking ID: ${thisBookingId})`);
           // Claim stays in claimedSlots — other users see it and skip without POSTing
-        } else if (result.code === 'ALREADY_BOOKED' || result.code === 'BOOKING_TIMEOUT') {
-          claimedSlots.delete(claimKey);
+        } else if (result.code === 'ALREADY_BOOKED' || result.code === 'BOOKING_TIMEOUT' || (firstCome && !classFull && result.code !== 'SPOT_UNAVAILABLE' && result.code !== 'PROVIDER_RATE_LIMITED')) {
+          if (targetSlot !== null) claimedSlots.delete(claimKey);
           terminalBookingFailure = result;
           break;
         } else if (result.code === 'PROVIDER_RATE_LIMITED') {
@@ -538,7 +547,7 @@ async function executeAutoBookForClassInner(booking) {
           // notify once (deduped), and abort the rest of this class's attempts
           // rather than burning through the remaining fallback slots.
           log.error('gym rate-limited booking, backing off and aborting further attempts', { component: 'scheduler', gymId, eventId, slot: targetSlot, userId, reason: result.error });
-          claimedSlots.delete(claimKey);
+          if (targetSlot !== null) claimedSlots.delete(claimKey);
           const until = applyRateLimitBackoff(gymId, result.retryAfterMs);
           notifyRateLimited(userId, gymId);
           emitStatusUpdate(userId, {
@@ -551,14 +560,15 @@ async function executeAutoBookForClassInner(booking) {
         } else {
           console.warn(`[Scheduler] Slot ${targetSlot} booking failed:`, result.error);
           // Burn the slot: externally taken, no point other users attempting it
-          claimedSlots.delete(claimKey);
-          burnedSlots.add(claimKey);
+          if (targetSlot !== null) claimedSlots.delete(claimKey);
+          if (targetSlot !== null) burnedSlots.add(claimKey);
         }
       } catch (err) {
-        claimedSlots.delete(claimKey);
+        trace.push({ stage: 'booking-error', slotId: targetSlot, code: err.code || null });
+        if (targetSlot !== null) claimedSlots.delete(claimKey);
         if (err.code === 'GYM_DISABLED' || err.code === 'GYM_SESSION_EXPIRED') return;
         console.error(`[Scheduler] Booking attempt error for slot ${targetSlot}:`, err.message);
-        burnedSlots.add(claimKey);
+        if (targetSlot !== null) burnedSlots.add(claimKey);
       }
 
       if (bookedCount < selfRequiredCount && attemptIdx < slotsToTry.length) {
@@ -570,13 +580,14 @@ async function executeAutoBookForClassInner(booking) {
     // neither state may cascade into another candidate or an automatic waitlist.
     if (terminalBookingFailure) {
       const alreadyBooked = terminalBookingFailure.code === 'ALREADY_BOOKED';
+      const timedOut = terminalBookingFailure.code === 'BOOKING_TIMEOUT';
       const message = terminalBookingFailure.error || (alreadyBooked
         ? 'You already have a spot booked for this class.'
-        : 'Booking timed out. Check My Bookings before trying again.');
-      db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', message, new Date().toISOString());
+        : timedOut ? 'Booking timed out. Check My Bookings before trying again.' : 'Booking failed. Try again.');
+      db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', message, new Date().toISOString(), { trace });
       emitStatusUpdate(userId, {
         eventId,
-        status: alreadyBooked ? 'already-booked' : 'booking-timeout',
+        status: alreadyBooked ? 'already-booked' : timedOut ? 'booking-timeout' : 'failed',
         message,
       });
       return;
@@ -653,7 +664,7 @@ async function executeAutoBookForClassInner(booking) {
     }
     if (guestUnknown) {
       const message = 'Your spot is booked, but a guest booking result is unknown. Check My Bookings before changing this Auto-Book.';
-      db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', message, new Date().toISOString());
+      db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', message, new Date().toISOString(), { trace });
       emitStatusUpdate(userId, { eventId, status: 'guest-result-unknown', message });
       return;
     }
@@ -662,7 +673,7 @@ async function executeAutoBookForClassInner(booking) {
     if (bookedCount > 0) {
       const msg = guestFailures
         ? `Your spot is booked; ${guestFailures} guest booking could not be completed.`
-        : `Successfully booked slot${bookedSlots.length > 1 ? 's' : ''} ${bookedSlots.join(', ')}!`;
+        : firstCome ? 'Successfully booked the class!' : `Successfully booked slot${bookedSlots.length > 1 ? 's' : ''} ${bookedSlots.join(', ')}!`;
       db.markAutoBookingExecuted(eventId, userId, gymId, 'success', msg, new Date().toISOString());
 
       emitStatusUpdate(userId, {
@@ -748,6 +759,7 @@ async function executeAutoBookForClassInner(booking) {
       const wlUrl = `/waitlists/${eventId}`;
       mutationGate.nextAction();
       const wlRes = await fetchFromGym(userId, gymId, wlUrl, { method: 'PUT' });
+      trace.push({ stage: 'waitlist', ok: wlRes.ok === true, status: wlRes.status || null });
 
       if (wlRes.ok) {
         db.markAutoBookingExecuted(eventId, userId, gymId, 'waitlist', 'All slots occupied. Joined waitlist fallback successfully.', new Date().toISOString());
@@ -766,7 +778,7 @@ async function executeAutoBookForClassInner(booking) {
       } else {
         const wlErr = await wlRes.json().catch(() => ({}));
         const errMsg = wlErr.message || 'Class is fully booked and waitlist closed';
-        db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', spotCopy(`Couldn't book a {spotNoun} or join the waitlist. Try again.`), new Date().toISOString());
+        db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', spotCopy(`Couldn't book a {spotNoun} or join the waitlist. Try again.`), new Date().toISOString(), { trace });
 
         emitStatusUpdate(userId, {
           eventId,
@@ -784,7 +796,8 @@ async function executeAutoBookForClassInner(booking) {
   } catch (err) {
     if (err.code === 'GYM_DISABLED' || err.code === 'GYM_SESSION_EXPIRED') return;
     console.error(`[Scheduler] Auto-book worker failed for user ${userId}, event ${eventId}:`, err.message);
-    db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', `Worker execution failed: ${err.message}`, new Date().toISOString());
+    trace.push({ stage: 'worker-error', code: err.code || null });
+    db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', `Worker execution failed: ${err.message}`, new Date().toISOString(), { trace });
     pushService.sendNotification(userId, 'Auto-Book Error ⚠️', `Error executing booking for ${displayClass(booking)}: ${err.message}`);
   } finally {
     if (releaseMutation) releaseMutation();

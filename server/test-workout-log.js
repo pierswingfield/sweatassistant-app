@@ -5,9 +5,22 @@ const row=(id,date)=>({bookingId:id,eventId:id,status:'unconfirmed',startAt:date
 history.upsertEntries(a,'psycle-london',[row('one','2020-01-01T10:00:00Z'),row('two','2020-01-10T10:00:00Z'),row('three','2020-01-15T10:00:00Z')]);
 const exercise=logs.searchExercises(a,'squat')[0]; assert.ok(exercise);
 const catalog = logs.searchExercises(a);
-assert.equal(catalog.length, 930);
+assert.equal(catalog.length, 965);
 assert.equal(new Set(catalog.map(entry => entry.id)).size, catalog.length);
 assert.ok(catalog.every(entry => entry.primaryMuscle));
+const { exerciseMatchRank } = require('../client/src/exercise-search.mjs');
+for (const entry of catalog) {
+  const word = entry.name.match(/[a-zA-Z]{4,}/) || entry.name.match(/[a-zA-Z]{3,}/);
+  assert.ok(word, `cannot construct typo for ${entry.name}`);
+  const index = word.index + 1;
+  const typo = entry.name.slice(0, index) + entry.name.slice(index + 1);
+  assert.ok(Number.isFinite(exerciseMatchRank(entry.name, typo)), `${entry.name} should match ${typo}`);
+}
+for (const [query, id] of [['paloff', 'Pallof_Press'], ['kneeling paloff press', 'Kneeling_Pallof_Press'], ['dumbel hip thrust', 'Dumbbell_Hip_Thrust'], ['dumbell wodd chop', 'Dumbbell_Wood_Chop']]) {
+  assert.ok(logs.searchExercises(a, query).some(entry => entry.id === id), `${query} finds ${id}`);
+}
+assert.equal(logs.searchExercises(a, 'Pallof Press')[0].id, 'Pallof_Press', 'exact matches rank above typo matches');
+assert.equal(logs.searchExercises(a, 'this has no plausible match').length, 0);
 for (const variant of ['curtsy lunge', 'curtsey lunge', 'curtsy lunges', 'curtsey lunges']) {
   const [entry] = logs.searchExercises(a, variant);
   assert.deepEqual([entry.id, entry.name, entry.primaryMuscle], ['Curtsy_Lunge', 'Curtsy Lunge', 'quadriceps']);

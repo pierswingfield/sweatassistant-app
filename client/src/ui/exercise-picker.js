@@ -2,10 +2,10 @@ import { featurePage, loadingState, memberRequest, statusMessage } from './membe
 import { buildSearchCombobox } from './search-combobox.js';
 import { ICONS, setFooter } from './teams-ui.js';
 import { failResult, okResult } from './async-button.js';
+import { exerciseMatchRank } from '../exercise-search.mjs';
 
 const normalize = value => value.trim().toLocaleLowerCase('en').replace(/\s+/g, ' ');
 const names = exercise => [exercise.name, ...(exercise.aliases || [])];
-const rank = (name, query) => name === query ? 0 : name.startsWith(query) ? 1 : 2;
 const label = value => value === 'body only' ? 'Bodyweight' : value.charAt(0).toUpperCase() + value.slice(1);
 let sequence = 0;
 
@@ -44,7 +44,7 @@ export function openExercisePicker(onAdd, state) {
     getSuggestions() {
       return { groups: [{ items: filtered.slice(0, 8).map(item => ({
         value: item.exercise, label: item.exercise.name,
-        detail: item.matchedAlias || (item.exercise.equipment ? label(item.exercise.equipment) : ''),
+        detail: item.matchedAlias || '',
       })) }] };
     },
     onPick: add,
@@ -63,10 +63,11 @@ export function openExercisePicker(onAdd, state) {
     filtered = catalog.flatMap(exercise => {
       if ((state.area && exercise.primaryMuscle !== state.area) || (state.equipment && exercise.equipment !== state.equipment)) return [];
       const matches = names(exercise).map((name, index) => ({ name, index, normalized: normalize(name) }))
-        .filter(({ normalized }) => normalized.includes(query))
-        .sort((a, b) => rank(a.normalized, query) - rank(b.normalized, query));
+        .map(match => ({ ...match, rank: exerciseMatchRank(match.normalized, query) }))
+        .filter(match => Number.isFinite(match.rank))
+        .sort((a, b) => a.rank - b.rank);
       const match = matches[0];
-      return match ? [{ exercise, matchedAlias: match.index ? match.name : '', rank: rank(match.normalized, query) }] : [];
+      return match ? [{ exercise, matchedAlias: match.index && match.rank < 3 ? match.name : '', rank: match.rank }] : [];
     }).sort((a, b) => a.rank - b.rank || a.exercise.name.localeCompare(b.exercise.name));
     const groups = new Map();
     for (const { exercise, matchedAlias } of filtered) {
@@ -101,7 +102,7 @@ export function openExercisePicker(onAdd, state) {
           name.className = 'tm-li-title';
           name.textContent = exercise.name;
           button.append(name);
-          const detail = [matchedAlias, exercise.equipment && label(exercise.equipment)].filter(Boolean).join(' · ');
+          const detail = matchedAlias;
           if (detail) {
             const note = document.createElement('span');
             note.className = 'tm-li-sub';

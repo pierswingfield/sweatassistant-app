@@ -1,0 +1,24 @@
+process.env.ENCRYPTION_KEY = 'a'.repeat(64);
+process.env.DB_PATH = ':memory:';
+process.env.NODE_ENV = 'test';
+const assert = require('assert');
+const db = require('./db');
+const testkit = require('./testkit');
+
+const user = testkit.createUser(db, 'archive@test.local', 'enc:pw');
+const gym = 'jab-boxing';
+db.linkGym(user, gym, { encryptedPassword: 'enc:pw' });
+const id = db.addAutoBooking(user, 123, 'Recovery', 'Coach', 'Studio', 'SW1', '2030-12-22T12:30:00Z', { bookAny: true }, 'room', 'Recovery', null, gym);
+db.replaceAutoBookingParticipants(id, user, gym, 123, [{ participantKey: 'self', participantType: 'self', guestEmail: null, guestName: null }]);
+db.markAutoBookingExecuted(123, user, gym, 'failed', 'Booking refused', '2030-12-08T12:30:01Z', { trace: [{ stage: 'booking', code: 'NOT_ELIGIBLE' }] });
+db.deleteAutoBooking(id, user);
+const saved = db.db.prepare('SELECT * FROM auto_booking_failures WHERE user_id = ?').get(user);
+assert(saved, 'failure survives removal from the queue');
+const snapshot = JSON.parse(saved.snapshot_json);
+assert.strictEqual(snapshot.booking.class_name, 'Recovery');
+assert.strictEqual(snapshot.booking.execution_message, 'Booking refused');
+assert.strictEqual(snapshot.participants[0].participant_key, 'self');
+assert.strictEqual(snapshot.trace[0].code, 'NOT_ELIGIBLE');
+db.db.prepare('DELETE FROM users WHERE id = ?').run(user);
+assert.strictEqual(db.db.prepare('SELECT COUNT(*) AS n FROM auto_booking_failures WHERE user_id = ?').get(user).n, 0, 'account deletion removes its retained records');
+console.log('Auto-Book failure retention: passed');

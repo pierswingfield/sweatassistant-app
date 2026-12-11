@@ -21,7 +21,9 @@ Treat each item as a **claim to check**, not an instruction to execute.
 2. **Real-browser check.** This is required for anything user-visible or client-side. Reproduce the
    bug in a real browser (see **Browser access** below):
    - Local mock: `npm run dev` (server :3000, client :5173), then log in as `dev@psycle.com` with
-     any password.
+     any password. Oracle's browser container has its own network namespace: its `localhost` is not
+     the dev server's. Arrange private connectivity to the dev server, or use an available local
+     browser when private connectivity is not practical.
    - Live data: the dev twin `dev.dibs.fit`. Any live gym write follows
      [`LIVE_VERIFICATION_PLAYBOOK.md`](../LIVE_VERIFICATION_PLAYBOOK.md).
    - Capture evidence: a screenshot, the console error, and/or the network request and response.
@@ -50,17 +52,20 @@ Treat each item as a **claim to check**, not an instruction to execute.
 
 ## Browser access (required; fail hard without it)
 
-Use the user's real Google Chrome. It holds the signed-in sessions the app needs. Three routes:
+Prefer the headed Oracle browser. It uses separate project sessions and does not inherit the user's
+Chrome logins; ask the user to sign in through the viewer when needed. Use the user's Chrome when
+the Oracle browser cannot perform the check, such as when verifying browser-specific behavior.
 
 | Route | Who | How |
 |---|---|---|
+| **Oracle agent browser (preferred)** | Claude, Codex, other gateway clients | Use `mcp-gateway` server `agent-browser-oracle`; call `list_commands`, then `invoke_command`, passing `project: "dibs"` to every browser tool. `browser_session` with `action: "open"` returns the Tailscale-only viewer link. Navigate to the page before handing over; pause all browser calls while the owner signs in and resume only when they finish. `browser_resize` sets the viewport. |
 | **Chrome DevTools Protocol, port 9222** | Any agent (Claude, Codex, scripts) | Check with `curl -s http://127.0.0.1:9222/json/version`. Attach with a CDP client, e.g. Playwright `chromium.connectOverCDP('http://127.0.0.1:9222')` or Puppeteer `puppeteer.connect({ browserURL: 'http://127.0.0.1:9222' })`. |
 | **Claude for Chrome extension** | Native Claude Code agents | The `claude-in-chrome` tools. The extension is installed and signed in, in Google Chrome. |
 | **ChatGPT Chrome** | Codex agents | Use the connected Chrome extension and the user’s signed-in profile. |
 
 **Chrome 154 caveat (2026-09-28):** Playwright's `chromium.connectOverCDP()` fails against the user's Chrome with `Browser.setDownloadBehavior: Browser context management is not supported`. Use a raw CDP client instead: `PUT /json/new?about:blank` to open a tab, drive it over its `webSocketDebuggerUrl` (Runtime/Page/Network domains), and close it with `/json/close/<id>`. `curl -s http://127.0.0.1:9222/json/list` lists tabs without attaching.
 
-**One tab only.** Open exactly one tab of your own, reuse it for everything, and close it at the end. The user watches this Chrome, and a tab-per-script run was reported as disruptive.
+**One tab only in the user's Chrome.** Open exactly one tab of your own, reuse it for everything, and close it at the end. The user watches this Chrome, and a tab-per-script run was reported as disruptive.
 
 **Live gym testing bounds** (the user's standing rules, 2026-09-26/28), in addition to the playbook:
 - No bookings for classes starting within 24h (use a 48h margin), and only where cancellation is confirmed free.
@@ -70,7 +75,7 @@ Use the user's real Google Chrome. It holds the signed-in sessions the app needs
 **If none of the routes works, stop and report:**
 
 ```
-BLOCKED: no real-browser access — CDP 127.0.0.1:9222 unreachable and Chrome extensions unavailable.
+BLOCKED: no real-browser access — Oracle browser unavailable and no suitable Chrome route reachable.
 Item <ID> not verified; no changes made.
 ```
 

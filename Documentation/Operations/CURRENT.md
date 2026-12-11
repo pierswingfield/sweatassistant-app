@@ -1,5 +1,11 @@
 # Current Dibs operations
 
+## PROD release 9840261 (welcome-tour tick ring and iOS page height) — 11 December 2026
+
+Production at `app.dibs.fit` runs `origin/master` merge commit `9840261` (PR #37: welcome tour tick ring no longer overlaps row actions, plus pending docs; PR #38: iOS standalone full-screen pages no longer sized from a stale `visualViewport` height, `--vvh` applies only while an editable field has focus), rebuilt on Oracle with `deploy.sh --prod`. No schema change. GitHub CI passed on both PRs (server tests, client tests and build, mock browser smoke). The owner tested exactly this commit on dev first. Prod container Up, restart 0, public `/api/health` 200 (`status: ok`). The iOS fix is not yet verified on a real iPhone. Dev (`sweatassistant-dev`) was redeployed from the same commit; experiment is unchanged.
+
+Rollback image: `sweatassistant:rollback-prod-before-9840261` (the previous prod image, `d1690979e979`). Pre-deploy SQLite backup: `sweatassistant-20261211-221022.db.gz` (integrity ok), local `/var/backups/sweatassistant-sqlite/prod/` on Oracle and Drive `gdrive_crypt:/sweatassistant-sqlite/prod/`.
+
 ## Production exercise catalog and search — 10 December 2026
 
 Production runs working-tree image `sha256:d1690979e979be4f795a409cacb7c8f93c0c965198bf585f1dd9370a0cfa4a44` with added Pallof press and dumbbell variations and typo-tolerant exercise search. Local full-suite evidence: 158/158 server suites, 1,443/1,443 client tests; on deploy day the focused workout and search checks passed, and the client build succeeded. The production container is up with zero restarts, health `ok`, SQLite `quick_check ok`, and the deployed search returns Pallof results for `paloff` and dumbbell hip thrusts for `dumbel hip thrust`. The served client bundle is `index-CicESDjr.js`. Final browser recheck skipped at the owner's request. Rollback image: `sweatassistant:rollback-before-exercise-20261210`; pre-deploy SQLite snapshot: `/var/backups/sweatassistant-sqlite/prod/pre-exercise-deploy-20261210-145028.db` (integrity check `ok`).

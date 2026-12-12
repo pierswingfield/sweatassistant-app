@@ -1,6 +1,7 @@
+import { studioMapView } from './booking-map.js';
 import { api } from '../api';
-import { metadata, mobileRotationForStudio, frontForStudio, xStretchForStudio } from './timetable';
-import { makeDisplayRotator, makeUniformFit, effectiveRotation, displayFrontSide, makeFrontBar, FRONT_BAR_PX } from './spot-rotation.js';
+import { metadata, rowGroupsForStudio, mobileRotationForStudio, frontForStudio, xStretchForStudio } from './timetable';
+import { makeUniformFit, minSeparation, makeFrontBar, FRONT_BAR_PX } from './spot-rotation.js';
 import { COPY, formatCopyText } from '../copy.js';
 import { renderFloorPlanSkeleton } from './loading-skeleton.js';
 import { escapeHtml } from './cards.js';
@@ -469,7 +470,7 @@ function positionTooltip(target, tooltipEl) {
 // array of bare ids next to the studio's full layout), and no other platform
 // emits it. Raw payloads are still accepted so a stale IndexedDB entry renders
 // rather than throwing.
-export function renderMinimap(payload, occupancyTooltip) {
+export function renderMinimap(payload, occupancyTooltip, { showTitle = true } = {}) {
   const isNormalized = Array.isArray(payload?.slots) && (payload.slots.length === 0 || typeof payload.slots[0] === 'object');
 
   let layoutSlots, layoutObjects, availableSlotIds, totalSlots, openSlots;
@@ -495,9 +496,7 @@ export function renderMinimap(payload, occupancyTooltip) {
   if (layoutSlots.length === 0) {
     // FCFS or rooms without a spot map layout (recovery, boxing, etc.)
     occupancyTooltip.innerHTML = `
-      <div class="tip-title-center">
-        ${COPY.occupancy.class}
-      </div>
+      ${showTitle ? `<div class="tip-title-center">${COPY.occupancy.class}</div>` : ''}
       <div class="tip-stats-grid">
         <div class="tip-stat-item">
           <div class="tip-stat-label">${COPY.occupancy.total}</div>
@@ -516,34 +515,33 @@ export function renderMinimap(payload, occupancyTooltip) {
     return;
   }
 
-  // Same display-only rotation as the booking maps (mobile width, studios whose policy asks for it).
-  const rotation = effectiveRotation(
-    payload.mobileRotation ?? mobileRotationForStudio(payload.event?.studioId ?? payload.studioId, payload.event?.gymId ?? payload.gymId),
-  );
-  const front = payload.front ?? frontForStudio(payload.event?.studioId ?? payload.studioId, payload.event?.gymId ?? payload.gymId);
-  const frontSide = displayFrontSide(front, rotation);
-  const xStretch = payload.xStretch ?? xStretchForStudio(payload.event?.studioId ?? payload.studioId, payload.event?.gymId ?? payload.gymId);
-  const rotate = makeDisplayRotator([...layoutSlots, ...layoutObjects], rotation, { xStretch });
-  layoutSlots = layoutSlots.map(rotate);
-  layoutObjects = layoutObjects.map(rotate);
-
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  layoutSlots.forEach(s => {
-    if (s.x < minX) minX = s.x;
-    if (s.x > maxX) maxX = s.x;
-    if (s.y < minY) minY = s.y;
-    if (s.y > maxY) maxY = s.y;
+  const studioId = payload.event?.studioId ?? payload.studioId;
+  const gymId = payload.event?.gymId ?? payload.gymId;
+  const view = studioMapView(layoutSlots, {
+    rowGroups: payload.rowGroups ?? rowGroupsForStudio(studioId, gymId),
+    rotation: payload.mobileRotation ?? mobileRotationForStudio(studioId, gymId),
+    front: payload.front ?? frontForStudio(studioId, gymId),
+    xStretch: payload.xStretch ?? xStretchForStudio(studioId, gymId),
   });
+  const { frontSide } = view;
+  layoutSlots = view.displaySlots;
+  layoutObjects = layoutObjects.map(view.transform);
 
-  const widthRange = maxX - minX || 1;
-  const heightRange = maxY - minY || 1;
-
-  // Uniform scale (aspect ratio kept, centred) in the 150px minimap box, instead of stretching each axis.
-  const fit = layoutSlots.length ? makeUniformFit(layoutSlots, { boxW: 220, boxH: 150, pad: frontSide ? 8 + FRONT_BAR_PX : 8, itemPx: 10, minGapPx: 0 }) : null;
+  // The full-page preview can grow vertically. The desktop hover card stays compact.
+  const fullPage = !!occupancyTooltip.closest('.app-occupancy-card');
+  const style = fullPage && getComputedStyle(occupancyTooltip);
+  const boxW = fullPage && occupancyTooltip.clientWidth
+    ? occupancyTooltip.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    : 220;
+  const itemPx = fullPage ? 18 : 10;
+  const fit = makeUniformFit(layoutSlots, {
+    boxW, boxH: 150, pad: frontSide ? 8 + FRONT_BAR_PX : 8, itemPx, minGapPx: fullPage ? 24 : 0,
+  });
+  const dotSize = Math.min(itemPx, minSeparation(layoutSlots) * fit.scale * 0.72);
   let stageHtml = '';
   layoutObjects.forEach(obj => {
-    const left = fit ? fit.xPct(obj.x) : 50;
-    const top = fit ? fit.yPct(obj.y) : 50;
+    const left = fit.xPct(obj.x);
+    const top = fit.yPct(obj.y);
     stageHtml += `
       <div class="app-minimap-stage" style="left: ${left}%; top: ${top}%; transform: translate(-50%, -50%);">
         ${COPY.tooltips.stage}
@@ -559,7 +557,7 @@ export function renderMinimap(payload, occupancyTooltip) {
     const label = slot.label || slot.id;
 
     dotsHtml += `
-      <div class="app-minimap-dot ${isAvailable ? 'available' : 'occupied'}" title="${escapeHtml(label)}" style="left: ${left}%; top: ${top}%;"></div>
+      <div class="app-minimap-dot ${isAvailable ? 'available' : 'occupied'}" role="img" aria-label="${escapeHtml(label)}, ${isAvailable ? COPY.occupancy.available : COPY.occupancy.booked}" title="${escapeHtml(label)}" style="left: ${left}%; top: ${top}%;"></div>
     `;
   });
 
@@ -576,29 +574,17 @@ export function renderMinimap(payload, occupancyTooltip) {
   }
 
   occupancyTooltip.innerHTML = `
-    <div class="tip-header-title">
-      ${COPY.occupancy.studio}
-    </div>
+    ${showTitle ? `<div class="tip-header-title">${COPY.occupancy.studio}</div>` : ''}
     <div class="tip-header-row">
       <span>Total: ${totalSlots || 'N/A'}</span>
       <span class="tip-badge-open">Open: ${openSlots}</span>
       <span class="tip-badge-booked">Booked: ${occupiedSlots}</span>
     </div>
-    <div class="app-minimap-container">
+    <div class="app-minimap-container" style="--dot-size:${dotSize}px;height:${Math.max(150, fit.neededH)}px">
       ${stageHtml}
       ${dotsHtml}
     </div>
     ${extraSlotsHtml}
-    <div class="app-minimap-legend">
-      <div class="app-minimap-legend-item">
-        <div class="app-minimap-legend-dot available"></div>
-        <span>${COPY.occupancy.available}</span>
-      </div>
-      <div class="app-minimap-legend-item">
-        <div class="app-minimap-legend-dot occupied"></div>
-        <span>${COPY.occupancy.booked}</span>
-      </div>
-    </div>
   `;
   const bar = makeFrontBar(frontSide);
   const miniBox = occupancyTooltip.querySelector('.app-minimap-container');

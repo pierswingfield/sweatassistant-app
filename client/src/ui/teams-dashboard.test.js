@@ -7,7 +7,6 @@ vi.mock('../gym-context.js', async (importOriginal) => ({
   getAllLinkedGyms: () => [{ gym_id: 'gym-a', account_enabled: 1 }, { gym_id: 'gym-off', account_enabled: 0 }],
   getGymShortName: (g) => ({ 'gym-a': 'Gym A', 'gym-off': 'Gym <Off>' }[g] || g),
 }));
-vi.mock('./bookings.js', () => ({ mountBookingCard(host) { const card = document.createElement('div'); card.className = 'ab-card'; host.appendChild(card); } }));
 const quickBook = vi.fn();
 vi.mock('./timetable.js', () => ({
   getLoadedEvents: () => [{ id: '20', gymId: 'gym-a', startAt: '2026-11-05T07:30:00+00:00', timeZone: 'Europe/London', name: 'Ride 45', instructors: [{ name: 'Kemi' }], availableCount: 6 }],
@@ -146,7 +145,12 @@ describe('Team dashboard widgets render escaped, from the projection only', () =
     await dash.openTeamClass(data.classes[2], new Map(data.members.map(m => [m.memberRef, m])));
     const sheet = document.querySelector('.app-ovl');
     expect(sheet.getAttribute('role')).toBe('dialog');
-    expect(sheet.querySelector('.tm-class-card .ab-card')).not.toBeNull();
+    const card = sheet.querySelector('.tm-class-card .app-bk-classcard');
+    expect(card.querySelector('.ab-gym-logo')).not.toBeNull();
+    expect(card.textContent).toContain('Ride 45');
+    expect(card.textContent).toContain('Kemi');
+    expect(card.textContent).toContain('07:30');
+    expect(card.querySelector('button')).toBeNull();
     expect(sheet.querySelector('.tm-class-members').textContent).toContain('Booked');
     sheet.querySelector('.tm-class-actions button').click();
     expect(quickBook).toHaveBeenCalledOnce();

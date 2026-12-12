@@ -477,7 +477,10 @@ describe('floor plan (S15, R1, D12)', () => {
   });
 
   it('both renderers use the shared pitch and the crowded-room viewport; no "Drag to pan" sentence', () => {
-    for (const f of ['ui/spotmap.js', 'ui/timetable.js']) {
+    for (const f of ['ui/bookings.js', 'ui/timetable.js']) {
+      expect(read(join(SRC, f)), f).toMatch(/mountBookingMap\(/);
+    }
+    for (const f of ['ui/spotmap.js', 'ui/booking-map.js']) {
       const src = read(join(SRC, f));
       expect(src, f).toMatch(/mountMapViewport\(/);
       expect(src, f).toMatch(/chooseSpotSize\(/);
@@ -509,6 +512,16 @@ describe('booking footer (S16, R1, 07 items 2, 9, 17)', () => {
     return s.slice(a, b);
   };
   const footerMarkup = () => simpleBook().match(/controls\.innerHTML = `[\s\S]*?\n {8}`;/)[0];
+
+  it('disables manual booking until a spot is selected and credits are ready', () => {
+    expect(footerMarkup()).toContain("slotsSelected === 0 || !isDataLoaded || short ? 'disabled'");
+  });
+
+  it('retains an explicit manual Auto-Upgrade choice across selection renders', () => {
+    const block = simpleBook();
+    expect(block).toContain('state.autoUpgrade ?? isAutoUpgradeDefaultEnabled(c.gymId)');
+    expect(block).toContain('state.autoUpgrade = e.target.checked');
+  });
 
   it('pins chips with credits, the Auto-Upgrade row, ONE primary, then the PR #33 text Cancel, in that order', () => {
     const m = footerMarkup();

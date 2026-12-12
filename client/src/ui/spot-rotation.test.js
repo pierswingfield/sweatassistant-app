@@ -30,6 +30,27 @@ describe('occupancy minimap', () => {
   });
   const dots = (el) => [...el.querySelectorAll('.app-minimap-dot')].map((d) => [d.title, d.style.left, d.style.top]);
 
+  it('keeps occupancy counts and marker labels without a legend or duplicate title', () => {
+    const el = document.createElement('div');
+    el.className = 'app-occupancy-card';
+    renderMinimap(payload(), el, { showTitle: false });
+    expect(el.querySelector('.tip-header-title')).toBeNull();
+    expect(el.querySelector('.app-minimap-legend')).toBeNull();
+    expect(el.querySelector('.tip-header-row').textContent.replace(/\s+/g, ' ').trim()).toBe('Total: 2 Open: 1 Booked: 1');
+    expect(el.querySelector('.available').getAttribute('aria-label')).toBe('1, Available');
+    expect(el.querySelector('.occupied').getAttribute('aria-label')).toBe('2, Booked');
+  });
+
+  it('turns an unconfigured wide room even when the preview dots would fit', () => {
+    mobile(true);
+    const el = document.createElement('div');
+    const slots = Array.from({ length: 30 }, (_, i) => ({ id: i, x: i, y: 0, isAvailable: true }));
+    renderMinimap(payload({ slots, mobileRotation: 0 }), el);
+    const [a, b] = dots(el);
+    expect(a[1]).toBe(b[1]);
+    expect(parseFloat(a[2])).toBeLessThan(parseFloat(b[2]));
+  });
+
   it('is rotated for a rotated studio at <=768px, unrotated on desktop', () => {
     const el = document.createElement('div');
     mobile(false); renderMinimap(payload({ mobileRotation: 90 }), el);

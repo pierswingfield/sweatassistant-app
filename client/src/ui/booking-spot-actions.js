@@ -14,6 +14,6 @@ export function bookingSpotActions({ canAutoUpgrade, hasActiveUpgrade }) {
       label: hasActiveUpgrade ? COPY.bookings.disableUpgrade : COPY.bookings.enableUpgrade,
     });
   }
-  actions.push({ id: 'cancel', label: COPY.bookings.cancel, danger: true });
+  actions.push({ id: 'cancel', label: COPY.bookings.cancelBookingLabel, danger: true });
   return actions;
 }

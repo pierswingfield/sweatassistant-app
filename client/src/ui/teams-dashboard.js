@@ -152,7 +152,7 @@ export async function openTeamClass(c, byRef = new Map()) {
   let update = null;
   const page = openTeamsPage({ title: c.className, backLabel: COPY.static.back, onClose: () => { alive = false; if (update) window.removeEventListener('app-timetable-rendered', update); } });
   page.body.innerHTML = `<div class="tm-loading" role="status">${escapeHtml(T.loading)}</div>`;
-  const [tt, bookings] = await Promise.all([import('./timetable.js'), import('./bookings.js')]);
+  const [tt, { classCardEl }] = await Promise.all([import('./timetable.js'), import('./booking-chrome.js')]);
   const paint = () => {
     if (!alive || !page.body.isConnected) return;
     const event = tt.getLoadedEvents().find((e) => String(e.gymId) === String(c.gymId) && String(e.id) === String(c.eventId));
@@ -160,9 +160,7 @@ export async function openTeamClass(c, byRef = new Map()) {
     if (event) {
       const action = disabledGym(c.gymId) ? { label: fmt(T.turnOnGym, { gym: getGymShortName(c.gymId) || '' }), run: () => page.closeThen(() => openGymSettings(c.gymId)), variant: 'outline' } : tt.primaryActionForEvent(event);
       const cardHost = document.createElement('div');
-      bookings.mountBookingCard(cardHost, { event, eventId: event.id, gymId: event.gymId, bookings: [] });
-      cardHost.querySelector('.ab-card-footer')?.remove();
-      cardHost.querySelector('.ab-card-rail')?.remove();
+      cardHost.appendChild(classCardEl(event));
       cardHost.className = 'tm-class-card';
       const actions = document.createElement('div'); actions.className = 'tm-class-actions';
       const button = document.createElement('button'); button.type = 'button'; button.className = 'app-btn app-btn--primary app-btn--block'; button.textContent = action.label; button.disabled = !!action.disabled || !action.run;

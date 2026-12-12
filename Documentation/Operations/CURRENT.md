@@ -1,5 +1,17 @@
 # Current Dibs operations
 
+## Experiment Studio Occupancy legend — 12 December 2026, 12:40 UTC
+
+[Experiment](https://experiment.dibs.fit) runs image `sha256:7d5a1411ea3a`. The occupancy view keeps the counts and accessible markers and drops the legend. Headed Chromium loaded the deployed assets with an isolated local API fixture and confirmed the 40-spot room retained all 40 marker labels, 10 hatched spots and its vertical layout. All 22 JavaScript and CSS files matched the local Docker-equivalent build. Internal and public health returned HTTP 200. SQLite quick check returned `ok` with zero container restarts. Production and dev container IDs stayed unchanged. Rollback image `sweatassistant-experiment:rollback-before-occupancy-legend-20261212`.
+
+## Experiment booking pages and spot maps — 12 December 2026, 08:31 UTC
+
+[`experiment.dibs.fit`](https://experiment.dibs.fit) received the working tree based on `7b5c838` (Auto-Book and exercise search merge), image `sha256:4ac4c047755e`. The release includes the shared class card, mobile map orientation, neutral occupancy hatching and per-gym Auto-Upgrade defaults. Production, dev and landing container identities and start times were unchanged.
+
+Local verification passed 158 server suites, 1,454 client tests, the client build and mock smoke. Vite warned about chunk size. All 22 deployed JS and CSS assets matched the local build with the same date-only build stamp as Docker. Internal and public health returned HTTP 200, SQLite quick check returned `ok`, and the container had zero restarts. Headed Chromium opened the sign-in form over the tailnet. Authenticated map checks used local fixtures.
+
+Oracle retained the rollback image `sweatassistant-experiment:rollback-before-spotmaps-20261212` and an integrity-checked snapshot at `~/services/rollback-dibs-experiment-20261212-083059/app.db`.
+
 ## PROD release 9840261 (welcome-tour tick ring and iOS page height) — 11 December 2026
 
 Production at `app.dibs.fit` runs `origin/master` merge commit `9840261` (PR #37: welcome tour tick ring no longer overlaps row actions, plus pending docs; PR #38: iOS standalone full-screen pages no longer sized from a stale `visualViewport` height, `--vvh` applies only while an editable field has focus), rebuilt on Oracle with `deploy.sh --prod`. No schema change. GitHub CI passed on both PRs (server tests, client tests and build, mock browser smoke). The owner tested exactly this commit on dev first. Prod container Up, restart 0, public `/api/health` 200 (`status: ok`). The iOS fix is not yet verified on a real iPhone. Dev (`sweatassistant-dev`) was redeployed from the same commit; experiment is unchanged.

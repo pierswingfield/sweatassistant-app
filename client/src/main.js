@@ -110,7 +110,7 @@ const DEFAULT_SETTINGS = {
   manualBookingWindowWeeks: null, // debug-only override (1-4 weeks), null = use detected
   autoUpgradeEnabled: true,
   autoUpgradeInterval: '15min',
-  autoUpgradeByDefault: true,     // auto-upgrade spots after every booking by default
+  autoUpgradeByDefault: false,
   autoUpgradeKeepOriginalByDefault: false,
   debugMode: false,
   prefetchWeeks: 4,
@@ -148,7 +148,7 @@ export let cache = {
   favouritesByGym: {},
 };
 
-// The gym-scoped half of settings for one gym, e.g. autoUpgradeByDefault. Falls
+// The gym-scoped half of settings for one gym, e.g. autoUpgradeInterval. Falls
 // back to the merged `userSettings` blob only when no gym is named or none has
 // loaded yet (the same "unknown is permissive" rule as the capability flags).
 export function gymSetting(gymId, key) {
@@ -163,9 +163,12 @@ export function gymSetting(gymId, key) {
  * and default auto-upgrading is turned on in gym settings.
  */
 export function isAutoUpgradeDefaultEnabled(gymId) {
-  return canForGym('autoUpgrade', gymId)
-    && gymSetting(gymId, 'autoUpgradeEnabled') !== false
-    && !!gymSetting(gymId, 'autoUpgradeByDefault');
+  // Settings shows a missing preference as off. The merged settings can
+  // include a different gym's opt-in, so never borrow it for a booking.
+  const settings = gymId ? cache.gymSettings?.[gymId] : null;
+  return settings?.autoUpgradeByDefault === true
+    && settings.autoUpgradeEnabled !== false
+    && canForGym('autoUpgrade', gymId);
 }
 
 export function setGymSettingLocal(gymId, key, value) {

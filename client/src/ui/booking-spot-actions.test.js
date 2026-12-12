@@ -7,7 +7,7 @@ describe('booking spot action chooser', () => {
       .toEqual([
         { id: 'change-spot', label: 'Change spot' },
         { id: 'auto-upgrade', label: 'Turn on Auto-Upgrade' },
-        { id: 'cancel', label: 'Cancel', danger: true },
+        { id: 'cancel', label: 'Cancel booking', danger: true },
       ]);
   });
 

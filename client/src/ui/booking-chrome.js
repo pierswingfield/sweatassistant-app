@@ -1,16 +1,9 @@
-// Mobile booking-shell chrome (spotmap-booking-flow-spec, Batch 1).
-//
-// Three additions to `#app-booking-modal` on mobile only, shared by every flow that reuses the
-// shell (timetable book / Quick-Book / Auto-Book, Auto-Book edit, My Bookings edit-spots,
-// Auto-Upgrade configure):
-//   1. an identity strip under the header (gym logo, gym, location, studio);
-//   2. a static task title (the class details move out of the title);
-//   3. a "this class" card plus a dismissible helper directly above the map.
-// Every function is a no-op above 768px, so desktop keeps its current title and layout.
+// Booking pages share a class summary with Teams. Mobile pages keep the gym
+// strip only until a summary is present, including while a room is loading.
 
 import { COPY, formatCopyText } from '../copy.js';
 import { isMobile } from './modal-nav.js';
-import { gymSquareChip, gymBrand, trimLocation, displayStudioName } from './cards.js';
+import { gymSquareChip, gymBrand, trimLocation, displayStudioName, renderGymRail, disciplineTag, stripClassNamePrefix } from './cards.js';
 import { instructorAvatar } from './tooltips.js';
 import { formatInZone, zoneFor } from '../lib.js';
 import { getAllLinkedGyms } from '../gym-context.js';
@@ -68,32 +61,40 @@ function upsertStepper(card, strip, which, stepBookLabel = null) {
     + `<li class="is-${s2}"${s2 === 'current' ? ' aria-current="step"' : ''}><span class="n">2</span> ${bookLabel}</li>`;
 }
 
-function classCardEl({ className, instructorName, instructorPhoto, startAt, zone, spotsLeft, gymId, releaseAt }) {
-  const when = startAt ? formatInZone(startAt, zone) : null;
+/** Read-only class information, without the booking card's actions or swipe handlers. */
+export function classCardEl(info) {
+  const { gymId, locationName, studioName, discipline, startAt, spotsLeft, countdownAt } = info;
+  const instructor = info.instructors?.[0];
+  const instructorName = info.instructorName || instructor?.name;
+  const photo = info.instructorPhoto || instructor?.thumbUrl || instructor?.imageUrl;
+  const avatar = instructorName ? instructorAvatar(instructorName, gymId, photo) : '';
+  const when = startAt ? formatInZone(startAt, zoneFor(info)) : null;
+  const location = trimLocation(locationName || '', gymBrand(gymId).name);
+  const studio = studioName ? displayStudioName(gymId, studioName) : '';
   const el = document.createElement('div');
   el.className = 'app-bk-classcard';
   el.setAttribute('role', 'group');
   el.setAttribute('aria-label', COPY.bookingFlow.thisClass);
-  const avatar = instructorName ? instructorAvatar(instructorName, gymId, instructorPhoto || null) : '';
   el.innerHTML = `
+    ${renderGymRail(gymId)}
     <div class="app-bk-classcard-main">
-      ${avatar}
       <div class="app-bk-classcard-text">
-        <div class="app-bk-class-line"><strong class="app-bk-class-name"></strong><span class="app-bk-class-instructor"></span></div>
-        <span class="app-bk-class-when"></span>
+        <strong class="app-bk-class-when"></strong>
+        <div class="app-bk-class-line">${discipline ? disciplineTag(discipline) : ''}<strong class="app-bk-class-name"></strong></div>
+        <span class="app-bk-class-instructor"></span>
+        <span class="app-bk-class-where"></span>
         <span class="app-bk-class-release" hidden></span>
       </div>
+      ${avatar}
     </div>`;
-  el.querySelector('.app-bk-class-name').textContent = className || '';
-  const ins = el.querySelector('.app-bk-class-instructor');
-  if (instructorName) ins.textContent = formatCopyText(COPY.bookingFlow.withInstructor, { instructor: instructorName }); else ins.remove();
-  const w = el.querySelector('.app-bk-class-when');
-  if (when && when.time) {
-    const left = Number.isFinite(spotsLeft) ? ` · ${formatCopyText(spotsLeft === 1 ? COPY.bookingFlow.spotLeft : COPY.bookingFlow.spotsLeft, { count: spotsLeft })}` : '';
-    w.textContent = `${when.date}, ${when.timeLabel}${left}`;
-  } else w.remove();
+  el.querySelector('.app-bk-class-name').textContent = stripClassNamePrefix(info.className || info.name, discipline);
+  el.querySelector('.app-bk-class-instructor').textContent = instructorName || '';
+  const where = [location, studio, info.currentSpot].filter(Boolean);
+  if (Number.isFinite(spotsLeft)) where.push(formatCopyText(spotsLeft === 1 ? COPY.bookingFlow.spotLeft : COPY.bookingFlow.spotsLeft, { count: spotsLeft }));
+  el.querySelector('.app-bk-class-where').textContent = where.join(' · ');
+  if (when?.time) el.querySelector('.app-bk-class-when').textContent = `${when.date}, ${when.timeLabel}`;
   const rel = el.querySelector('.app-bk-class-release');
-  if (releaseAt) { rel.dataset.releaseAt = releaseAt; rel.hidden = false; paintRelease(rel); startTicker(); } else rel.remove();
+  if (countdownAt) { rel.dataset.releaseAt = countdownAt; rel.hidden = false; paintRelease(rel); startTicker(); } else rel.remove();
   return el;
 }
 
@@ -235,7 +236,7 @@ export function bookingContextEl(info, { helperId, helperText, helperOnly = fals
   const h = helperEl(helperId, helperText);
   if (h) frag.appendChild(h);
   if (helperOnly || !info) return h ? frag : null;
-  frag.appendChild(classCardEl({ zone: zoneFor(info), ...info }));
+  frag.appendChild(classCardEl(info));
   return frag;
 }
 

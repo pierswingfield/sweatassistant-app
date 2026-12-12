@@ -1,6 +1,7 @@
+import { studioMapView } from './booking-map.js';
 import { shortSlotLabels, escapeHtml } from './cards';
 import { resolveSpotLabels } from './spot-labels.js';
-import { makeDisplayRotator, chooseMapScale, minSeparation, ROTATED_MIN_GAP_PX, displayFrontSide, makeFrontBar, FRONT_BAR_PX } from './spot-rotation.js';
+import { chooseMapScale, minSeparation, ROTATED_MIN_GAP_PX, makeFrontBar, FRONT_BAR_PX } from './spot-rotation.js';
 import { COPY, formatCopyText } from '../copy.js';
 import { chooseSpotSize, columnCount, hitPad, mountMapViewport, unmountMapViewport, spotLegendHtml } from './map-viewport.js';
 // Shared preferred-spot-map editor.
@@ -129,14 +130,10 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
   container.__isDirty = mapChanged;
   container.__getSelection = () => ({ slots: [...selectedSlots], rows: [...selectedRows] });
 
+  const { turn: rotation, configured, frontSide, transform, displaySlots: viewSlots, verticalRows } =
+    studioMapView(layoutSlots, { rotation: mobileRotation, front, xStretch, rowGroups });
+  const viewObjects = layoutObjects.map(transform);
   const isMobile = window.matchMedia('(max-width: 768px)').matches;
-  const rotation = isMobile && [0, 90, 180, 270].includes(Number(mobileRotation)) ? Number(mobileRotation) : 0;
-  // Rotate coordinates about the layout bounds, never the map or its labels.
-  // Booking geometry remains provider-normalized; this is display-only.
-  const frontSide = displayFrontSide(front, rotation);
-  const rotatePoint = makeDisplayRotator([...layoutSlots, ...layoutObjects], rotation, { xStretch });
-  const viewSlots = layoutSlots.map(rotatePoint);
-  const viewObjects = layoutObjects.map(rotatePoint);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   [...viewSlots, ...viewObjects].forEach(s => {
     if (s.x < minX) minX = s.x;
@@ -158,16 +155,16 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
   // columns that fits at 72px uses 48px spots. Rotated (width-locked) maps keep 32px at their compact gap.
   // Chosen per room in render(), once the scroll box width is known.
   let SLOT_SIZE = 32;
-  let MIN_GAP = rotation !== 0 ? ROTATED_MIN_GAP_PX : 44;
+  let MIN_GAP = configured ? ROTATED_MIN_GAP_PX : 44;
   const EDGE_PAD = Math.max(isMobile && rotation === 0 ? 4 : 14, frontSide ? FRONT_BAR_PX + 4 : 0);  // unrotated mobile maps use the usable grid width
-  // Smallest centre-to-centre distance between any two slots, in coordinate units.
+  // Mobile uses the same square hit areas as the booking map. Desktop retains its radial fit.
   // Ride studios stagger alternate rows, so two slots can share a near-identical X
   // while sitting in different rows (far apart in 2D). Measuring true 2D nearest-
   // neighbour distance — not per-axis spacing — stops that half-bike X stagger from
   // being mistaken for an adjacent-seat gap and blowing the scale up (which made the
   // floor render thousands of px wide and spill past the card).
   let minNeighbourDist = Infinity;
-  if (rotation !== 0) minNeighbourDist = minSeparation(viewSlots); // compacted: no-overlap guarantee on both axes
+  if (isMobile) minNeighbourDist = minSeparation(viewSlots);
   else for (let i = 0; i < viewSlots.length; i++) {
     for (let j = i + 1; j < viewSlots.length; j++) {
       const d = Math.hypot(viewSlots[i].x - viewSlots[j].x, viewSlots[i].y - viewSlots[j].y);
@@ -233,11 +230,12 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
     // slot field rather than on top of the rightmost slot column (which hid them).
     const ROW_BTN = 26;
     const hasRowButtons = rowSelectorVisible({ rowGroups, rowCount: rowYs.length, editing });
-    const rowLaneW = hasRowButtons ? ROW_BTN + 8 : 0;
+    const rowLaneW = hasRowButtons && !verticalRows ? ROW_BTN + 8 : 0;
+    const rowLaneH = hasRowButtons && verticalRows ? ROW_BTN + 8 : 0;
 
     const availW = scroll.clientWidth || (window.innerWidth - 80);
     ({ spotPx: SLOT_SIZE, pitchPx: MIN_GAP } = rotation !== 0
-      ? { spotPx: 32, pitchPx: ROTATED_MIN_GAP_PX }
+      ? { spotPx: 32, pitchPx: configured ? ROTATED_MIN_GAP_PX : 44 }
       : chooseSpotSize({ cols, availW: availW - EDGE_PAD * 2 - rowLaneW, widthUnits: widthRange, minNeighbourUnits: minNeighbourDist }));
     minGapScale = MIN_GAP / minNeighbourDist;
     // Mirror .app-floor-scroll's max-height (min(60vh, 460px)) so we can fit
@@ -256,7 +254,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
     const scaleY = scale;
 
     const floorW = Math.ceil(widthRange * scaleX + SLOT_SIZE + EDGE_PAD * 2 + rowLaneW);
-    const floorH = Math.ceil(heightRange * scaleY + SLOT_SIZE + EDGE_PAD * 2);
+    const floorH = Math.ceil(heightRange * scaleY + SLOT_SIZE + EDGE_PAD * 2 + rowLaneH);
 
     const floor = document.createElement('div');
     floor.className = 'app-floor';
@@ -409,7 +407,7 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
       floor.appendChild(el);
     });
 
-    // Row +/- buttons (only while editing) — placed in the reserved right-hand lane.
+    // Row controls follow their original row, even when it is drawn as a column.
     if (hasRowButtons) {
       const rowBtnX = floorW - EDGE_PAD - rowLaneW / 2;
       rowYs.forEach((y, idx) => {
@@ -418,9 +416,11 @@ export function renderStudioFloorPlan(container, layoutSlots, initialSlots, init
         if (rowSlots.length === 0) return;
         const midY = (Math.min(...rowSlots.map(s => s.y)) + Math.max(...rowSlots.map(s => s.y))) / 2;
 
+        const x = verticalRows ? pxX(rowSlots[0].x) : rowBtnX;
+        const top = verticalRows ? floorH - EDGE_PAD - rowLaneH / 2 : pxY(midY);
         const btn = document.createElement('button');
         btn.className = 'app-spot-rowbtn' + (isOn ? ' is-on' : '');
-        btn.style.cssText = `left:${rowBtnX}px;top:${pxY(midY)}px;`;
+        btn.style.cssText = `left:${x}px;top:${top}px;`;
         btn.textContent = isOn ? '−' : '+';
         btn.title = isOn
           ? formatCopyText(COPY.timetable.removeRow, { row: idx + 1 })

@@ -2,8 +2,9 @@ import { api } from '../api';
 import { canForGym, getGymShortName, getDefaultGymId, formatSpotLabel } from '../gym-context.js';
 import { getAvailableCreditsForEvent, getTotalCredits, getIneligibleReason } from './credit-allowance.js';
 import { showToast, cache, refreshUserData, updateCreditBadge, userSettings, gymSetting } from '../main';
+import { mountBookingMap } from './booking-map.js';
 import { renderStudioFloorPlan } from './spotmap';
-import { instructorInlineHtml, instructorNameLengthClass, icon, disciplineTag, trimLocation, seatNoun, stripClassNamePrefix, trendingUpIcon, pulseIcon, renderGymRail, equalizeDiscTagWidths, observeLocationWrap, wireRailToggle, reconcileCards, shortSlotLabels, escapeHtml} from './cards';
+import { instructorInlineHtml, instructorNameLengthClass, icon, disciplineTag, trimLocation, seatNoun, stripClassNamePrefix, trendingUpIcon, pulseIcon, renderGymRail, equalizeDiscTagWidths, observeLocationWrap, wireRailToggle, reconcileCards, escapeHtml} from './cards';
 import { isInGracePeriod, GRACE_PERIOD_MS, startGraceCountdown, noSept, zoneFor, formatInZone } from '../lib';
 import { invalidateApiCache } from '../cache';
 import { renderCardSkeletons, renderFloorPlanSkeleton } from './loading-skeleton.js';
@@ -16,7 +17,7 @@ import { asyncHandler, okResult, failResult, cancelResult } from './async-button
 import { COPY, formatCopyText } from '../copy.js';
 import { countPendingAutoBooks } from './autobook-nav.js';
 import { openPage as openNavPage, closePage as closeNavPage } from './modal-nav.js';
-import { applyBookingChrome, bookingContextEl, mountBookingContext, pinBookingFooter, clearBookingFooter } from './booking-chrome.js';
+import { applyBookingChrome, classCardEl, bookingContextEl, mountBookingContext, pinBookingFooter, clearBookingFooter } from './booking-chrome.js';
 import {
   applyGroupedCancellationResult,
   createGroupedCancellationState,
@@ -772,10 +773,17 @@ export function openBookingSpotActionsModal({ group, eventId, gymId, bookingId, 
     hasActiveUpgrade: existingUpgradeId !== null,
   });
   body.innerHTML = `<div class="app-booking-action-chooser">${actions.map(({ id, label, danger }) =>
-    `<button type="button" class="app-btn app-btn--block app-booking-action ${danger ? 'app-btn--destructive' : 'app-btn--secondary'}" data-booking-action="${id}">${escapeHtml(label)}</button>`
+    `<button type="button" class="app-btn app-btn--block app-booking-action ${danger ? 'app-btn--destructive' : id === 'change-spot' ? 'app-btn--primary app-btn--lg' : 'app-btn--secondary'}" data-booking-action="${id}">${escapeHtml(label)}</button>`
   ).join('')}</div>`;
 
-  body.querySelectorAll('[data-booking-action]').forEach((button) => {
+  const noun = seatNoun(groupName);
+  body.prepend(classCardEl({
+    ...group.event, className, instructorName, startAt, gymId, locationName, studioName,
+    currentSpot: currentSlotLabel ? `${noun[0].toUpperCase()}${noun.slice(1)} ${currentSlotLabel}` : '',
+  }));
+  const chooser = body.querySelector('.app-booking-action-chooser');
+  pinBookingFooter(modal, chooser);
+  chooser.querySelectorAll('[data-booking-action]').forEach((button) => {
     button.onclick = () => {
       const action = button.dataset.bookingAction;
       if (action === 'change-spot') {
@@ -1157,14 +1165,6 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
       return;
     }
 
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    layoutSlots.forEach(s => { if (s.x < minX) minX = s.x; if (s.x > maxX) maxX = s.x; if (s.y < minY) minY = s.y; if (s.y > maxY) maxY = s.y; });
-    const widthRange = maxX - minX || 1;
-    const heightRange = maxY - minY || 1;
-    const rowCount = new Set(layoutSlots.map(s => s.y)).size;
-    const shortLabelsForPlan = shortSlotLabels(layoutSlots);
-    const minMapHeight = Math.max(340, rowCount * 56);
-
     const selected = new Set(currentSlots);
     const guestsToCancel = new Set();
     editDirty = () => guestsToCancel.size > 0 || selected.size !== currentSlots.length || currentSlots.some((x) => !selected.has(x));
@@ -1173,42 +1173,23 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
     const limitNote = entitlementUnavailable
       ? COPY.bookingEditor.bookingLimitUnavailable
       : Number.isFinite(selfBookingLimit)
-        ? formatCopyText(COPY.bookingEditor.selfBookingLimit, { count: selfBookingLimit, plural: selfBookingLimit === 1 ? '' : 's' })
+        ? formatCopyText(COPY.bookingEditor.personalLimit, { count: selfBookingLimit, plural: selfBookingLimit === 1 ? '' : 's' })
         : '';
+    const atomicSwap = canForGym('atomicSwap', event.gymId);
+    const singleSwap = selfBookingLimit === 1 && currentSlots.length === 1;
     body.innerHTML = `
-      <div class="bk-edit-note">
-        ${formatCopyText(COPY.bookings.editSpotsInstructionHtml, { noun: escapeHtml(noun) })}
-      </div>
-      ${String(limitNote).trim() ? `<div class="bk-edit-note">${limitNote}</div>` : ''}
-      <div class="guest-map-legend" aria-label="Spot map key">
-        <span class="is-self">${COPY.bookings.guestMapSelf}</span><span class="is-guest">${COPY.bookings.guestMapGuest}</span><span class="is-available">${COPY.bookings.guestMapAvailable}</span><span class="is-unavailable">${COPY.bookings.guestMapUnavailable}</span>
-      </div>
-      <div class="app-floor-plan-container" style="position:relative;height:${minMapHeight}px;background:var(--surface-inset);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;">
-        <div class="bk-floor-grid" id="app-edit-floor-grid"></div>
-      </div>
-      <div class="bk-edit-summary" id="app-edit-summary"></div>
+      <div id="app-floor-plan-container" class="app-floor-plan-container"></div>
+      <div class="bk-edit-note">${singleSwap ? COPY.bookings.swapInstruction : COPY.bookings.editInstruction} ${limitNote}</div>
       <div id="app-edit-controls"></div>
     `;
-
-    const floorGrid = body.querySelector('#app-edit-floor-grid');
-    mountBookingContext(body, body.querySelector('.app-floor-plan-container'), {
-      className, instructorName: event.instructors?.[0]?.name || '', instructorPhoto: event.instructors?.[0]?.thumbUrl || event.instructors?.[0]?.imageUrl,
-      startAt: event.startAt, gymId: event.gymId, timeZone: event.timeZone,
-      spotsLeft: layoutSlots.filter(s => s.isAvailable).length,
-    }, { helperId: 'spotmap-live' }); // WN-20: the edit note above already explains the map; no second helper.
-    const summaryEl = body.querySelector('#app-edit-summary');
+    mountBookingContext(body, null, { ...event, className, spotsLeft: availableSlots.length });
+    const { floorGrid, floorContainer, displaySlots, makeSpot, resetGrid } = mountBookingMap(
+      body.querySelector('#app-floor-plan-container'), layoutSlots, layoutObjects, {
+        rotation: mobileRotationForStudio(event.studioId, event.gymId), front: frontForStudio(event.studioId, event.gymId),
+        xStretch: xStretchForStudio(event.studioId, event.gymId), rowGroups: rowGroupsForStudio(event.studioId, event.gymId),
+      });
     const controls = body.querySelector('#app-edit-controls');
     pinBookingFooter(modal, controls); // WN-19: Close / Save sit on the card's bottom edge on a phone
-
-    // Stage marker(s) — NormalizedLayoutObject[]; empty for providers with none.
-    layoutObjects.forEach(obj => {
-      const left = widthRange === 0 ? 50 : ((obj.x - minX) / widthRange) * 80 + 10;
-      const top = heightRange === 0 ? 10 : ((obj.y - minY) / heightRange) * 75 + 10;
-      const stage = document.createElement('div');
-      stage.style.cssText = `position:absolute;left:${left}%;top:${top}%;transform:translate(-50%,-50%);background:color-mix(in srgb,var(--text) 15%,transparent);border:1px solid color-mix(in srgb,var(--text) 30%,transparent);padding:4px 16px;border-radius:6px;font-size:12px;font-weight:bold;color:#fff;`;
-      stage.textContent = COPY.timetable.stage;
-      floorGrid.appendChild(stage);
-    });
 
     const renderControls = () => {
       const desired = [...selected];
@@ -1221,7 +1202,7 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
 
       let msg = '';
       if (!changed) {
-        msg = `<div class="bk-cancel-meta">${COPY.bookings.noChanges}</div>`;
+        msg = `<div class="bk-cancel-meta">${COPY.bookings.guestMapSelf} · ${currentSlots.map(id => escapeHtml(labelFor(id))).join(', ')}</div>`;
       } else if (desired.length === 0) {
         msg = `<div class="bk-edit-error">${formatCopyText(COPY.bookingEditor.cancelBookingReleaseSpots, { noun: escapeHtml(noun) })}</div>`;
       } else if (desired.length > selfBookingLimit) {
@@ -1234,12 +1215,13 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
       if (toAdd.length) parts.push(`<span class="bk-add-highlight">+${escapeHtml(toAdd.map(labelFor).join(', '))}</span>`);
       if (toRemove.length) parts.push(`<span class="bk-remove-highlight">−${escapeHtml(toRemove.map(labelFor).join(', '))}</span>`);
       if (guestsToCancel.size) parts.push(`<span class="bk-guest-highlight">− ${COPY.bookings.guestSpotChip} ${escapeHtml([...guestsToCancel].map(labelFor).join(', '))}</span>`);
-      summaryEl.innerHTML = parts.length
-        ? `<span class="bk-changes-label">${COPY.bookings.changes}</span>${parts.join('&nbsp;&nbsp;')}`
-        : `<span class="bk-selected-label">${formatCopyText(COPY.bookings.selectedSpots, { count: desired.length, noun: escapeHtml(noun), plural: desired.length !== 1 ? 's' : '' })}</span>`;
+      const nativeSwap = atomicSwap && toRemove.length === 1 && toAdd.length === 1;
+      const releaseWarning = !nativeSwap && toRemove.length && toAdd.length ? COPY.bookings.releaseFirst : '';
 
       controls.innerHTML = `
         <div class="bk-editor-panel">
+          ${parts.length ? `<div class="bk-edit-summary" aria-live="polite">${COPY.bookings.changes} ${parts.join('&nbsp;&nbsp;')}</div>` : ''}
+          ${releaseWarning ? `<div class="bk-edit-error">${releaseWarning}</div>` : ''}
           ${msg}
           <div class="bk-editor-actions">
             <button class="app-btn bk-editor-close" id="bk-edit-close">${COPY.bookings.close}</button>
@@ -1252,77 +1234,41 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
     };
 
     const renderGrid = () => {
-      floorGrid.querySelectorAll('.bk-edit-slot').forEach(e => e.remove());
-      layoutSlots.forEach(slot => {
+      resetGrid();
+      displaySlots.forEach(slot => {
         const slotId = String(slot.id);
-        const isAvailable = availableSlots.includes(slotId);
         const isCurrent = currentSlots.includes(slotId);
         const isGuest = guestSlots.includes(slotId);
-        const guestPendingCancel = guestsToCancel.has(slotId);
         const isSelected = selected.has(slotId);
-        const left = widthRange === 0 ? 50 : ((slot.x - minX) / widthRange) * 78 + 8;
-        const top = heightRange === 0 ? 50 : ((slot.y - minY) / heightRange) * 72 + 14;
-
-        const el = document.createElement('div');
-        el.className = 'bk-edit-slot';
-        el.style.cssText = `position:absolute;left:${left}%;top:${top}%;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;user-select:none;transition:all 0.1s;box-sizing:border-box;z-index:1;`;
-        // "27", not "Bike 27" — the full label wrapped to two lines and spilled
-        // out of a 28px square. Full label stays in the tooltip below.
-        el.textContent = shortLabelsForPlan.get(String(slot.id)) || slot.label || slotId;
-        const canAddSelf = canSelectSelfSpot({ selectedCount: selected.size, selfBookingLimit, isSelected });
-        const clickable = isGuest || isSelected || isCurrent || (isAvailable && canAddSelf);
-        el.style.cursor = clickable ? 'pointer' : 'default';
-        el.title = `${nounCap} ${slot.label || slotId}`;
-
-        if (isGuest) {
-          el.style.background = guestPendingCancel ? 'color-mix(in srgb,var(--danger) 15%,transparent)' : 'color-mix(in srgb,var(--info) 16%,transparent)';
-          el.style.border = guestPendingCancel ? '2px dashed var(--danger)' : '2px dashed var(--info)';
-          el.style.color = guestPendingCancel ? 'var(--danger)' : 'var(--info)';
-          el.title = `${COPY.bookings.guestMapGuest}: ${slot.label || slotId}${guestPendingCancel ? ' (will be removed)' : ''}`;
-        } else if (isSelected) {
-          el.style.background = 'var(--accent)';
-          el.style.border = '2px solid color-mix(in srgb,var(--accent) 70%,#000)';
-          el.style.color = '#fff';
-        } else if (isCurrent) {
-          // Your seat, deselected → pending release
-          el.style.background = 'color-mix(in srgb,var(--danger) 15%,transparent)';
-          el.style.border = '1px dashed var(--danger)';
-          el.style.color = 'var(--danger)';
-        } else if (isAvailable && !canAddSelf) {
-          el.style.background = 'var(--surface-inset)';
-          el.style.border = '1px solid var(--border)';
-          el.style.color = 'var(--text-tertiary)';
-          el.style.opacity = '0.55';
-          el.title = formatCopyText(COPY.bookingEditor.selfBookingLimitExceeded, { count: selfBookingLimit, plural: selfBookingLimit === 1 ? '' : 's' });
-        } else if (isAvailable) {
-          el.style.background = 'color-mix(in srgb,var(--success) 15%,transparent)';
-          el.style.border = '1px solid color-mix(in srgb,var(--success) 35%,transparent)';
-          el.style.color = 'var(--success)';
-        } else {
-          el.style.background = 'var(--surface-inset)';
-          el.style.border = '1px solid var(--border)';
-          el.style.color = 'var(--text-tertiary)';
-        }
-
+        const pending = guestsToCancel.has(slotId) || (isCurrent && !isSelected);
+        const clickable = isGuest || isCurrent || slot.isAvailable;
+        const el = makeSpot(slot, clickable);
+        const status = pending ? 'is-releasing' : isGuest ? 'is-guest' : isSelected ? 'is-selected'
+          : slot.isAvailable ? 'is-available' : 'is-occupied';
+        el.classList.add(status);
+        const stateLabel = pending ? COPY.bookings.pendingRelease : isGuest ? COPY.bookings.guestMapGuest
+          : isCurrent ? COPY.bookings.guestMapSelf : isSelected ? COPY.spotMapEditor.legendSelected
+          : slot.isAvailable ? COPY.spotMapEditor.legendOpen : COPY.spotMapEditor.legendTaken;
+        el.setAttribute('aria-label', `${slot.label || slotId}, ${stateLabel}`);
         if (clickable) el.addEventListener('click', () => {
           if (isGuest) {
             if (guestsToCancel.has(slotId)) guestsToCancel.delete(slotId);
             else guestsToCancel.add(slotId);
           } else if (selected.has(slotId)) selected.delete(slotId);
-          else if (isCurrent || isAvailable) {
+          else {
+            if (singleSwap) selected.clear();
             if (!canSelectSelfSpot({ selectedCount: selected.size, selfBookingLimit })) {
               showToast(formatCopyText(COPY.bookingEditor.selfBookingLimitExceeded, { count: selfBookingLimit, plural: selfBookingLimit === 1 ? '' : 's' }), 'warning');
               return;
             }
             selected.add(slotId);
           }
-          else { showToast(formatCopyText(COPY.bookings.occupiedSpotFor, { noun }), 'warning'); return; }
           renderGrid();
           renderControls();
         });
-
         floorGrid.appendChild(el);
       });
+      floorContainer.__mapViewport?.refresh();
     };
 
     const saveChanges = async (toAdd, toRemove) => {
@@ -1346,7 +1292,7 @@ export async function openEditBookingModal(group, onChange = renderBookings) {
         // gym's flag this either skips a native swap (falling back to
         // cancel-then-rebook, which can lose the spot to someone else in the
         // gap) or calls a swap endpoint the provider doesn't have.
-        if (canForGym('atomicSwap', gymId) && toRemove.length === 1 && toAdd.length === 1) {
+        if (atomicSwap && toRemove.length === 1 && toAdd.length === 1) {
           const bookingId = slotToBooking.get(toRemove[0]);
           const r = await api.swapSpot(bookingId, toRemove[0], toAdd[0], gymId);
           if (!r.ok) throw new Error(r.error || COPY.bookings.spotSwapDeclined);
@@ -1679,7 +1625,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
       ? `<div class="bk-upgrade-error">${ineligibleReason ? escapeHtml(ineligibleReason) : formatCopyText(COPY.bookingEditor.upgradeNeedsCredits, { needed: upgradeCreditsNeeded - availableCredits, gym: escapeHtml(gym.name || gym.shortName || COPY.static.yourGymFallback) })}</div>`
       : '';
 
-    const contextInfo = { className, instructorName: instructorName || '', startAt, gymId, timeZone: event.timeZone };
+    const contextInfo = { ...event, className, instructorName, startAt, gymId, locationName: locationName || event.locationName, studioName: studioName || event.studioName };
 
     const showForm = () => {
       body.innerHTML = `
@@ -1699,11 +1645,10 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
             if (g.kind !== 'group') return '';
             return `<div class="bk-upgrade-hint">${canForGym('atomicSwap', gymId) ? COPY.timetable.autoUpgradeGroupAtomic : COPY.timetable.autoUpgradeGroupCancelRebook}</div>`;
           })()}
-          <div id="upgrade-context"></div>
           <div class="app-upgrade-current">Your current ${noun}: <strong>${escapeHtml(spotLabel || '—')}</strong></div>
           <div class="app-upgrade-map-summary">
             <span id="upgrade-map-summary">${escapeHtml(summarizeSpotPrefs(state.slots, state.rows, noun))}</span>
-            <button type="button" class="app-btn app-upgrade-edit-map" id="upgrade-edit-map">Edit preferred ${noun} map for ${escapeHtml(studioName)}</button>
+            <button type="button" class="app-btn app-btn--secondary" id="upgrade-edit-map">Edit preferred ${noun} map for ${escapeHtml(studioName)}</button>
           </div>
           ${showKeepOriginal ? `
           <label class="app-upgrade-keep">
@@ -1711,14 +1656,13 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
             <span><strong>${COPY.bookings.continuePastCutoff}</strong><br>
               <span class="app-upgrade-keep-help">${formatCopyText(COPY.bookingEditor.finalUpgradeAttemptHelp, { noun: escapeHtml(noun) })}</span></span>
           </label>` : ''}
-          <div class="app-spotmap-actions app-upgrade-actions bk-editor-actions">
-            <button type="button" class="app-btn bk-upgrade-submit" id="upgrade-save">${isEditing ? COPY.bookings.saveChanges : COPY.bookings.startMonitoring}</button>
-            ${isEditing ? `<button type="button" class="app-btn bk-upgrade-disable" id="upgrade-disable">${COPY.bookings.disableUpgrade}</button>` : ''}
+          <div class="app-upgrade-actions">
+            <button type="button" class="app-btn app-btn--primary app-btn--lg app-btn--block" id="upgrade-save">${isEditing ? COPY.bookings.saveChanges : COPY.bookings.startMonitoring}</button>
+            ${isEditing ? `<button type="button" class="app-btn app-btn--destructive app-btn--block" id="upgrade-disable">${COPY.bookings.disableUpgrade}</button>` : ''}
           </div>
         </div>`;
 
-      const ctxHost = body.querySelector('#upgrade-context');
-      try { ctxHost.appendChild(bookingContextEl(contextInfo)); } catch (_) { /* context card is cosmetic */ }
+      body.querySelector('#app-upgrade-editor').prepend(classCardEl(contextInfo));
 
       body.querySelector('#upgrade-explainer-close')?.addEventListener('click', () => {
         dismissExplainer();
@@ -1814,7 +1758,7 @@ export async function openUpgradeConfigModal({ currentSlotLabel = '', eventId, g
       });
       const back = document.createElement('button');
       back.type = 'button';
-      back.className = 'app-btn app-upgrade-back';
+      back.className = 'app-btn app-btn--secondary app-upgrade-back';
       back.textContent = COPY.autoUpgrade.backToUpgrade;
       back.onclick = () => { if (discardOk()) showForm(); };
       editorContainer.appendChild(back);

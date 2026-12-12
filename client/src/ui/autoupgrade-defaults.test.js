@@ -34,12 +34,15 @@ describe('isAutoUpgradeDefaultEnabled', () => {
     ]);
   });
 
-  it('returns true when gym settings default to enabled', () => {
+  it('honours explicit opt-in with or without a separate polling setting', () => {
+    cache.gymSettings['jab-boxing'] = { autoUpgradeByDefault: true, autoUpgradeEnabled: true };
+    cache.gymSettings['psycle-london'] = { autoUpgradeByDefault: true };
     expect(isAutoUpgradeDefaultEnabled('jab-boxing')).toBe(true);
     expect(isAutoUpgradeDefaultEnabled('psycle-london')).toBe(true);
   });
 
-  it('returns false when autoUpgradeByDefault is false in gym settings', () => {
+  it('keeps one gym disabled even if another opted in', () => {
+    cache.gymSettings['psycle-london'] = { autoUpgradeByDefault: true };
     cache.gymSettings['jab-boxing'] = { autoUpgradeByDefault: false, autoUpgradeEnabled: true };
     expect(isAutoUpgradeDefaultEnabled('jab-boxing')).toBe(false);
     expect(isAutoUpgradeDefaultEnabled('psycle-london')).toBe(true);
@@ -56,15 +59,17 @@ describe('isAutoUpgradeDefaultEnabled', () => {
   });
 
   it('returns false when gym does not have autoUpgrade capability', () => {
+    cache.gymSettings['no-upgrade-gym'] = { autoUpgradeByDefault: true };
     expect(isAutoUpgradeDefaultEnabled('no-upgrade-gym')).toBe(false);
   });
 
-  it('falls back to userSettings when gym settings are not loaded for a gym', () => {
-    userSettings.autoUpgradeByDefault = false;
-    expect(isAutoUpgradeDefaultEnabled('psycle-london')).toBe(false);
+  it('matches the unchecked Settings switch when only polling was enabled', () => {
+    cache.gymSettings['jab-boxing'] = { autoUpgradeEnabled: true };
+    expect(isAutoUpgradeDefaultEnabled('jab-boxing')).toBe(false);
+  });
 
-    userSettings.autoUpgradeByDefault = true;
-    userSettings.autoUpgradeEnabled = false;
+  it('never inherits a merged opt-in while gym settings or identity are unknown', () => {
     expect(isAutoUpgradeDefaultEnabled('psycle-london')).toBe(false);
+    expect(isAutoUpgradeDefaultEnabled(null)).toBe(false);
   });
 });

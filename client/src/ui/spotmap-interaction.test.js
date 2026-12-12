@@ -65,6 +65,20 @@ describe('renderStudioFloorPlan interaction state', () => {
     expect(one.style.top).not.toBe(two.style.top);
   });
 
+  it('turns a wide room and keeps each row control aligned with its source row', () => {
+    window.matchMedia = vi.fn(() => ({ matches: true }));
+    const wide = Array.from({ length: 60 }, (_, i) => ({ id: i, x: i % 30, y: Math.floor(i / 30) * 5 }));
+    const container = document.createElement('div');
+    document.body.append(container);
+    renderStudioFloorPlan(container, wide, [], [], () => {}, { rowGroups: true });
+    const controls = [...container.querySelectorAll('.app-spot-rowbtn')];
+    expect(controls[0].style.left).not.toBe(controls[1].style.left);
+    expect(controls[0].style.top).toBe(controls[1].style.top);
+    controls[1].click();
+    container.querySelector('[title="Spot 1"]').click();
+    expect(container.__getSelection()).toEqual({ slots: [1], rows: [5] });
+  });
+
   it('Clear selection sits under the map, is disabled when empty, and clears only the draft', () => {
     const container = mount({ clearBelowMap: true, hideActions: true });
     const clear = container.querySelector('.app-spotmap-clear');

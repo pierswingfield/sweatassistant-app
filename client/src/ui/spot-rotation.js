@@ -23,7 +23,7 @@ function typicalStep(points) {
 }
 
 /** Collapse every gap along one axis to at most `cap` (order kept; values between known ones interpolate). */
-function makeAxisCollapser(values, cap) {
+export function makeAxisCollapser(values, cap) {
   const vals = [...new Set(values.map((v) => +v.toFixed(3)))].sort((a, b) => a - b);
   const pos = [];
   let acc = 0;
@@ -109,12 +109,12 @@ export function chooseMapScale({ rotated = false, fillScale, minGapScale }) {
   return { scale, scrolls: minGapScale > fillScale };
 }
 
-export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, padY = pad, itemPx = 28, minGapPx = 32, lockWidth = true, rotated = false } = {}) {
+export function makeUniformFit(points, { boxW, boxH, pad = 12, padRight = pad, padY = pad, itemPx = 28, minGapPx = 32, lockWidth = true, rotated = false, squareTargets = false } = {}) {
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
   const w = maxX - minX, h = maxY - minY;
   let minDist = Infinity;
-  if (rotated) minDist = minSeparation(points);
+  if (rotated || squareTargets) minDist = minSeparation(points);
   else for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
     const d = Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y);
     if (d > 0 && d < minDist) minDist = d;

@@ -461,10 +461,16 @@ function buildVEvent(userId, row, addrMap, reminders) {
   const address = row.location_address || ((addrMap[row.gym_id] || {})[row.location_name]) || '';
   const locField = [row.location_name, address].filter(Boolean).join(', ');
   const discipline = titleCase(disciplineHead(row.group_name));
+  const catGym = row.gym_id ? getGymConfig(row.gym_id) : null;
+  // New tenants can scope provider event IDs without replacing published UIDs
+  // in existing subscribers' calendars. Status changes keep the same UID.
+  const uid = catGym?.calendarScopedUids
+    ? `app-gym-${userId}-${encodeURIComponent(row.gym_id)}:${encodeURIComponent(row.event_id)}`
+    : `app-${userId}-${row.event_id}`;
 
   const lines = [
     'BEGIN:VEVENT',
-    `UID:app-${userId}-${row.event_id}@${UID_NAMESPACE}`,
+    `UID:${uid}@${UID_NAMESPACE}`,
     `SEQUENCE:${row.sequence || 0}`,
     `DTSTAMP:${fmtUTC(DateTime.now())}`,
     dtProp('DTSTART', start),
@@ -476,7 +482,6 @@ function buildVEvent(userId, row, addrMap, reminders) {
   lines.push(`STATUS:${row.status === 'confirmed' ? 'CONFIRMED' : 'TENTATIVE'}`);
   // Category is the row's own gym, so a calendar client can colour or filter by
   // gym. Hardcoding "Psycle" filed every JAB class under Psycle.
-  const catGym = row.gym_id ? getGymConfig(row.gym_id) : null;
   lines.push(`CATEGORIES:${esc((catGym && (catGym.shortName || catGym.name)) || 'Class')}${discipline ? ',' + esc(discipline) : ''}`);
   lines.push('TRANSP:OPAQUE');
   lines.push(...buildAlarms(row, reminders));

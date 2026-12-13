@@ -179,3 +179,9 @@ describe('seatNoun (D6)', () => {
     expect(seatNoun('Barre', null)).toBe('spot');
   });
 });
+
+describe('KARVE Transformer discipline', () => {
+  it('keeps the branded label with the reformer colour and icon', () => {
+    expect(getDiscipline('Transformer')).toEqual({ key: 'reformer', label: 'Transformer', icon: 'reformer' });
+  });
+});

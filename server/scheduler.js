@@ -444,7 +444,7 @@ async function executeAutoBookForClassInner(booking) {
     // normalised x/y layout data only (never labels), detects aisle-sized gaps,
     // and appends every permitted fallback so a smaller contiguous group cannot
     // reduce the total number of successful reservations.
-    const slotsToTry = firstCome ? [null] : planAutoBookSlots({
+    const slotsToTry = firstCome ? (details.event.isFull === true ? [] : [null]) : planAutoBookSlots({
       layoutSlots,
       availableSlotIds: liveAvailable,
       preferredSlots,
@@ -556,7 +556,7 @@ async function executeAutoBookForClassInner(booking) {
             skippedSlot: targetSlot,
             message: `This gym is busy right now — bookings are paused until ${formatTime(until)}.`,
           });
-          break;
+          return;
         } else {
           console.warn(`[Scheduler] Slot ${targetSlot} booking failed:`, result.error);
           // Burn the slot: externally taken, no point other users attempting it
@@ -567,6 +567,8 @@ async function executeAutoBookForClassInner(booking) {
         trace.push({ stage: 'booking-error', slotId: targetSlot, code: err.code || null });
         if (targetSlot !== null) claimedSlots.delete(claimKey);
         if (err.code === 'GYM_DISABLED' || err.code === 'GYM_SESSION_EXPIRED') return;
+        if (noteThrottleError(gymId, err)) { notifyRateLimited(userId, gymId); return; }
+        if (firstCome) { terminalBookingFailure = { code: err.code, error: err.message }; break; }
         console.error(`[Scheduler] Booking attempt error for slot ${targetSlot}:`, err.message);
         if (targetSlot !== null) burnedSlots.add(claimKey);
       }
@@ -758,7 +760,25 @@ async function executeAutoBookForClassInner(booking) {
 
       const wlUrl = `/waitlists/${eventId}`;
       mutationGate.nextAction();
-      const wlRes = await fetchFromGym(userId, gymId, wlUrl, { method: 'PUT' });
+      let wlRes;
+      if (firstCome) {
+        const provider = getProvider(gymId);
+        let session = db.getUserSession(userId, gymId);
+        if (!session?.accessToken) throw new Error('User has no active session. Please log in.');
+        let joined;
+        try {
+          joined = await provider.joinWaitlist(eventId, session, { requireEligibleFullClass: true });
+        } catch (err) {
+          if (err.status !== 401) throw err;
+          const newJwt = await triggerAutoRelogin(userId, gymId);
+          session = { accessToken: newJwt };
+          joined = await require('./gym-connection').retrySessionCall(userId, gymId, newJwt,
+            () => provider.joinWaitlist(eventId, session, { requireEligibleFullClass: true }));
+        }
+        wlRes = { ok: joined === true };
+      } else {
+        wlRes = await fetchFromGym(userId, gymId, wlUrl, { method: 'PUT' });
+      }
       trace.push({ stage: 'waitlist', ok: wlRes.ok === true, status: wlRes.status || null });
 
       if (wlRes.ok) {
@@ -776,7 +796,7 @@ async function executeAutoBookForClassInner(booking) {
           `All slots taken. Joined waitlist fallback for ${displayClass(booking)} with ${booking.instructor_name}.`
         );
       } else {
-        const wlErr = await wlRes.json().catch(() => ({}));
+        const wlErr = firstCome ? {} : await wlRes.json().catch(() => ({}));
         const errMsg = wlErr.message || 'Class is fully booked and waitlist closed';
         db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', spotCopy(`Couldn't book a {spotNoun} or join the waitlist. Try again.`), new Date().toISOString(), { trace });
 
@@ -795,6 +815,7 @@ async function executeAutoBookForClassInner(booking) {
     }
   } catch (err) {
     if (err.code === 'GYM_DISABLED' || err.code === 'GYM_SESSION_EXPIRED') return;
+    if (noteThrottleError(gymId, err)) { notifyRateLimited(userId, gymId); return; }
     console.error(`[Scheduler] Auto-book worker failed for user ${userId}, event ${eventId}:`, err.message);
     trace.push({ stage: 'worker-error', code: err.code || null });
     db.markAutoBookingExecuted(eventId, userId, gymId, 'failed', `Worker execution failed: ${err.message}`, new Date().toISOString(), { trace });

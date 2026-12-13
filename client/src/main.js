@@ -4,7 +4,7 @@ import { observeEdgeFades } from './ui/edge-fades.js';
 import { parseLocation, legacyHashToPath, ACCOUNT_TABS } from './url-state.js';
 import { currentRoute, navigate, pathFor, migrateLegacyHash, migrateLegacyPath, initRouter, stashReturnTo, takeReturnTo } from './router.js';
 import { api, setToken, isLoggedIn } from './api';
-import { setLinkedGyms, setGymCatalogue, getLinkedGyms, getAllLinkedGyms, getGymShortName, getDefaultGymId, getGymPresentation, canForGym } from './gym-context.js';
+import { setLinkedGyms, setGymCatalogue, getLinkedGyms, getAllLinkedGyms, getGymPresentation, canForGym } from './gym-context.js';
 import { initTooltips } from './ui/tooltips';
 import { setupPullToRefresh, cancelPullToRefresh } from './ui/pulltorefresh';
 import { markScrollBusy, isScrollBusy } from './ui/scroll-state.js';
@@ -1195,17 +1195,9 @@ async function updateCreditBadgeInner(availableCredits = null) {
     renderGymBadge(creditsContainer, gymId, gym.shortName || gym.name || gymId, gym.capabilities?.metered !== false, 0, []);
   });
 
-  if (!linked || linked.length === 0) {
-    if (getAllLinkedGyms().length) {
-      creditsContainer.innerHTML = '';
-      renderBroken();
-      return;
-    }
-    const credits = availableCredits || cache.credits || [];
-    const total = sumCredits(credits);
+  if (linked.length === 0) {
     creditsContainer.innerHTML = '';
-    renderGymBadge(creditsContainer, getDefaultGymId(), getGymShortName(getDefaultGymId()), true, total, credits);
-    debugLog(`Credits updated: ${total} total (no linked gyms, fallback)`, 'info');
+    renderBroken();
     return;
   }
 

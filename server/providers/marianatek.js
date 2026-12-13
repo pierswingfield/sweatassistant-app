@@ -121,29 +121,51 @@ function classifyCancelPenalty(data) {
 }
 
 class MarianaTekProvider extends GymProvider {
-  async readUpcomingReservations(session) {
+  // These Customer API lists share the same paged envelope. Only follow a
+  // continuation on this tenant and the same resource, and never return a
+  // partial balance or membership list after a failed page.
+  async _readAccountCollection(path, session, { operation, noun, upcoming = null }) {
     const rows = [];
     const seen = new Set();
-    let path = '/me/reservations?is_upcoming=true&page_size=100';
-    for (let page = 0; path && page < 60; page++) {
-      if (seen.has(path)) throw new Error('Repeated reservation pagination link');
-      seen.add(path);
+    const [resource] = path.split('?');
+    const base = new URL(this.gym.apiBaseUrl);
+    const expected = base.pathname.replace(/\/$/, '') + resource;
+    for (let page = 0; page < 60; page++) {
+      const current = new URL(this.url(path));
+      const key = new URL(current);
+      key.searchParams.sort();
+      if (seen.has(key.href)) throw new Error(`Repeated ${noun} pagination link`);
+      seen.add(key.href);
       const res = await this.request(path, { token: session.accessToken });
-      if (!res.ok) throw responseError(`Couldn't load your bookings. Try again.`, res);
+      const label = noun === 'credit' ? 'credits' : noun === 'membership' ? 'memberships' : 'bookings';
+      if (!res.ok) throw responseError(`Couldn't load your ${label}. Try again.`, res);
       const data = await res.json();
-      if (!Array.isArray(data.results)) throw new Error('Couldn\'t load your bookings. Try again.');
+      if (!Array.isArray(data?.results)) throw new Error(`Couldn't load your ${label}. Try again.`);
       rows.push(...data.results);
       const next = data.links?.next || data.next;
       if (!next) return rows;
-      const base = new URL(this.gym.apiBaseUrl);
       let url;
-      const expected = `${base.pathname.replace(/\/$/, '')}/me/reservations`;
-      try { url = new URL(next, new URL(expected + '?is_upcoming=true', base.origin)); } catch (_) { throw new Error('Invalid reservation pagination link'); }
-      if (url.origin !== base.origin || url.pathname !== expected || url.username || url.password || url.hash
-          || url.searchParams.get('is_upcoming') !== 'true') throw new Error('Unsafe reservation pagination link');
-      path = `/me/reservations${url.search}`;
+      try {
+        if (typeof next !== 'string') throw new TypeError('Pagination link must be a string');
+        url = new URL(next, current);
+      } catch (_) {
+        throw new Error(`Invalid ${noun} pagination link`);
+      }
+      const scopeChanged = upcoming != null
+        ? url.searchParams.get('is_upcoming') !== upcoming
+        : [...url.searchParams.keys()].some(k => k !== 'page' && k !== 'page_size');
+      if (url.origin !== base.origin || url.pathname !== expected || url.username || url.password || url.hash || scopeChanged) {
+        throw new Error(`Unsafe ${noun} pagination link`);
+      }
+      path = resource + url.search;
     }
-    throw new Error('Reservation pagination exceeds safety limit');
+    throw new Error(`${noun[0].toUpperCase() + noun.slice(1)} pagination exceeds safety limit`);
+  }
+
+  async readUpcomingReservations(session) {
+    return this._readAccountCollection('/me/reservations?is_upcoming=true&page_size=100', session, {
+      operation: 'listReservations', noun: 'reservation', upcoming: 'true',
+    });
   }
   isClassInScope(classSession) {
     const regions = this.gym.allowedRegionIds;
@@ -465,11 +487,11 @@ class MarianaTekProvider extends GymProvider {
 
   /** GET /me/credits -> raw credit packages (empty array if none/not applicable). */
   async getCredits(session) {
-    const res = await this.request('/me/credits', { token: session.accessToken });
-    if (!res.ok) throw responseError(`Couldn't load your credits. Try again.`, res);
-    const data = await res.json();
+    const credits = await this._readAccountCollection('/me/credits', session, {
+      operation: 'getCredits', noun: 'credit',
+    });
     // Normalised like CodexFit's (the client's credit arithmetic reads `count`), raw fields kept.
-    return (data.results || []).map((c) => ({
+    return credits.map((c) => ({
       ...c,
       typeId: c.product_id != null ? String(c.product_id) : undefined,
       typeName: c.name || c.product_name || 'Credits',
@@ -480,14 +502,9 @@ class MarianaTekProvider extends GymProvider {
 
   /** GET /me/memberships -> raw memberships (empty array if none). */
   async getMemberships(session) {
-    const res = await this.request('/me/memberships', { token: session.accessToken });
-    if (!res.ok) {
-      const err = new Error(`Couldn't load your memberships. Try again.`);
-      err.status = res.status;
-      throw err;
-    }
-    const data = await res.json();
-    return data.results || [];
+    return this._readAccountCollection('/me/memberships', session, {
+      operation: 'getMemberships', noun: 'membership',
+    });
   }
 
   /** Map the account's primary MarianaTek membership to the shared UI shape. */
@@ -1264,12 +1281,19 @@ class MarianaTekProvider extends GymProvider {
     return classifyCancelPenalty(data);
   }
 
-  async joinWaitlist(eventId, session) {
-    if (this.gym.allowedRegionIds?.length) await this.fetchEventDetails(eventId, session);
+  async joinWaitlist(eventId, session, { requireEligibleFullClass = false } = {}) {
+    const details = requireEligibleFullClass || this.gym.allowedRegionIds?.length
+      ? await this.fetchEventDetails(eventId, session) : null;
+    if (requireEligibleFullClass && (details.event.isFull !== true || details.event.waitlistAvailable !== true
+        || details.event.isUserBooked || details.event.isCancelled)) return false;
     const paymentOptionId = await this.resolvePaymentOption(eventId, session);
+    if (requireEligibleFullClass && !paymentOptionId && details.event.isFree !== true) return false;
     const body = { class_session: { id: eventId }, is_booked_for_me: true, reservation_type: 'waitlist' };
     if (paymentOptionId) body.payment_option = { id: paymentOptionId };
     const res = await this.request('/me/reservations', { token: session.accessToken, method: 'POST', body });
+    if (requireEligibleFullClass && (res.status === 401 || res.status === 429)) {
+      throw responseError(`joinWaitlist failed: ${res.status}`, res);
+    }
     return res.ok;
   }
 

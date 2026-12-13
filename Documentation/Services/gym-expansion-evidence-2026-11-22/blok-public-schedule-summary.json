@@ -1,0 +1,46 @@
+{
+  "observed_at": "2026-11-22",
+  "source_page": "https://www.bloklondon.com/schedule",
+  "embed": "https://internal.bloklondon.com/schedule",
+  "observed_public_responses": [
+    {
+      "url": "https://api.bloklondon.com/sites",
+      "status": 200
+    },
+    {
+      "url": "https://api.bloklondon.com/sites/schedule",
+      "status": 200
+    }
+  ],
+  "sites": [
+    {
+      "id": "48718",
+      "name": "Clapton",
+      "timezone": "Europe/London",
+      "classes": 789,
+      "distinct_observed_types": 35,
+      "distinct_observed_rooms": 7
+    },
+    {
+      "id": "48720",
+      "name": "Shoreditch",
+      "timezone": "Europe/London",
+      "classes": 248,
+      "distinct_observed_types": 29,
+      "distinct_observed_rooms": 4
+    }
+  ],
+  "start": "2026-11-22",
+  "end": "2026-11-29",
+  "example": {
+    "id": "301828",
+    "type_id": "6015",
+    "type": "MAT PILATES",
+    "duration_minutes": 60,
+    "site_id": "48718",
+    "room_id": "6185",
+    "start_local": "2026-11-22T08:15:00"
+  },
+  "class_release_fields_observed": 0,
+  "limits": "Website-origin public API only; upstream platform, API compatibility, authenticated access, ID durability, pagination/completeness and booking policies not established. No account data or credentials captured."
+}

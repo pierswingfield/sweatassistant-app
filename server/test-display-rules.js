@@ -41,3 +41,11 @@ assert.deepStrictEqual(applyClassNameRules('jab-boxing', 'BOXING Fundamentals', 
 assert.strictEqual(makeEvent({ id: 3, gymId: 'jab-boxing', name: 'Advanced Fundamentals', discipline: 'Advanced Fundamentals', instructors: [] }).name, 'Advanced');
 assert.strictEqual(applyClassNameRules('psycle-london', 'Beginners Fundamentals', 'x').name, 'Beginners Fundamentals');
 console.log('display-rules: ok');
+
+// Gym expansion: map observed class types without discarding branded names or levels.
+assert.deepStrictEqual(applyClassNameRules('karve-london', 'KARVE Advance', 'KARVE'), { name: 'KARVE Advanced', discipline: 'Transformer' });
+assert.deepStrictEqual(applyClassNameRules('karve-london', 'KARVE Advanced', 'KARVE'), { name: 'KARVE Advanced', discipline: 'Transformer' });
+for (const [source, expected] of [['RUMBLE', 'Boxing'], ['RESHAPE REPS', 'Conditioning'], ['RESET 60', 'Recovery'], ['RADIATE RHYTHM', 'Infrared']]) {
+  assert.deepStrictEqual(applyClassNameRules('1rebel-uk', source, source), { name: source, discipline: expected });
+}
+assert.deepStrictEqual(applyClassNameRules('jab-boxing', 'RESET', 'RESET'), { name: 'RESET', discipline: 'RESET' });

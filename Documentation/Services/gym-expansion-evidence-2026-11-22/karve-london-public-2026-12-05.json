@@ -1,0 +1,913 @@
+{
+  "observed_at": "2026-12-05",
+  "source": "https://karveclub.marianatek.com/api/customer/v1/classes",
+  "scope": "London region 48541, 2026-12-05, pages 1-2; selected public class fields, instructor fields deliberately omitted",
+  "pages": [
+    {
+      "results": [
+        {
+          "id": "12847",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "08:00:00",
+          "start_datetime": "2026-12-05T08:00:00Z",
+          "booking_start_datetime": "2026-11-21T08:00:00Z",
+          "capacity": 12,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48717",
+            "name": "Kensington",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6182",
+            "name": "Kensington Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12840",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "08:30:00",
+          "start_datetime": "2026-12-05T08:30:00Z",
+          "booking_start_datetime": "2026-11-21T08:30:00Z",
+          "capacity": 14,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 14,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48718",
+            "name": "Chelsea",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6184",
+            "name": "Chelsea Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12823",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "08:30:00",
+          "start_datetime": "2026-12-05T08:30:00Z",
+          "booking_start_datetime": "2026-11-21T08:30:00Z",
+          "capacity": 12,
+          "available_spot_count": 3,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 3,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48719",
+            "name": "Victoria",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6186",
+            "name": "Victoria Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12846",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "09:00:00",
+          "start_datetime": "2026-12-05T09:00:00Z",
+          "booking_start_datetime": "2026-11-21T09:00:00Z",
+          "capacity": 12,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48717",
+            "name": "Kensington",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6182",
+            "name": "Kensington Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12839",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "09:30:00",
+          "start_datetime": "2026-12-05T09:30:00Z",
+          "booking_start_datetime": "2026-11-21T09:30:00Z",
+          "capacity": 14,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 14,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48718",
+            "name": "Chelsea",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6184",
+            "name": "Chelsea Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12822",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "09:30:00",
+          "start_datetime": "2026-12-05T09:30:00Z",
+          "booking_start_datetime": "2026-11-21T09:30:00Z",
+          "capacity": 12,
+          "available_spot_count": 1,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 1,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48719",
+            "name": "Victoria",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6186",
+            "name": "Victoria Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12845",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "10:00:00",
+          "start_datetime": "2026-12-05T10:00:00Z",
+          "booking_start_datetime": "2026-11-21T10:00:00Z",
+          "capacity": 12,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48717",
+            "name": "Kensington",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6182",
+            "name": "Kensington Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12838",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "10:30:00",
+          "start_datetime": "2026-12-05T10:30:00Z",
+          "booking_start_datetime": "2026-11-21T10:30:00Z",
+          "capacity": 14,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 14,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48718",
+            "name": "Chelsea",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6184",
+            "name": "Chelsea Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12821",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "10:30:00",
+          "start_datetime": "2026-12-05T10:30:00Z",
+          "booking_start_datetime": "2026-11-21T10:30:00Z",
+          "capacity": 12,
+          "available_spot_count": 5,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 5,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48719",
+            "name": "Victoria",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6186",
+            "name": "Victoria Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12844",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "11:00:00",
+          "start_datetime": "2026-12-05T11:00:00Z",
+          "booking_start_datetime": "2026-11-21T11:00:00Z",
+          "capacity": 12,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48717",
+            "name": "Kensington",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6182",
+            "name": "Kensington Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12837",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "11:30:00",
+          "start_datetime": "2026-12-05T11:30:00Z",
+          "booking_start_datetime": "2026-11-21T11:30:00Z",
+          "capacity": 14,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 14,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48718",
+            "name": "Chelsea",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6184",
+            "name": "Chelsea Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12818",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "11:30:00",
+          "start_datetime": "2026-12-05T11:30:00Z",
+          "booking_start_datetime": "2026-11-21T11:30:00Z",
+          "capacity": 12,
+          "available_spot_count": 1,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 1,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48719",
+            "name": "Victoria",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6186",
+            "name": "Victoria Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12843",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "12:00:00",
+          "start_datetime": "2026-12-05T12:00:00Z",
+          "booking_start_datetime": "2026-11-21T12:00:00Z",
+          "capacity": 12,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48717",
+            "name": "Kensington",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6182",
+            "name": "Kensington Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12836",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "12:30:00",
+          "start_datetime": "2026-12-05T12:30:00Z",
+          "booking_start_datetime": "2026-11-21T12:30:00Z",
+          "capacity": 14,
+          "available_spot_count": 0,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 0,
+            "primary_capacity": 14,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48718",
+            "name": "Chelsea",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6184",
+            "name": "Chelsea Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12820",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "12:30:00",
+          "start_datetime": "2026-12-05T12:30:00Z",
+          "booking_start_datetime": "2026-11-21T12:30:00Z",
+          "capacity": 12,
+          "available_spot_count": 4,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 4,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48719",
+            "name": "Victoria",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6186",
+            "name": "Victoria Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12842",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "13:00:00",
+          "start_datetime": "2026-12-05T13:00:00Z",
+          "booking_start_datetime": "2026-11-21T13:00:00Z",
+          "capacity": 12,
+          "available_spot_count": 5,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 5,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48717",
+            "name": "Kensington",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6182",
+            "name": "Kensington Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12835",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "13:30:00",
+          "start_datetime": "2026-12-05T13:30:00Z",
+          "booking_start_datetime": "2026-11-21T13:30:00Z",
+          "capacity": 14,
+          "available_spot_count": 6,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 6,
+            "primary_capacity": 14,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48718",
+            "name": "Chelsea",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6184",
+            "name": "Chelsea Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12819",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "13:30:00",
+          "start_datetime": "2026-12-05T13:30:00Z",
+          "booking_start_datetime": "2026-11-21T13:30:00Z",
+          "capacity": 12,
+          "available_spot_count": 8,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 8,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48719",
+            "name": "Victoria",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6186",
+            "name": "Victoria Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12841",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "14:00:00",
+          "start_datetime": "2026-12-05T14:00:00Z",
+          "booking_start_datetime": "2026-11-21T14:00:00Z",
+          "capacity": 12,
+          "available_spot_count": 4,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 4,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48717",
+            "name": "Kensington",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6182",
+            "name": "Kensington Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12834",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "14:30:00",
+          "start_datetime": "2026-12-05T14:30:00Z",
+          "booking_start_datetime": "2026-11-21T14:30:00Z",
+          "capacity": 14,
+          "available_spot_count": 8,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 8,
+            "primary_capacity": 14,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48718",
+            "name": "Chelsea",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6184",
+            "name": "Chelsea Studio"
+          },
+          "instructors": []
+        }
+      ],
+      "meta": {
+        "pagination": {
+          "count": 22,
+          "pages": 2,
+          "page": 1,
+          "per_page": 20
+        }
+      },
+      "next": "https://karveclub.marianatek.com/api/customer/v1/classes?max_start_date=2026-12-05&min_start_date=2026-12-05&page=2&page_size=20&region=48541"
+    },
+    {
+      "results": [
+        {
+          "id": "12817",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "14:30:00",
+          "start_datetime": "2026-12-05T14:30:00Z",
+          "booking_start_datetime": "2026-11-21T14:30:00Z",
+          "capacity": 12,
+          "available_spot_count": 4,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 4,
+            "primary_capacity": 12,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48719",
+            "name": "Victoria",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6186",
+            "name": "Victoria Studio"
+          },
+          "instructors": []
+        },
+        {
+          "id": "12833",
+          "name": "KARVE",
+          "start_date": "2026-12-05",
+          "start_time": "15:30:00",
+          "start_datetime": "2026-12-05T15:30:00Z",
+          "booking_start_datetime": "2026-11-21T15:30:00Z",
+          "capacity": 14,
+          "available_spot_count": 4,
+          "layout_format": "first-come-first-serve",
+          "spot_options": {
+            "primary_availability": 4,
+            "primary_capacity": 14,
+            "secondary_availability": 0,
+            "secondary_capacity": 0,
+            "standby_availability": 0,
+            "standby_capacity": 0,
+            "waitlist_availability": null,
+            "waitlist_capacity": null
+          },
+          "location": {
+            "id": "48718",
+            "name": "Chelsea",
+            "timezone": "Europe/London",
+            "region": {
+              "id": "48541",
+              "name": "London"
+            }
+          },
+          "class_type": {
+            "id": "5889",
+            "name": "KARVE",
+            "duration": 50
+          },
+          "classroom": {
+            "id": "6184",
+            "name": "Chelsea Studio"
+          },
+          "instructors": []
+        }
+      ],
+      "meta": {
+        "pagination": {
+          "count": 22,
+          "pages": 2,
+          "page": 2,
+          "per_page": 20
+        }
+      },
+      "next": null
+    }
+  ]
+}

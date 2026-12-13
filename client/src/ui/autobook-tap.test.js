@@ -49,6 +49,9 @@ describe('tapping Scheduled opens the entry, never deletes it', () => {
     expect(findScheduledEntry(list, { id: 999, gymId: 'a' })).toBeNull();
     expect(findScheduledEntry(undefined, { id: 1 })).toBeNull();
   });
+  it('does not mark a class from another gym scheduled when the provider IDs match', () => {
+    expect(findScheduledEntry([list[0]], { id: '100', gymId: 'b' })).toBeNull();
+  });
 });
 
 // R5j: scheduling an Auto-Book announced twice ("Scheduling auto-booking..." then

@@ -59,6 +59,14 @@ Oracle dev runs the GitHub-built ARM64 image from [release run 47914758744](http
 Final checks showed zero restarts, Node v22.23.4, internal and public health HTTP 200, and `index-C_-NNZ8B.js` matching the running image. SQLite `quick_check` returned `ok`. Dev retained 4 users, 7 gym links and 2 teams and gained the two additive What's New tables. Chrome rendered mock Home and Timetable locally and the deployed welcome and login screens over Tailscale using the candidate bundle. Signed-in Chrome against the deployed service was outside this check.
 
 Use receipt `20261207T211604Z-o5JhwP` for an image rollback. The pre-migration SQLite backup is `.image-deploy/20261207T211518Z-T35qrP/app.db` under the dev service directory. Its integrity check returned `ok`. See the [pilot runbook](DEV-IMAGE-PILOT.md) for the deploy and rollback commands.
+## 7 December 2026 — gym expansion in experiment
+
+The experiment runs the gym expansion integrated on remote master `98f9c6c` from the separate `codex/gym-expansion-experiment-20261207` worktree (uncommitted). Experiment Compose alone enables 1Rebel UK and KARVE London. The running image is `sha256:32492b67b206623a88165af84084b11932c9deb432f2cf47b368ac9a29bbb09f`; production, dev and marketing containers were not changed.
+
+Node 22 checks: 158/158 server suites and 1,295 client tests passed; client build passed with chunk warning. Real Chrome verified both names in experiment Settings → Your Gyms → Connect a gym. A local network-isolated fixture showed both gyms in Home, header and timetable; its timetable rendered Boxing / Rumble and Transformer / KARVE Advanced. Tenant rules map 1Rebel Rumble, Reshape, Reset and Radiate to Boxing, Conditioning, Recovery and Infrared; KARVE Transformer uses the Reformer icon and colour. The focused server check passed the KARVE Advance spelling rewrite. Four served logos match the reviewed local SVG hashes. Runtime public health reports scheduler, poller and calendar healthy; SQLite integrity `ok`, with 16 users / 18 links / 4 Teams before and after. Rollback source: `~/services/sweatassistant-experiment/rollback-20261207-gym-expansion/`; prior image tag `sweatassistant-experiment:rollback-20261207-gym-expansion`; SQLite backup `/data/gym-expansion-predeploy-20261207.sqlite`.
+
+Real paid bookings remain unverified by owner choice; 1Rebel standby remains backlog. The landing page has not been redeployed: its next asset sync can copy the two full and square vectors from the app.
+
 
 ## Experiment What's New polish release d276f0c — 7 December 2026
 

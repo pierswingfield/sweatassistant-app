@@ -1,5 +1,12 @@
 # Current Dibs operations
 
+## DEV gym expansion release a2ed679 — 13 December 2026
+
+DEV runs `a2ed679` on `codex/gym-expansion-dev-20261213`, rebased on master `fca8925`, with 1Rebel UK and KARVE London enabled only in DEV Compose. Experiment, production and public landing containers were unchanged. The DEV image is `sha256:ed3e34fd413dea3fb459c1a266d948bacc5a050a80ad8ca4af340fcc38634cb3`. The headed Oracle browser showed both new gyms in Connect a gym after clearing browser caches; no gym was linked during verification. It loaded `index-CUjiDcJL.js`, whose browser-fetched SHA-256 matched the running image (`4430cd912df50ec7905effa270342b92efacf61b328328857ede9ba909df128f`). Four installed SVG hashes match the source.
+
+Node 22.23.4: 160/160 server suites, 1,459 client tests, client build and one mock-browser smoke passed. Public health is `ok`, scheduler/poller/calendar healthy, container restart count zero. SQLite integrity `ok`; 4 users, 7 gym links and 2 Teams before and after. Rollback: `sweatassistant-dev:rollback-20261213-gym-expansion`, source `~/services/sweatassistant-dev/rollback-20261213-gym-expansion/source.tar.gz`, database `/data/gym-expansion-predeploy-20261213.sqlite`. Paid live bookings remain unverified by owner choice; 1Rebel standby remains backlog. Instructor-photo prewarming was not run: the helper uses unbounded calls and parallel retries incompatible with the live-verification request budget and stop-on-throttle rules.
+
+
 ## Experiment Studio Occupancy legend — 12 December 2026, 12:40 UTC
 
 [Experiment](https://experiment.dibs.fit) runs image `sha256:7d5a1411ea3a`. The occupancy view keeps the counts and accessible markers and drops the legend. Headed Chromium loaded the deployed assets with an isolated local API fixture and confirmed the 40-spot room retained all 40 marker labels, 10 hatched spots and its vertical layout. All 22 JavaScript and CSS files matched the local Docker-equivalent build. Internal and public health returned HTTP 200. SQLite quick check returned `ok` with zero container restarts. Production and dev container IDs stayed unchanged. Rollback image `sweatassistant-experiment:rollback-before-occupancy-legend-20261212`.

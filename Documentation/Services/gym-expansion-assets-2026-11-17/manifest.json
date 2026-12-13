@@ -1,0 +1,37 @@
+{
+  "scope": "Internal research/design inputs only; no app configuration or release assets",
+  "assets": [
+    {
+      "file": "karve-wordmark-white.svg",
+      "source": "https://karve.club/figma-assets/logo-white.svg",
+      "observed": "2026-11-17",
+      "httpStatus": 200,
+      "bytes": 1223,
+      "sha256": "99604b6acf486ddbe56f6dc2d08574ba871961d5999856ee4fd9ccb6f17660b2",
+      "kind": "vector wordmark",
+      "viewBox": [
+        110,
+        14
+      ],
+      "notes": "White paths; 7.86:1 aspect ratio; do not crop into a square or assume contrast on light cards.",
+      "renderedReview": "pending real Chrome",
+      "releaseApproved": false
+    },
+    {
+      "file": "karve-favicon.svg",
+      "source": "https://karve.club/favicon.svg",
+      "observed": "2026-11-17",
+      "httpStatus": 200,
+      "bytes": 7493,
+      "sha256": "91fdc6594a47bd7569684a1ce28e22303afc8815fa8fd3720205118593e2e046",
+      "kind": "SVG wrapper around embedded PNG",
+      "viewBox": [
+        256,
+        256
+      ],
+      "notes": "Embedded 256\u00d7256 RGB PNG; this is not a recolourable vector mark. Visual suitability at chip size remains unreviewed.",
+      "renderedReview": "pending real Chrome",
+      "releaseApproved": false
+    }
+  ]
+}

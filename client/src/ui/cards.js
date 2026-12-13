@@ -110,6 +110,7 @@ export function getDiscipline(name = '') {
   if (/^speed$/.test(s)) return { key: 'conditioning', label: COPY.disciplines.speed, icon: 'speed' };
   if (/ride|cycle|spin/.test(s)) return D('ride', COPY.disciplines.ride);
   if (/barre/.test(s)) return D('barre', COPY.disciplines.barre);
+  if (/^transformer$/.test(s)) return { key: 'reformer', label: COPY.disciplines.transformer, icon: 'reformer' };
   if (/reformer/.test(s)) return D('reformer', COPY.disciplines.reformer);
   if (/pilates/.test(s)) return { key: 'reformer', label: COPY.disciplines.pilates, icon: 'reformer' };
   if (/lagree/.test(s)) return { key: 'reformer', label: COPY.disciplines.lagree, icon: 'reformer' };

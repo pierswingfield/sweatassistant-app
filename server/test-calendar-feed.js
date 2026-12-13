@@ -168,6 +168,7 @@ function cleanup() {
     assert.ok(snapshot.ics.startsWith('BEGIN:VCALENDAR'), 'snapshot is a well-formed iCalendar document');
     assert.ok(snapshot.count > 0, 'the seeded booking survives enrichment and appears as a confirmed class (mock.js now returns real event metadata)');
     assert.ok(snapshot.ics.includes('CONFIRMED') || snapshot.ics.includes('SUMMARY'), 'feed contains a real VEVENT, not just an empty calendar shell');
+    assert.ok(snapshot.ics.includes(`UID:app-${userId}-1000@`), 'the existing gym keeps its published calendar UID');
     console.log(`✅ refreshUser + regenerateSnapshot produce a real feed with ${snapshot.count} class(es) — mock.js's event-detail fidelity fix confirmed end-to-end.`);
 
     console.log('\n🎉 CALENDAR FEED ADAPTER-ROUTING CHECK PASSED.\n');

@@ -1,0 +1,35 @@
+{
+  "observed_at": "2026-12-07T02:14:59.534035+00:00",
+  "source_schema": "https://docs.marianatek.com/api/customer/v1/schema/",
+  "scope": "Anonymous Customer Config; retain public boolean feature flags and presence only.",
+  "observations": [
+    {
+      "gym_id": "1rebel-uk",
+      "source": "https://1rebel.marianatek.com/api/customer/v1/config",
+      "status": 200,
+      "content_type": "application/json",
+      "stop_signal": false,
+      "tenant_name_matches": false,
+      "flags": {
+        "is_custom_client_auth_enabled": false,
+        "is_account_verification_enabled": false,
+        "enable_post_autofill_waitlist_notification": true
+      },
+      "custom_password_redirect_present": false
+    },
+    {
+      "gym_id": "karve-london",
+      "source": "https://karveclub.marianatek.com/api/customer/v1/config",
+      "status": 200,
+      "content_type": "application/json",
+      "stop_signal": false,
+      "tenant_name_matches": true,
+      "flags": {
+        "is_custom_client_auth_enabled": false,
+        "is_account_verification_enabled": false,
+        "enable_post_autofill_waitlist_notification": true
+      },
+      "custom_password_redirect_present": false
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "observed_at": "2026-12-07T02:11:57.143266+00:00",
+  "source_schema": "https://docs.marianatek.com/api/customer/v1/schema/",
+  "scope": "Public 2026-12-19 London class details, fields retained for offline adapter verification only.",
+  "observations": [
+    {
+      "gym_id": "1rebel-uk",
+      "source": "https://1rebel.marianatek.com/api/customer/v1/classes/644812",
+      "status": 200,
+      "content_type": "application/json",
+      "stop_signal": false,
+      "detail": {
+        "id": "644812",
+        "name": "RESHAPE REPS",
+        "start_datetime": "2026-12-19T07:00:00Z",
+        "booking_start_datetime": "2026-12-12T07:00:00Z",
+        "layout_format": "pick-a-spot",
+        "capacity": 10,
+        "available_spot_count": 8,
+        "is_cancelled": false,
+        "is_free_class": false,
+        "needs_account_verification": false,
+        "location": {
+          "id": "48763",
+          "name": "CLAPHAM",
+          "timezone": "Europe/London",
+          "region": {
+            "id": "48541"
+          }
+        },
+        "classroom": {
+          "id": "6408",
+          "name": "RESHAPE"
+        },
+        "class_type": {
+          "id": "6405",
+          "name": "RESHAPE REPS",
+          "duration": 45
+        },
+        "spot_options": {
+          "waitlist_availability": 10,
+          "standby_availability": 2
+        },
+        "layout": {
+          "spots": [
+            {
+              "id": "40152",
+              "x_position": 0.0,
+              "y_position": 9.6,
+              "is_available": false,
+              "name": "T",
+              "spot_type": {
+                "name": "Trainer",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40151",
+              "x_position": 1.8,
+              "y_position": 8.4,
+              "is_available": false,
+              "name": "19a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40150",
+              "x_position": 1.8,
+              "y_position": 7.0,
+              "is_available": false,
+              "name": "18a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40149",
+              "x_position": 1.8,
+              "y_position": 5.6,
+              "is_available": false,
+              "name": "17a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40148",
+              "x_position": 1.8,
+              "y_position": 4.2,
+              "is_available": false,
+              "name": "16a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40147",
+              "x_position": 1.8,
+              "y_position": 2.8,
+              "is_available": false,
+              "name": "15a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40146",
+              "x_position": 1.8,
+              "y_position": 1.4,
+              "is_available": false,
+              "name": "14a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40145",
+              "x_position": 1.8,
+              "y_position": 0.0,
+              "is_available": false,
+              "name": "13a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40144",
+              "x_position": 0.0,
+              "y_position": 1.2,
+              "is_available": false,
+              "name": "12a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40143",
+              "x_position": 0.0,
+              "y_position": 2.6,
+              "is_available": false,
+              "name": "11a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40142",
+              "x_position": 0.0,
+              "y_position": 4.0,
+              "is_available": false,
+              "name": "10a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40141",
+              "x_position": 0.0,
+              "y_position": 5.4,
+              "is_available": true,
+              "name": "9a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40140",
+              "x_position": 0.0,
+              "y_position": 6.8,
+              "is_available": false,
+              "name": "8a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40139",
+              "x_position": 0.0,
+              "y_position": 8.2,
+              "is_available": true,
+              "name": "7a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40138",
+              "x_position": 0.0,
+              "y_position": 11.0,
+              "is_available": true,
+              "name": "6a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40137",
+              "x_position": 0.0,
+              "y_position": 12.4,
+              "is_available": true,
+              "name": "5a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40136",
+              "x_position": 0.0,
+              "y_position": 13.8,
+              "is_available": true,
+              "name": "4a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40135",
+              "x_position": 0.0,
+              "y_position": 15.2,
+              "is_available": true,
+              "name": "3a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40134",
+              "x_position": 0.0,
+              "y_position": 16.6,
+              "is_available": true,
+              "name": "2a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            },
+            {
+              "id": "40133",
+              "x_position": 0.0,
+              "y_position": 18.0,
+              "is_available": true,
+              "name": "1a",
+              "spot_type": {
+                "name": "Bench",
+                "is_primary": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "gym_id": "karve-london",
+      "source": "https://karveclub.marianatek.com/api/customer/v1/classes/13372",
+      "status": 200,
+      "content_type": "application/json",
+      "stop_signal": false,
+      "detail": {
+        "id": "13372",
+        "name": "KARVE",
+        "start_datetime": "2026-12-19T08:00:00Z",
+        "booking_start_datetime": "2026-12-05T08:00:00Z",
+        "layout_format": "first-come-first-serve",
+        "capacity": 12,
+        "available_spot_count": 11,
+        "is_cancelled": false,
+        "is_free_class": false,
+        "needs_account_verification": false,
+        "location": {
+          "id": "48717",
+          "name": "Kensington",
+          "timezone": "Europe/London",
+          "region": {
+            "id": "48541"
+          }
+        },
+        "classroom": {
+          "id": "6182",
+          "name": "Kensington Studio"
+        },
+        "class_type": {
+          "id": "5889",
+          "name": "KARVE",
+          "duration": 50
+        },
+        "spot_options": {
+          "waitlist_availability": null,
+          "standby_availability": 0
+        },
+        "layout": null
+      }
+    }
+  ]
+}

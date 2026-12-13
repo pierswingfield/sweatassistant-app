@@ -16,6 +16,9 @@ services:
       - ./data:/data                # SQLite lives here (app.db); excluded from rsync
     env_file:
       - .env
+    environment:
+      ONE_REBEL_ENABLED: "true"
+      KARVE_ENABLED: "true"
     restart: unless-stopped
     networks:
       - default

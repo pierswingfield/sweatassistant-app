@@ -249,7 +249,7 @@ export const COPY = Object.freeze({
     unmappedSpots: '+ {count} unmapped open spots',
   }),
   disciplines: Object.freeze({
-    ride: 'Ride', barre: 'Barre', reformer: 'Reformer', pilates: 'Pilates', lagree: 'Lagree', recovery: 'Recovery', infrared: 'Infrared',
+    ride: 'Ride', barre: 'Barre', reformer: 'Reformer', transformer: 'Transformer', pilates: 'Pilates', lagree: 'Lagree', recovery: 'Recovery', infrared: 'Infrared',
     yoga: 'Yoga', boxing: 'Boxing', fundamentals: 'Fundamentals', train: 'Train', conditioning: 'Conditioning', strength: 'Strength',
     workshop: 'Workshop', bootcamp: 'Bootcamp', personalTraining: 'PT',
     movementWellness: 'Wellness', reset: 'Reset', atHome: 'At home', base: 'Base', endurance: 'Endurance', speed: 'Speed',
@@ -614,7 +614,7 @@ export const COPY = Object.freeze({
     notificationSpotUpgraded: 'Spot Upgraded', notificationSpotUpgradedHelp: 'When auto-upgrade moves you to a better spot.',
     notificationCreditWarning: 'Credit Warning', notificationCreditWarningHelp: "When you set something up but don't have enough credits.",
     notificationCancellationReminder: 'Cancellation Reminder', notificationCancellationHelp: 'Reminder to cancel before the free-cancel window closes.',
-    notificationBookingWindow: 'Booking Window Reminder', bookingWindowRollingNote: 'Not available: this gym has a rolling booking window, not a weekly release.', notificationBookingWindowHelp: 'Heads-up before your booking window opens.',
+    notificationBookingWindow: 'Booking Window Reminder', bookingWindowWeeklyOnly: 'Available for gyms with a weekly booking release.', notificationBookingWindowHelp: 'Heads-up before your booking window opens.',
     gymConnections: 'Gym connections', connection: 'Connection', actions: 'Actions', reconnectNeeded: 'Reconnect needed',
     connectGymAction: 'Connect a gym', couldNotLoadGyms: "Couldn't load your gyms. Pull down to try again.",
     gymSettingsSaved: '{gym} settings saved.', gymSettingsSaveFailed: "Couldn't save {gym} settings. Try again.",

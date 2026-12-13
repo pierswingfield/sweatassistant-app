@@ -2018,21 +2018,6 @@ export async function renderTimetableGrid(reason = 'interaction') {
 
   // Load auto bookings to check Scheduled indicator
   const prerequisitesStartedAt = timetablePerfNow();
-  let autoBookedIds = new Set();
-  const applyAutoBookings = (autoBookings = []) => {
-    const list = autoBookings.data || autoBookings || [];
-    list.forEach(x => {
-      const id = x.event_id || x.eventId;
-      if (id != null) {
-        autoBookedIds.add(id);
-        autoBookedIds.add(Number(id));
-        autoBookedIds.add(String(id));
-      }
-    });
-  };
-
-  applyAutoBookings(cache.autoBookings || []);
-
   // Refresh the live shared studio preference maps so each row can synchronously
   // decide whether the primary action is Quick-Book (prefs exist) or Book.
   studioPrefsMap = cache.studioPrefs || studioPrefsMap || {};
@@ -2049,8 +2034,6 @@ export async function renderTimetableGrid(reason = 'interaction') {
       ]);
       cache.autoBookings = autoBookings || [];
       cache.studioPrefs = preferences || {};
-      autoBookedIds = new Set();
-      applyAutoBookings(cache.autoBookings);
       studioPrefsMap = cache.studioPrefs;
     } catch (err) {
       console.warn('[Timetable] Failed to refresh row action state:', err.message);
@@ -2283,7 +2266,7 @@ export async function renderTimetableGrid(reason = 'interaction') {
         tbody.appendChild(h);
       }
     }
-    tbody.appendChild(buildEventRow(event, autoBookedIds));
+    tbody.appendChild(buildEventRow(event));
   });
 
   // Phase 5 motion: capped stagger (first 8 rows, 24 ms step, CSS-owned) on the FIRST arrival of
@@ -2311,17 +2294,8 @@ export async function renderTimetableGrid(reason = 'interaction') {
   announceTimetableRendered();
 }
 
-function autoBookingIdSet(rows = cache.autoBookings) {
-  const ids = new Set();
-  (rows?.data || rows || []).forEach((row) => {
-    const id = row.event_id || row.eventId;
-    if (id != null) { ids.add(id); ids.add(Number(id)); ids.add(String(id)); }
-  });
-  return ids;
-}
-
 /** The booking state consumed by the one shared action decision. */
-function eventActionState(event, autoBookedIds = autoBookingIdSet()) {
+function eventActionState(event) {
   const startDate = new Date(event.startAt);
   const isLive = isReleaseOpen(event);
   const isFullyBooked = !!event.isFull;
@@ -2341,7 +2315,7 @@ function eventActionState(event, autoBookedIds = autoBookingIdSet()) {
   }
   return {
     isLive, isBooked, isOnWaitlist: !!waitlistEntry, isFullyBooked, canWaitlist, hasCredit: hasUsableCredit(event),
-    isScheduled: autoBookedIds.has(event.id) || autoBookedIds.has(Number(event.id)) || autoBookedIds.has(String(event.id)),
+    isScheduled: Boolean(findScheduledEntry(cache.autoBookings, event)),
     bookingId, isPenalty, slotsBookedCount: eventBookings.length,
     // Providers leave by event id; they resolve their own waitlist row.
     waitlistId: waitlistEntry ? event.id : null, graceDeadline,
@@ -2368,7 +2342,7 @@ export function primaryActionForEvent(event) {
 
 // The ONE per-event timetable row (desktop <tr> or mobile card <tr>). Extracted from renderTimetableGrid's
 // loop so the Settings Favourites pane reuses exactly the same rendering instead of a second copy (F-12).
-function buildEventRow(event, autoBookedIds) {
+function buildEventRow(event) {
   // Primary: use embedded objects from event payload (CodexFit includes these)
   // Fallback: use Maps built from merged metadata (Maps include both int and string keys)
   const studioObj = event.studio || gymScopedGet(studioObjMap, event.studioId, event.gymId);
@@ -2420,7 +2394,7 @@ function buildEventRow(event, autoBookedIds) {
   let bookingId = null, isPenalty = false, slotsBookedCount = 0, waitlistId = null, graceDeadline = null;
   const hasCredit = hasUsableCredit(event);
 
-  const isScheduled = autoBookedIds.has(event.id) || autoBookedIds.has(Number(event.id)) || autoBookedIds.has(String(event.id));
+  const isScheduled = Boolean(findScheduledEntry(cache.autoBookings, event));
 
   if (!isLive) {
     if (isScheduled) {
@@ -2593,12 +2567,7 @@ export async function removeFavouriteSlot(gymId, slot, labels = {}) {
 
 /** Render `events` into `tbody` with the timetable's own rows (no filters, search or date strip). */
 export function renderEventRowsInto(tbody, events) {
-  const autoBookedIds = new Set();
-  (cache.autoBookings?.data || cache.autoBookings || []).forEach((x) => {
-    const id = x.event_id || x.eventId;
-    if (id != null) { autoBookedIds.add(id); autoBookedIds.add(Number(id)); autoBookedIds.add(String(id)); }
-  });
-  events.forEach((e) => tbody.appendChild(buildEventRow(e, autoBookedIds)));
+  events.forEach((e) => tbody.appendChild(buildEventRow(e)));
 }
 
 export function equalizePrimaryCTAWidths(container = document) {

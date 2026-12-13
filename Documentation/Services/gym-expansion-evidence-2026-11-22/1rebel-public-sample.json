@@ -1,0 +1,14 @@
+{
+  "observed_at": "2026-11-22",
+  "method": "User's Chrome, official unauthenticated reserve page, own date selector; network response and visible filters. No login, write or direct API request.",
+  "page": "https://www.1rebel.com/en-gb/reserve",
+  "endpoint": "https://1rebel.marianatek.com/api/customer/v1/classes",
+  "status": 200,
+  "query_shape": {"region": "48541", "date": "2026-11-23", "page": 1, "page_size": 20, "ordering": "start_datetime"},
+  "response_summary": {"total": 384, "pages": 20, "returned": 20, "root_keys": ["count", "next", "previous", "results", "meta"], "all_20_have_booking_start": true, "all_20_have_standby_availability": true, "all_20_have_waitlist_availability": true},
+  "example": {"start_datetime": "2026-11-23T06:15:00Z", "booking_start_datetime": "2026-11-02T06:15:00Z", "class_type_id": "6405", "class_type_name": "RESHAPE REPS", "duration_minutes": 45, "location_id": "48723", "location_name": "SOUTH BANK", "location_timezone": "Europe/London", "spot_options": {"primary_availability": 5, "standby_availability": 2, "waitlist_availability": 10}},
+  "observed_location_timezone_exception": {"location_id": "48726", "location_name": "OXFORD CIRCUS", "provider_timezone": "Europe/Guernsey", "note": "Published value, do not silently rewrite; geographical correctness requires confirmation."},
+  "uk_location_filter": [{"id":"48720","name":"ANGEL"},{"id":"48724","name":"BAYSWATER"},{"id":"48721","name":"BROADGATE"},{"id":"48762","name":"CHELSEA"},{"id":"48763","name":"CLAPHAM"},{"id":"48729","name":"EUSTON"},{"id":"48728","name":"HIGH STREET KENSINGTON"},{"id":"48719","name":"HOLBORN"},{"id":"48764","name":"LEADENHALL"},{"id":"48726","name":"OXFORD CIRCUS"},{"id":"48723","name":"SOUTH BANK"},{"id":"48727","name":"ST JOHNS WOOD"},{"id":"48725","name":"VICTORIA"}],
+  "visible_concept_filter": [{"id":"5889","name":"RIDE"},{"id":"5890","name":"REFORMER RHYTHM"},{"id":"5891","name":"RESHAPE"},{"id":"5892","name":"RUMBLE"},{"id":"5895","name":"RIDE (60 MIN)"},{"id":"5905","name":"RESHAPE (60 MIN)"},{"id":"5910","name":"RESET"},{"id":"5919","name":"BRING A BUDDY RUMBLE"},{"id":"5921","name":"BRING A BUDDY RESHAPE"},{"id":"5942","name":"#TFIF RIDE"},{"id":"6042","name":"RESET 60"},{"id":"6108","name":"PERFORMANCE RIDE 60"},{"id":"6141","name":"TRIPLE SHOT 2.0"},{"id":"6207","name":"RESHAPE HYBRID 60"},{"id":"6273","name":"REFORMER REPS"},{"id":"6307","name":"RESHAPE RUCK"},{"id":"6309","name":"REFORMER POWER"},{"id":"6339","name":"RADIATE RHYTHM"},{"id":"6340","name":"RADIATE RELEASE"},{"id":"6341","name":"RADIATE REPS"},{"id":"6405","name":"RESHAPE REPS"}],
+  "limits": "Point-in-time public page 1 only; remaining 19 pages not captured; visible filter list is not proven complete backend catalogue. No authenticated account, membership eligibility, writes, refund enforcement, session renewal or API access rights proven. Do not infer a universal 21-day release rule from one example."
+}

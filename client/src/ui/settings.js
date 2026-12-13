@@ -2123,7 +2123,7 @@ function renderPerGymToggles(key, parentPref) {
         const locked = key === 'bookingWindow' && !gymHasPeriodicWindow(g);
         return `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;${locked ? 'opacity:0.45;' : ''}">
-          <span class="set-credit-handle">${escapeHtml(getGymShortName(gymId) || gymId)}${locked ? `<br><small class="set-gym-note">${COPY.settings.bookingWindowRollingNote}</small>` : ''}</span>
+          <span class="set-credit-handle">${escapeHtml(getGymShortName(gymId) || gymId)}${locked ? `<br><small class="set-gym-note">${COPY.settings.bookingWindowWeeklyOnly}</small>` : ''}</span>
           <label class="app-switch set-gym-switch">
             <input type="checkbox" class="notif-pergym-toggle" data-key="${escapeHtml(key)}" data-gym-id="${escapeHtml(gymId)}" ${locked ? 'disabled' : ''} ${perGymPrefOn(parentPref, g) ? 'checked' : ''}>
             <span class="app-slider"></span>

@@ -1,0 +1,49 @@
+{
+  "observed": "2026-11-17",
+  "source": "https://karve.club/schedule",
+  "evidenceGrade": "official server-rendered frontend data; not upstream API or authenticated evidence",
+  "rows": 418,
+  "uniqueClassIds": 418,
+  "classTypes": {
+    "KARVE": 416,
+    "KARVE Advance": 2
+  },
+  "locations": {
+    "Kensington": 138,
+    "Chelsea": 142,
+    "Victoria": 138
+  },
+  "classrooms": {
+    "Kensington Studio": 138,
+    "Chelsea Studio": 142,
+    "Victoria Studio": 138
+  },
+  "range": [
+    "2026-11-17T06:30:00Z",
+    "2026-12-01T19:30:00Z"
+  ],
+  "instructorShape": {
+    "uniqueFullStrings": 28,
+    "maxCharacters": 16,
+    "multiInstructorRows": 0,
+    "namesRetained": false
+  },
+  "capacityValues": [
+    12,
+    14
+  ],
+  "sessionKeys": [
+    "availableSpots",
+    "capacity",
+    "classType",
+    "classroom",
+    "endDatetime",
+    "id",
+    "instructors",
+    "locationName",
+    "publicNote",
+    "startDatetime"
+  ],
+  "nullAvailabilityRows": 0,
+  "sourceSha256": "dbd360931c3aa86ee56aad1fa7901bef1b537dfc7d03f186f40027e9fe2877e9"
+}

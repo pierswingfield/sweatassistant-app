@@ -49,11 +49,14 @@ protocol.
    labels/aliases, observed capabilities and booking policy. Store assets in
    `client/public/gyms/`. Prefer official vector assets. Keep regional scope in tenant config,
    and apply it to timetable, details, actions, reservations and history; fail closed where a
-   required region is missing. Follow every reservations/waitlist page and validate each next
-   link’s origin and path before requesting it.
+   required region is missing. Follow every credits, memberships, reservations and waitlist
+   page. Validate each continuation’s origin, resource path and scope, and surface a failed
+   account page as an error instead of showing a partial balance.
 5. **Prove normalized wiring.** Confirm `getProvider(gymId)`, gym-qualified events, normalized
    event/slot/release fields and platform variants. MarianaTek requires separate pick-a-spot and
-   FCFS checks; FCFS must produce no layout slots. Resolve payment options before any mutation.
+   FCFS checks; FCFS must produce no layout slots. Check eligibility for the specific action. A
+   class explicitly marked free by the provider can book without a payment option. Check
+   cancellation against its own penalty and refund rules.
 6. **Verify.** Run targeted provider/mock, isolation and no-gym-privilege suites,
    then relevant client tests/build; use the Node version in [TESTING.md](../TESTING.md). Run
    mutable mocks serially. In real Chrome, clear caches and confirm branding and authorised live
@@ -68,6 +71,27 @@ protocol.
    `docker exec <container> node server/scripts/warm-instructor-photos.js` (all enabled gyms) or
    `... warm-instructor-photos.js --gym <gymId>` (one gym, e.g. `--gym aarmy`) so photos are
    cached before first use. Exit code 1 means some photos failed; the failures are listed.
+
+## Continuous onboarding learning
+
+A booking widget identifier is not a provider site ID. Mindbody's published partner route includes business-owner activation; see the [expansion source receipt](../Services/gym-expansion-evidence-2026-11-22/PHASE1-DISPOSITION.md#phase-1--official-access-and-additional-catalogue-evidence-22-november-2026).
+
+Every research, design, implementation and verification handoff must update its campaign's learning record with insights, assumptions disproved, gaps, failed approaches and useful ideas. Include date, gym/provider/region, source or reproduction, evidence grade, consequence, next role/action and validation still needed. Promote verified reusable findings into this playbook in the same batch; keep tenant facts and untested ideas in the campaign dossier. The current [expansion discovery record](../Services/gym-expansion-discovery-2026-11-17.md) contains the first examples and proposed harnesses.
+
+Verified research-process lessons from 17 November 2026:
+
+- **Separate policy concepts and products.** Record class cancellation, membership termination/renewal, booking release and waitlist/standby deadlines separately, with exact product and region. A grounded lookup confused 1Rebel's membership notice with class cancellation; its official terms disproved that output. A single tenant can also return a credit while levying a fee, so credit return alone does not prove a free cancellation. Public policy is not proof of API enforcement.
+- **Grade identity evidence precisely.** An official platform declaration proves what the brand publishes; JavaScript endpoint construction proves a frontend reference; a live response proves a contract at that time; authenticated read/write acceptance is separate. An absent vendor string or HTTP 403 is an evidence gap, not proof of incompatibility. Stop at access/rate-limit signals and do not bypass them.
+- **Gate new-provider feasibility before configuration.** Check official developer approval, business activation, consumer consent/scopes and any commercial requirements. A widget or gym login does not establish third-party API access. Mindbody Public and Consumer APIs have distinct onboarding routes; establish the route before assuming an existing-adapter tenant workflow applies.
+
+- **Decode catalogues completely before proposing aliases.** Parse structured arrays rather than selecting rows with restrictive regex; reconcile row count, unique IDs, enum values and nullability. A 416-row extraction omitted both KARVE Advance classes from a 418-row source. Visible timetable dates are not proof of a release window. Measure names and collisions before shortening them; retain aggregates instead of personal-name lists.
+- **Partition shared public catalogues before integration.** Frame’s verified public tenant includes FRAME, ROWBOTS and FLOW; The Method’s spans countries and includes treatments and events. Public timetable colocation does not prove shared customer accounts or action permissions. [Evidence](../Services/gym-expansion-evidence-2026-11-22/PUBLIC-TENANT-FILTERS.md).
+- **Qualify public identifiers by gym.** A numeric location ID can name different venues across providers: [BLOK Shoreditch and 1Rebel Angel both published `48720`](../Services/gym-expansion-evidence-2026-11-22/PHASE1-DISPOSITION.md#phase-1--midlow-priority-candidate-verification-22-november-2026). Do not infer a shared tenant from numeric equality.
+- **Distinguish provider, tenant and account evidence.** App-store vendor attribution can corroborate a platform; a social handle matching a proposed tenant cannot prove the host. Runtime booking/auth origins and stable IDs still need independent evidence.
+- **Inspect asset structure, geometry and dependencies.** SVG does not imply vector: a square favicon may wrap a PNG. Record original source/hash, viewBox/aspect ratio, embedded or remote resources, colours and intended theme/surface. XML validity is not a rendered contrast/legibility check. The [KARVE asset manifest and mapping brief](../Services/gym-expansion-assets-2026-11-17/README.md) is an initial campaign example, not a complete reusable harness.
+- **Map API rights and latency to required methods.** Consent and refresh tokens do not establish booking rights. Mindbody's documented Consumer Activity read scope and delayed visits/purchases feed cannot be assumed to satisfy real-time timetable, booking, cancellation or scheduler needs. Verify each required method and entitlement separately before API-route selection.
+
+Source evidence and remaining tenant/API gaps are linked in the discovery record. Proposed capture manifests, catalogue reports and asset/long-list fixtures remain ideas until implemented and verified; recording them does not close their acceptance criteria.
 
 ## Required evidence and acceptance
 
@@ -92,20 +116,35 @@ include tokens, credentials or personal data in the record.
 | Surface | Checks before acceptance |
 |---|---|
 | Identity and access | Official site and tenant identity; regional scope, login, renewal, gym linking, reauthentication, unlinking and no-gym state. Check that accounts and sessions stay isolated. |
-| Catalogue and presentation | Registry name, short name, URLs, timezone, location zones, colours, light/dark contrast, full/compact/mark assets and accessible alternative text. Compare rendered inline sprites with external images and inspect actual header, Home and settings at small and large sizes on desktop/mobile in both themes; geometry alone can miss clipping. Use zero-origin square SVG marks for the shared sprite. Check settings banner and timetable chip sizing independently. Version changed asset URLs when cache-first service workers could retain the old asset, and verify the deployed asset. Keep tenant facts in gym configuration and assets, not product core. |
+| Catalogue and presentation | Registry name, short name, URLs, timezone, location zones, colours, light/dark contrast, full/compact/mark assets and accessible alternative text. Compare rendered inline sprites with external images and inspect actual header, Home and settings at small and large sizes on desktop/mobile in both themes; geometry alone can miss clipping. Use zero-origin square SVG marks for the shared sprite. Check settings banner and timetable chip sizing independently. Version changed asset URLs when cache-first service workers could retain the old asset, and verify the deployed asset. Keep tenant facts in gym configuration and assets, not product core. Record the user’s feedback and approval of the rendered in-app marks, display names and class categories. Record rollout approval separately. |
 | Marketing and onboarding | Landing-page gym representation and links, gym selection and connect flow, first-run onboarding, capability-dependent copy and unlinked/disabled states. With mock input, hit-test and focus the credential form and test desktop backdrop dismissal and mobile full-page navigation. |
 | Home | Widgets, gym labels and logos, filtering, empty/loading/error states and navigation to the relevant class or feature. Distinguish unsupported attendance totals from failed requests, label account-wide totals honestly and never infer attendance from booking history. |
 | Timetable and discovery | Date/location/studio/instructor filters, search, favourites, gym selection, merged schedules, timezone/DST, class details, occupancy, release time, availability, floor plans and empty or sparse schedules. Check location filters at the nine/ten boundary, selection retention and disabled-gym filtering. |
-| Booking lifecycle | Capability-gated booking, spots and swaps, waitlist join/leave, cancellation, bookings list and error states. Exercise state transitions on mocks; live writes require the playbook's specific approval or a documented waiver. |
-| Automation | Auto-book eligibility, queued jobs, release instants, priority, pause/resume, auto-upgrade, account and gym isolation, failures and notifications. Verify behavior when the gym is switched off or unlinked, including in-flight provider writes and recovery, guest-only resumption, unattempted participants and repeated disabled intervals. The switch coordination assumes one server process. |
+| Booking lifecycle | Capability-gated booking, spots and swaps, waitlist join/leave, cancellation, bookings list and error states. Exercise state transitions on mocks; live writes require the playbook's specific approval or a documented waiver. Record paid booking writes as live verified, waived, or blocked. For a waiver, record the decision and supporting evidence and keep the write marked live-unverified. Track standby separately when the tenant exposes it as a distinct action. |
+| Automation | Auto-book eligibility, queued jobs, release instants, priority, pause/resume, auto-upgrade, account and gym isolation, failures and notifications. Verify behavior when the gym is switched off or unlinked, including in-flight provider writes and recovery, guest-only resumption, unattempted participants and repeated disabled intervals. The switch coordination assumes one server process. Run the shared scheduler at release with simulated provider writes. Verify assigned-seat bookings send the selected seat and first-come-first-served bookings send one reservation without a seat. A full class may join an eligible open waitlist through the adapter. Closed or ineligible cases send no write. |
 | Credits and membership | Profile and credit display, membership/unmetered rules, eligibility, expiry, packages and checkout availability; do not execute payment or purchase. |
 | Settings and data | Every gym's settings and visibility switch, linked versus disabled states, persistence, all-disabled state, favourites, spot preferences, account isolation and cache invalidation. Check that the switch's effects on background jobs and data retention are stated to users. Verify ID-based mutations enforce ownership and enabled state and that linked data, preferences and queues survive disabling. |
 | Calendar, history and notifications | Feed inclusion and refresh, cancellation reminders, booking-window alerts, history and Home statistics, per-gym preferences and account isolation when the gym is off or unlinked. |
 | Operations and regression | Default-off activation gate, admin/catalogue presentation, logs and metrics without secrets, provider errors/backoff, mock/provider and cross-gym tests, full suite and client build. Clear browser caches and repeat desktop/mobile checks in real Chrome before and after the change. |
 
+Link two gyms with matching provider class and studio IDs. Favourite and queue one gym’s
+class and save a seat preference where supported. Verify that these changes apply only to that
+gym. Unlink it and check that the other gym’s data survives reload.
+
 For each row record the tenant, exact configuration and capability under test, evidence source,
 date, result and any unresolved limitation. Separate public-source facts from authenticated
 captures and mock results; a mock never proves a live tenant's payment or mutation behavior.
+
+For Preferred Spot Maps, compare the published layout formats across the target region with a
+sample class detail and the actual connected Settings screen. The screen treats an omitted
+`spotMaps` flag as enabled. Set it to false when the region's observed schedule is
+first-come-first-served and offers no selectable floor plans. Recheck this decision if the
+tenant adds spot selection. Individual timetable and booking views still use the class layout.
+
+Set `calendarScopedUids: true` before first enabling a new tenant. Provider class IDs can
+collide across gyms. The account calendar uses the stable gym ID in new tenants' event UIDs
+and keeps published UIDs unchanged for existing tenants. Verify matching class IDs from
+two gyms appear as distinct events in one feed.
 
 ## Homerun London and Barry's UK discovery — 2026-10-28
 

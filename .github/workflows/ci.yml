@@ -64,6 +64,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: client/package-lock.json
+      # Client integration tests exercise a loopback server as well as browser code.
+      - run: npm ci --prefix server --no-audit --no-fund
       - run: npm ci --prefix client --no-audit --no-fund
         id: install
       - name: Run client tests

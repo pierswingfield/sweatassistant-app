@@ -3464,10 +3464,10 @@ function buildMobileClassRow(event, ctx, model) {
   card.className = `app-mobile-class-card${hasTimezone ? ' has-tz' : ''}${rowState ? ` is-${rowState}` : ''}`;
   card.setAttribute('data-gym', event.gymId || getDefaultGymId());
 
-  // Row 3 shows the studio's FULL location name ("Oxford Circus"), not the gym's contracted alias ("OC").
+  // Show the studio's full location name ("Oxford Circus"), not the gym's contracted alias ("OC").
   const displayLoc = trimLocation(locName, getGymShortName(event.gymId));
 
-  // Favourite heart: shown ONLY on a favourited card, right after the class-type chip. Favouriting a class is
+  // Favourite heart: shown ONLY on a favourited card. Favouriting a class is
   // done from the kebab menu (buildOverflowItems), which carries Favourite/Unfavourite for every class.
   const favIndicator = mobileHeartHtml({ isFavourite: isBookmarked, eventId: event.id, label: COPY.timetable.favourite, pressedLabel: COPY.timetable.unfavourite });
 
@@ -3487,17 +3487,16 @@ function buildMobileClassRow(event, ctx, model) {
       </div>
       <div class="app-mobile-main">
         <div class="app-mobile-top-line">
-          ${/* Gym BEFORE the discipline pill (ownership is the first question a merged timetable answers). */ ''}
           ${gymChip(event.gymId)}
-          ${disciplineTag(groupName)}
+          <span class="app-mobile-location">${escapeHtml(displayLoc)}</span>
           ${favIndicator}
         </div>
         <div class="app-mobile-line2">
+          ${disciplineTag(groupName)}
           <span class="app-mobile-class-name">${classNameHtml(strippedClassName)}</span>
         </div>
         <div class="app-mobile-bottom-line">
-          <span class="app-mobile-location">${escapeHtml(displayLoc)}</span>
-          ${instrName ? `<span class="app-mobile-dot">&middot;</span><span class="app-mobile-instructor app-instructor-hover" ${instructorHoverAttrs(event.instructors?.[0], event.gymId, instrName)}>${escapeHtml(instrName)}</span>` : ''}
+          ${instrName ? `<span class="app-mobile-instructor app-instructor-hover" ${instructorHoverAttrs(event.instructors?.[0], event.gymId, instrName)}>${escapeHtml(instrName)}</span>` : ''}
         </div>
         ${rowState ? `<div class="app-mobile-status" data-state="${rowState}"><span class="app-mobile-status-ico" aria-hidden="true">${icon(rowState === 'booked' ? 'checkCircle' : 'clock', 16)}</span>${rowState === 'booked' ? COPY.timetable.booked : COPY.timetable.waitlisted}</div>` : ''}
         ${teamChip}

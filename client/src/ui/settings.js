@@ -1693,7 +1693,7 @@ export function openLinkGymModal(gymId, existing, addable = []) {
   const { body, title, open, close } = gymModal();
   const isReauth = !!gymId;
   title.textContent = isReauth
-    ? formatCopyText(COPY.settings.reauthenticateGym, { gym: existing?.gym_name || gymId })
+    ? formatCopyText(COPY.settings.reauthenticateGym, { gym: existing?.gym_name || existing?.name || gymBrand(gymId).name })
     : COPY.settings.addGym;
 
   const logoGymId = gymId || addable[0]?.id || '';

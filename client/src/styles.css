@@ -1464,6 +1464,11 @@ html, body, * {
   filter: none !important;
 }
 
+/* The booking spinner retains the button's light foreground while the request runs. */
+#app-helper-container #btn-submit-quickbook.abtn-busy:disabled {
+  background: var(--accent-fill) !important;
+}
+
 /* Footer Section */
 
 
@@ -8487,7 +8492,7 @@ svg.gym-logo-inline { display: block; opacity: 1 !important; transition: none !i
 
   .app-overlap-modal.app-page .app-ovl-card { width: 100% !important; }
 
-  /* Heart: in the first row, right after the class-type chip; only rendered for a favourited class. 44px hit
+  /* Heart: in the first row after the location; only rendered for a favourited class. 44px hit
      area via negative margin so the row keeps its height. */
 
   #app-helper-container .app-mobile-top-line > .app-mobile-fav-indicator { position: static; flex: 0 0 auto; width: 26px; height: 32px; margin: -8px -4px -8px -8px; }
@@ -8639,6 +8644,9 @@ body.app-scroll-locked { overflow: hidden; overscroll-behavior: none; }
     padding-bottom: env(safe-area-inset-bottom, 0px);
     box-shadow: 0 -8px 12px -8px color-mix(in srgb, var(--text) 18%, transparent);
   }
+
+  /* A sticky primary button still needs its own fill behind its label. */
+  .app-ovl.app-page .app-ovl-body > .app-btn--primary:not(:disabled):not([aria-disabled="true"]) { background: var(--accent-fill); }
 
   .app-overlap-modal.app-page .app-overlap-actions {
     position: sticky; bottom: 0; margin-top: auto; padding-top: 12px; background: var(--bg);
@@ -13508,6 +13516,8 @@ button.dibs-sticker { cursor: pointer; }
   #app-helper-container .app-mobile-class-card .app-mobile-seg.ellipsis { flex: 0 0 44px; min-height: 0; height: 44px; }
   #app-helper-container .app-mobile-class-card .app-mobile-content { padding-right: 12px !important; }
   #app-helper-container .app-mobile-class-card .app-mobile-top-line { padding-right: 40px; }
+  #app-helper-container .app-mobile-top-line .app-mobile-location { flex: 0 1 auto; min-width: 0; font-size: 14px; }
+  #app-helper-container .app-mobile-line2 .ab-disc-tag { flex: 0 0 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 5px; font-size: 13px; letter-spacing: normal; }
   #app-helper-container .app-mobile-line2 .app-mobile-class-name { flex: 0 1 auto; max-width: 100%; }
   #app-helper-container .app-mobile-class-card .app-mobile-bottom-line {
     min-height: 40px; align-items: flex-start; line-height: 18px;

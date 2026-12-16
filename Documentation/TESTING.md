@@ -8,6 +8,10 @@ npm run test:server   # server only
 npm run test:client   # client only (vitest)
 ```
 
+The server pins the development-only `nodemon` to 3.1.11: later 3.1.x releases
+currently pull a vulnerable `minimatch` 10.x. Revisit the pin when the watcher
+can use a fixed dependency without an incompatible override.
+
 Server suites need Node 22.23.4 (use `nvm use`) and an `ENCRYPTION_KEY`; `server/run-tests.js` generates a throwaway
 one and forces `DB_PATH=':memory:'`, so `npm test` works from a clean checkout.
 

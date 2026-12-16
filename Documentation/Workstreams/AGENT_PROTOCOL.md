@@ -85,20 +85,3 @@ headless browser launched without the user's profile, or reading the code and co
 
 Etiquette in the user's browser: open your own tabs and close only those. Don't navigate or close
 the user's existing tabs. Don't interact with unrelated sites.
-
-## Gemini offload: use it wherever it fits
-
-Gemini's lanes are subscription-backed and effectively free. Claude and Codex tokens are the
-scarce resource. Use the `gemini-offload` skill (`gemini-delegate` CLI) wherever the work is reading
-or summarising rather than proving.
-
-| Use Gemini for | Don't use Gemini for |
-|---|---|
-| Reading the archive (`Archive/2026-09-26/`, especially the 280 KB `PROGRESS.md`) for history and decisions behind an item | **Browser verification**: Gemini has no browser tools |
-| Triaging QA run logs, transcripts and large test output | The evidence itself for a specific bug. It summarises, and the one anomalous line gets dropped. |
-| Finding where something lives across many files before you grep the exact lines | Writing code against exact signatures |
-| Files over ~80 KB (`timetable.js`, `main.js`, `styles.css`): ask for a structural map | Security review |
-| Drafting doc and status updates; current library or API facts (`-m grounded`) | Final judgement on whether an item is done |
-
-The pattern: **Gemini locates → you read the exact lines → the browser proves it.** Treat Gemini
-output as a claim, and confirm it before relying on it.

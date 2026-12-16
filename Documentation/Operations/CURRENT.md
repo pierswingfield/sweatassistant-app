@@ -1,5 +1,15 @@
 # Current Dibs operations
 
+## PROD dependency and master release 64cfa76 — 16 December 2026
+
+Production runs master `64cfa76`, including the server dependency security updates, the merged booking-map and mobile timetable work, and the gym expansion code (production gym configuration is unchanged). The image is `sha256:409caec5576f3396560dc68b897e3911bb55d06254c3f7c52c5477284b4d7025`. The production image build reported zero npm vulnerabilities. GitHub PR #44 checks passed (server, client/build, mock browser and ARM64 validation); local tests passed 161 server suites and 1,459 client tests. Public health reports scheduler, poller and calendar healthy; container Up with zero restarts, SQLite quick check `ok`, Node 22.23.4. Rollback image `sweatassistant:rollback-before-security-20261216`; SQLite backup `/var/backups/sweatassistant-sqlite/prod/pre-security-20261216.db` passed integrity check.
+
+## PROD release 7b5c838 (auto-book and exercise search) — 11 December 2026
+
+At the time of this release, production at `app.dibs.fit` ran merge commit `7b5c838` (PR #40), deployed from a clean checkout. First-come auto-books book without a spot selection, failed auto-book records are retained, exercise search tolerates typos, and picker results omit equipment subtext. The merge commit's GitHub Actions server, client/build and mock-browser jobs passed. The production container was Up with zero restarts, public health `ok`, scheduler/poller/calendar healthy, SQLite `quick_check ok`, and eight retained failure records. The deployed scheduler, database, picker and search source hashes matched the merge; the served bundle `index-C6N5CR1r.js` matched the container. Runtime search returned Pallof entries for `paloff` and dumbbell hip thrust entries for `dumbel hip thrust`. The Oracle browser loaded the welcome screen and that bundle; the authenticated picker was verified before the deploy against a mock account.
+
+Rollback image: `sweatassistant:rollback-before-pr40-20261211`. Pre-deploy SQLite snapshot: `/var/backups/sweatassistant-sqlite/prod/pre-pr40-20261211-223703.db` (integrity check `ok`). npm reported seven server dependency vulnerabilities during the image build (three moderate, three high, one critical); they were not investigated as part of this deployment.
+
 ## DEV gym expansion release a2ed679 — 13 December 2026
 
 DEV runs `a2ed679` on `codex/gym-expansion-dev-20261213`, rebased on master `fca8925`, with 1Rebel UK and KARVE London enabled only in DEV Compose. Experiment, production and public landing containers were unchanged. The DEV image is `sha256:ed3e34fd413dea3fb459c1a266d948bacc5a050a80ad8ca4af340fcc38634cb3`. The headed Oracle browser showed both new gyms in Connect a gym after clearing browser caches; no gym was linked during verification. It loaded `index-CUjiDcJL.js`, whose browser-fetched SHA-256 matched the running image (`4430cd912df50ec7905effa270342b92efacf61b328328857ede9ba909df128f`). Four installed SVG hashes match the source.

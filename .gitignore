@@ -13,7 +13,6 @@ client/dist/
 test-results/
 server/public/
 .DS_Store
-.taskmaster/
 PRD.md
 prd.txt
 scratch/

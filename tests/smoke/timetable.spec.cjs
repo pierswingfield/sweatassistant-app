@@ -12,9 +12,21 @@ test('mock sign-in opens Home and Timetable filters classes by gym', async ({ pa
       errors.push(`${response.request().method()} ${url.pathname} returned ${response.status()}`);
     }
   });
-  await page.route('**/*', (route) => (
-    new URL(route.request().url()).origin === origin ? route.continue() : route.abort()
-  ));
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname !== '/api/timetable') return route.continue();
+
+    const response = await route.fetch();
+    if (!response.ok()) return route.fulfill({ response });
+    const json = await response.json();
+    for (const event of json.events || []) {
+      if (event.gymId === 'jab-boxing' && event.name === 'TRAIN - Full Body Conditioning') {
+        event.isCancelled = true;
+      }
+    }
+    return route.fulfill({ response, json });
+  });
 
   await test.step('Sign in and reach Home', async () => {
     await page.goto('/');
@@ -46,6 +58,15 @@ test('mock sign-in opens Home and Timetable filters classes by gym', async ({ pa
     await gymFilter.getByRole('checkbox', { name: 'JAB Boxing Club' }).check();
     await expect(jabClasses.first()).toBeVisible();
     await expect(classes.locator('[data-gym="psycle-london"]')).toHaveCount(0);
+  });
+
+  await test.step('Show a cancelled JAB class with booking actions disabled', async () => {
+    const cancelled = jabClasses.filter({ hasText: 'Full Body Conditioning' });
+    await expect(cancelled).toBeVisible();
+    const action = cancelled.locator('button.primary');
+    await expect(action).toHaveText('Cancelled');
+    await expect(action).toBeDisabled();
+    await expect(cancelled.getByRole('button', { name: 'More actions' })).toHaveCount(0);
   });
 
   await test.step('Serve an instructor portrait from the local fixture', async () => {

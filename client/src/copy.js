@@ -691,7 +691,7 @@ export const COPY = Object.freeze({
     allTypes: 'All Types', type: 'Type',
     searchInstructors: 'Search instructors…',
     removeBookmark: 'Remove Bookmark', bookmarkClass: 'Bookmark Class',
-    autoBook: 'Auto-Book', scheduled: 'Scheduled', edit: 'Edit', booked: 'Booked',
+    autoBook: 'Auto-Book', scheduled: 'Scheduled', edit: 'Edit', booked: 'Booked', classCancelled: 'Cancelled',
     manage: 'Manage', leaveWaitlist: 'Leave waitlist', onWaitlist: 'On Waitlist',
     joinWaitlist: 'Join Waitlist', full: 'Full', buyCredits: 'Buy credits',
     noMembership: 'No Membership', book: 'Book', quickBookLabel: 'Quick-Book', quickBookTitle: 'Quick-Book',

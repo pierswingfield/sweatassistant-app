@@ -13513,6 +13513,7 @@ button.dibs-sticker { cursor: pointer; }
     position: absolute; top: 0; right: 0; bottom: 0; justify-content: space-between; pointer-events: none;
   }
   #app-helper-container .app-mobile-class-card .app-mobile-rail > * { pointer-events: auto; }
+  #app-helper-container .app-mobile-class-card.is-cancelled .app-mobile-rail { justify-content: flex-end; }
   #app-helper-container .app-mobile-class-card .app-mobile-seg.ellipsis { flex: 0 0 44px; min-height: 0; height: 44px; }
   #app-helper-container .app-mobile-class-card .app-mobile-content { padding-right: 12px !important; }
   #app-helper-container .app-mobile-class-card .app-mobile-top-line { padding-right: 40px; }
@@ -13577,6 +13578,8 @@ button.dibs-sticker { cursor: pointer; }
 #app-helper-container .app-mobile-class-card.is-waitlisted { background: var(--row-waitlist); }
 #app-helper-container .app-table tr.row-booked > td { background: var(--row-booked); }
 #app-helper-container .app-table tr.row-waitlisted > td { background: var(--row-waitlist); }
+#app-helper-container .row-cancelled .app-tt-class-name,
+#app-helper-container .app-mobile-class-card.is-cancelled .app-mobile-class-name { color: var(--text-secondary); }
 #app-helper-container .app-mobile-status {
   display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; padding-right: calc(var(--timetable-cta-w, 74px) + 12px);
   font: 600 13px/18px var(--font-sans);

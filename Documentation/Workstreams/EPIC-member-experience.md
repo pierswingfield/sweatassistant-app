@@ -22,6 +22,7 @@
 | **U6-13** | Adjust mobile timetable layout for timezone-extended times: move gym logo and class type chip right to make room, and nudge time right for optical alignment. |
 | **U6-14** | Re-order collapsed mobile filter gym logos: place active (unfiltered) gym logos leftmost and on top of blurred logos in z-index, with blurred logos behind and to the right. |
 | **U6-15** | Collapse mobile instructor filter on scroll to grand total count (e.g. “8 instructors” or “8+ instructors” if any configured gym has no instructor filter applied). |
+| **U6-16** (cancelled timetable classes) | ✓ Verified 2026-12-18. The shared timetable action model had ignored `isCancelled`. In the headed mock browser, the JAB SW1 fixture changed from enabled Book and Quick-Book actions to a visible, disabled “Cancelled” action at 1280 px and 390 px. The label fit on both layouts and the booking menu was absent. [Smoke regression](../../tests/smoke/timetable.spec.cjs). |
 | **U4-19** | Wire the existing `q` URL parameter to the timetable search UI. Preserve the documented history and clear/restore behavior. |
 
 ## Acceptance notes

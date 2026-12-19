@@ -2377,6 +2377,7 @@ function buildEventRow(event) {
 
   const isBooked = userBookings().some(b => matchesEvent(b, event));
   const isOnWaitlist = userWaitlists().some(w => matchesEvent(w, event));
+  const rowState = event.isCancelled === true ? 'cancelled' : isBooked ? 'booked' : isOnWaitlist ? 'waitlisted' : '';
 
   const availableSpots = (typeof event.capacity === 'number' && typeof (event.capacity != null && event.availableCount != null ? event.capacity - event.availableCount : undefined) === 'number')
     ? Math.max(0, event.capacity - (event.capacity != null && event.availableCount != null ? event.capacity - event.availableCount : undefined))
@@ -2396,7 +2397,9 @@ function buildEventRow(event) {
 
   const isScheduled = Boolean(findScheduledEntry(cache.autoBookings, event));
 
-  if (!isLive) {
+  if (rowState === 'cancelled') {
+    statusBadge = '';
+  } else if (!isLive) {
     if (isScheduled) {
       rowClass = 'app-table-row row-beyond-cutoff row-scheduled';
       statusBadge = `<span class="app-pill app-pill--accent app-occupancy-hover" data-id="${escapeHtml(event.id)}" data-gym-id="${escapeHtml(event.gymId || '')}">${pulseIcon(12)}${COPY.timetable.autoBook}</span>`;
@@ -2458,14 +2461,13 @@ function buildEventRow(event) {
   if (window.matchMedia('(max-width: 768px)').matches) {
     return buildMobileClassRow(event, {
       timeStr, hasTimezone, groupName, strippedClassName, instrName, locName,
-      isBookmarked, heartChar, heartClass, rowClass, teamChip,
-      rowState: isBooked ? 'booked' : (isOnWaitlist ? 'waitlisted' : '')
+      isBookmarked, heartChar, heartClass, rowClass, teamChip, rowState,
     }, actionModel); // skip desktop rendering for this row
   }
   // === END MOBILE TIMETABLE BLOCK ===
 
   const row = document.createElement('tr');
-  row.className = rowClass + (isBooked ? ' row-booked' : (isOnWaitlist ? ' row-waitlisted' : ''));
+  row.className = rowClass + (rowState ? ` row-${rowState}` : '');
   row.setAttribute('data-gym', event.gymId || getDefaultGymId());
   // Identity and layout kind on the row itself. Without these a rendered row
   // cannot be traced back to its event from the DOM, which made verifying
@@ -2673,6 +2675,13 @@ function twoTapConfirm(btn, confirmLabel, run) {
 // Resolve the primary action, optional secondary action, and optional config
 // (⚙ split / "Configure …" menu item) for a class given its current state.
 function buildActionModel(event, ctx) {
+  if (event.isCancelled === true) {
+    return {
+      primary: { label: COPY.timetable.classCancelled, variant: 'neutral', disabled: true },
+      secondary: null, config: null,
+    };
+  }
+
   const {
     isLive, isBooked, isOnWaitlist, isFullyBooked, canWaitlist, hasCredit,
     isScheduled, bookingId, isPenalty, slotsBookedCount, waitlistId, graceDeadline, compact = false,
@@ -3153,6 +3162,8 @@ function shortIneligibleLabel(reason) {
  * would drift; this is the menu.
  */
 function buildActionMenuItems(event, model, isBookmarked) {
+  if (event.isCancelled === true) return [];
+
   const items = [];
 
   if (model.secondary && !model.secondary.disabled && model.secondary.run) {
@@ -3498,7 +3509,7 @@ function buildMobileClassRow(event, ctx, model) {
         <div class="app-mobile-bottom-line">
           ${instrName ? `<span class="app-mobile-instructor app-instructor-hover" ${instructorHoverAttrs(event.instructors?.[0], event.gymId, instrName)}>${escapeHtml(instrName)}</span>` : ''}
         </div>
-        ${rowState ? `<div class="app-mobile-status" data-state="${rowState}"><span class="app-mobile-status-ico" aria-hidden="true">${icon(rowState === 'booked' ? 'checkCircle' : 'clock', 16)}</span>${rowState === 'booked' ? COPY.timetable.booked : COPY.timetable.waitlisted}</div>` : ''}
+        ${rowState === 'booked' || rowState === 'waitlisted' ? `<div class="app-mobile-status" data-state="${rowState}"><span class="app-mobile-status-ico" aria-hidden="true">${icon(rowState === 'booked' ? 'checkCircle' : 'clock', 16)}</span>${rowState === 'booked' ? COPY.timetable.booked : COPY.timetable.waitlisted}</div>` : ''}
         ${teamChip}
       </div>
     </div>
@@ -3571,14 +3582,6 @@ function buildMobileClassRow(event, ctx, model) {
   }
   rail.appendChild(pbtn);
 
-  // Secondary action + extras collapse into the ellipsis context menu.
-  const ellipsis = document.createElement('button');
-  ellipsis.className = 'app-mobile-seg ellipsis';
-  ellipsis.innerHTML = icon('menu', 20); // CSSv2: low-emphasis hamburger, top-right of the card, above the CTA
-  ellipsis.setAttribute('aria-label', `${COPY.timetable.moreActions} for ${strippedClassName}`);
-  ellipsis.setAttribute('aria-haspopup', 'menu');
-  rail.appendChild(ellipsis);
-
   // When Cancel took the visible slot, hide it from the shared overflow
   // builder (it's already reachable directly) and surface Edit there instead
   // — otherwise Edit would be lost entirely on mobile.
@@ -3586,9 +3589,15 @@ function buildMobileClassRow(event, ctx, model) {
   if (swapForCancel) {
     menuItems.unshift({ label: model.primary.label, icon: /edit/i.test(model.primary.label || '') ? 'edit' : 'chevron', variant: '', action: () => model.primary.run() });
   }
-  const menu = buildActionMenuElement(menuItems);
-
-  wireMobileMenuToggle(ellipsis, menu);
+  if (menuItems.length > 0) {
+    const ellipsis = document.createElement('button');
+    ellipsis.className = 'app-mobile-seg ellipsis';
+    ellipsis.innerHTML = icon('menu', 20);
+    ellipsis.setAttribute('aria-label', `${COPY.timetable.moreActions} for ${strippedClassName}`);
+    ellipsis.setAttribute('aria-haspopup', 'menu');
+    rail.appendChild(ellipsis);
+    wireMobileMenuToggle(ellipsis, buildActionMenuElement(menuItems));
+  }
 
   td.appendChild(card);
   tr.appendChild(td);

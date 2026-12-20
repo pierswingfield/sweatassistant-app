@@ -91,6 +91,12 @@ Verified research-process lessons from 17 November 2026:
 - **Inspect asset structure, geometry and dependencies.** SVG does not imply vector: a square favicon may wrap a PNG. Record original source/hash, viewBox/aspect ratio, embedded or remote resources, colours and intended theme/surface. XML validity is not a rendered contrast/legibility check. The [KARVE asset manifest and mapping brief](../Services/gym-expansion-assets-2026-11-17/README.md) is an initial campaign example, not a complete reusable harness.
 - **Map API rights and latency to required methods.** Consent and refresh tokens do not establish booking rights. Mindbody's documented Consumer Activity read scope and delayed visits/purchases feed cannot be assumed to satisfy real-time timetable, booking, cancellation or scheduler needs. Verify each required method and entitlement separately before API-route selection.
 
+Verified research-process lessons from 20 December 2026 (SoulCycle, London, [reference](../Services/soulcycle.md)):
+
+- **A read can be a write.** On SoulCycle, `GET /find-a-class/studio/<id>/` for a studio in another region silently changed the account's stored region (and credit region); the region cookie is not authoritative. Probe only the configured tenant's ids with a real login, and re-read the profile after any cross-scope read.
+- **Single-use CSRF and server-side preconditions hide the first write error.** The login `csrf_token` is consumed even by a failed attempt, and a fresh account's first reserve returned `emergencycontactrequired` before any credit check, so the "no credits" rejection shape was never reached. List account preconditions (emergency contact, waiver, payment profile) before planning a rejection capture.
+- **No JSON API does not mean no stable contract.** Server-rendered week pages with state classes (`open`/`full`/`expired`/`supersoul`), a public availability JSON and a 30-day durable cookie were enough for a plain-`fetch` connector; check unauthenticated access per endpoint, since the timetable and availability were public.
+
 Source evidence and remaining tenant/API gaps are linked in the discovery record. Proposed capture manifests, catalogue reports and asset/long-list fixtures remain ideas until implemented and verified; recording them does not close their acceptance criteria.
 
 ## Required evidence and acceptance

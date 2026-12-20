@@ -1,0 +1,9 @@
+{
+  "_note": "Observed class-attribute combinations on div.session across 4 weekly pages of studio 1103 (2026-12-14..2027-01-11).",
+  "observed_counts": {
+    "session expired": 46,
+    "session full expired": 1,
+    "session open": 26,
+    "session supersoul open": 166
+  }
+}

@@ -1,0 +1,8 @@
+<!-- GET /profile/upcoming/reserved_classes/ with X-Requested-With: XMLHttpRequest returns only this tabpanel fragment. Full page redirect: /profile/upcoming/ -> /profile/upcoming/reserved_classes/ -->
+<div id="reserved_classes-tabpanel" class="profile-content-container profile-content-container--upcoming" aria-labelledby="reserved_classes-tab" role="tabpanel">
+ <div class="profile-no-classes profile-no-classes--active">
+  <h4 class="profile-no-classes__message">No reservations.</h4>
+  <a class="profile-no-classes__button" data-reserved-classes="0" href="/studios/">Book a Class</a>
+ </div>
+</div>
+<!-- Header on the full page (attended count): <div class="profile__header__rider-info">Has taken <span class="profile__header__classes">0</span> classes since <span class="profile__header__joined">2026</span>.</div> -->

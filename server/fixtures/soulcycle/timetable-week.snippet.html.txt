@@ -1,0 +1,263 @@
+<!-- GET /find-a-class/studio/1103/[YYYY-MM-DD/] (public, no login). One block per state class. Page also has <div data-date="DD" class="column-day"> day wrappers and a week header span.week-info[data-week-start][data-week-end]. -->
+<span class="week-info"
+ data-week-start="Dec 14, 2026"
+ data-week-end="Dec 21, 2026"
+ data-week-start-day="14"
+ data-week-start-date="12/14"
+ data-last-week-start-date="12/7">This Week, Dec 2026</span>
+
+
+<!-- state: session expired -->
+<div class="session expired" data-class-id="2440602"
+ aria-label="Monday 14th, 7:00AM SoulCycle class with Liv D."
+ aria-disabled="true"
+ tabindex="0">
+ <form method="POST" action="/find-a-class/bookmark-class/">
+ <img
+ alt="Toggle bookmark - Not bookmarked"
+ aria-selected="false"
+ class="bookmark"
+ data-analytics-action="bookmarked"
+ data-analytics-category="find_a_class"
+ data-analytics-label="2440602"
+ data-class-time="2026-12-14 07:00:00"
+ data-class-type="SoulCycle"
+ data-instructor-id="10548"
+ data-instructor-nickname="Liv D."
+ data-label="Studio Schedule"
+ data-studio-name="Soho London"
+ rel="tipsy"
+ role="button"
+ src="/assets/images/bookmark_outline.svg"
+ tabindex="0"
+ title="Bookmark SoulCycle class with Liv D. on December 14th 2026 at 7:00AM" />
+ </form>
+ <span class="time">
+ 7:00AM </span>
+ <span class="class-type">SoulCycle</span>
+ <span class="session-heading-2 ">
+ <a href="/instructors/10548/liv%20d./"
+ title="Click to view Liv D.&lsquo;s profile"
+ class="instructor-info">
+ Liv D.
+ </a>
+ </span>
+ <a href="/find-a-class/select-bike/2440602/?new=1"
+ aria-label="Reserve SoulCycle with Liv D. on Monday 14th, 7:00AM"
+ class="open-modal reserve yellow-button"
+ data-class-id="2440602"
+ data-location="Studio Schedule"
+ data-instructor="Liv D."
+ data-instructor-id="10548"
+ data-studio="Soho London"
+ data-class-type="SoulCycle"
+ data-class-time="2026-12-14 07:00:00"
+ tabindex="0">Reserve</a>
+ <a href="#"
+ tabindex="0"
+ data-analytics-category="studio_schedule"
+ data-analytics-action="waitlisted"
+ data-analytics-label="2440602"
+ data-location="Studio Schedule"
+ data-instructor="Liv D."
+ data-instructor-id="10548"
+ data-studio="Soho London"
+ data-class-type="SoulCycle"
+ data-class-time="2026-12-14 07:00:00"
+ class="waitlist">Waitlist</a>
+ <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+ <div class="reserved-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Liv D. on December 14th, 2026 at 7:00AM is </span>reserved</div>
+ <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Liv D. on December 14th, 2026 at 7:00AM is </span>waitlisted</div>
+ </div>
+
+
+<!-- state: session full expired -->
+<div class="session full expired" data-class-id="2440621"
+ aria-label="Friday 18th, 11:30AM HOT GIRL HOLIDAY class with Liv D."
+ aria-disabled="true"
+ tabindex="0">
+ <form method="POST" action="/find-a-class/bookmark-class/">
+ <img
+ alt="Toggle bookmark - Not bookmarked"
+ aria-selected="false"
+ class="bookmark"
+ data-analytics-action="bookmarked"
+ data-analytics-category="find_a_class"
+ data-analytics-label="2440621"
+ data-class-time="2026-12-18 11:30:00"
+ data-class-type="HOT GIRL HOLIDAY"
+ data-instructor-id="10548"
+ data-instructor-nickname="Liv D."
+ data-label="Studio Schedule"
+ data-studio-name="Soho London"
+ rel="tipsy"
+ role="button"
+ src="/assets/images/bookmark_outline.svg"
+ tabindex="0"
+ title="Bookmark HOT GIRL HOLIDAY class with Liv D. on December 18th 2026 at 11:30AM" />
+ </form>
+ <span class="time">
+ 11:30AM </span>
+ <span class="class-type">HOT GIRL HOLIDAY</span>
+ <span class="session-heading-2 ">
+ <a href="/instructors/10548/liv%20d./"
+ title="Click to view Liv D.&lsquo;s profile"
+ class="instructor-info">
+ Liv D.
+ </a>
+ </span>
+ <a href="/find-a-class/select-bike/2440621/?new=1"
+ aria-label="Reserve HOT GIRL HOLIDAY with Liv D. on Friday 18th, 11:30AM"
+ class="open-modal reserve yellow-button"
+ data-class-id="2440621"
+ data-location="Studio Schedule"
+ data-instructor="Liv D."
+ data-instructor-id="10548"
+ data-studio="Soho London"
+ data-class-type="HOT GIRL HOLIDAY"
+ data-class-time="2026-12-18 11:30:00"
+ tabindex="0">Reserve</a>
+ <a href="#"
+ tabindex="0"
+ data-analytics-category="studio_schedule"
+ data-analytics-action="waitlisted"
+ data-analytics-label="2440621"
+ data-location="Studio Schedule"
+ data-instructor="Liv D."
+ data-instructor-id="10548"
+ data-studio="Soho London"
+ data-class-type="HOT GIRL HOLIDAY"
+ data-class-time="2026-12-18 11:30:00"
+ class="waitlist">Waitlist</a>
+ <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+ <div class="reserved-text" tabindex="0"><span class="visually-hidden">This HOT GIRL HOLIDAY class with instructor Liv D. on December 18th, 2026 at 11:30AM is </span>reserved</div>
+ <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This HOT GIRL HOLIDAY class with instructor Liv D. on December 18th, 2026 at 11:30AM is </span>waitlisted</div>
+ </div>
+
+
+<!-- state: session open -->
+<div class="session open" data-class-id="2440657"
+ aria-label="Sunday 20th, 8:30AM SoulCycle class with Fiona"
+ aria-disabled="false"
+ tabindex="0">
+ <form method="POST" action="/find-a-class/bookmark-class/">
+ <img
+ alt="Toggle bookmark - Not bookmarked"
+ aria-selected="false"
+ class="bookmark"
+ data-analytics-action="bookmarked"
+ data-analytics-category="find_a_class"
+ data-analytics-label="2440657"
+ data-class-time="2026-12-20 08:30:00"
+ data-class-type="SoulCycle"
+ data-instructor-id="10838"
+ data-instructor-nickname="Fiona"
+ data-label="Studio Schedule"
+ data-studio-name="Soho London"
+ rel="tipsy"
+ role="button"
+ src="/assets/images/bookmark_outline.svg"
+ tabindex="0"
+ title="Bookmark SoulCycle class with Fiona on December 20th 2026 at 8:30AM" />
+ </form>
+ <span class="time">
+ 8:30AM </span>
+ <span class="class-type">SoulCycle</span>
+ <span class="session-heading-2 ">
+ <a href="/instructors/10838/fiona/"
+ title="Click to view Fiona&lsquo;s profile"
+ class="instructor-info">
+ Fiona
+ </a>
+ </span>
+ <a href="/find-a-class/select-bike/2440657/?new=1"
+ aria-label="Reserve SoulCycle with Fiona on Sunday 20th, 8:30AM"
+ class="open-modal reserve yellow-button"
+ data-class-id="2440657"
+ data-location="Studio Schedule"
+ data-instructor="Fiona"
+ data-instructor-id="10838"
+ data-studio="Soho London"
+ data-class-type="SoulCycle"
+ data-class-time="2026-12-20 08:30:00"
+ tabindex="0">Reserve</a>
+ <a href="#"
+ tabindex="0"
+ data-analytics-category="studio_schedule"
+ data-analytics-action="waitlisted"
+ data-analytics-label="2440657"
+ data-location="Studio Schedule"
+ data-instructor="Fiona"
+ data-instructor-id="10838"
+ data-studio="Soho London"
+ data-class-type="SoulCycle"
+ data-class-time="2026-12-20 08:30:00"
+ class="waitlist">Waitlist</a>
+ <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+ <div class="reserved-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Fiona on December 20th, 2026 at 8:30AM is </span>reserved</div>
+ <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Fiona on December 20th, 2026 at 8:30AM is </span>waitlisted</div>
+ </div>
+
+
+<!-- state: session supersoul open  (= NOT OPEN YET: reserve button hidden by CSS; select-bike answers 302 to the studio page) -->
+<div class="session supersoul open" data-class-id="2440725"
+ aria-label="Tuesday 22th, 8:00AM DESTINY&#039;S CHILD VS. MARIAH CAREY VS. RIHANNA class with Abbey"
+ aria-disabled="false"
+ tabindex="0">
+ <form method="POST" action="/find-a-class/bookmark-class/">
+ <img
+ alt="Toggle bookmark - Not bookmarked"
+ aria-selected="false"
+ class="bookmark"
+ data-analytics-action="bookmarked"
+ data-analytics-category="find_a_class"
+ data-analytics-label="2440725"
+ data-class-time="2026-12-22 08:00:00"
+ data-class-type="DESTINY&#039;S CHILD VS. MARIAH CAREY VS. RIHANNA"
+ data-instructor-id="10424"
+ data-instructor-nickname="Abbey"
+ data-label="Studio Schedule"
+ data-studio-name="Soho London"
+ rel="tipsy"
+ role="button"
+ src="/assets/images/bookmark_outline.svg"
+ tabindex="0"
+ title="Bookmark DESTINY&#039;S CHILD VS. MARIAH CAREY VS. RIHANNA class with Abbey on December 22nd 2026 at 8:00AM" />
+ </form>
+ <span class="time">
+ 8:00AM </span>
+ <span class="class-type">DESTINY&#039;S CHILD VS. MARIAH CAREY VS. RIHANNA</span>
+ <span class="session-heading-2 ">
+ <a href="/instructors/10424/abbey/"
+ title="Click to view Abbey&lsquo;s profile"
+ class="instructor-info">
+ Abbey
+ </a>
+ </span>
+ <a href="/find-a-class/select-bike/2440725/?new=1"
+ aria-label="Reserve DESTINY&#039;S CHILD VS. MARIAH CAREY VS. RIHANNA with Abbey on Tuesday 22th, 8:00AM"
+ class="open-modal reserve yellow-button"
+ data-class-id="2440725"
+ data-location="Studio Schedule"
+ data-instructor="Abbey"
+ data-instructor-id="10424"
+ data-studio="Soho London"
+ data-class-type="DESTINY&#039;S CHILD VS. MARIAH CAREY VS. RIHANNA"
+ data-class-time="2026-12-22 08:00:00"
+ tabindex="0">Reserve</a>
+ <a href="#"
+ tabindex="0"
+ data-analytics-category="studio_schedule"
+ data-analytics-action="waitlisted"
+ data-analytics-label="2440725"
+ data-location="Studio Schedule"
+ data-instructor="Abbey"
+ data-instructor-id="10424"
+ data-studio="Soho London"
+ data-class-type="DESTINY&#039;S CHILD VS. MARIAH CAREY VS. RIHANNA"
+ data-class-time="2026-12-22 08:00:00"
+ class="waitlist">Waitlist</a>
+ <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+ <div class="reserved-text" tabindex="0"><span class="visually-hidden">This DESTINY&#039;S CHILD VS. MARIAH CAREY VS. RIHANNA class with instructor Abbey on December 22nd, 2026 at 8:00AM is </span>reserved</div>
+ <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This DESTINY&#039;S CHILD VS. MARIAH CAREY VS. RIHANNA class with instructor Abbey on December 22nd, 2026 at 8:00AM is </span>waitlisted</div>
+ </div>

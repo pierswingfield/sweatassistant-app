@@ -1,0 +1,38 @@
+# SoulCycle connector — plan
+
+**Started:** 20 December 2026. **Campaign:** [gym expansion](PLAN-gym-expansion.md), row C (SoulCycle feasibility and dedicated provider). **Playbook:** [C9 gym onboarding](C9-gym-onboarding.md). **Evidence:** [SoulCycle platform reference](../Services/soulcycle.md), fixtures in `server/fixtures/soulcycle/`.
+
+## Scope
+
+SoulCycle London (studio 1103 "Soho London", region 26) as gym `soulcycle-london`, behind a new platform adapter `server/providers/soulcycle.js` (`provider: 'soulcycle'`). SoulCycle runs a proprietary PHP site with no JSON class API, so the adapter speaks HTML + form posts. Nothing above `providers/` learns that SoulCycle exists (invariant 1).
+
+Off by default everywhere: `SOULCYCLE_ENABLED=true` turns it on. First target: experiment only.
+
+## Design
+
+| Concern | Decision | Source |
+|---|---|---|
+| Transport | Node `fetch`, manual cookie jar, desktop Chrome UA, `Origin`/`Referer` from tenant config `headers`. HTML parsed with `cheerio`. Sequential, no retries inside the adapter. | soulcycle.md §1 |
+| Session | `login`: `GET /signin/` for the single-use CSRF, then `POST /login/` (200 JSON success, 401 JSON failure). Persist cookies `sid` (30 d), `SOULSESSION`, `user` in `session.meta`; `accessToken` = `sid`. `refreshSession` replays `sid` alone; if that redirects to `/signin/`, re-login with stored credentials. Never call `/logout/`. | §2 |
+| Region guard | All configured reads use `allowedStudioIds: ['1103']`. A logged-in GET for another region's studio silently changes the member's account region, so the adapter never requests a studio id outside config, and timetable pages are fetched **without** cookies (they are public). If `rider.region` is not the tenant's `regionId` (26), login succeeds but the profile carries a clear warning and writes fail closed with a readable error. | §3 |
+| Timetable | Week pages `/find-a-class/studio/1103/<monday>/`, one page per Monday-based week in the requested range. `div.session` → `NormalizedEvent`: id `data-class-id`, start from naive `data-class-time` in `Europe/London` (Luxon), name `data-class-type`, discipline `Ride`, instructor id/name, `durationMin` = tenant `defaultClassMinutes` (45), states `open` / `full` / `expired` / `supersoul`. `layoutFormat: 'pick-a-spot'`. | §4 |
+| Release | Rule: 12:00 local on the Monday on or before the class date, minus 7 days when the class is itself on a Monday. Express it as gym policy in `gyms.config.js` (`bookingWindow`), computed server-side into `releaseAt` (invariant 4). Reuse `providers/booking-window.js` `rolling-weekly` if its semantics fit (test both a Tuesday and a Monday class); otherwise implement `releaseAtFor` in the adapter. Test against the 20 Dec 2026 observation: classes through Mon 21 Dec open, Tue 22 Dec onward not. | §5 |
+| Seat map | `select-bike/<id>/?new=1` (login) → slots from `div.seat` (`data-id`, `data-value`, `data-x`, `data-y`); instructor cell → layout object. Status from public `poll-availability`. 302 to the studio page = not open yet (slots still from a cached room layout, all unavailable). | §6 |
+| Writes | Nonces from `window.soulcycle.noncePool` on a fresh logged-in page GET, one per write. `bookSlot` → `reserve-bike`; map codes (`taken`, `insufficientseries*`, `emergencycontactrequired`, `noseat`, `insertfailure`) to readable errors. `cancelBooking` → `unreserve-class`. `missed-class` (penalty cancel) is never called. `getCancelPenalty` → `none` before 17:00 local the day before, otherwise `credit` with the deadline text. No atomic swap. | §7, §9 |
+| Account reads | Profile, credits (`rider_series`, unknown → `null`), reserved classes, waitlists, history from `/profile/…` pages; attended total from the profile header. Populated row DOM is unseen: parse defensively, per the JS-derived attributes, and surface a parse failure as an error, not an empty list. | §8 |
+| Mock | `devMock: { email: 'dev@soulcycle.mock' }`; mock serves the sanitised fixtures (mirror live envelopes, invariant 5) with a stateful book/cancel/waitlist. | AGENTS.md |
+| Presentation | Yellow `#FEE000` on near-black; wordmark from the vector header SVG, square mark from the vector footer wheel in `Documentation/Services/gym-expansion-assets-2026-11-17/`. Labels `{ class: 'ride', spot: 'bike' }` like Psycle's ride rooms. `calendarScopedUids: true`. | §10 |
+
+## Capabilities at launch
+
+`metered: true`, `creditPurchase: false`, `atomicSwap: false`, `cancelRebookUpgrade: false`, `autoUpgrade: false`, `bookmarks: false`, `attendanceTotals: true` (profile header), `nativeWaitlist: true` (join; leave is Unproven), `bookingWindow: 'rolling-weekly'`, `maxSpotsPerClass: 1`, `guestBooking: false`, `bookingEntitlement: false`, `spotMaps: true`.
+
+## Open live gaps (owner tests on experiment with a real account)
+
+1. Successful reserve, reservation id and populated reserved/history rows (test account blocked by the emergency-contact gate and has 0 credits).
+2. Waitlist join/leave and the live `full` state.
+3. The Monday 12:00 release flip and BST.
+
+## Acceptance
+
+Targeted adapter + mock suites, `test-gym-isolation.js`, `test-no-gym-privilege.js`, full `npm test`, `npm run build:client`, mock browser smoke with the SoulCycle mock linked, then deploy to experiment with `SOULCYCLE_ENABLED=true` and a public read check on the deployed instance.

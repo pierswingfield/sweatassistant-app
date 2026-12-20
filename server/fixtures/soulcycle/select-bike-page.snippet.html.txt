@@ -1,0 +1,46 @@
+<!-- container + first two seats only -->
+<div id="crosshairs" class="select-bike-container"
+ data-studio-id="1103"
+ data-class-id="2440724"
+ data-capacity="73"
+ data-instructor-nickname="MJ"
+ data-instructor-id="10592"
+ data-studio-name="Soho London"
+ data-class-type="TAYLOR SWIFT(MAS) MONDAY"
+ data-class-time="2026-12-21 20:30:00"
+ data-has-made-reservation="false"
+ data-first-name="<FIRST>">
+ <div class="bs-container">
+ <div class="select-bike-grid-container">
+ <h3 class="class-type">TAYLOR SWIFT(MAS) MONDAY with <span class="name">MJ</span></h3>
+ <h3 class="location">Monday, Dec 21 at 8:30 PM</h3>
+ <h3 class="title">
+ <a href="/studios/uk-london/">
+ Soho London
+ </a>
+ </h3>
+ <div class="seats cols-16 rows-6"
+ data-cols="16"
+ data-rows="6">
+ <div class="seat open "
+ aria-disabled="false"
+ aria-label="Book seat 1"
+ aria-selected="false"
+ data-id="309861"
+ data-value="1"
+ data-x="16"
+ data-y="4"
+ role="button"
+ tabindex="0">
+ <span class="seat_number">1</span>
+ </div>
+ <div class="seat open "
+ aria-disabled="false"
+ aria-label="Book seat 32"
+ aria-selected="false"
+ data-id="309877"
+ data-value="32"
+ data-x="16"
+ data-y="5"
+ role="button"
+ tabindex="0">

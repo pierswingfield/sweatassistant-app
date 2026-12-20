@@ -1,0 +1,491 @@
+{
+  "_note": "Parsed from GET /studios/all/ (public). No timezone field exists on the site; derive from lat/lon or config.",
+  "studios": [
+    {
+      "id": 1041,
+      "title": "14TH",
+      "region": "DC",
+      "slug": "/studios/washingtondc-14thst/",
+      "type": "cycle",
+      "lat": 38.916726,
+      "lon": -77.03158
+    },
+    {
+      "id": 1040,
+      "title": "Georgetown",
+      "region": "DC",
+      "slug": "/studios/washingtondc-georgetown/",
+      "type": "cycle",
+      "lat": 38.903669,
+      "lon": -77.06307
+    },
+    {
+      "id": 30,
+      "title": "19th Street",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-19thst/",
+      "type": "cycle",
+      "lat": 40.739319,
+      "lon": -73.991865
+    },
+    {
+      "id": 1027,
+      "title": "Brooklyn Heights",
+      "region": "NYC",
+      "slug": "/studios/ny-brooklyn-heights/",
+      "type": "cycle",
+      "lat": 40.69212,
+      "lon": -73.99113
+    },
+    {
+      "id": 1036,
+      "title": "East 54th Street",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-east54th/",
+      "type": "cycle",
+      "lat": 40.75746,
+      "lon": -73.967459
+    },
+    {
+      "id": 213,
+      "title": "East 63rd Street",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-east63rd/",
+      "type": "cycle",
+      "lat": 40.76454,
+      "lon": -73.96607
+    },
+    {
+      "id": 3,
+      "title": "East 83rd Street",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-east83rd/",
+      "type": "cycle",
+      "lat": 40.77713,
+      "lon": -73.95562
+    },
+    {
+      "id": 1018,
+      "title": "Financial District",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-financialdistrict/",
+      "type": "cycle",
+      "lat": 40.706964,
+      "lon": -74.006812
+    },
+    {
+      "id": 1107,
+      "title": "Hudson Yards",
+      "region": "NYC",
+      "slug": "/studios/ny-hudson-yards/",
+      "type": "cycle",
+      "lat": 40.754574,
+      "lon": -74.002274
+    },
+    {
+      "id": 19,
+      "title": "NoHo",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-noho/",
+      "type": "cycle",
+      "lat": 40.72761,
+      "lon": -73.99337
+    },
+    {
+      "id": 1022,
+      "title": "NoMad",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-nomad/",
+      "type": "cycle",
+      "lat": 40.74452,
+      "lon": -73.98931
+    },
+    {
+      "id": 4,
+      "title": "TriBeCa",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-tribeca/",
+      "type": "cycle",
+      "lat": 40.7160859,
+      "lon": -74.0127187
+    },
+    {
+      "id": 1,
+      "title": "West 77th Street",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-west77th/",
+      "type": "cycle",
+      "lat": 40.7816,
+      "lon": -73.97966
+    },
+    {
+      "id": 20,
+      "title": "West Village",
+      "region": "NYC",
+      "slug": "/studios/ny-newyork-westvillage/",
+      "type": "cycle",
+      "lat": 40.73031,
+      "lon": -74.00813
+    },
+    {
+      "id": 22,
+      "title": "Williamsburg",
+      "region": "NYC",
+      "slug": "/studios/ny-brooklyn-williamsburg/",
+      "type": "cycle",
+      "lat": 40.71796,
+      "lon": -73.96421
+    },
+    {
+      "id": 1112,
+      "title": "Ann Arbor",
+      "region": "Ann Arbor",
+      "slug": "/studios/mi-ann-arbor/",
+      "type": "cycle",
+      "lat": 42.275073,
+      "lon": -83.735551
+    },
+    {
+      "id": 1054,
+      "title": "Ardmore",
+      "region": "Pennsylvania",
+      "slug": "/studios/pa-ardmore/",
+      "type": "cycle",
+      "lat": 40.008722,
+      "lon": -75.290402
+    },
+    {
+      "id": 1071,
+      "title": "Rittenhouse Square",
+      "region": "Pennsylvania",
+      "slug": "/studios/pa-philadelphia-rittenhousesquare/",
+      "type": "cycle",
+      "lat": 39.95073,
+      "lon": -75.16712
+    },
+    {
+      "id": 1035,
+      "title": "Back Bay",
+      "region": "Massachusetts",
+      "slug": "/studios/ma-boston-backbay/",
+      "type": "cycle",
+      "lat": 42.35033,
+      "lon": -71.07428
+    },
+    {
+      "id": 1010,
+      "title": "Chestnut Hill",
+      "region": "Massachusetts",
+      "slug": "/studios/ma-chestnuthill/",
+      "type": "cycle",
+      "lat": 42.319751,
+      "lon": -71.176901
+    },
+    {
+      "id": 1072,
+      "title": "Seaport",
+      "region": "Massachusetts",
+      "slug": "/studios/ma-boston-seaport/",
+      "type": "cycle",
+      "lat": 42.351477,
+      "lon": -71.045437
+    },
+    {
+      "id": 1019,
+      "title": "Bethesda",
+      "region": "Maryland",
+      "slug": "/studios/md-bethesda/",
+      "type": "cycle",
+      "lat": 38.982232,
+      "lon": -77.097366
+    },
+    {
+      "id": 16,
+      "title": "Brentwood",
+      "region": "Southern California",
+      "slug": "/studios/ca-losangeles-brentwood/",
+      "type": "cycle",
+      "lat": 34.05352,
+      "lon": -118.46315
+    },
+    {
+      "id": 1012,
+      "title": "Pasadena",
+      "region": "Southern California",
+      "slug": "/studios/ca-pasadena/",
+      "type": "cycle",
+      "lat": 34.143566,
+      "lon": -118.131823
+    },
+    {
+      "id": 17,
+      "title": "Santa Monica",
+      "region": "Southern California",
+      "slug": "/studios/ca-santamonica/",
+      "type": "cycle",
+      "lat": 34.0153077,
+      "lon": -118.4969375
+    },
+    {
+      "id": 14,
+      "title": "West Hollywood",
+      "region": "Southern California",
+      "slug": "/studios/ca-westhollywood/",
+      "type": "cycle",
+      "lat": 34.0926798,
+      "lon": -118.3782233
+    },
+    {
+      "id": 1087,
+      "title": "Brickell",
+      "region": "Miami",
+      "slug": "/studios/fl-miami-brickell/",
+      "type": "cycle",
+      "lat": 25.765435,
+      "lon": -80.193727
+    },
+    {
+      "id": 1021,
+      "title": "Coral Gables",
+      "region": "Miami",
+      "slug": "/studios/fl-coralgables/",
+      "type": "cycle",
+      "lat": 25.732326,
+      "lon": -80.26024
+    },
+    {
+      "id": 1039,
+      "title": "South Beach",
+      "region": "Miami",
+      "slug": "/studios/fl-south-beach/",
+      "type": "cycle",
+      "lat": 25.7749544,
+      "lon": -80.1331267
+    },
+    {
+      "id": 2,
+      "title": "Bridgehampton",
+      "region": "Hamptons",
+      "slug": "/studios/ny-bridgehampton/",
+      "type": "cycle",
+      "lat": 40.94096,
+      "lon": -72.31281
+    },
+    {
+      "id": 11,
+      "title": "East Hampton",
+      "region": "Hamptons",
+      "slug": "/studios/ny-easthampton/",
+      "type": "cycle",
+      "lat": 40.96511,
+      "lon": -72.18774
+    },
+    {
+      "id": 1011,
+      "title": "Bronxville",
+      "region": "Westchester",
+      "slug": "/studios/ny-bronxville/",
+      "type": "cycle",
+      "lat": 40.940437,
+      "lon": -73.834505
+    },
+    {
+      "id": 26,
+      "title": "Rye Brook",
+      "region": "Westchester",
+      "slug": "/studios/ny-rye-brook/",
+      "type": "cycle",
+      "lat": 41.0026962,
+      "lon": -73.6834703
+    },
+    {
+      "id": 1095,
+      "title": "Buckhead",
+      "region": "Atlanta",
+      "slug": "/studios/ga-buckhead/",
+      "type": "cycle",
+      "lat": 33.84587880807497,
+      "lon": -84.36494908571075
+    },
+    {
+      "id": 1032,
+      "title": "Castro",
+      "region": "San Francisco",
+      "slug": "/studios/ca-sanfrancisco-castro/",
+      "type": "cycle",
+      "lat": 37.762297,
+      "lon": -122.435426
+    },
+    {
+      "id": 23,
+      "title": "Marin",
+      "region": "San Francisco",
+      "slug": "/studios/ca-larkspur-marin/",
+      "type": "cycle",
+      "lat": 37.94798,
+      "lon": -122.50865
+    },
+    {
+      "id": 25,
+      "title": "Union Street",
+      "region": "San Francisco",
+      "slug": "/studios/ca-sanfrancisco-unionstreet/",
+      "type": "cycle",
+      "lat": 37.79727,
+      "lon": -122.43377
+    },
+    {
+      "id": 1102,
+      "title": "Clarendon",
+      "region": "Virginia",
+      "slug": "/studios/va-clarendon/",
+      "type": "cycle",
+      "lat": 38.88745,
+      "lon": -77.09202
+    },
+    {
+      "id": 1075,
+      "title": "Downtown Austin",
+      "region": "Texas",
+      "slug": "/studios/tx-austin-downtown/",
+      "type": "cycle",
+      "lat": 30.266466,
+      "lon": -97.742692
+    },
+    {
+      "id": 1055,
+      "title": "River Oaks",
+      "region": "Texas",
+      "slug": "/studios/tx-houston-riveroaks/",
+      "type": "cycle",
+      "lat": 29.743289,
+      "lon": -95.418769
+    },
+    {
+      "id": 1064,
+      "title": "Uptown",
+      "region": "Texas",
+      "slug": "/studios/tx-uptown/",
+      "type": "cycle",
+      "lat": 32.808012,
+      "lon": -96.797012
+    },
+    {
+      "id": 212,
+      "title": "Greenwich",
+      "region": "Connecticut",
+      "slug": "/studios/ct-greenwich/",
+      "type": "cycle",
+      "lat": 41.02319,
+      "lon": -73.62385
+    },
+    {
+      "id": 1026,
+      "title": "Westport",
+      "region": "Connecticut",
+      "slug": "/studios/ct-westport/",
+      "type": "cycle",
+      "lat": 41.140145,
+      "lon": -73.352804
+    },
+    {
+      "id": 1091,
+      "title": "Hoboken",
+      "region": "New Jersey",
+      "slug": "/studios/ny-hoboken/",
+      "type": "cycle",
+      "lat": 40.7536952325652,
+      "lon": -74.0261823791783
+    },
+    {
+      "id": 29,
+      "title": "Short Hills",
+      "region": "New Jersey",
+      "slug": "/studios/nj-shorthills/",
+      "type": "cycle",
+      "lat": 40.720423,
+      "lon": -74.332319
+    },
+    {
+      "id": 1024,
+      "title": "Old Town",
+      "region": "Chicago",
+      "slug": "/studios/il-chicago-oldtown/",
+      "type": "cycle",
+      "lat": 41.904739,
+      "lon": -87.634119
+    },
+    {
+      "id": 1031,
+      "title": "The Loop",
+      "region": "Chicago",
+      "slug": "/studios/il-chicago-theloop/",
+      "type": "cycle",
+      "lat": 41.886648,
+      "lon": -87.631516
+    },
+    {
+      "id": 1089,
+      "title": "Palm Beach",
+      "region": "Palm Beach",
+      "slug": "/studios/fl-palm-beach/",
+      "type": "cycle",
+      "lat": 26.7001068,
+      "lon": -80.0355391
+    },
+    {
+      "id": 28,
+      "title": "Palo Alto",
+      "region": "Bay Area",
+      "slug": "/studios/ca-paloalto/",
+      "type": "cycle",
+      "lat": 37.44167,
+      "lon": -122.171404
+    },
+    {
+      "id": 1079,
+      "title": "POP UP",
+      "region": "Long Island",
+      "slug": "/studios/1079-POP/",
+      "type": "cycle",
+      "lat": 40.7072153,
+      "lon": -73.7257908
+    },
+    {
+      "id": 15,
+      "title": "Roslyn",
+      "region": "Long Island",
+      "slug": "/studios/ny-roslynheights/",
+      "type": "cycle",
+      "lat": 40.78292,
+      "lon": -73.65379
+    },
+    {
+      "id": 1103,
+      "title": "Soho London",
+      "region": "London",
+      "slug": "/studios/uk-london/",
+      "type": "cycle",
+      "lat": 51.51419,
+      "lon": -0.13959
+    },
+    {
+      "id": 1093,
+      "title": "South Lake Union",
+      "region": "Seattle",
+      "slug": "/studios/wa-south-lake-union/",
+      "type": "cycle",
+      "lat": 47.61731,
+      "lon": -122.33761
+    },
+    {
+      "id": 1104,
+      "title": "Studio Stream at West Village",
+      "region": "Studio Stream NYC",
+      "slug": "/studios/ny-echo/",
+      "type": "cycle",
+      "lat": 40.73031,
+      "lon": -74.00813
+    }
+  ]
+}

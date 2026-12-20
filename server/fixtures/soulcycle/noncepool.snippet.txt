@@ -1,0 +1,11 @@
+window.soulcycle = {
+  debugInfo: {...},
+  rider : {"id":<RIDER_ID>,"first_name":"<FIRST>","last_name":"<LAST>"},
+  favoriteStudioIds: [],
+  ROOT_URL : "//www.soul-cycle.com",
+  noncePool : ["<NONCE64>", ... 10 entries, 64 hex chars each],
+  countryCode : "GB",
+  bookingChannel: "",
+};
+// Every write response carries a header  X-Directus-New-Request-Nonces: <1 new nonce>  (and optionally X-Directus-Full-Request-Nonce-Pool: a,b,c to REPLACE the pool).
+// Reads (poll-availability, profile pages) carry neither header.

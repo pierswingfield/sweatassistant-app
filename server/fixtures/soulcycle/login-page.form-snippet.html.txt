@@ -1,0 +1,55 @@
+<!-- GET /signin/ : the login <form>. csrf_token is single-use (consumed by ANY POST /login/, even a failed one) -->
+<form method="POST" action="/login/" class="global__form login__form">
+ <div class="global-form__header">
+ <h1 class="global-form__title">Log In</h1>
+ <h3 class="global-form__subtitle">Welcome Back!</h3>
+ </div>
+ <div class="global-form-container">
+<div class="global__input-wrapper">
+ <input
+ id="email-input"
+ class="floating__input global__input "
+ type="email"
+ name="email"
+ />
+ <label
+ id="email-label"
+ class="floating__input-label global__input-label "
+ for="email-input"
+ >
+ email
+ </label>
+ </div>
+<div class="global__input-wrapper">
+ <input
+ id="password-input"
+ class="floating__input global__input "
+ type="password"
+ name="password"
+ />
+ <label
+ id="password-label"
+ class="floating__input-label global__input-label "
+ for="password-input"
+ >
+ password
+ </label>
+ </div>
+ <div class="login__forgot-password-container">
+ <a id="nrf-forgot-password-button" class="button__text-link" href="/forgot-password">Forgot password?</a>
+ </div>
+ <p class="global-form__error" role="alert"></p>
+ </div>
+ <input type="hidden" name="csrf_token" id="frm-csrf_token" value="<NONCE64>" />
+ <input type="hidden" name="redirect" value="">
+ <input type="hidden" name="analytics_location" id="analytics_location" value="">
+ <div class="recaptcha-message" role="alert" tabindex="-1">
+ <p class="recaptcha-message__error"></p>
+ <p>
+ This site is protected by reCAPTCHA and the Google
+ <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and
+ <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.
+ </p>
+ <div class="g-recaptcha" data-sitekey="6LcarrYqAAAAAFXyZWKr3LiNBnNOWmyuhxTVuToR"></div>
+</div>
+ </form>

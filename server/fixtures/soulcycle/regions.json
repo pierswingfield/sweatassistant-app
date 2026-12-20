@@ -1,0 +1,602 @@
+{
+  "_note": "pageProps.regions from GET /instructors/ (Next.js app, __NEXT_DATA__). Studio ids = timetable ids.",
+  "regions": {
+    "United States": [
+      {
+        "id": 38,
+        "title": "Ann Arbor",
+        "sortOrder": 10,
+        "studios": [
+          {
+            "id": 1112,
+            "title": "Ann Arbor",
+            "location": {
+              "x": "42.275073",
+              "y": "-83.735551"
+            }
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "title": "Atlanta",
+        "sortOrder": 20,
+        "studios": [
+          {
+            "id": 1095,
+            "title": "Buckhead",
+            "location": {
+              "x": "33.84587880807497",
+              "y": "-84.36494908571075"
+            }
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Bay Area",
+        "sortOrder": 30,
+        "studios": [
+          {
+            "id": 28,
+            "title": "Palo Alto",
+            "location": {
+              "x": "37.44167",
+              "y": "-122.171404"
+            }
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Connecticut",
+        "sortOrder": 50,
+        "studios": [
+          {
+            "id": 212,
+            "title": "Greenwich",
+            "location": {
+              "x": "41.02319",
+              "y": "-73.62385"
+            }
+          },
+          {
+            "id": 1026,
+            "title": "Westport",
+            "location": {
+              "x": "41.140145",
+              "y": "-73.352804"
+            }
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "title": "Chicago",
+        "sortOrder": 51,
+        "studios": [
+          {
+            "id": 1024,
+            "title": "Old Town",
+            "location": {
+              "x": "41.904739",
+              "y": "-87.634119"
+            }
+          },
+          {
+            "id": 1031,
+            "title": "The Loop",
+            "location": {
+              "x": "41.886648",
+              "y": "-87.631516"
+            }
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "DC",
+        "sortOrder": 60,
+        "studios": [
+          {
+            "id": 1041,
+            "title": "14TH",
+            "location": {
+              "x": "38.916726",
+              "y": "-77.03158"
+            }
+          },
+          {
+            "id": 1040,
+            "title": "Georgetown",
+            "location": {
+              "x": "38.903669",
+              "y": "-77.06307"
+            }
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Hamptons",
+        "sortOrder": 80,
+        "studios": [
+          {
+            "id": 2,
+            "title": "Bridgehampton",
+            "location": {
+              "x": "40.94096",
+              "y": "-72.31281"
+            }
+          },
+          {
+            "id": 11,
+            "title": "East Hampton",
+            "location": {
+              "x": "40.96511",
+              "y": "-72.18774"
+            }
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Long Island",
+        "sortOrder": 100,
+        "studios": [
+          {
+            "id": 1079,
+            "title": "POP UP",
+            "location": {
+              "x": "40.7072153",
+              "y": "-73.7257908"
+            }
+          },
+          {
+            "id": 15,
+            "title": "Roslyn",
+            "location": {
+              "x": "40.78292",
+              "y": "-73.65379"
+            }
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "title": "Maryland",
+        "sortOrder": 110,
+        "studios": [
+          {
+            "id": 1019,
+            "title": "Bethesda",
+            "location": {
+              "x": "38.982232",
+              "y": "-77.097366"
+            }
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Massachusetts",
+        "sortOrder": 121,
+        "studios": [
+          {
+            "id": 1035,
+            "title": "Back Bay",
+            "location": {
+              "x": "42.35033",
+              "y": "-71.07428"
+            }
+          },
+          {
+            "id": 1010,
+            "title": "Chestnut Hill",
+            "location": {
+              "x": "42.319751",
+              "y": "-71.176901"
+            }
+          },
+          {
+            "id": 1072,
+            "title": "Seaport",
+            "location": {
+              "x": "42.351477",
+              "y": "-71.045437"
+            }
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "Miami",
+        "sortOrder": 131,
+        "studios": [
+          {
+            "id": 1087,
+            "title": "Brickell",
+            "location": {
+              "x": "25.765435",
+              "y": "-80.193727"
+            }
+          },
+          {
+            "id": 1021,
+            "title": "Coral Gables",
+            "location": {
+              "x": "25.732326",
+              "y": "-80.26024"
+            }
+          },
+          {
+            "id": 1039,
+            "title": "South Beach",
+            "location": {
+              "x": "25.7749544",
+              "y": "-80.1331267"
+            }
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "New Jersey",
+        "sortOrder": 141,
+        "studios": [
+          {
+            "id": 1091,
+            "title": "Hoboken",
+            "location": {
+              "x": "40.7536952325652",
+              "y": "-74.0261823791783"
+            }
+          },
+          {
+            "id": 29,
+            "title": "Short Hills",
+            "location": {
+              "x": "40.720423",
+              "y": "-74.332319"
+            }
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "title": "NYC",
+        "sortOrder": 151,
+        "studios": [
+          {
+            "id": 30,
+            "title": "19th Street",
+            "location": {
+              "x": "40.739319",
+              "y": "-73.991865"
+            }
+          },
+          {
+            "id": 1027,
+            "title": "Brooklyn Heights",
+            "location": {
+              "x": "40.69212",
+              "y": "-73.99113"
+            }
+          },
+          {
+            "id": 1036,
+            "title": "East 54th Street",
+            "location": {
+              "x": "40.75746",
+              "y": "-73.967459"
+            }
+          },
+          {
+            "id": 213,
+            "title": "East 63rd Street",
+            "location": {
+              "x": "40.76454",
+              "y": "-73.96607"
+            }
+          },
+          {
+            "id": 3,
+            "title": "East 83rd Street",
+            "location": {
+              "x": "40.77713",
+              "y": "-73.95562"
+            }
+          },
+          {
+            "id": 1018,
+            "title": "Financial District",
+            "location": {
+              "x": "40.706964",
+              "y": "-74.006812"
+            }
+          },
+          {
+            "id": 1107,
+            "title": "Hudson Yards",
+            "location": {
+              "x": "40.754574",
+              "y": "-74.002274"
+            }
+          },
+          {
+            "id": 19,
+            "title": "NoHo",
+            "location": {
+              "x": "40.72761",
+              "y": "-73.99337"
+            }
+          },
+          {
+            "id": 1022,
+            "title": "NoMad",
+            "location": {
+              "x": "40.74452",
+              "y": "-73.98931"
+            }
+          },
+          {
+            "id": 4,
+            "title": "TriBeCa",
+            "location": {
+              "x": "40.7160859",
+              "y": "-74.0127187"
+            }
+          },
+          {
+            "id": 1,
+            "title": "West 77th Street",
+            "location": {
+              "x": "40.7816",
+              "y": "-73.97966"
+            }
+          },
+          {
+            "id": 20,
+            "title": "West Village",
+            "location": {
+              "x": "40.73031",
+              "y": "-74.00813"
+            }
+          },
+          {
+            "id": 22,
+            "title": "Williamsburg",
+            "location": {
+              "x": "40.71796",
+              "y": "-73.96421"
+            }
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "title": "Seattle",
+        "sortOrder": 160,
+        "studios": [
+          {
+            "id": 1093,
+            "title": "South Lake Union",
+            "location": {
+              "x": "47.61731",
+              "y": "-122.33761"
+            }
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "title": "Pennsylvania",
+        "sortOrder": 171,
+        "studios": [
+          {
+            "id": 1054,
+            "title": "Ardmore",
+            "location": {
+              "x": "40.008722",
+              "y": "-75.290402"
+            }
+          },
+          {
+            "id": 1071,
+            "title": "Rittenhouse Square",
+            "location": {
+              "x": "39.95073",
+              "y": "-75.16712"
+            }
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "title": "San Francisco",
+        "sortOrder": 191,
+        "studios": [
+          {
+            "id": 1032,
+            "title": "Castro",
+            "location": {
+              "x": "37.762297",
+              "y": "-122.435426"
+            }
+          },
+          {
+            "id": 23,
+            "title": "Marin",
+            "location": {
+              "x": "37.94798",
+              "y": "-122.50865"
+            }
+          },
+          {
+            "id": 25,
+            "title": "Union Street",
+            "location": {
+              "x": "37.79727",
+              "y": "-122.43377"
+            }
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Southern California",
+        "sortOrder": 201,
+        "studios": [
+          {
+            "id": 16,
+            "title": "Brentwood",
+            "location": {
+              "x": "34.05352",
+              "y": "-118.46315"
+            }
+          },
+          {
+            "id": 1012,
+            "title": "Pasadena",
+            "location": {
+              "x": "34.143566",
+              "y": "-118.131823"
+            }
+          },
+          {
+            "id": 17,
+            "title": "Santa Monica",
+            "location": {
+              "x": "34.0153077",
+              "y": "-118.4969375"
+            }
+          },
+          {
+            "id": 14,
+            "title": "West Hollywood",
+            "location": {
+              "x": "34.0926798",
+              "y": "-118.3782233"
+            }
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "title": "Texas",
+        "sortOrder": 211,
+        "studios": [
+          {
+            "id": 1075,
+            "title": "Downtown Austin",
+            "location": {
+              "x": "30.266466",
+              "y": "-97.742692"
+            }
+          },
+          {
+            "id": 1055,
+            "title": "River Oaks",
+            "location": {
+              "x": "29.743289",
+              "y": "-95.418769"
+            }
+          },
+          {
+            "id": 1064,
+            "title": "Uptown",
+            "location": {
+              "x": "32.808012",
+              "y": "-96.797012"
+            }
+          }
+        ]
+      },
+      {
+        "id": 34,
+        "title": "Virginia",
+        "sortOrder": 221,
+        "studios": [
+          {
+            "id": 1102,
+            "title": "Clarendon",
+            "location": {
+              "x": "38.88745",
+              "y": "-77.09202"
+            }
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Westchester",
+        "sortOrder": 232,
+        "studios": [
+          {
+            "id": 1011,
+            "title": "Bronxville",
+            "location": {
+              "x": "40.940437",
+              "y": "-73.834505"
+            }
+          },
+          {
+            "id": 26,
+            "title": "Rye Brook",
+            "location": {
+              "x": "41.0026962",
+              "y": "-73.6834703"
+            }
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "title": "Palm Beach",
+        "sortOrder": 500,
+        "studios": [
+          {
+            "id": 1089,
+            "title": "Palm Beach",
+            "location": {
+              "x": "26.7001068",
+              "y": "-80.0355391"
+            }
+          }
+        ]
+      },
+      {
+        "id": 39,
+        "title": "Studio Stream NYC",
+        "sortOrder": 1000,
+        "studios": [
+          {
+            "id": 1104,
+            "title": "Studio Stream at West Village",
+            "location": {
+              "x": "40.73031",
+              "y": "-74.00813"
+            }
+          }
+        ]
+      }
+    ],
+    "United Kingdom": [
+      {
+        "id": 26,
+        "title": "London",
+        "sortOrder": 220,
+        "studios": [
+          {
+            "id": 1103,
+            "title": "Soho London",
+            "location": {
+              "x": "51.51419",
+              "y": "-0.13959"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

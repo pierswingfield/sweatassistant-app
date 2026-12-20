@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "message": "success",
+  "redirect": "/new-to-soul/",
+  "rider": {
+    "id": "<RIDER_ID>",
+    "shoe_size": null,
+    "first_name": "<FIRST>",
+    "do_not_sell_approved": false
+  },
+  "_note": "HTTP 200. Set-Cookie: SOULSESSION, user, sid (Max-Age=2592000), jwt-auth (Firebase custom JWT, 1h), region"
+}

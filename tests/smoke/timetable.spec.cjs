@@ -49,7 +49,8 @@ test('mock sign-in opens Home and Timetable filters classes by gym', async ({ pa
     await page.locator('button[data-tab="class-timetable"]:visible').click();
     // Today's list only holds classes that have not started, so late in the day it
     // has no Ride or Barre. Tomorrow's fixture schedule is the same at any hour.
-    await page.locator('#app-timetable-carousel .app-wk-day.active').locator('xpath=following-sibling::*[contains(@class,"app-wk-day")][1]').click();
+    // following:: (not following-sibling::) so Sunday reaches Monday on the next week page.
+    await page.locator('#app-timetable-carousel .app-wk-day.active').locator('xpath=following::*[contains(@class,"app-wk-day")][1]').click();
     await expect(psycleClasses.first()).toBeVisible();
   });
 

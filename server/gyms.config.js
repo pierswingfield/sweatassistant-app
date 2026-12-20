@@ -455,6 +455,60 @@ const GYMS = {
     capabilities: { spotMaps: false, atomicSwap: false, cancelRebookUpgrade: false, nativeWaitlist: false, metered: true, creditPurchase: false, bookmarks: false, autoUpgrade: false, attendanceTotals: false, bookingWindow: 'per-class', maxSpotsPerClass: 1, bookingEntitlement: false, guestBooking: false },
     notifications: { bookingWindowReminder: false },
   },
+  // SoulCycle London: proprietary PHP site (HTML + form posts), its own platform adapter. Dark by default;
+  // SOULCYCLE_ENABLED=true turns it on (experiment only for now). Evidence: Documentation/Services/soulcycle.md.
+  'soulcycle-london': {
+    id: 'soulcycle-london', name: 'SoulCycle London', shortName: 'SoulCycle',
+    websiteUrl: 'https://www.soul-cycle.com/', provider: 'soulcycle', timezone: 'Europe/London',
+    enabled: process.env.SOULCYCLE_ENABLED === 'true',
+    calendarScopedUids: true,
+    devMock: { email: 'dev@soulcycle.mock' },
+    baseUrl: 'https://www.soul-cycle.com',
+    // Region guard inputs (adapter never requests a studio outside allowedStudioIds; writes need rider.region === regionId).
+    regionId: 26, allowedStudioIds: ['1103'],
+    discipline: 'Ride',
+    // The site publishes no per-class length (copy says 45 minutes).
+    defaultClassMinutes: 45,
+    requestGapMs: 400,
+    headers: {
+      origin: 'https://www.soul-cycle.com',
+      referer: 'https://www.soul-cycle.com/',
+      'accept-language': 'en-GB,en;q=0.9',
+      'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    },
+    // UK terms s.E: free cancel before 5 PM the night before the class (studio-local).
+    cancelPolicy: { freeUntilDaysBefore: 1, freeUntilTime: { hour: 17, minute: 0 } },
+    spotMap: { spotNounStudios: [{ noun: 'bike', ids: ['1103'] }] },
+    theme: { key: 'mono', primary: '#0A0A0A' },
+    presentation: {
+      shortName: 'SoulCycle',
+      wordmark: {
+        text: 'SOULCYCLE',
+        full: { src: '/gyms/soulcycle-wordmark.svg?v=1' },
+        compact: { src: '/gyms/soulcycle-mark.svg?v=1' },
+        mark: { src: '/gyms/soulcycle-mark.svg?v=1' },
+      },
+      plate: '#0A0A0A',
+      light: { ink: '#0A0A0A', inkHover: '#27272A', tint: '#0A0A0A', on: '#FEE000', btn: '#FEE000', wash: 'rgba(10,10,10,0.06)', pip: '#FEE000' },
+      dark: { ink: '#FEE000', inkHover: '#FFF27A', tint: '#FEE000', on: '#0A0A0A', btn: '#FEE000', wash: 'rgba(254,224,0,0.10)', pip: '#FEE000' },
+      displayAliases: {},
+    },
+    labels: { class: 'ride', spot: 'bike' },
+    // Booking opens Monday 12:00 London for everything through the NEXT Monday (Tue-Sun classes open the Monday
+    // of their week; a Monday class opens the Monday before). offset 7 encodes that in booking-window.js. Soul
+    // Early (paid, opens Sunday noon) is not modelled.
+    bookingWindow: {
+      kind: 'rolling-weekly', releaseWeekday: 1, releaseTime: { hour: 12, minute: 0 },
+      baseOffsetDays: 7, minOffsetDays: 7, maxOffsetDays: 7,
+      summary: 'Booking opens at 12:00 on Mondays for the following seven days, through the next Monday. There is nothing to configure.',
+    },
+    capabilities: {
+      atomicSwap: false, cancelRebookUpgrade: false, nativeWaitlist: true, metered: true, creditPurchase: false,
+      bookmarks: false, autoUpgrade: false, attendanceTotals: true, bookingWindow: 'rolling-weekly',
+      maxSpotsPerClass: 1, bookingEntitlement: false, guestBooking: false, spotMaps: true,
+    },
+    notifications: { bookingWindowReminder: true },
+  },
   'aarmy': {
     id: 'aarmy',
     name: 'Aarmy',

@@ -7,11 +7,13 @@
 const { getGymConfig } = require('../gyms.config');
 const CodexFitProvider = require('./codexfit');
 const MarianaTekProvider = require('./marianatek');
+const SoulCycleProvider = require('./soulcycle');
 const { guardProvider } = require('../gym-outbound');
 
 const ADAPTERS = {
   codexfit: CodexFitProvider,
   marianatek: MarianaTekProvider,
+  soulcycle: SoulCycleProvider,
 };
 
 const cache = new Map(); // gymId → adapter instance

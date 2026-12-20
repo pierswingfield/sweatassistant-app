@@ -166,9 +166,11 @@ export async function openTeamClass(c, byRef = new Map()) {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'app-btn app-btn--primary app-btn--block'; button.textContent = action.label; button.disabled = !!action.disabled || !action.run;
       button.onclick = () => action.run?.(button);
       actions.appendChild(button); cardHost.appendChild(actions); page.body.appendChild(cardHost);
+      // The timetable menu labels this "Book" beside its icon; here it sits under the
+      // primary "Book" (Quick-Book), so it names what it does instead.
       const alternate = !disabledGym(c.gymId) && tt.actionModelForTeamEvent?.(event)?.alternate;
       if (alternate) {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'app-btn app-btn--secondary app-btn--block tm-mt-s'; button.textContent = alternate.label;
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'app-btn app-btn--secondary app-btn--block tm-mt-s'; button.textContent = T.chooseSpot;
         button.onclick = () => alternate.run(button); actions.appendChild(button);
       }
     } else {

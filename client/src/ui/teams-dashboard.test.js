@@ -8,12 +8,14 @@ vi.mock('../gym-context.js', async (importOriginal) => ({
   getGymShortName: (g) => ({ 'gym-a': 'Gym A', 'gym-off': 'Gym <Off>' }[g] || g),
 }));
 const quickBook = vi.fn();
+const chooseSpotBook = vi.fn();
+let teamAlternate = null;
 vi.mock('./timetable.js', () => ({
   getLoadedEvents: () => [{ id: '20', gymId: 'gym-a', startAt: '2026-11-05T07:30:00+00:00', timeZone: 'Europe/London', name: 'Ride 45', instructors: [{ name: 'Kemi' }], availableCount: 6 }],
   ensureScheduleLoaded: vi.fn(),
   isEventBookedByMe: () => false,
   primaryActionForEvent: () => ({ label: 'Book', variant: 'success', run: quickBook }),
-  actionModelForTeamEvent: () => ({ alternate: null }),
+  actionModelForTeamEvent: () => ({ alternate: teamAlternate }),
   actionGlyph: () => '',
   metadata: { instructors: [] },
 }));
@@ -155,6 +157,19 @@ describe('Team dashboard widgets render escaped, from the projection only', () =
     sheet.querySelector('.tm-class-actions button').click();
     expect(quickBook).toHaveBeenCalledOnce();
     sheet.querySelector('[data-nav-close]').click();
+  });
+
+  it('the manual spot booking under Quick-Book is labelled Choose a spot, not a second Book', async () => {
+    teamAlternate = { label: 'Book', run: chooseSpotBook };
+    try {
+      await dash.openTeamClass(data.classes[2], new Map(data.members.map(m => [m.memberRef, m])));
+      const sheet = document.querySelector('.app-ovl');
+      const labels = [...sheet.querySelectorAll('.tm-class-actions button')].map((b) => b.textContent);
+      expect(labels).toEqual(['Book', 'Choose a spot']);
+      sheet.querySelectorAll('.tm-class-actions button')[1].click();
+      expect(chooseSpotBook).toHaveBeenCalledOnce();
+      sheet.querySelector('[data-nav-close]').click();
+    } finally { teamAlternate = null; }
   });
 
   it('Classes together: Home favourite card, avatars left of the CTA, CTAs through existing flows', async () => {

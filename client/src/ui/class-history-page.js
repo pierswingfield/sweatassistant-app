@@ -48,7 +48,7 @@ export const pastClassName = row => cleanClassName(row.className || row.name || 
 /**
  * One compact past-class row (the Teams week-row anatomy): gym chip, day/time column,
  * cleaned class name over instructor and detail, then an optional trailing slot.
- * Used by Class history, Choose a class, Recent workouts and the workout editor header.
+ * Used by Class history, Choose a class, Recently logged workouts and the workout editor header.
  */
 export function pastClassRowHtml(row, { status = false, trailing = '', heading = false } = {}) {
   const when = pastClassWhen(row);

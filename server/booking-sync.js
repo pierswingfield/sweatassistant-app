@@ -203,6 +203,41 @@ async function notifyStudioCancelled(userId, gymId, cancelled, { firstSync = fal
   }
 }
 
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+const instructorNoticeKey = (gymId, eventId, name) => `instructorChanged:${gymId}:${eventId}:${String(name).trim().toLowerCase()}`;
+
+/**
+ * Tell the member a class they booked now has a different instructor. Compares
+ * the stored booking_cache rows with this sync's rows, per (gym, event): a guest
+ * spot on the same class is one notice, not two. Only a change between two KNOWN
+ * names counts: a provider that omits the instructor this time (MarianaTek's
+ * enrichment is best-effort) is not a change, and the stored row simply takes the
+ * blank until the name comes back. Upcoming classes only; deduped per new
+ * instructor, so a repeat sync stays silent. Never throws.
+ */
+async function notifyInstructorChanged(userId, gymId, prevRows, rows) {
+  const before = new Map();
+  for (const p of prevRows || []) if (p && p.event_id != null && p.instructor_name) before.set(String(p.event_id), p.instructor_name);
+  const seen = new Set();
+  for (const r of rows || []) {
+    try {
+      if (!r || r.eventId == null || seen.has(String(r.eventId))) continue;
+      seen.add(String(r.eventId));
+      const from = before.get(String(r.eventId));
+      if (!from || !r.instructorName || sameName(from, r.instructorName)) continue;
+      const startMs = Date.parse(r.startAt);
+      if (!Number.isFinite(startMs) || startMs <= clock()) continue;
+      const key = instructorNoticeKey(gymId, r.eventId, r.instructorName);
+      if (db.wasNotificationSent(userId, key)) continue;
+      db.markNotificationSent(userId, key);
+      await require('./notifications').notify(userId, 'instructorChanged', {
+        gymId, startAt: r.startAt, className: r.className, groupName: r.groupName,
+        instructorName: r.instructorName, previousInstructorName: from, url: '/bookings',
+      });
+    } catch (e) { console.error(`[BookingSync] instructor-change notice failed for user ${userId}:`, e.message); }
+  }
+}
+
 /** waitlist_cache rows for one gym (throws when the gym cannot be read). */
 async function waitlistRowsFor(userId, gymId) {
   const list = await listWithRelogin(userId, gymId, 'listWaitlists');
@@ -275,6 +310,7 @@ async function fetchAndStore(userId, gymId, allowRestart = true) {
     retireCancelled(userId, gymId, cancelled);
     const wasFirstSync = !(db.getBookingSyncState(userId, gymId) || {}).last_synced_at;
     await notifyStudioCancelled(userId, gymId, cancelled, { firstSync: wasFirstSync });
+    const storedRows = wasFirstSync ? [] : db.db.prepare('SELECT event_id, instructor_name FROM booking_cache WHERE user_id = ? AND gym_id = ?').all(userId, gymId);
     const listening = !!newBookingsListener;
     const prevState = listening ? db.getBookingSyncState(userId, gymId) : null;
     const firstSync = !(prevState && prevState.last_synced_at);
@@ -282,6 +318,7 @@ async function fetchAndStore(userId, gymId, allowRestart = true) {
       ? db.db.prepare('SELECT booking_id, origin FROM booking_cache WHERE user_id = ? AND gym_id = ?').all(userId, gymId)
       : null;
     db.replaceBookingCache(userId, bookings, [gymId], { origin: 'server', retainStartedMs: RETAIN_STARTED_MS });
+    await notifyInstructorChanged(userId, gymId, storedRows, bookings);
     if (listening) {
       // T-5 review: absent from booking_cache is not the same as never seen. A client push
       // can drop a server row (a stale client list) and the next sync re-imports it; that
@@ -596,6 +633,7 @@ module.exports = {
   syncUserGym,
   bookingRowsFor,
   notifyStudioCancelled,
+  notifyInstructorChanged,
   waitlistRowsFor,
   skipReason,
   cadenceFor,

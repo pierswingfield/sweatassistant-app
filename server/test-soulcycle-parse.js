@@ -10,6 +10,15 @@ const json = (f) => JSON.parse(txt(f));
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log(`  ok  ${name}`); };
 
+ok('live week with an empty day: the no-sessions placeholder is skipped, not a parse error', () => {
+  const html = txt('timetable-week-empty-day.live.html.txt');
+  assert.ok(/class="session no-sessions"/.test(html), 'fixture still contains the placeholder');
+  const { sessions, weekStart } = h.parseTimetable(html);
+  assert.strictEqual(weekStart, 'Dec 21, 2026');
+  assert.strictEqual(sessions.length, 9);
+  assert.ok(sessions.every((s) => s.id && s.classTime && s.name && s.instructorId));
+});
+
 ok('timetable snippet: four state blocks parse to flags, ids and naive times', () => {
   const { sessions, weekStart } = h.parseTimetable(txt('timetable-week.snippet.html.txt'));
   assert.strictEqual(weekStart, 'Dec 14, 2026');

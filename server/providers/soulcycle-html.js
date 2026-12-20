@@ -54,6 +54,8 @@ function parseTimetable(html) {
   $('div.session').each((_, node) => {
     const $s = $(node);
     const classes = (($s.attr('class')) || '').split(/\s+/);
+    // A day with no classes (e.g. 25 Dec) renders one placeholder `div.session.no-sessions` with no id or time.
+    if (classes.includes('no-sessions')) return;
     const id = attr($s, 'data-class-id');
     const time = attr($s.find('[data-class-time]').first(), 'data-class-time');
     if (!id || !time) throw parseError('A SoulCycle timetable row had no class id or time; the page may have changed.');

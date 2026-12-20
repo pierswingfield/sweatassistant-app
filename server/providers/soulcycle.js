@@ -237,7 +237,9 @@ class SoulCycleProvider extends GymProvider {
       startAt, timeZone: zone, durationMin: minutes,
       endAt: minutes ? dt.plus({ minutes }).toISO({ suppressMilliseconds: true }) : undefined,
       releaseAt: this.releaseAtFor(startAt),
-      locationId: studioId, locationName: s.studioName || studioName, studioId, studioName: s.studioName || studioName,
+      locationId: studioId, locationName: s.studioName || studioName, studioId,
+      // One room per site: the room label (e.g. 'Ride') keeps headers from repeating the location name.
+      studioName: this.gym.roomName || s.studioName || studioName,
       instructors: s.instructorId ? [{ id: String(s.instructorId), name: s.instructorName || '', imageUrl: r && r.imageUrl || undefined, thumbUrl: r && r.thumbUrl || undefined }] : [],
       isFull: st.full === true ? true : undefined,
       waitlistAvailable: st.full === true && !st.expired && !st.notOpenYet,

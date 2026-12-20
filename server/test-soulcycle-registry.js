@@ -27,7 +27,10 @@ const ok = async (name, fn) => { await fn(); n++; console.log(`  ok  ${name}`); 
     });
     assert.strictEqual(gym.calendarScopedUids, true);
     assert.deepStrictEqual(gym.labels, { class: 'ride', spot: 'bike' });
-    assert.strictEqual(gym.presentation.light.btn, '#FEE000');
+    assert.strictEqual(gym.presentation.light.btn, '#0A0A0A'); // styles.css: .btn uses --gym-on text on --gym-btn, so they must contrast
+    assert.notStrictEqual(gym.presentation.light.btn, gym.presentation.light.on);
+    assert.notStrictEqual(gym.presentation.dark.btn, gym.presentation.dark.on);
+    assert.strictEqual(gym.roomName, 'Ride');
     validatePresentation(gym.presentation, gym.id);
   });
   await ok('tenant facts are config; the adapter names no studio, gym, zone or host', () => {
@@ -42,6 +45,11 @@ const ok = async (name, fn) => { await fn(); n++; console.log(`  ok  ${name}`); 
     for (const f of ['soulcycle-wordmark.svg', 'soulcycle-mark.svg']) {
       const svg = fs.readFileSync(path.join(__dirname, '..', 'client', 'public', 'gyms', f), 'utf8');
       assert.ok(/fill="#/.test(svg) && /viewBox="0 0 \d+ \d+"/.test(svg));
+      // A repeated attribute makes the SVG invalid XML: browsers refuse the <img> and the chip shows a bare initial.
+      for (const tag of svg.match(/<[a-zA-Z][^>]*>/g) || []) {
+        const names = [...tag.matchAll(/\s([a-zA-Z:-]+)="/g)].map((m) => m[1]);
+        assert.strictEqual(new Set(names).size, names.length, `${f}: repeated attribute in ${tag.slice(0, 40)}`);
+      }
     }
     assert.ok(/viewBox="0 0 174 174"/.test(fs.readFileSync(path.join(__dirname, '..', 'client', 'public', 'gyms', 'soulcycle-mark.svg'), 'utf8')));
   });

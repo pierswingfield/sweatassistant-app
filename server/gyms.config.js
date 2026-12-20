@@ -467,6 +467,8 @@ const GYMS = {
     // Region guard inputs (adapter never requests a studio outside allowedStudioIds; writes need rider.region === regionId).
     regionId: 26, allowedStudioIds: ['1103'],
     discipline: 'Ride',
+    // Each site has one bike room; shown as the studio so headers read "Soho London · Ride".
+    roomName: 'Ride',
     // The site publishes no per-class length (copy says 45 minutes).
     defaultClassMinutes: 45,
     requestGapMs: 400,
@@ -485,11 +487,11 @@ const GYMS = {
       wordmark: {
         text: 'SOULCYCLE',
         full: { src: '/gyms/soulcycle-wordmark.svg?v=1' },
-        compact: { src: '/gyms/soulcycle-mark.svg?v=1' },
-        mark: { src: '/gyms/soulcycle-mark.svg?v=1' },
+        compact: { src: '/gyms/soulcycle-mark.svg?v=2' },
+        mark: { src: '/gyms/soulcycle-mark.svg?v=2' },
       },
       plate: '#0A0A0A',
-      light: { ink: '#0A0A0A', inkHover: '#27272A', tint: '#0A0A0A', on: '#FEE000', btn: '#FEE000', wash: 'rgba(10,10,10,0.06)', pip: '#FEE000' },
+      light: { ink: '#0A0A0A', inkHover: '#27272A', tint: '#0A0A0A', on: '#FEE000', btn: '#0A0A0A', wash: 'rgba(10,10,10,0.06)', pip: '#FEE000' },
       dark: { ink: '#FEE000', inkHover: '#FFF27A', tint: '#FEE000', on: '#0A0A0A', btn: '#FEE000', wash: 'rgba(254,224,0,0.10)', pip: '#FEE000' },
       displayAliases: {},
     },

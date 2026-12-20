@@ -36,3 +36,18 @@ Off by default everywhere: `SOULCYCLE_ENABLED=true` turns it on. First target: e
 ## Acceptance
 
 Targeted adapter + mock suites, `test-gym-isolation.js`, `test-no-gym-privilege.js`, full `npm test`, `npm run build:client`, mock browser smoke with the SoulCycle mock linked, then deploy to experiment with `SOULCYCLE_ENABLED=true` and a public read check on the deployed instance.
+
+## Implementation — 20 Dec 2026
+
+**Shipped (branch `feat/soulcycle`, nothing deployed, nothing sent to the live site):**
+
+- `server/providers/soulcycle.js` (adapter, `provider: 'soulcycle'`) and `soulcycle-html.js` (cheerio parsers). Every contract method in the design table; `swapSpots` returns a clean "unsupported" result. Tenant facts (base URL, `regionId`, `allowedStudioIds`, zone, class length, headers, cancel policy, booking window) come from the `soulcycle-london` entry in `gyms.config.js`, off unless `SOULCYCLE_ENABLED=true` (set in `docker-compose.experiment.yml` only).
+- Region guard as planned: timetable pages fetched without cookies, only configured studio ids, writes preflight the account and fail closed unless `rider.region === regionId` (`REGION_MISMATCH`). Login on a wrong-region account succeeds with `profile.raw.warning`.
+- Release: reuses `booking-window.js` `rolling-weekly` with `baseOffsetDays: 7` (Tuesday class → Monday of its week, Monday class → Monday before, flip at 12:00 London incl. BST). `releaseAtFor` ignores any per-member offset the scheduler passes (it is Psycle-tier data) and `releaseAt` is stamped in `fetchTimetable`, so the profile fetch in `stampReleaseAt` is never needed.
+- Writes use one nonce read from a fresh full account page per write; a stale-nonce 403 (live-observed) is retried once. Codes mapped: `taken`/`noseat` → `SPOT_UNAVAILABLE`; `insufficientseries*`/`emergencycontactrequired` → `NOT_ELIGIBLE` with a readable message; 429 → `PROVIDER_RATE_LIMITED`. `/logout/` and `/profile/missed-class/` are never called. Cancel is refused locally (`CANCEL_WINDOW_CLOSED`) after 17:00 the day before.
+- `server/mock-soulcycle.js`: a stateful site simulator (cookies, single-use login CSRF, nonces, week pages, bike map, availability, reserve/waitlist/unreserve). The adapter's mock mode runs the real code path against it. Assets: `soulcycle-wordmark.svg` (white), `soulcycle-mark.svg` (yellow wheel, zero-origin 174 square viewBox; also used as `compact`).
+- Suites: `test-soulcycle-{parse,release,site,mock,registry}.js`.
+
+**Still unverified live** (mock/synthetic only): successful reserve body and reservation id (adapter looks the new row up on the reserved page when the body has no id); populated reserved/waitlist/history row DOM (parsers throw rather than return an empty list on unrecognised markup); `insufficientseries` live shape; waitlist join/leave and the live `full` state (leave assumes `unreserve-class`); `non-empty rider_series.series[]` and `has_unlimited` credit shapes (credits collapse to `usable_credits`); the Monday 12:00 flip and BST; whether `unreserve-class` is accepted after 17:00 (adapter never tries); `/instructors/` region filtering with only a region cookie (photos are best-effort); history status is `unconfirmed` because the "classes taken" rows are unverified.
+
+**Deviations from the plan:** cancellation policy and `discipline` live in gym config (`cancelPolicy`, `discipline`); `compact` logo is the wheel mark, not the SOUL crop (too wide for compact chips); history rows are `unconfirmed`, not `attended`; the adapter exposes `request()` only as a shim for the scheduler's waitlist path.

@@ -13145,7 +13145,7 @@ button.dibs-sticker { cursor: pointer; }
 .dibs-chart-axes text { fill: var(--text-secondary); font-size: var(--text-xs); }
 
 /* Workout logging: one compact past-class row (Teams week-row anatomy inside a .tm-list).
-   Used by Class history, Choose a class, Recent workouts and the workout editor header. */
+   Used by Class history, Choose a class, Recently logged workouts and the workout editor header. */
 #app-helper-container .app-past-list { margin: 0; padding: 0; list-style: none; }
 #app-helper-container .app-past-list[hidden] { display: none; }
 #app-helper-container .app-past-list > li { min-width: 0; }

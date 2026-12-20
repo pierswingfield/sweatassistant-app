@@ -24,6 +24,8 @@ const DEFAULT_PREFS = {
   providerThrottled: { enabled: true },
   // A class booked by the member was cancelled by the studio (MarianaTek is_cancelled).
   classCancelled: { enabled: true },
+  // A booked class's instructor changed (a sub), seen by booking-sync.js.
+  instructorChanged: { enabled: true },
   // T-5 Teams: "request approved" reaches someone who is not yet a member, so it has no
   // Team page to be set on and stays an account switch (on: §5.6 "approved means a push").
   // Join requests and "a teammate booked a class you're in" are per Team (T-5b,
@@ -223,6 +225,17 @@ function buildClassCancelled(ctx) {
   };
 }
 
+function buildInstructorChanged(ctx) {
+  const gym = gymShortName(ctx.gymId);
+  const what = (ctx.className || '').trim() || `${groupToken(ctx.groupName, ctx.className)} class`;
+  const from = String(ctx.previousInstructorName || '').trim();
+  const to = String(ctx.instructorName || '').trim();
+  return {
+    title: `${gym}: Instructor Changed`,
+    body: `${what} on ${formatDayTime(ctx.startAt, zoneFor(ctx.gymId))} is now with ${to}${from ? `, not ${from}` : ''}.`,
+  };
+}
+
 function buildBookingWindow(ctx) {
   const gym = gymShortName(ctx.gymId);
   return {
@@ -305,6 +318,10 @@ async function notify(userId, type, ctx = {}) {
       if (!prefs.classCancelled.enabled) return;
       built = buildClassCancelled(ctx);
       break;
+    case 'instructorChanged':
+      if (!prefs.instructorChanged.enabled) return;
+      built = buildInstructorChanged(ctx);
+      break;
     case 'teamRequest':
       // Per-Team opt-in, checked by team-notify.js (the only caller).
       built = buildTeamRequest(ctx);
@@ -352,6 +369,7 @@ function buildSample(type) {
     case 'bookingWindow-nocredits': return buildBookingWindow({ gymId: sampleGymId, tip: 'You have 3 classes set to Auto-Book, but not enough credits.' });
     case 'providerThrottled': return buildProviderThrottled({ gymId: sampleGymId });
     case 'classCancelled': return buildClassCancelled(base);
+    case 'instructorChanged': return buildInstructorChanged({ ...base, previousInstructorName: 'Sam Lee' });
     case 'teamRequest': return buildTeamRequest({ teamName: 'Tuesday Riders', pending: 1 });
     case 'teamApproved': return buildTeamApproved({ teamName: 'Tuesday Riders' });
     case 'teamBooked': return buildTeamBooked({ ...base, discipline: 'RIDE', teamName: 'Tuesday Riders', bookerName: 'Ana', others: 1 });
@@ -388,6 +406,7 @@ module.exports = {
   buildGenericTest,
   sendGenericTest,
   buildClassCancelled,
+  buildInstructorChanged,
   buildTeamRequest,
   buildTeamApproved,
   buildTeamBooked,

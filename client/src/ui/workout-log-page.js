@@ -34,7 +34,7 @@ export function renderWorkoutLog(host = document.getElementById('app-workout-log
   recent.className = 'home-widget app-feature-section';
   const stats = document.createElement('section');
   stats.className = 'home-widget app-feature-section dibs-workout-stats';
-  recent.innerHTML = homeCardMarkup('Recent workouts', '<div data-recent></div>');
+  recent.innerHTML = homeCardMarkup(COPY.memberFeatures.recentWorkouts, '<div data-recent></div>');
   host.append(action, stats, recent);
   mountWorkoutStats(stats, openExerciseHistory)();
   const content = recent.querySelector('[data-recent]');

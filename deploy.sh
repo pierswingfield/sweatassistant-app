@@ -93,14 +93,24 @@ if [ "$TARGET" = prod ] && [ "$PRINT" = 0 ]; then
   [ "$answer" = "deploy prod" ] || { echo "Aborted."; exit 1; }
 fi
 
-echo "[0/3] remote preflight (compose, writable layer, disk)"
+echo "[0/4] remote preflight (compose, writable layer, disk)"
 run ssh "$HOST" "$REMOTE_PREFLIGHT"
-echo "[1/3] rsync"
+echo "[1/4] rsync"
 run "${RSYNC[@]}"
-echo "[2/3] docker compose up -d --build"
+echo "[2/4] docker compose up -d --build"
 run ssh "$HOST" "$REMOTE_UP"
-echo "[3/3] verify patched runtime"
+echo "[3/4] verify patched runtime"
 run ssh "$HOST" "$REMOTE_VERIFY"
+
+# Record what was shipped so `ship-status` and humans can tell what a host runs.
+# Written last, so it only ever names a deploy that built and passed the runtime check.
+# The file holds the bare full SHA (a dirty tree is warned about, not encoded in the file).
+COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+if [ -n "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then
+  echo "Warning: working tree has uncommitted changes; DEPLOYED_COMMIT records $COMMIT but the deploy differs from it." >&2
+fi
+echo "[4/4] write DEPLOYED_COMMIT ($COMMIT)"
+run ssh "$HOST" "echo $COMMIT > $REMOTE_DIR/DEPLOYED_COMMIT"
 
 echo "Done. Verify:  curl -s $HEALTH_URL"
 echo "Also check the registry (~/.claude/skills/selfhost-deploy/references/registry.md) if ports or names changed."

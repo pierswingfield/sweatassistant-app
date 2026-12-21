@@ -21,8 +21,8 @@ const ok = async (name, fn) => { await fn(); n++; console.log(`  ok  ${name}`); 
   });
   await ok('capabilities exactly as planned', () => {
     assert.deepStrictEqual(gym.capabilities, {
-      atomicSwap: false, cancelRebookUpgrade: false, nativeWaitlist: true, metered: true, creditPurchase: false,
-      bookmarks: false, autoUpgrade: false, attendanceTotals: true, bookingWindow: 'rolling-weekly',
+      atomicSwap: false, cancelRebookUpgrade: true, nativeWaitlist: true, metered: true, creditPurchase: false,
+      bookmarks: false, autoUpgrade: true, attendanceTotals: true, bookingWindow: 'rolling-weekly',
       maxSpotsPerClass: 1, bookingEntitlement: false, guestBooking: false, spotMaps: true,
     });
     assert.strictEqual(gym.calendarScopedUids, true);

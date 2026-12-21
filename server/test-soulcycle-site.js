@@ -152,10 +152,12 @@ const firstOpen = async (session, pred = () => true) => {
     assert.ok(b.ok && b.bookingId);
     let pen = await adapter.getCancelPenalty(b.bookingId, session);
     assert.deepStrictEqual([pen.penalty, pen.isPenalty], ['none', false]);
+    assert.strictEqual(require('./cancel-rebook-policy').penaltyIsNone(pen), true, 'Auto-Upgrade may cancel & rebook');
     assert.ok(/Sun 20 Dec, 5:00 PM/.test(pen.deadline));
     Settings.now = () => Date.parse('2026-12-20T17:00:00Z');
     pen = await adapter.getCancelPenalty(b.bookingId, session);
     assert.deepStrictEqual([pen.penalty, pen.isPenalty], ['credit', true]);
+    assert.strictEqual(require('./cancel-rebook-policy').penaltyIsNone(pen), false, 'Auto-Upgrade must not cancel');
     await assert.rejects(() => adapter.cancelBooking(b.bookingId, session), (e) => e.code === 'CANCEL_WINDOW_CLOSED');
     assert.strictEqual(st().reservations.size, 1, 'a late cancel is never sent');
     assert.ok(!calls.some((c) => c.path === '/profile/missed-class/'));

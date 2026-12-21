@@ -76,6 +76,7 @@ CodexFitProvider.prototype.bookSlot = async function (eventId, slots, session) {
 };
 CodexFitProvider.prototype.getCancelPenalty = async function () { return { isPenalty: G.penalty, penalty: G.penalty ? 'credit' : 'none' }; };
 CodexFitProvider.prototype.request = async function (p, opts = {}) {
+  if (p === '/profile' && G.noProfile) return resp({ message: 'Not supported for this gym.' }, false, 404);
   if (p === '/profile') return resp({ data: { available_credits: G.credits > 0 ? [{ count: G.credits, credit_type: { id: 1, is_guest_use_only: false } }] : [] } });
   const m = p.match(/^\/bookings\/(\d+)$/);
   if (m && opts.method === 'DELETE') {
@@ -116,6 +117,19 @@ async function engineChecks(poller) {
   assert.strictEqual(String(monitor(id).current_slot_id), '1');
   assert.strictEqual(monitor(id).status, 'active');
   console.log('✅ Single spot, no spare credit: cancel & rebook (default ON).');
+
+  // One spot per class and no CodexFit /profile (e.g. SoulCycle): book-first is impossible,
+  // so the credit read is skipped and cancel & rebook still runs.
+  clear(); u = user();
+  reset({ held: [[6051, 9, u.tok]], maxBookable: 1 }); G.noProfile = true;
+  // The engine caches event details for 30 s; seed this scenario's (limit 1) over the last one's.
+  require('./scheduler').setCachedEvent(GYM, 'E', await CodexFitProvider.prototype.fetchEventDetails(), 30000);
+  id = addMonitor(u, 6051, '9', ['1']);
+  await poller.executeAutoUpgradeChecks();
+  assert.deepStrictEqual(G.ops, ['cancel:6051', 'book:1'], 'limit 1 + no /profile: cancel & rebook without a credit read');
+  assert.strictEqual(String(monitor(id).current_slot_id), '1');
+  console.log('✅ One spot per class, no /profile endpoint: cancel & rebook skips the credit read.');
+  require('./scheduler').setCachedEvent(GYM, 'E', null, -1); // expire it: don't leak limit 1 into the next scenario
 
   // Spare credit: book-first (book new, then cancel old).
   clear(); u = user();

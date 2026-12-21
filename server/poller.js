@@ -812,8 +812,14 @@ async function attemptUpgradeSlotInner(upgrade, isCutoffMode) {
           const isMetered = gym?.capabilities?.metered !== false;
           const isAtomic = !!(gym && gym.capabilities && gym.capabilities.atomicSwap && upgrade.booking_id);
 
-          // Check credits ONLY for metered gyms where we are NOT doing an atomic swap
-          if (isMetered && !isAtomic) {
+          // One spot per class: book-first is impossible, so the credit read can't change the
+          // outcome when cancel & rebook is allowed; skip it (not every platform has /profile).
+          const singleSpotLimit = Number(details && details.maxBookableSlots) < 2;
+          if (isMetered && !isAtomic && singleSpotLimit && upgrade.booking_id
+            && cancelRebook.cancelRebookEnabled(db.getUserSettings(userId, gymId), getGymConfig(gymId) || null)) {
+            cancelFirst = true;
+          } else if (isMetered && !isAtomic) {
+            // Check credits ONLY for metered gyms where we are NOT doing an atomic swap
             await new Promise(r => setTimeout(r, 300 + Math.floor(Math.random() * 600)));
             const profileUrl = '/profile';
             const profileRes = await fetchFromGym(userId, gymId, profileUrl);

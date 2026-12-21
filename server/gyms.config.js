@@ -504,9 +504,11 @@ const GYMS = {
       baseOffsetDays: 7, minOffsetDays: 7, maxOffsetDays: 7,
       summary: 'Booking opens at 12:00 on Mondays for the following seven days, through the next Monday. There is nothing to configure.',
     },
+    // No swap endpoint: Auto-Upgrade and bike changes cancel then rebook, only while cancelling is free
+    // (getCancelPenalty: before 17:00 the day before), >12h out and with >=3 free bikes (cancel-rebook-policy.js).
     capabilities: {
-      atomicSwap: false, cancelRebookUpgrade: false, nativeWaitlist: true, metered: true, creditPurchase: false,
-      bookmarks: false, autoUpgrade: false, attendanceTotals: true, bookingWindow: 'rolling-weekly',
+      atomicSwap: false, cancelRebookUpgrade: true, nativeWaitlist: true, metered: true, creditPurchase: false,
+      bookmarks: false, autoUpgrade: true, attendanceTotals: true, bookingWindow: 'rolling-weekly',
       maxSpotsPerClass: 1, bookingEntitlement: false, guestBooking: false, spotMaps: true,
     },
     notifications: { bookingWindowReminder: true },

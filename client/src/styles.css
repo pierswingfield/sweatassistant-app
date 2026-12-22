@@ -12288,7 +12288,10 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 }
 #app-helper-container #app-panel-home .home-widget.home-widget--banner { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 @media (max-width: 768px) {
-  .app-ovl.app-page #app-link-gym-submit { position: static; min-height: 48px; margin-top: var(--space-2); }
+  /* Not a sticky footer action: drop the sticky-button recipe's safe-area bottom padding (it made the button
+     tall with the label near the top) and its --bg fill (it made the disabled/busy button read as transparent). */
+  .app-ovl.app-page #app-link-gym-submit { position: static; min-height: 48px; margin-top: var(--space-2); padding: 0 16px; background: var(--accent-fill); }
+  .app-ovl.app-page #app-link-gym-submit:disabled { background: var(--accent-fill); }
   #app-helper-container .app-gym-conn-inline-row.is-reconnecting { flex-wrap: wrap; gap: var(--space-3); }
   #app-helper-container .app-gym-conn-inline-row.is-reconnecting .app-card-desc { flex: 1 0 100%; margin: 0; white-space: normal; overflow: visible; text-overflow: clip; }
   #app-helper-container .app-gym-conn-inline-row.is-reconnecting .app-settings-btn-row { margin: 0; }
@@ -12700,6 +12703,11 @@ html.sa-cover .app-onboarding-container, html.sa-cover .app-login-container { he
 #app-helper-container .app-header.hgym-instant { transition: transform var(--dur-slow-header) var(--ease-header) !important; }
 @media (prefers-reduced-motion: reduce) { #app-helper-container .app-header.hgym-instant { transition: none !important; } }
 #app-helper-container .app-header.hgym-tall:not(.hgym-tall-pinned) { margin-bottom: calc(-1 * var(--hgym-x)); z-index: 5; }
+/* Mobile: the timetable's date bar (z-index 200, absolutely positioned at the bar's resting height) would paint over the
+   transient extra height and clip the expanded gym row, so the open bar stacks above it. */
+@media (max-width: 768px) {
+  #app-helper-container .app-header.hgym-tall:not(.hgym-tall-pinned) { z-index: 400; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .app-header-gym-badge[data-gym] > .app-hgb-bg { transition-duration: var(--dur-base); }

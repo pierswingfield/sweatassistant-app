@@ -1,6 +1,6 @@
 # Multi-gym expansion plan
 
-**Started:** 17 November 2026. **State:** active; 1Rebel and KARVE are implemented and enabled in DEV. Production remains disabled. Heartcore, SoulCycle and Nobu remain future integration work. Earlier dated receipts below describe their status at the time.
+**Started:** 17 November 2026. **State:** active; 1Rebel UK, KARVE London, and SoulCycle London are implemented and live in production (`d39e5fc` on `app.dibs.fit`). Heartcore UK and Nobu Pilates (Mindbody feasibility), 1Rebel standby support, and Phase 3/6 scale readiness and closeout remain open. Earlier dated receipts below describe their status at the time.
 
 ## Outcome and scope
 

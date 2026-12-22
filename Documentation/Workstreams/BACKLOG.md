@@ -13,22 +13,15 @@ This is the single home for deferred, low-priority, research-first, and user-dep
   - **T-6b — Book next to.** Highlight a teammate's seat in the spot picker for a class you are booking. Settled to follow the same-class rule (D13 (ii)): only for a class you are booked into, waitlisted for or queued for, and only when that teammate shares spots ([§8.1](PLAN-teams.md#81-t-4-proposal-for-the-owner-friendly-competition-and-spot-numbers-not-built)).
   - **T-6c — Moments.** Team-visible milestones such as "Sam's 100th class", a first class together and new members joining ([§5.3](PLAN-teams.md#53-team-dashboard) item 7).
   - **T-6d — Per-Team nicknames.** An optional name a member uses in one Team only, in place of first name plus last initial ([§5.5](PLAN-teams.md#55-identity-and-avatars)).
-- **F-4 — MCP server** for timetable queries and booking actions. [Current work plan](PLAN-mcp-server.md): OAuth/client compatibility, read-only pilot, shared upstream budgets, then approved writes and automation. Proposed, not implemented.
+- **F-4 — MCP server** for timetable queries and booking actions. [Current work plan](PLAN-mcp-server.md): RC3 standing-read staging is implemented and paused on branch `mcp_tooling` (`App-mcp_tooling`, tag `mcp-rc.3`), pending rebase onto `master`, guarded write-activation decision, and production rollout.
 - **F-5 — MarianaTek credit-purchase research:** cart authentication and payment-option shapes.
-- **F-6 — Observe MarianaTek refresh-token hard-expiry behavior** in production.
 - **F-8 — MarianaTek profile explorer.** Expose useful normalized account details for diagnosis.
 - **F-9 — Gemini booking/checking assistant,** with explicit user confirmation and safety gates.
 - **F-13 — Weekly bookings calendar** across linked gyms.
-- **F-14 — SoulCycle provider integration.** Research and implement a separate provider adapter.
 - **F-16 — Admin gym onboarding/editor** after auditing which per-gym settings are safe to manage.
-- **F-17 — Instructor-change notification.** Spec exists; detect changes in the booking poll and notify the member.
-- **R5m-1 — iOS status-bar colour on a manual theme change.** Open. The status-bar colour does not update when the user changes the app's light/dark setting by hand (the in-app preference); a relaunch is needed. Follow-up to R5m (one owner of the status-bar colour, `ui/status-bar.js`).
 
 ## Admin, operations, and tenant expansion
 
-- **C4-2 — JAB penalty-window cancellation behavior.** User-dependent; test only when a real penalty-window event occurs naturally. Not a launch blocker.
-- **C4-3 — JAB Auto-Upgrade cutoff vs the real penalty boundary.** User-dependent observation; not a launch blocker.
-- **C10-3 — Aarmy release-time fallback validation.** Explicitly deferred by the user; the provisional 14-day fallback remains. See [archived C10 acceptance](../Archive/2026-10-08/C10-aarmy-integration-acceptance.md).
 - **C7-5 — Per-user AES keys.** Deprioritized; current design is acceptable unless isolation requirements change.
 - **C7-3 optional logging cleanup.** The audit log, JSON logger, and `/metrics` are complete; migrating the remaining free-text `console.*` calls was left as later cleanup (122 remained in the 2026-10-06 snapshot).
 - **C7-6 — SQLite to Postgres.** Not needed at current scale.
@@ -46,5 +39,3 @@ This is the single home for deferred, low-priority, research-first, and user-dep
 
 - **U2-4 — Shared empty-state renderer.** Low-priority maintenance to reduce duplicate markup; not a current UX issue. See [archived U2 plan](../Archive/2026-10-08/U2-components-accessibility.md).
 - **U3-1..U3-6 — CSS/design-system cleanup:** re-check neutral naming, reduce `!important`, use type tokens, move inline styles to classes, consolidate card typography, and finish the gym-neutral copy/key audit. The historical dead-rule cleanup is done; old counts and rename assumptions require fresh verification. The proposed app-restyling plan (deleted in the design refresh; see git history) coordinates the current audit, selective serif hierarchy and component migration. See CSS debt audit (deleted in the design refresh; see git history) and [archived U3 plan](../Archive/2026-10-08/U3-css-design-debt.md) for history.
-- **U4-10 — More glass styling.** Settled by the design refresh: glass is limited to floating chrome ([DESIGN.md](../DESIGN.md) §2.7), with dark-theme, performance and motion acceptance. See [archived U4 plan](../Archive/2026-10-08/U4-ux-improvements.md) for history.
-- **U7-1 — Back navigation untested on Android (open; blocked on Android device access).** The new back-navigation system (`client/src/nav-stack.js`, `client/src/nav-controller.js` in `sync` mode; design in [client.md, Back navigation](../Architecture/client.md)) has never been run on Android Chrome, either as a browser tab or as the installed PWA. Verify in a real browser: (1) the system back gesture and button pop exactly one level; (2) Back at a non-Home tab root goes to Home, and Back from Home exits; (3) a deep link followed by a refresh rebuilds the expected parent chain; (4) a tab switch re-bases history with `history.go(-n)` and the 500 ms timeout fallback, with no stray entries. Also note the iOS rebase timeout path is untested: the `history.go(-n)` 500 ms fallback has not been exercised on iOS Safari in `sync` mode (the design's flat mode never calls `go`), so that path is unverified on iOS too.

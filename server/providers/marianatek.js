@@ -29,6 +29,8 @@ const scheduleCache = require('../schedule-cache');
 const MOCK_TOKEN = 'mock-mt-token';
 const MT_REQUEST_TIMEOUT_MS = 12_000;
 const MT_BOOKING_FLOW_TIMEOUT_MS = 15_000;
+// A class-list page can be slow when the host is busy; a read is safe to wait longer for than a booking write.
+const MT_CLASS_LIST_TIMEOUT_MS = 25_000;
 
 // --- Minimal cookie jar -----------------------------------------------------
 // MT's login flow is 2-3 requests deep and needs cookie continuity (a live
@@ -243,6 +245,13 @@ class MarianaTekProvider extends GymProvider {
     try {
       return await timedProviderFetch(this.gym.id, method, path, () => fetch(this.url(path), opts));
     } catch (err) {
+      if (timedOut && method === 'GET') {
+        // A read timing out says nothing about bookings: never tell the member to check them.
+        const timeout = new Error(`The gym took too long to respond. Try again.`);
+        timeout.code = 'GYM_READ_TIMEOUT';
+        timeout.status = 504;
+        throw timeout;
+      }
       if (timedOut) {
         const timeout = new Error(`Booking request timed out after ${Math.ceil(timeoutMs / 1000)} seconds. Check My Bookings before trying again.`);
         timeout.code = 'BOOKING_TIMEOUT';
@@ -600,7 +609,7 @@ class MarianaTekProvider extends GymProvider {
 
   classListRequest(path, session) {
     return session
-      ? this.request(path, { token: session.accessToken })
+      ? this.request(path, { token: session.accessToken, timeoutMs: MT_CLASS_LIST_TIMEOUT_MS })
       : this.publicRequest(path);
   }
 

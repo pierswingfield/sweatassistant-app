@@ -412,7 +412,7 @@ const GYMS = {
     theme: { key: 'mono', primary: '#000000' },
     presentation: {
       shortName: '1Rebel',
-      wordmark: { text: '1REBEL', full: { src: '/gyms/1rebel-wordmark.svg' }, compact: { src: '/gyms/1rebel-mark.svg' }, mark: { src: '/gyms/1rebel-mark.svg' } },
+      wordmark: { text: '1REBEL', full: { src: '/gyms/1rebel-wordmark.svg' }, compact: { src: '/gyms/1rebel-mark.svg' }, mark: { src: '/gyms/1rebel-mark-square.svg' } },
       plate: '#111111',
       light: { ink: '#000000', inkHover: '#27272A', tint: '#000000', on: '#FFFFFF' },
       dark: { ink: '#FFFFFF', inkHover: '#E4E4E7', tint: '#FFFFFF', on: '#000000' },
@@ -444,7 +444,7 @@ const GYMS = {
     theme: { key: 'mono', primary: '#000000' },
     presentation: {
       shortName: 'KARVE',
-      wordmark: { text: 'KARVE', full: { src: '/gyms/karve-wordmark.svg' }, compact: { src: '/gyms/karve-mark.svg' }, mark: { src: '/gyms/karve-mark.svg' } },
+      wordmark: { text: 'KARVE', full: { src: '/gyms/karve-wordmark.svg' }, compact: { src: '/gyms/karve-mark.svg' }, mark: { src: '/gyms/karve-mark-square.svg' } },
       plate: '#111111',
       light: { ink: '#000000', inkHover: '#27272A', tint: '#000000', on: '#FFFFFF' },
       dark: { ink: '#FFFFFF', inkHover: '#E4E4E7', tint: '#FFFFFF', on: '#000000' },

@@ -13,6 +13,7 @@
 import { DateTime } from 'luxon';
 import { COPY } from '../copy.js';
 import { escapeHtml, gymSquareChip, gymBrand } from './cards.js';
+import { avatarMarkup } from './avatar.js';
 import { formatInZone, deviceZone } from '../lib.js';
 import { getAllLinkedGyms, getGymShortName } from '../gym-context.js';
 import { renderHomeFavouriteCard, isDisabledLinkedGym } from './home.js';
@@ -26,7 +27,6 @@ import {
   todaysWorkouts, weekDays, visibleWeekRows, classesTogether, memberActivity,
   activityScore, heroState, namesList, ctaKind, memberProfile, statusAt,
 } from './teams-dashboard-model.js';
-import { safeImageUrl } from './safe-url.js';
 import { weekChange, streakView, goalView } from './teams-stats-model.js';
 import { chartCard, busiestDaysHtml, gymMixHtml, busiestTimesHtml } from './stats-charts.js';
 
@@ -492,10 +492,7 @@ function hydrateTrendingPhotos(section) {
     const instructor = matches.length === 1 ? matches[0] : null;
     const host = row.querySelector('.tm-trending-avatar');
     const initials = row.dataset.instructorName.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
-    const fallback = () => { host.innerHTML = `<span class="tm-av tm-av-sm tm-av-c0" aria-hidden="true">${escapeHtml(initials)}</span>`; };
-    fallback();
-    const photo = safeImageUrl(instructor?.thumbUrl || instructor?.imageUrl || '');
-    if (photo) { const img = document.createElement('img'); img.src = photo; img.alt = ''; img.width = 32; img.height = 32; img.className = 'tm-trending-photo'; img.addEventListener('error', fallback, { once: true }); host.replaceChildren(img); }
+    host.innerHTML = avatarMarkup({ initial: initials, url: instructor?.thumbUrl || instructor?.imageUrl, cls: 'tm-av tm-av-sm tm-av-c0 tm-trending-photo', size: 32 });
   });
   paint();
   // Public normalized metadata is already cached by the app. Only ask for gyms in

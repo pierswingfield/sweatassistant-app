@@ -23,6 +23,7 @@ import { mountBookingCard } from './bookings.js';
 import { countPendingAutoBooks } from './autobook-nav.js';
 import { formatInZone, formatOpensIn, getClassReleaseTime, zoneFor } from '../lib.js';
 import { instructorAvatar } from './tooltips.js';
+import { avatarMarkup } from './avatar.js';
 import { safeImageUrl } from './safe-url.js';
 import { indexFavourites, isFavouriteIn } from '../favourites.js';
 
@@ -399,14 +400,14 @@ function upcomingChip(group) {
   const zone = zoneFor(e, group.gymId);
   const when = formatInZone(e.startAt || e.start_at, zone).timeLabel;
   const photo = safeImageUrl(e.instructors?.[0]?.thumbUrl || e.instructors?.[0]?.imageUrl || '');
+  const photoHtml = photo ? avatarMarkup({ name: e.instructors[0].name, url: photo, cls: 'home-up-photo', size: 32, lazy: true }) : '';
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'home-up-chip';
-  btn.innerHTML = `<span class="home-up-gym">${gymSquareChip(group.gymId)}</span><span class="home-up-text"><span class="home-up-time"></span><span class="home-up-type"></span><span class="home-up-loc"></span></span>${photo ? '<img class="home-up-photo" alt="" loading="lazy">' : ''}`;
+  btn.innerHTML = `<span class="home-up-gym">${gymSquareChip(group.gymId)}</span><span class="home-up-text"><span class="home-up-time"></span><span class="home-up-type"></span><span class="home-up-loc"></span></span>${photoHtml}`;
   btn.querySelector('.home-up-time').textContent = when;
   btn.querySelector('.home-up-type').textContent = e.discipline || e.name || '';
   btn.querySelector('.home-up-loc').textContent = e.locationName || e.studioName || '';
-  if (photo) btn.querySelector('.home-up-photo').src = photo;
   btn.setAttribute('aria-expanded', 'false');
   return btn;
 }
@@ -820,16 +821,9 @@ export function renderHomeFavouriteCard(event, primaryActionForEvent, actionGlyp
   media.className = 'home-favourite-media';
   const photo = instructor.thumbUrl || instructor.imageUrl || null;
   const avatar = instructorAvatar(instructorName, event.gymId, photo, { size: 128, cls: 'home-favourite-avatar' });
-  if (avatar) {
-    const holder = document.createElement('span');
-    holder.innerHTML = avatar;
-    media.appendChild(holder.firstElementChild);
-  } else {
-    const initial = document.createElement('span');
-    initial.className = 'home-favourite-initial';
-    initial.textContent = instructorName.charAt(0).toUpperCase() || '?';
-    media.appendChild(initial);
-  }
+  const holder = document.createElement('span');
+  holder.innerHTML = avatar || avatarMarkup({ cls: 'home-favourite-avatar' });
+  media.appendChild(holder.firstElementChild);
   const instructorLabel = document.createElement('span');
   instructorLabel.className = 'home-favourite-instructor';
   instructorLabel.textContent = instructorName || COPY.timetable.instructor;
@@ -982,11 +976,7 @@ registerWidget({
       const avatar = instructorAvatar(
         row.instructorName, row.gymId, row.photoUrl, { size: 52, cls: 'home-instructor-avatar' },
       );
-      if (avatar) photo.innerHTML = avatar;
-      else {
-        photo.classList.add('is-initial');
-        photo.textContent = String(row.instructorName).trim().charAt(0).toUpperCase() || '?';
-      }
+      photo.innerHTML = avatar || avatarMarkup({ cls: 'home-instructor-avatar' });
       anchor.querySelector('.home-instructor-name').textContent = row.instructorName;
       anchor.querySelector('.home-instructor-meta').textContent = row.count === 1
         ? COPY.home.topInstructorClassOne

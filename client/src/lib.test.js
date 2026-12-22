@@ -10,7 +10,7 @@
 // renders, the countdown ticks, and it counts to the wrong instant. Those are
 // exactly the bugs a build can't catch and a human won't notice until a Monday.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { DateTime } from 'luxon';
 import {
   getClassReleaseTime,
@@ -166,6 +166,27 @@ describe('gym-local time display', () => {
   });
   it('nowInZone returns a DateTime in that zone', () => {
     expect(_nowZ(NY).zoneName).toBe(NY);
+  });
+});
+
+describe('zone label for a class in another zone', () => {
+  const LDN = 'Europe/London';
+  const PARIS = 'Europe/Paris';
+  const WINTER = '2026-01-12T13:30:00Z';
+  const SUMMER = '2026-07-13T12:30:00Z';
+  it('uses a plain abbreviation for a London class seen from Paris, winter and summer', () => {
+    expect(_fmtZ(WINTER, LDN, PARIS).timeLabel).toBe('13:30 GMT');
+    expect(_fmtZ(SUMMER, LDN, PARIS).timeLabel).toBe('13:30 BST');
+  });
+  it('falls back to the city code when the browser only offers offsets or long names (iOS "GMT+0")', () => {
+    const original = Intl.DateTimeFormat.prototype.formatToParts;
+    const spy = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockImplementation(function parts(d) {
+      return original.call(this, d).map((p) => (p.type === 'timeZoneName' ? { ...p, value: 'GMT+0' } : p));
+    });
+    try {
+      expect(_sufZ(WINTER, LDN, PARIS)).toBe('LON');
+      expect(_sufZ(WINTER, 'America/New_York', PARIS)).toBe('NY');
+    } finally { spy.mockRestore(); }
   });
 });
 

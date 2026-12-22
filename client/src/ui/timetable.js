@@ -2367,8 +2367,10 @@ function buildEventRow(event) {
   const strippedClassName = cleanClassName(className, groupName);
 
   const formattedTime = formatInZone(event.startAt, zoneFor(event));
-  const timeStr = formattedTime.timeLabel;
-  const hasTimezone = Boolean(formattedTime.suffix);
+  // Another zone's label sits under the clock time, so it never widens the time column.
+  const timeHtml = formattedTime.suffix
+    ? `${formattedTime.time} <small class="app-tz">${escapeHtml(formattedTime.suffix)}</small>`
+    : formattedTime.time;
 
   // Cutoff status calculation (instant comparison; zone-free)
   const isLive = isReleaseOpen(event);
@@ -2460,7 +2462,7 @@ function buildEventRow(event) {
   // === MOBILE TIMETABLE — PWA MOBILE LAYOUT (added Jun 2026; delete this block to revert) ===
   if (window.matchMedia('(max-width: 768px)').matches) {
     return buildMobileClassRow(event, {
-      timeStr, hasTimezone, groupName, strippedClassName, instrName, locName,
+      timeHtml, groupName, strippedClassName, instrName, locName,
       isBookmarked, heartChar, heartClass, rowClass, teamChip, rowState,
     }, actionModel); // skip desktop rendering for this row
   }
@@ -2478,7 +2480,7 @@ function buildEventRow(event) {
   row.setAttribute('data-event-id', event.id);
   if (event.layoutFormat) row.setAttribute('data-layout-format', event.layoutFormat);
   row.innerHTML = `
-    <td class="col-time"><strong>${timeStr}</strong></td>
+    <td class="col-time"><strong>${timeHtml}</strong></td>
     <td class="col-gym">${gymChip(event.gymId)}</td>
     <td class="col-class">
       <div class="app-tt-class-cell">
@@ -3461,7 +3463,7 @@ function injectMobileFilterHamburger() {
 // === MOBILE TIMETABLE — buildMobileClassRow (added Jun 2026; delete this block to revert) ===
 function buildMobileClassRow(event, ctx, model) {
   const {
-    timeStr, hasTimezone, groupName, strippedClassName, instrName, locName,
+    timeHtml, groupName, strippedClassName, instrName, locName,
     isBookmarked, heartChar, heartClass, rowClass, teamChip = '', rowState = ''
   } = ctx;
 
@@ -3472,7 +3474,7 @@ function buildMobileClassRow(event, ctx, model) {
   td.colSpan = 6;
 
   const card = document.createElement('div');
-  card.className = `app-mobile-class-card${hasTimezone ? ' has-tz' : ''}${rowState ? ` is-${rowState}` : ''}`;
+  card.className = `app-mobile-class-card${rowState ? ` is-${rowState}` : ''}`;
   card.setAttribute('data-gym', event.gymId || getDefaultGymId());
 
   // Show the studio's full location name ("Oxford Circus"), not the gym's contracted alias ("OC").
@@ -3482,18 +3484,18 @@ function buildMobileClassRow(event, ctx, model) {
   // done from the kebab menu (buildOverflowItems), which carries Favourite/Unfavourite for every class.
   const favIndicator = mobileHeartHtml({ isFavourite: isBookmarked, eventId: event.id, label: COPY.timetable.favourite, pressedLabel: COPY.timetable.unfavourite });
 
-  // Photo (or a soft initial placeholder, same box, so nothing shifts while it loads). The image comes from the
+  // Photo over an initial (same box, so nothing shifts while it loads). The avatar comes from the
   // ONE shared lookup (instructorAvatar: the event's own thumb first, else metadata by name).
   const firstInstr = event.instructors?.[0];
   const instrId = firstInstr?.id || metadata.instructors?.find(i => (i.name === instrName || i.full_name === instrName) && (!event.gymId || i.gymId === event.gymId))?.id || '';
   const avatarHtml = SHOW_TIMETABLE_INSTRUCTOR_PHOTO && instrName
-    ? `<span class="app-mobile-avatar app-instructor-hover" ${instructorHoverAttrs(firstInstr ? { ...firstInstr, id: instrId || firstInstr.id } : { id: instrId }, event.gymId, instrName)} data-initial="${escapeHtml(String(instrName).trim().charAt(0).toUpperCase())}" role="button" tabindex="0" aria-label="${formatCopyText(COPY.timetable.instructorProfileAria, { name: escapeHtml(instrName) })}">${instructorAvatar(instrName, event.gymId, firstInstr?.thumbUrl || firstInstr?.imageUrl || null, { size: 38, lazy: true, cls: 'app-mobile-avatar-img' })}</span>`
+    ? `<span class="app-mobile-avatar app-instructor-hover" ${instructorHoverAttrs(firstInstr ? { ...firstInstr, id: instrId || firstInstr.id } : { id: instrId }, event.gymId, instrName)} role="button" tabindex="0" aria-label="${formatCopyText(COPY.timetable.instructorProfileAria, { name: escapeHtml(instrName) })}">${instructorAvatar(instrName, event.gymId, firstInstr?.thumbUrl || firstInstr?.imageUrl || null, { size: 38, lazy: true, cls: 'app-mobile-avatar-img' })}</span>`
     : '';
 
   card.innerHTML = `
     <div class="app-mobile-content">
       <div class="app-mobile-lead">
-        <strong>${timeStr}</strong>
+        <strong>${timeHtml}</strong>
         ${avatarHtml}
       </div>
       <div class="app-mobile-main">
@@ -3515,23 +3517,6 @@ function buildMobileClassRow(event, ctx, model) {
     </div>
     <div class="app-mobile-rail"></div>
   `;
-
-  // When a zone suffix is present, measure it after insertion so the gym chip
-  // can maintain the same visual gap from the complete label.
-  if (hasTimezone) {
-    requestAnimationFrame(() => {
-      const timeNode = card.querySelector('.app-mobile-lead > strong');
-      const lead = card.querySelector('.app-mobile-lead');
-      const topLine = card.querySelector('.app-mobile-top-line');
-      if (!timeNode || !lead || !topLine || !card.isConnected) return;
-      const textRange = document.createRange();
-      textRange.selectNodeContents(timeNode);
-      const textRight = textRange.getBoundingClientRect().right;
-      const gap = 12;
-      const shift = Math.max(0, textRight + gap - topLine.getBoundingClientRect().left);
-      card.style.setProperty('--tt-tz-chip-shift', `${shift}px`);
-    });
-  }
 
   const rail = card.querySelector('.app-mobile-rail');
   wireTeamChip(card);

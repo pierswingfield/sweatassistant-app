@@ -134,7 +134,9 @@ describe('XSS guard: hostile provider data renders as text', () => {
   });
 
   it('instructor avatar never emits a javascript:/data: src', () => {
-    expect(mods.tooltips.instructorAvatar(EVIL, 'psycle-london', EVIL_URL)).toBe('');
+    const bad = mountHtml(mods.tooltips.instructorAvatar(EVIL, 'psycle-london', EVIL_URL));
+    assertInert(bad, { expectText: false });
+    expect(bad.querySelector('img')).toBeNull(); // initial only
     const ok = mountHtml(mods.tooltips.instructorAvatar(EVIL, 'psycle-london', '/api/instructor-photo/g/1?size=thumb'));
     assertInert(ok, { expectText: false });
     expect(ok.querySelector('img').getAttribute('src')).toBe('/api/instructor-photo/g/1?size=thumb');

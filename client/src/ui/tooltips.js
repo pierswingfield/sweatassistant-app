@@ -5,7 +5,8 @@ import { makeUniformFit, minSeparation, makeFrontBar, FRONT_BAR_PX } from './spo
 import { COPY, formatCopyText } from '../copy.js';
 import { renderFloorPlanSkeleton } from './loading-skeleton.js';
 import { escapeHtml } from './cards.js';
-import { safeHttpsUrl, safeImageUrl, INSTAGRAM_HOSTS, SPOTIFY_HOSTS } from './safe-url.js';
+import { safeHttpsUrl, INSTAGRAM_HOSTS, SPOTIFY_HOSTS } from './safe-url.js';
+import { avatarMarkup } from './avatar.js';
 
 let occupancyHoverTimeout = null;
 let occupancyHideTimeout = null;
@@ -15,31 +16,6 @@ const eventDetailsCache = new Map();
 let hoverTimeout = null;
 let hideTimeout = null;
 let activeHoverTarget = null;
-
-// F-15: proxy failures deliberately remain private to the app. Do not retry a
-// provider URL from the client; swap the failed image for the deterministic
-// initial supplied with it instead. Capture phase sees image `error` events.
-if (typeof document !== 'undefined') {
-  document.addEventListener('error', (event) => {
-    const image = event.target;
-    if (!(image instanceof HTMLImageElement) || !image.dataset.instructorInitial || image.dataset.instructorFallbackDone) return;
-    // Proxy 503/429 are transient (img error events expose no status): retry
-    // the same same-origin URL once after a short delay, then fall back.
-    const src = image.getAttribute('src') || '';
-    if (src.startsWith('/api/instructor-photo/') && !image.dataset.instructorRetried) {
-      image.dataset.instructorRetried = '1';
-      // Distinct URL: re-assigning an identical src is not reliably a re-fetch on iOS WebKit.
-      setTimeout(() => { if (image.isConnected) image.setAttribute('src', `${src}${src.includes('?') ? '&' : '?'}r=1`); }, 3500);
-      return;
-    }
-    image.dataset.instructorFallbackDone = '1';
-    const fallback = document.createElement('span');
-    fallback.className = `${image.className} instructor-avatar-initial`;
-    fallback.textContent = image.dataset.instructorInitial;
-    fallback.setAttribute('aria-hidden', 'true');
-    image.replaceWith(fallback);
-  }, true);
-}
 
 // Build the instructor tooltip inner HTML for a given instructor id.
 // Returns null if the instructor isn't in metadata yet. Shared by the hover
@@ -68,11 +44,6 @@ function parseSpotifyUserId(raw) {
   if (userMatch) return userMatch[1];
   // Otherwise strip a leading @ and drop any query string
   return s.replace(/^@/, '').split('?')[0] || null;
-}
-
-function initialFor(name) {
-  const first = String(name || '').trim().charAt(0).toUpperCase();
-  return /^[A-Z0-9]$/.test(first) ? first : '?';
 }
 
 /**
@@ -105,17 +76,6 @@ function initialFor(name) {
  * have its full-size image pulled for a 26px circle. Falling back to `imageUrl`
  * is a deliberate trade — CodexFit publishes one size only.
  */
-// URLs that have already loaded once this session. A re-render replaces the <img> elements, and a fresh element
-// with async decode / lazy loading paints blank for a frame even from the HTTP cache — the flash seen when
-// returning to the timetable. Known-loaded URLs are emitted eager + synchronous so they paint in the same frame.
-const loadedAvatarUrls = new Set();
-if (typeof document !== 'undefined') {
-  document.addEventListener('load', (e) => {
-    const el = e.target;
-    if (el && el.tagName === 'IMG' && el.hasAttribute('data-instructor-initial') && el.currentSrc) loadedAvatarUrls.add(el.getAttribute('src'));
-  }, true);
-}
-
 export function instructorAvatar(name, gymId = null, directUrl = null, { size = 52, lazy = false, cls = 'ab-card-avatar' } = {}) {
   let url = directUrl || null;
   if (!url) {
@@ -129,15 +89,9 @@ export function instructorAvatar(name, gymId = null, directUrl = null, { size = 
     );
     url = match && (match.thumbUrl || match.imageUrl);
   }
-  url = safeImageUrl(url);
-  if (!url) return '';
-  // No `loading="lazy"`: these cards can repaint several times in quick
-  // succession as data (bookings, then metadata) arrives, and a lazy image
-  // whose element gets replaced before the browser schedules its viewport
-  // check never starts loading at all — indistinguishable from "missing".
-  // `lazy` is opt-in for long stable lists (the timetable); the default stays eager for the reason above.
-  const warm = loadedAvatarUrls.has(url);
-  return `<img class="${escapeHtml(cls)}" src="${escapeHtml(url)}" alt="" aria-hidden="true" data-instructor-initial="${initialFor(name)}" decoding="${warm ? 'sync' : 'async'}"${lazy && !warm ? ' loading="lazy"' : ''} width="${size}" height="${size}">`;
+  // `lazy` is opt-in for long stable lists (the timetable). Elsewhere it stays eager: cards repaint several
+  // times as data arrives, and a lazy image replaced before its viewport check never starts loading at all.
+  return avatarMarkup({ name, url, cls, size, lazy });
 }
 
 const attrEsc = escapeHtml;
@@ -174,11 +128,9 @@ export function instructorTooltipHTML(instructorIdRaw, gymId = null, fallback = 
   }
   if (!instructor) return null;
 
-  const photoUrl = safeImageUrl(instructor.imageUrl || instructor.photo || instructor.image_1 || '');
+  const photoUrl = instructor.imageUrl || instructor.photo || instructor.image_1 || '';
   const name = instructor.name || instructor.full_name || 'Instructor';
-  const avatarHtml = photoUrl
-    ? `<img src="${escapeHtml(photoUrl)}" class="app-tooltip-avatar" alt="${escapeHtml(name)}" data-instructor-initial="${initialFor(name)}">`
-    : `<div class="app-tooltip-avatar tip-avatar-box">${escapeHtml((name || '?')[0])}</div>`;
+  const avatarHtml = avatarMarkup({ name, url: photoUrl, cls: 'app-tooltip-avatar', size: 72 });
 
   const keywords = instructor.metafields?.keywords ? instructor.metafields.keywords.replace(/\|/g, ' • ') : '';
   const description = instructor.bio || instructor.metafields?.description || '';

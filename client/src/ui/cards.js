@@ -310,7 +310,8 @@ export function wordmarkElement(cls, src, styleAttr = '') {
 }
 
 /** Logo form factors, the ONLY size choice a caller makes:
- *   square - 1:1 mark (filter tray dots); falls back to the gym's first letter
+ *   square - 1:1 mark (every square or round plate: filter dots, header badge, list chips); falls back to the
+ *            gym's first letter. Its asset is a square frame with the glyph at about 2/3 of the side
  *   half   - compact wordmark for narrow plates (cards' rail, small plates, mobile); a gym whose wordmark
  *            is too wide for them (presentation.wordmark.squareMark) shows its mark instead
  *   full   - full wordmark (Settings, banners, Home plates)
@@ -351,7 +352,7 @@ export function gymBrand(gymId, form = 'full') {
   if (f === 'square') {
     isMark = !!mark;
     logo = mark
-      ? wordmarkElement(`gym-logo gym-logo--square gym-logo-flat is-mark${w.squareMark ? ' is-squaremark' : ''}`, mark.src, sty)
+      ? wordmarkElement('gym-logo gym-logo--square is-mark', mark.src)
       : textLogo(String(p.shortName).charAt(0));
   } else if (f === 'half' && wideMark) {
     isMark = true;
@@ -403,10 +404,10 @@ export function gymLogoPlate(gymId) {
   return `<span class="fr-logo-plate fr-logo-plate--selector" style="background:${brand.brandBg}" title="${escapeHtml(brand.name)}">${brand.logo}<span class="u-visually-hidden">${escapeHtml(brand.name)}</span></span>`;
 }
 
-/** Small icon-sized plate (per-gym Settings entries, Home rows, booking identity): the HALF form on the
+/** Small icon-sized plate (per-gym Settings entries, Home rows, booking identity): the 1:1 form on the
  *  gym's brand plate. Decorative: the gym's name is always rendered beside it. */
 export function gymSquareChip(gymId) {
-  const brand = gymBrand(gymId, 'half');
+  const brand = gymBrand(gymId, 'square');
   return `<span class="app-gym-mark app-gym-mark-${brand.id}" style="background:${brand.brandBg}" aria-hidden="true">${brand.logo}</span>`;
 }
 

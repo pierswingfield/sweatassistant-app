@@ -336,7 +336,7 @@ const GYMS = {
       shortName: 'Homerun',
       // Three form factors: mark = square 1:1 "H"; compact = half-width cards (the H again);
       // full = full-width wordmark (Settings banner, Home widgets). All white-on-plate, so legible in light AND dark.
-      wordmark: { text: 'HOMERUN', full: { src: '/gyms/homerun-wordmark.svg' }, compact: { src: '/gyms/homerun-mark.svg' }, mark: { src: '/gyms/homerun-mark.svg' } },
+      wordmark: { text: 'HOMERUN', full: { src: '/gyms/homerun-wordmark.svg' }, compact: { src: '/gyms/homerun-mark.svg' }, mark: { src: '/gyms/homerun-mark-square.svg' } },
       plate: '#111111',
       light: { ink: '#000000', inkHover: '#27272A', tint: '#000000', on: '#FFFFFF' },
       dark: { ink: '#FFFFFF', inkHover: '#E4E4E7', tint: '#FFFFFF', on: '#000000' },
@@ -376,7 +376,7 @@ const GYMS = {
     theme: { key: 'mono', primary: '#000000' },
     presentation: {
       shortName: "Barry's",
-      wordmark: { text: "BARRY'S", full: { src: '/gyms/barrys-wordmark.svg' }, compact: { src: '/gyms/barrys-wordmark.svg' }, mark: { src: '/gyms/barrys-mark.svg?v=2' }, logoWidth: 48, settingsLogoWidth: 80, squareMark: true },
+      wordmark: { text: "BARRY'S", full: { src: '/gyms/barrys-wordmark.svg' }, compact: { src: '/gyms/barrys-wordmark.svg' }, mark: { src: '/gyms/barrys-mark-square.svg' }, logoWidth: 48, settingsLogoWidth: 80, squareMark: true },
       plate: '#111111',
       light: { ink: '#000000', inkHover: '#27272A', tint: '#000000', on: '#FFFFFF' },
       dark: { ink: '#FFFFFF', inkHover: '#E4E4E7', tint: '#FFFFFF', on: '#000000' },
@@ -412,7 +412,7 @@ const GYMS = {
     theme: { key: 'mono', primary: '#000000' },
     presentation: {
       shortName: '1Rebel',
-      wordmark: { text: '1REBEL', full: { src: '/gyms/1rebel-wordmark.svg' }, compact: { src: '/gyms/1rebel-mark.svg' }, mark: { src: '/gyms/1rebel-mark-square.svg' } },
+      wordmark: { text: '1REBEL', full: { src: '/gyms/1rebel-wordmark.svg?v=2' }, compact: { src: '/gyms/1rebel-wordmark.svg?v=2' }, mark: { src: '/gyms/1rebel-mark-square.svg' } },
       plate: '#111111',
       light: { ink: '#000000', inkHover: '#27272A', tint: '#000000', on: '#FFFFFF' },
       dark: { ink: '#FFFFFF', inkHover: '#E4E4E7', tint: '#FFFFFF', on: '#000000' },
@@ -552,7 +552,7 @@ const GYMS = {
         text: 'AARMY',
         full: { src: '/gyms/aarmy-logo.png?v=2' },
         compact: { src: '/gyms/aarmy-logo.png?v=2' },
-        mark: { src: '/gyms/aarmy-mark.png?v=2' },
+        mark: { src: '/gyms/aarmy-mark-square.png' },
         logoWidth: 40, // px width of the wordmark inside table chips (see gymChip)
         settingsLogoWidth: 84, // wider full wordmark in Your Gyms and gym settings
         squareMark: true, // wide wordmark: use the mark in square/narrow chips (header badge, settings nav, card rail)

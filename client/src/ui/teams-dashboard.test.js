@@ -253,9 +253,9 @@ describe('T-4 Team stats widget', () => {
     expect(el.querySelector('.tm-chart[aria-label="Trending instructors"] [role=img]').getAttribute('aria-label')).toContain('Last 14 days versus previous 14.');
     expect(el.textContent).toContain('5 shared class visits');
     expect(el.textContent).not.toContain('was 2');
-    await vi.waitFor(() => expect(el.querySelector('.tm-trending-photo')).not.toBeNull());
-    expect(el.querySelector('.tm-trending-photo').getAttribute('src')).toBe('/gyms/instructor-test.png');
-    el.querySelector('.tm-trending-photo').dispatchEvent(new Event('error'));
+    await vi.waitFor(() => expect(el.querySelector('.tm-trending-photo img')).not.toBeNull());
+    expect(el.querySelector('.tm-trending-photo img').getAttribute('src')).toBe('/gyms/instructor-test.png');
+    el.querySelector('.tm-trending-photo img').dispatchEvent(new Event('error'));
     expect(el.querySelector('.tm-trending-avatar').textContent).toBe('KL');
     noInjection(el);
   });

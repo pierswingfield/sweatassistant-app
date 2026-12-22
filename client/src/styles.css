@@ -1880,12 +1880,7 @@ html, body, * {
 
   #app-helper-container .app-mobile-seg.ellipsis:active { background: color-mix(in srgb, var(--text) 8%, transparent) !important; }
 
-  #app-helper-container .app-mobile-avatar::before {
-    content: attr(data-initial); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-secondary);
-    font-size: 18px;
-  }
-
-  #app-helper-container .app-mobile-avatar img { position: relative; z-index: 1; display: block; width: 38px; height: 38px; object-fit: cover; border-radius: 50%; width: 100%; height: 100%; }
+  #app-helper-container .app-mobile-avatar > .app-avatar { width: 100%; height: 100%; font-size: 18px; }
 
   :root { --hdr-gap: 12px; --hdr-extra: 8px; }
 
@@ -2080,7 +2075,8 @@ html, body, * {
 .home-stats-partial { margin: 10px 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
 .home-instructor-card { padding: 6px 10px 6px 6px; display: inline-flex; align-items: center; gap: 8px; }
 .home-instructor-photo { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: var(--surface-inset); display: inline-flex; align-items: center; justify-content: center; }
-.home-instructor-avatar { width: 100%; height: 100%; object-fit: cover; }
+.home-instructor-avatar { width: 100%; height: 100%; }
+.home-up-photo { width: 32px; height: 32px; }
 .home-instructor-text { display: flex; flex-direction: column; gap: 2px; }
 .home-instructor-name { font-weight: 700; }
 .home-instructor-gym { display: inline-flex; }
@@ -7393,8 +7389,7 @@ html, body, * {
 .fr-tile-part { display: inline-flex; align-items: center; gap: 2.5px; }
 .fr-gym-dot { width: 18px; height: 18px; border-radius: 50%; color: #f9f6f5; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .fr-initials { font-size: 12px; font-weight: 300; text-transform:none; }
-.fr-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.fr-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; background: var(--surface-inset); font-size: 12px; font-weight: 700; }
+.fr-avatar { width: 22px; height: 22px; background: var(--surface-inset); font-size: 12px; }
 
 .app-ovl--sheet * { box-sizing: border-box; }
 .fr-badge { font-size: 12px; padding: 2px 9px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 28%, transparent); }
@@ -9304,8 +9299,7 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   gap: 4px;
   background: transparent;
 }
-.home-favourite-avatar,
-.home-favourite-initial {
+.home-favourite-avatar {
   width: 44px;
   height: 44px;
   display: flex;
@@ -9318,7 +9312,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
   font-weight: 700;
   border-radius: 50%;
 }
-.home-favourite-avatar { object-fit: cover; }
 .home-favourite-gym {
   width: 28px;
   height: 28px;
@@ -10014,7 +10007,6 @@ html:not([data-credits-tab="on"]) .app-nav-btn[data-tab="buy-credits"] { display
 
 /* src/ui/tooltips.js */
 :is(#app-helper-container, body) .tip-instagram-icon { flex:none; }
-:is(#app-helper-container, body) .tip-avatar-box { display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--text) 8%, transparent); font-weight:bold; font-size:24px; color:#fff; }
 :is(#app-helper-container, body) .tip-content-box { min-width: 0; flex: 1; }
 :is(#app-helper-container, body) .tip-description-text { margin: 6px 0 0 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; color: var(--text); font-size: 15px; line-height: 1.45; }
 :is(#app-helper-container, body) .tip-socials-container { margin-top: 10px; }

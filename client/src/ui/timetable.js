@@ -3484,12 +3484,12 @@ function buildMobileClassRow(event, ctx, model) {
   // done from the kebab menu (buildOverflowItems), which carries Favourite/Unfavourite for every class.
   const favIndicator = mobileHeartHtml({ isFavourite: isBookmarked, eventId: event.id, label: COPY.timetable.favourite, pressedLabel: COPY.timetable.unfavourite });
 
-  // Photo (or a soft initial placeholder, same box, so nothing shifts while it loads). The image comes from the
+  // Photo over an initial (same box, so nothing shifts while it loads). The avatar comes from the
   // ONE shared lookup (instructorAvatar: the event's own thumb first, else metadata by name).
   const firstInstr = event.instructors?.[0];
   const instrId = firstInstr?.id || metadata.instructors?.find(i => (i.name === instrName || i.full_name === instrName) && (!event.gymId || i.gymId === event.gymId))?.id || '';
   const avatarHtml = SHOW_TIMETABLE_INSTRUCTOR_PHOTO && instrName
-    ? `<span class="app-mobile-avatar app-instructor-hover" ${instructorHoverAttrs(firstInstr ? { ...firstInstr, id: instrId || firstInstr.id } : { id: instrId }, event.gymId, instrName)} data-initial="${escapeHtml(String(instrName).trim().charAt(0).toUpperCase())}" role="button" tabindex="0" aria-label="${formatCopyText(COPY.timetable.instructorProfileAria, { name: escapeHtml(instrName) })}">${instructorAvatar(instrName, event.gymId, firstInstr?.thumbUrl || firstInstr?.imageUrl || null, { size: 38, lazy: true, cls: 'app-mobile-avatar-img' })}</span>`
+    ? `<span class="app-mobile-avatar app-instructor-hover" ${instructorHoverAttrs(firstInstr ? { ...firstInstr, id: instrId || firstInstr.id } : { id: instrId }, event.gymId, instrName)} role="button" tabindex="0" aria-label="${formatCopyText(COPY.timetable.instructorProfileAria, { name: escapeHtml(instrName) })}">${instructorAvatar(instrName, event.gymId, firstInstr?.thumbUrl || firstInstr?.imageUrl || null, { size: 38, lazy: true, cls: 'app-mobile-avatar-img' })}</span>`
     : '';
 
   card.innerHTML = `

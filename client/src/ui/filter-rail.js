@@ -8,8 +8,8 @@
 // fields are numbers — see AGENTS.md).
 
 import { icon, gymBrand, gymDot, gymLogoPlate, getDiscipline } from './cards.js';
+import { avatarMarkup } from './avatar.js';
 import { escapeHtml } from './cards.js';
-import { safeImageUrl } from './safe-url.js';
 import { COPY, formatCopyText } from '../copy.js';
 import { pushLayer, isMobile } from './modal-nav.js';
 import { summariseInstructorsByGym, compactInstructorsCount } from './instructor-filter.js';
@@ -50,10 +50,7 @@ export function gymPlate(gymId) {
 }
 
 function avatar(instr) {
-  const url = safeImageUrl(instr && (instr.thumbUrl || instr.imageUrl));
-  if (url) return `<img class="fr-avatar" src="${escapeHtml(url)}" alt="" width="20" height="20">`;
-  const initial = escapeHtml(((instr && instr.name) || '?')[0]);
-  return `<span class="fr-avatar fr-avatar-fallback">${initial}</span>`;
+  return avatarMarkup({ name: instr?.name, url: instr?.thumbUrl || instr?.imageUrl, cls: 'fr-avatar', size: 22 });
 }
 
 // Instructor chip face: a gym with picks shows its logo and the count. Gyms with no instructor filter

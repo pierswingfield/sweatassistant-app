@@ -496,7 +496,7 @@ describe('W6 Home favourites', () => {
   it('renders published instructor photos and truthful availability in the card fixture', () => {
     const now = new Date('2026-10-13T12:00:00Z');
     const card = renderHomeFavouriteCard(HOME_FAVOURITE_EVENTS[0], () => ({ label: 'Quick Book', variant: 'success' }), actionGlyph);
-    expect(card.querySelector('.home-favourite-avatar')?.getAttribute('src')).toContain('2_r9cgZUz.png');
+    expect(card.querySelector('.home-favourite-avatar img')?.getAttribute('src')).toContain('2_r9cgZUz.png');
     expect(card.querySelector('.home-favourite-instructor').textContent).toBe('Nickol');
     expect(card.querySelector('.home-favourite-status').textContent).toBe('5 spots left');
     expect(card.querySelector('.home-favourite-cta').lastChild.textContent).toBe('Quick Book');

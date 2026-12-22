@@ -9,14 +9,14 @@ describe('gymSquareChip (U1-8)', () => {
   it('renders each gym\'s own real logo on its own brand plate, decoratively', () => {
     const psycle = gymSquareChip('psycle-london');
     expect(psycle).toContain('app-gym-mark-psycle-london');
-    expect(psycle).toContain('/gyms/psycle-london-half.avif');
+    expect(psycle).toContain('/gyms/psycle-london-small.avif');
     expect(psycle).toContain('aria-hidden="true"');
     const jab = gymSquareChip('jab-boxing');
     expect(jab).toContain('app-gym-mark-jab-boxing');
-    expect(jab).toContain('gym-logo-flat');
+    expect(jab).toContain('gym-logo--square');
   });
   it('reuses the shared brand asset instead of a second copy', () => {
-    expect(gymSquareChip('jab-boxing')).toContain(gymBrand('jab-boxing', 'half').logo);
+    expect(gymSquareChip('jab-boxing')).toContain(gymBrand('jab-boxing', 'square').logo);
   });
 });
 

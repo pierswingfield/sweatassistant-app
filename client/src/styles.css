@@ -2638,6 +2638,8 @@ html, body, * {
 .app-tooltip-avatar {
   width: 48px;
   height: 48px;
+  font-size: 24px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent);
@@ -5043,10 +5045,8 @@ html, body, * {
    the header always renders the 1:1 mark, contained and centred, so chips never differ in size or shape. */
 .app-hgb-logo {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 18px; height: 18px; padding: 3px; box-sizing: border-box; border-radius: 6px; flex: none; overflow: hidden;
+  width: 18px; height: 18px; box-sizing: border-box; border-radius: 6px; flex: none; overflow: hidden;
 }
-.app-hgb-logo .gym-logo { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; transform: none; }
-.app-hgb-logo svg.gym-logo-inline { width: 100%; height: 100%; }
 .app-hgb-logo .fr-mark-text { font-size: 12px; font-weight: 700; line-height: 1; color: #fff; text-transform:none; }
 .app-header-gym-badge[data-gym] .app-hgb-pill,
 .app-hgb-pill { background: none !important; padding: 0; color: var(--text) !important; }
@@ -5514,6 +5514,7 @@ html, body, * {
 .ab-card-instructor .ab-card-avatar {
   width: 28px;
   height: 28px;
+  font-size: 12px;
 }
 
 .ab-card-instructor {
@@ -5624,6 +5625,7 @@ html, body, * {
 .ab-card-avatar {
   width: 52px;
   height: 52px;
+  font-size: 18px;
   flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
@@ -7070,9 +7072,6 @@ html, body, * {
   line-height: 0;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
 }
-/* A square plate always takes the HALF Psycle mark, whatever the viewport. */
-.app-gym-mark .gym-logo-pair.gym-logo--half { display: block; width: 21px; height: auto; }
-.app-gym-mark .gym-logo-flat { display: block; width: 21px; height: auto; }
 
 /* On the iOS-style list the row spreads its children (space-between) around the
    chevron, so let the label take the slack instead of floating mid-row. */
@@ -7438,7 +7437,9 @@ html, body, * {
 .fr-igroup-body { display: flex; flex-direction: column; gap: 6px; padding: 0 8px 8px; }
 
 /* --- U2-5 round 3: card sections, 2-wide gyms, merged locations, P mark --- */
-.fr-gym-dot .gym-logo--square { width: 100%; height: 100%; padding: 2px; object-fit: contain; }
+/* THE 1:1 gym logo: every square or round plate (.app-gym-mark, .fr-gym-dot, .app-hgb-logo) sizes it here and
+   nowhere else, so it takes the same share of each. The mark assets carry their own optical padding. */
+.gym-logo.gym-logo--square { display: block; width: 100%; height: 100%; padding: 8%; box-sizing: border-box; object-fit: contain; transform: none; }
 .fr-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 14px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .fr-sec { border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface-2); overflow: hidden; }
 .fr-sec-plain { border: 0; background: none; overflow: visible; padding: 0; }
@@ -8238,8 +8239,6 @@ body::before {
 
 /* E2. Per-gym wordmark optical scale (presentation.wordmark.scale -> --logo-scale); the chip is unchanged. */
 .gym-logo-pair, .gym-logo-flat { transform: scale(var(--logo-scale, 1)); }
-/* The 1:1 mark (filter-tray dots) was never optically scaled; keep it that way. */
-.gym-logo--square { transform: none; }
 
 /* E3. Bottom nav: 60% alpha, 15px blur (saturate + hairline kept). */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -8448,8 +8447,7 @@ svg.gym-logo-inline { display: block; opacity: 1 !important; transition: none !i
 /* 
    ===== Timetable, tooltips and mobile class cards =====
     */
-.app-gym-mark .gym-logo-flat.is-mark { width: auto; height: 15px; }
-.ab-card-gym-rail .gym-logo-flat.is-mark { width: auto; height: 38px; max-width: 100%; object-fit: contain; }
+.ab-card-gym-rail .gym-logo-flat.is-mark { width: auto; height: 44px; max-width: 100%; object-fit: contain; }
 
 /* Full with no waitlist: the action is blanked (status pill says it); keep the box so rows align. */
 .app-tt-seg.is-blank, .app-mobile-seg.is-blank { visibility: hidden !important; pointer-events: none !important; }
@@ -8559,7 +8557,6 @@ svg.gym-logo-inline { display: block; opacity: 1 !important; transition: none !i
 /* 
    ===== Modals, overlays and the spot map =====
     */
-.fr-gym-dot .gym-logo--square.is-squaremark { padding: 5px; }
 
 /* Settings nav: gym entries indented under "Your Gyms" on the mobile list too. The mobile rule above sets
    `padding: 18px 24px` (24px left), which left the 30px sub indent only 6px deeper. This sits after it

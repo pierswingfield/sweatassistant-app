@@ -29,5 +29,6 @@ assert.match(read('landing/Dockerfile'), /^COPY gyms\/ /m);
 const nginx = read('landing/nginx.conf');
 assert.match(nginx, /location \/gyms\/ \{[^}]*try_files \$uri @app_gyms;/);
 assert.match(nginx, /location @app_gyms \{[^}]*proxy_pass \$gyms_upstream;/);
+assert.match(nginx, /location @app_gyms \{[^}]*resolver 127\.0\.0\.11/, "a variable proxy_pass needs a resolver");
 
 console.log('landing gym logos: OK');

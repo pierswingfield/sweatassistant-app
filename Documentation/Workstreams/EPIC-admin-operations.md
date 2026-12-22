@@ -1,13 +1,13 @@
 # Epic: Admin and operations
 
-**Status:** Active. This epic holds the confirmed admin data-foundation need and the remaining user-owned production setup step.
+**Status:** Active. This epic holds the confirmed admin data-foundation need (`C8-1`). `C4-14` (initial production account and gym-link setup) is complete.
 
 ## Work
 
 | ID | Outcome | Status / dependency |
 |---|---|---|
 | **C8-1** | Build an immutable system-event trail, durable booking lifecycle ledger, and background profile harvester. Preserve history across provider-cache refreshes and make the records useful to admin operations. | Confirmed user need; original design and data model are in [the archived C8 spec](../Archive/2026-10-08/C8-admin-panel-and-insights.md). |
-| **C4-14** | On production, verify `/admin`, create the primary Sweat Assistant account, link Psycle and JAB, then confirm the account and links appear in admin. | User-owned step on `app.dibs.fit`; production was deployed with a fresh database. See [the archived launch record](../Archive/2026-10-08/C4-live-acceptance-and-launch.md). |
+| **C4-14** | On production, verify `/admin`, create the primary Sweat Assistant account, link Psycle and JAB, then confirm the account and links appear in admin. | Done — production `app.dibs.fit` is live with active accounts and linked gyms (closed 2026-12-22). |
 
 ## Operating process
 

@@ -5634,15 +5634,15 @@ html, body, * {
   background: color-mix(in srgb, var(--text) 8%, transparent);
   border: 1px solid var(--border);
 }
-.instructor-avatar-initial {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-}
+/* Zone label of a class in another zone: its own small line under the time. */
+.app-tz { display: block; font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); line-height: 1.2; }
+#app-helper-container .app-mobile-lead > strong:has(> .app-tz) { flex-direction: column !important; align-items: center !important; height: auto !important; }
+
+/* ui/avatar.js: initial underneath, photo on top, shown only once loaded. Size comes from the caller's class. */
+.app-avatar { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; border-radius: 50%; color: var(--text-secondary); font-weight: 700; line-height: 1; }
+.app-avatar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; opacity: 0; }
+.app-avatar.is-loaded > img { opacity: 1; }
+.app-avatar.is-loaded > .app-avatar-initial { visibility: hidden; }
 .ab-card-location { flex-basis: 100%; margin-top: 1px; font-size: var(--text-xs); color: var(--text-tertiary); }
 
 .ab-card-footer {
@@ -7960,9 +7960,6 @@ body::before {
 
   #app-helper-container .app-sticky-top { --tt-collapse-d: 16px; --tt-collapse-t: var(--dur-slow-header) var(--ease-header); transition: top var(--dur-slow) var(--ease-out); box-shadow: 0 -2px 0 var(--bg), 0 1px 0 var(--border), var(--shadow-card) !important; }
 
-  #app-helper-container .app-mobile-class-card.has-tz .app-mobile-top-line {
-    margin-left: var(--tt-tz-chip-shift, 0px) !important;
-  }
 }
 
 /* 3. Mobile timetable rows: narrower gym plate (62 -> 53px), tight gap to the class-type pill. */

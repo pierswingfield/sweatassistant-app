@@ -173,31 +173,33 @@ export function dayKeyInZone(iso, zone) {
   return dt ? dt.toFormat('yyyy-MM-dd') : '';
 }
 
+const ZONE_ABBREVIATION = /^[A-Z]{2,4}$/; // never an offset such as "GMT+1" or "GMT+0"
+
+/** Label from the IANA id alone: "Europe/London" → "LON", "America/New_York" → "NY". */
+export function zoneCityCode(zone) {
+  const words = String(zone || '').split('/').pop().split('_').filter(Boolean);
+  return (words.length > 1 ? words.map((w) => w[0]).join('') : (words[0] || '').slice(0, 3)).toUpperCase();
+}
+
 /**
- * Short zone label ("ET") when `zone` differs from the device zone at that
- * instant (compared by UTC offset), else ''.
+ * Short zone label when `zone` differs from the device zone at that instant
+ * (compared by UTC offset), else ''. A plain abbreviation ("ET", "GMT", "BST",
+ * "CET") when the browser has one, otherwise the city code ("LON").
  */
 export function zoneSuffix(iso, zone, device = deviceZone()) {
   const dt = parseIn(iso, zone);
   if (!dt) return '';
   if (dt.offset === dt.setZone(device).offset) return '';
   const d = dt.toJSDate();
-  // Keep compact generic labels such as ET/PT when available. Some browsers
-  // return long names ("United Kingdom Time"), so fall back to a short,
-  // season-specific label; en-GB yields BST where en-US may say GMT+1.
-  try {
-    const generic = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'shortGeneric' })
-      .formatToParts(d).find((p) => p.type === 'timeZoneName')?.value;
-    if (generic && generic.length <= 5 && !/^GMT/i.test(generic)) return generic;
-  } catch { /* try short specific names */ }
-  for (const locale of ['en-GB', 'en-US']) {
+  // Browsers differ: the generic name may be long ("United Kingdom Time") and the short one an offset.
+  for (const [locale, timeZoneName] of [['en-US', 'shortGeneric'], ['en-GB', 'short'], ['en-US', 'short']]) {
     try {
-      const part = new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: 'short' })
-        .formatToParts(d).find((p) => p.type === 'timeZoneName');
-      if (part && part.value) return part.value;
-    } catch { /* try next locale */ }
+      const value = new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName })
+        .formatToParts(d).find((p) => p.type === 'timeZoneName')?.value;
+      if (value && ZONE_ABBREVIATION.test(value)) return value;
+    } catch { /* try the next form */ }
   }
-  return '';
+  return zoneCityCode(zone);
 }
 
 /**

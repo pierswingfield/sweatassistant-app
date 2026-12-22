@@ -596,6 +596,23 @@ check('marianatek: booking request aborts on timeout with a retry-safe message',
   }
 });
 
+check('marianatek: a timed-out read (class list) is a read timeout, not a "check My Bookings" booking timeout', async () => {
+  // Prod 1Rebel timetable failures were 504s after ~19-25s with this booking-flavoured message.
+  const mt = getProvider('jab-boxing');
+  const originalFetch = global.fetch;
+  global.fetch = (_url, options) => new Promise((_resolve, reject) => {
+    options.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+  });
+  try {
+    await assert.rejects(
+      () => mt.request('/classes?page_size=100', { token: 'tok', timeoutMs: 5 }),
+      (err) => err.code === 'GYM_READ_TIMEOUT' && err.status === 504 && !/My Bookings/i.test(err.message),
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 check('marianatek: getCancelPenalty maps is_penalty_cancel', async () => {
   const mt = getProvider('jab-boxing');
   const free = await withStub(mt, 'request', async () => fakeRes({ is_penalty_cancel: false }),

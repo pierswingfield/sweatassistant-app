@@ -1,5 +1,18 @@
 # Current Dibs operations
 
+## PROD release e0808e9 (gym logos, Link gym button, mobile header, instructor alerts) — 22 December 2026
+
+Production at `app.dibs.fit` runs master merge commit `e0808e9` (PR #49), deployed with `./deploy.sh --prod` from a clean master checkout. The previous prod commit was `0d59222`. This release also ships PR #47 (clearer Teams and workout labels; a push alert when a booked class's instructor changes) and PR #48 (`deploy.sh` writes `DEPLOYED_COMMIT`). PR #49 contains:
+- Padded square KARVE and 1Rebel marks
+- A white 1Rebel wordmark
+- The Link gym button's height and busy fill
+- The expanded mobile header row drawn above the date bar
+- MarianaTek read timeouts labelled `GYM_READ_TIMEOUT`, with 25 s for class lists
+
+GitHub Actions on PR #49 passed server tests, client tests and build, and the mock browser smoke test. On prod: `DEPLOYED_COMMIT` is `e0808e9`, the container is running with zero restarts and no error lines in its first minutes, public health is `ok`, and the served bundle `index-yrEiS_85.js` matches the container. The live site serves both square marks (200) and the white wordmark (`fill="#fff"`); `/api/gyms` lists the square marks for KARVE and 1Rebel; and the served CSS carries the header `z-index: 400` rule. No signed-in browser check ran (no prod session in the agent browser). SoulCycle stays disabled on prod.
+
+Rollback image `sweatassistant:rollback-before-e0808e9-20261222` (previous image `177476a25ef0`); pre-deploy SQLite backup `/var/backups/sweatassistant-sqlite/prod/sweatassistant-20261222-161609.db.gz` (integrity ok), also uploaded off-site.
+
 ## PROD dependency and master release 64cfa76 — 16 December 2026
 
 Production runs master `64cfa76`, including the server dependency security updates, the merged booking-map and mobile timetable work, and the gym expansion code (production gym configuration is unchanged). The image is `sha256:409caec5576f3396560dc68b897e3911bb55d06254c3f7c52c5477284b4d7025`. The production image build reported zero npm vulnerabilities. GitHub PR #44 checks passed (server, client/build, mock browser and ARM64 validation); local tests passed 161 server suites and 1,459 client tests. Public health reports scheduler, poller and calendar healthy; container Up with zero restarts, SQLite quick check `ok`, Node 22.23.4. Rollback image `sweatassistant:rollback-before-security-20261216`; SQLite backup `/var/backups/sweatassistant-sqlite/prod/pre-security-20261216.db` passed integrity check.

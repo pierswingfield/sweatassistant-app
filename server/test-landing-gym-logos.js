@@ -32,3 +32,8 @@ assert.match(nginx, /location @app_gyms \{[^}]*proxy_pass \$gyms_upstream;/);
 assert.match(nginx, /location @app_gyms \{[^}]*resolver 127\.0\.0\.11/, "a variable proxy_pass needs a resolver");
 
 console.log('landing gym logos: OK');
+
+// A long-cache header with `always` also lands on 404s, and Cloudflare then caches the 404 for its max-age.
+for (const m of nginx.matchAll(/add_header Cache-Control "public, max-age=(\d+)[^"]*"\s*(always)?;/g)) {
+  assert.ok(!m[2], `long Cache-Control (max-age=${m[1]}) must not use \`always\`, or 404s get cached`);
+}

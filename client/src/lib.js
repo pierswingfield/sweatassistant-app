@@ -175,7 +175,7 @@ export function dayKeyInZone(iso, zone) {
 
 const ZONE_ABBREVIATION = /^[A-Z]{2,4}$/; // never an offset such as "GMT+1" or "GMT+0"
 
-/** Label from the IANA id alone: "Europe/London" → "LON", "America/New_York" → "NY". */
+/** Label from the IANA id alone: the city's first three letters, or its initials when it is several words ("NY"). */
 export function zoneCityCode(zone) {
   const words = String(zone || '').split('/').pop().split('_').filter(Boolean);
   return (words.length > 1 ? words.map((w) => w[0]).join('') : (words[0] || '').slice(0, 3)).toUpperCase();

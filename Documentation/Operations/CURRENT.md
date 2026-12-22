@@ -1,5 +1,16 @@
 # Current Dibs operations
 
+## PROD release d39e5fc (SoulCycle London, logos per size, instructor initials, zone labels) — 22 December 2026
+
+Production at `app.dibs.fit` runs master merge commit `d39e5fc`, deployed with `./deploy.sh --prod` from a clean master checkout; the landing site (`dibs.fit`) was redeployed with `./deploy-landing.sh` from the same commit. The previous prod commit was `e0808e9`. It ships:
+- PR #51: the SoulCycle London provider, switched on in prod by `SOULCYCLE_ENABLED=true` in `~/services/sweatassistant/.env` (backup of the previous file: `.env.bak-20261222`). Seat changes and Auto-Upgrade use cancel-then-rebook.
+- PR #52: every square or round gym plate uses the 1:1 mark; 1Rebel timetable rows use the full wordmark; instructor avatars paint the initial first and show the photo only once loaded; another zone's classes show a short label under the time (`GMT`, `BST`, `ET`, else a city code), never `GMT+0`; the landing's `/gyms/` falls back to the app for a logo missing from its image.
+- PR #53: the landing's long-cache headers no longer use `always`, so 404s are not cached; the KARVE wordmark moves to `?v=2` past a 404 Cloudflare had cached for 30 days.
+
+GitHub Actions passed on PRs #51, #52 and #53 (server tests, client tests and build, mock browser smoke). On prod: `DEPLOYED_COMMIT` is `d39e5fc`, `sweatassistant` and `dibs-landing` are running with zero restarts, no error lines in the app's first minutes, public health `ok`; `/api/gyms` lists `soulcycle-london`, and the container config shows it enabled with Auto-Upgrade on. On `dibs.fit` all 19 gym logo images load in a real browser, including KARVE, 1Rebel and SoulCycle in "Works with"; a missing logo returns 404 without the long cache header. No signed-in prod browser check ran (no prod session in the agent browser). The Cloudflare token in `~/.cloudflare.env` cannot purge cache.
+
+Rollback images `sweatassistant:rollback-before-d39e5fc-20261222` and `dibs-landing:rollback-before-d39e5fc-20261222` (and `-before-8ea873e-` for the intermediate deploy of `8ea873e`); pre-deploy SQLite backup `/var/backups/sweatassistant-sqlite/prod/sweatassistant-20261222-213858.db.gz` (`=== OK ===`), also uploaded off-site.
+
 ## PROD release e0808e9 (gym logos, Link gym button, mobile header, instructor alerts) — 22 December 2026
 
 Production at `app.dibs.fit` runs master merge commit `e0808e9` (PR #49), deployed with `./deploy.sh --prod` from a clean master checkout. The previous prod commit was `0d59222`. This release also ships PR #47 (clearer Teams and workout labels; a push alert when a booked class's instructor changes) and PR #48 (`deploy.sh` writes `DEPLOYED_COMMIT`). PR #49 contains:

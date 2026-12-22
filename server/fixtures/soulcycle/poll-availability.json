@@ -1,0 +1,31 @@
+{
+  "_note": "GET /find-a-class/poll-availability/?class=<id> (public, XHR header optional). Values: \"taken\" | \"booked\" (= booked by the caller). Seats absent from the map are open. booked_count is the number of taken seats.",
+  "success": true,
+  "message": null,
+  "reservations": {
+    "309832": "taken",
+    "309841": "taken",
+    "309845": "taken",
+    "309847": "taken",
+    "309849": "taken",
+    "309851": "taken",
+    "309853": "taken",
+    "309855": "taken",
+    "309859": "taken",
+    "309864": "taken",
+    "309865": "taken",
+    "309868": "taken",
+    "309871": "taken",
+    "309872": "taken",
+    "309874": "taken",
+    "309879": "taken",
+    "309882": "taken",
+    "309886": "taken",
+    "309889": "taken",
+    "309891": "taken",
+    "309892": "taken",
+    "reservation_info": {
+      "booked_count": 21
+    }
+  }
+}

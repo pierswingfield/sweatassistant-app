@@ -19,6 +19,7 @@ services:
     environment:
       ONE_REBEL_ENABLED: "true"
       KARVE_ENABLED: "true"
+      SOULCYCLE_ENABLED: "true"
     restart: unless-stopped
     networks:
       - default

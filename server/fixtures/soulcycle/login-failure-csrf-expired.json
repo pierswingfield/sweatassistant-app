@@ -1,0 +1,9 @@
+{
+  "_http": 401,
+  "success": false,
+  "message": "Uh oh. Something's not right. Please refresh the page and try again.",
+  "fieldErrors": [],
+  "formErrors": [
+    "Your session is no longer active. Please refresh the page and try again."
+  ]
+}

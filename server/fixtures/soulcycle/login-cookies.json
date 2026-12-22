@@ -1,0 +1,35 @@
+{
+  "note": "Cookie NAMES and attributes only; values never stored.",
+  "cookies": [
+    {
+      "name": "SOULSESSION",
+      "attrs": "path=/; secure; HttpOnly; SameSite=Lax",
+      "lifetime": "session; re-issued on any request carrying a valid sid"
+    },
+    {
+      "name": "sid",
+      "attrs": "Max-Age=2592000 (30d); domain=.soul-cycle.com; secure; HttpOnly; SameSite=Lax",
+      "lifetime": "30 days; the durable login token. Alone it restores a full session (verified). Revoked by GET /logout/ (verified)."
+    },
+    {
+      "name": "jwt-auth",
+      "attrs": "domain=.soul-cycle.com; secure; HttpOnly",
+      "lifetime": "Firebase custom-token JWT, exp = iat + 1h; not needed for the web booking flow (verified: sid alone works)"
+    },
+    {
+      "name": "user",
+      "attrs": "domain=.soul-cycle.com; secure; HttpOnly; SameSite=Lax",
+      "lifetime": "rider summary cookie"
+    },
+    {
+      "name": "region",
+      "attrs": "domain=.soul-cycle.com; secure; SameSite=Lax",
+      "value_shape": "{\"id\":26} URL-encoded JSON. NOT authoritative: server uses rider.region stored on the account"
+    },
+    {
+      "name": "_nss",
+      "attrs": "HttpOnly; SameSite=Strict",
+      "value_shape": "1"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "_note": "window.__APP_STATE__ decodeURIComponent JSON embedded in every logged-in page (/profile/upcoming/reserved_classes/ here). Sanitised; region tree trimmed to London + 2 US examples.",
+  "rider": {
+    "id": "<RIDER_ID>",
+    "first_name": "<REDACTED>",
+    "last_name": "<REDACTED>",
+    "email": "<REDACTED>",
+    "region": 26,
+    "phone_number": "<REDACTED>",
+    "joined": "<REDACTED>",
+    "first_ride": null,
+    "sent_first_bike_welcome_email": 0,
+    "sent_post_first_ride_email": 0,
+    "shipping_first_name": null,
+    "shipping_last_name": null,
+    "address_1": null,
+    "address_2": null,
+    "city": null,
+    "state": null,
+    "zip": null,
+    "country": "GB",
+    "series_vertical_redemption_enabled": 0,
+    "bike_bar_height": null,
+    "bike_handlebar_depth": null,
+    "bike_extended_handlebars": 0,
+    "bike_seat_height": null,
+    "bike_seat_distance": null,
+    "shoe_size": null,
+    "emergency_contact_name": null,
+    "emergency_contact_phone": null,
+    "new_rider_agreement_signed": 0,
+    "gender": null,
+    "birthday": "<REDACTED>",
+    "is_staff": 0,
+    "region_title": "London",
+    "billing_first_name": null,
+    "billing_last_name": null,
+    "billing_address_1": null,
+    "billing_address_2": null,
+    "billing_city": null,
+    "billing_state": null,
+    "billing_state_text": null,
+    "billing_zip": null,
+    "billing_country": null,
+    "adyen_payment_profile_id": null,
+    "is_default": null,
+    "NULL": null,
+    "gateway_country": null,
+    "cc_last_4": null,
+    "cc_month": null,
+    "cc_year": null,
+    "cc_type": null,
+    "notes": null
+  },
+  "rider_series": {
+    "rider_id": "<RIDER_ID>",
+    "region_id": 26,
+    "transfers_on": false,
+    "total_credits": 0,
+    "usable_credits": 0,
+    "usable_skus": "",
+    "base_credits": 0,
+    "transferable_credits": 0,
+    "unusable_credits": 0,
+    "base_regions": "",
+    "transferable_regions": "",
+    "unusable_regions": "",
+    "series": [],
+    "unusable_ww_credits": 0,
+    "usable_ww_credits": 0,
+    "usable_ww_sku": "",
+    "ww_start": "2022-02-21 00:00:00",
+    "ww_end": "2022-02-28 23:59:59",
+    "has_unlimited": false,
+    "usable_soul30_credits": 0
+  },
+  "studios_by_country_and_region": {
+    "United States": {
+      "1": {
+        "id": 1,
+        "title": "NYC",
+        "sort_order": 151,
+        "studios": [
+          {
+            "id": 30,
+            "title": "19th Street"
+          },
+          {
+            "id": 1027,
+            "title": "Brooklyn Heights"
+          }
+        ]
+      },
+      "2": {
+        "id": 2,
+        "title": "Southern California",
+        "sort_order": 201,
+        "studios": [
+          {
+            "id": 16,
+            "title": "Brentwood"
+          },
+          {
+            "id": 1012,
+            "title": "Pasadena"
+          }
+        ]
+      }
+    },
+    "United Kingdom": {
+      "26": {
+        "id": 26,
+        "title": "London",
+        "sort_order": 220,
+        "studios": [
+          {
+            "id": 1103,
+            "title": "Soho London"
+          }
+        ]
+      }
+    }
+  },
+  "other_keys": [
+    "rider",
+    "rider_series",
+    "studios_by_country_and_region",
+    "COUNTRY_CODE",
+    "COUNTRY_CODE_US",
+    "COUNTRY_CODE_CA",
+    "shopping_bag_quantity",
+    "COUNTRY_CODE_UK",
+    "BOOK_BIKE_BUTTON_REGIONS",
+    "PURCHASE_HISTORY_SPLIT_ACTIVE",
+    "IS_CHALLENGE_ENROLLABLE",
+    "CAMPAIGN_BADGE",
+    "reservation_class_seat_info",
+    "urls",
+    "is_studios_subsection"
+  ]
+}

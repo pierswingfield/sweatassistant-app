@@ -1,0 +1,4 @@
+<!-- GET /profile/history/classes/ (XHR -> fragment). Further pages: GET /profile/history/classes/page/<N>/ (from profile.js infinite scroll; unverified with data) -->
+<div id="classes-tabpanel" class="profile-content-container profile-content-container--history" aria-labelledby="classes-tab" role="tabpanel">
+ <div class="profile-no-classes profile-no-classes--active"><h4 class="profile-no-classes__message">No classes taken.</h4><a class="profile-no-classes__button" href="/studios/">Book a Class</a></div>
+</div>

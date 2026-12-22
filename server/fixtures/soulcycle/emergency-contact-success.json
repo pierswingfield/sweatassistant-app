@@ -1,0 +1,20 @@
+{
+  "_note": "POST /profile/emergency-contact/ (XHR, form-encoded: emergency_contact_name, emergency_contact_phone, csrf_token = one noncePool entry). Success is HTTP 204 with an EMPTY body (not JSON); the site JS treats response.ok as success. Observed 2026-12-20.",
+  "success": {
+    "http_status": 204,
+    "body": "",
+    "response_headers_by_name": ["X-Directus-New-Request-Nonces (1 x 64-hex)"],
+    "verification": "Next GET of any profile page: __APP_STATE__.rider.emergency_contact_name and emergency_contact_phone are set (phone stored exactly as submitted, E.164 with +)."
+  },
+  "validation_failure": {
+    "http_status": 422,
+    "body": {"fieldErrors": {"emergency_contact_phone": ["Please enter a valid phone number."]}},
+    "observed_for": "+447700900000, 07700900000, +44 7700 900000, 00447700900000 (Ofcom drama range is rejected as invalid by the server's phone validator). A fictional NANP number in E.164 (+1 area 212, 555-01xx) was accepted.",
+    "response_headers_by_name": ["X-Directus-New-Request-Nonces"]
+  },
+  "stale_nonce_failure": {
+    "http_status": 403,
+    "body": {"message": "Your session expired. Please reload the page and try again."},
+    "observed_for": "A noncePool entry taken from a page fetched BEFORE an intervening write was rejected. Re-fetch a page to get a fresh pool after each write."
+  }
+}

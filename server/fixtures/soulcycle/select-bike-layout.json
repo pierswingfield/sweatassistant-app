@@ -1,0 +1,469 @@
+{
+  "_note": "GET /find-a-class/select-bike/<classId>/?new=1 (login required). Studio 1103 (Soho London), one room. Seats parsed from div.seat; the HTML always renders every seat \"open\": real status comes from poll-availability. grid cols=16 rows=6, x/y are 1-based grid cells (x from the left, y from the top; y=1 is the instructor row). Seat id is stable per room (same ids in every class).",
+  "container": {
+    "data-studio-id": 1103,
+    "data-class-id": "<CLASS_ID>",
+    "data-capacity": 73,
+    "data-instructor-id": 10592,
+    "data-class-time": "2026-12-21 20:30:00",
+    "data-has-made-reservation": "false"
+  },
+  "grid": {
+    "cols": 16,
+    "rows": 6
+  },
+  "seat_count": 63,
+  "seat_id_range": [
+    309831,
+    309893
+  ],
+  "instructor_cell": {
+    "x": 8,
+    "y": 1,
+    "img_url": "//soul-cdn.com/imagecache/131/131/1:1/ES/d8els5d4ithni.cloudfront.net/media/1721421046_MJ_KEY.png",
+    "href": "/instructors/10592/mj/"
+  },
+  "seats": [
+    {
+      "id": 309861,
+      "number": 1,
+      "x": 16,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309877,
+      "number": 32,
+      "x": 16,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309893,
+      "number": 48,
+      "x": 16,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309852,
+      "number": 10,
+      "x": 7,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309868,
+      "number": 41,
+      "x": 7,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309884,
+      "number": 57,
+      "x": 7,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309851,
+      "number": 11,
+      "x": 6,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309867,
+      "number": 42,
+      "x": 6,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309883,
+      "number": 58,
+      "x": 6,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309850,
+      "number": 12,
+      "x": 5,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309842,
+      "number": 24,
+      "x": 5,
+      "y": 2,
+      "initial_class": "open"
+    },
+    {
+      "id": 309834,
+      "number": 25,
+      "x": 5,
+      "y": 1,
+      "initial_class": "open"
+    },
+    {
+      "id": 309866,
+      "number": 43,
+      "x": 5,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309882,
+      "number": 59,
+      "x": 5,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309849,
+      "number": 13,
+      "x": 4,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309841,
+      "number": 26,
+      "x": 4,
+      "y": 2,
+      "initial_class": "open"
+    },
+    {
+      "id": 309833,
+      "number": 27,
+      "x": 4,
+      "y": 1,
+      "initial_class": "open"
+    },
+    {
+      "id": 309865,
+      "number": 44,
+      "x": 4,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309881,
+      "number": 60,
+      "x": 4,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309848,
+      "number": 14,
+      "x": 3,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309840,
+      "number": 28,
+      "x": 3,
+      "y": 2,
+      "initial_class": "open"
+    },
+    {
+      "id": 309832,
+      "number": 29,
+      "x": 3,
+      "y": 1,
+      "initial_class": "open"
+    },
+    {
+      "id": 309864,
+      "number": 45,
+      "x": 3,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309880,
+      "number": 61,
+      "x": 3,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309847,
+      "number": 15,
+      "x": 2,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309839,
+      "number": 30,
+      "x": 2,
+      "y": 2,
+      "initial_class": "open"
+    },
+    {
+      "id": 309831,
+      "number": 31,
+      "x": 2,
+      "y": 1,
+      "initial_class": "open"
+    },
+    {
+      "id": 309863,
+      "number": 46,
+      "x": 2,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309879,
+      "number": 62,
+      "x": 2,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309846,
+      "number": 16,
+      "x": 1,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309862,
+      "number": 47,
+      "x": 1,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309878,
+      "number": 63,
+      "x": 1,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309843,
+      "number": 17,
+      "x": 11,
+      "y": 2,
+      "initial_class": "open"
+    },
+    {
+      "id": 309835,
+      "number": 18,
+      "x": 11,
+      "y": 1,
+      "initial_class": "open"
+    },
+    {
+      "id": 309872,
+      "number": 37,
+      "x": 11,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309888,
+      "number": 53,
+      "x": 11,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309856,
+      "number": 6,
+      "x": 11,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309844,
+      "number": 19,
+      "x": 12,
+      "y": 2,
+      "initial_class": "open"
+    },
+    {
+      "id": 309836,
+      "number": 20,
+      "x": 12,
+      "y": 1,
+      "initial_class": "open"
+    },
+    {
+      "id": 309873,
+      "number": 36,
+      "x": 12,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309857,
+      "number": 5,
+      "x": 12,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309889,
+      "number": 52,
+      "x": 12,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309860,
+      "number": 2,
+      "x": 15,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309876,
+      "number": 33,
+      "x": 15,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309892,
+      "number": 49,
+      "x": 15,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309845,
+      "number": 21,
+      "x": 13,
+      "y": 2,
+      "initial_class": "open"
+    },
+    {
+      "id": 309837,
+      "number": 22,
+      "x": 13,
+      "y": 1,
+      "initial_class": "open"
+    },
+    {
+      "id": 309874,
+      "number": 35,
+      "x": 13,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309858,
+      "number": 4,
+      "x": 13,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309890,
+      "number": 51,
+      "x": 13,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309838,
+      "number": 23,
+      "x": 14,
+      "y": 1,
+      "initial_class": "open"
+    },
+    {
+      "id": 309859,
+      "number": 3,
+      "x": 14,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309875,
+      "number": 34,
+      "x": 14,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309891,
+      "number": 50,
+      "x": 14,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309871,
+      "number": 38,
+      "x": 10,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309887,
+      "number": 54,
+      "x": 10,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309855,
+      "number": 7,
+      "x": 10,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309870,
+      "number": 39,
+      "x": 9,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309886,
+      "number": 55,
+      "x": 9,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309854,
+      "number": 8,
+      "x": 9,
+      "y": 4,
+      "initial_class": "open"
+    },
+    {
+      "id": 309869,
+      "number": 40,
+      "x": 8,
+      "y": 5,
+      "initial_class": "open"
+    },
+    {
+      "id": 309885,
+      "number": 56,
+      "x": 8,
+      "y": 6,
+      "initial_class": "open"
+    },
+    {
+      "id": 309853,
+      "number": 9,
+      "x": 8,
+      "y": 4,
+      "initial_class": "open"
+    }
+  ]
+}

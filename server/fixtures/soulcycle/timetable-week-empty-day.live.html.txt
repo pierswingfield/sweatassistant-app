@@ -1,0 +1,211 @@
+<!-- Live public week page 2026-12-21, studio 1103, fetched logged-out 2026-12-20. Trimmed to the week header, the first day column and the empty-day column (no-sessions placeholder). -->
+<span class="week-info" data-week-start="Dec 21, 2026" data-week-end="Dec 28, 2026" data-week-start-day="21" data-week-start-date="12/21" data-last-week-start-date="12/14">This Week, Dec 2026</span>
+<div data-date="21" class="column-day ">
+                    <div class="column-sessions">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="session open" data-class-id="2440716" aria-label="Monday 21th, 8:00AM SoulCycle class with Liv D." aria-disabled="false" tabindex="0">
+                                                                    <a href="/signin/?login_redirect=%2Ffind-a-class%2Fstudio%2F1103%2F&amp;analytics_location=Find+A+Class">
+                                                                        <img alt="Toggle bookmark - Not bookmarked" aria-selected="false" class="bookmark" data-analytics-action="bookmarked" data-analytics-category="find_a_class" data-analytics-label="2440716" data-class-time="2026-12-21 08:00:00" data-class-type="SoulCycle" data-instructor-id="10548" data-instructor-nickname="Liv D." data-label="Studio Schedule" data-studio-name="Soho London" rel="tipsy" role="button" src="/assets/images/bookmark_outline.svg" tabindex="0" title="Bookmark SoulCycle class with Liv D. on December 21st 2026 at 8:00AM">
+                            
+                                    </a>
+                                                                <span class="time">
+                                    8:00AM                                </span>
+                                                                
+                                <span class="class-type">SoulCycle</span>
+
+                                <span class="session-heading-2  ">
+                                                                            <a href="/instructors/10548/liv%20d./" title="Click to view Liv D.‘s profile" class="instructor-info">
+                                                                                Liv D.
+                                                                            </a>
+                                                                    </span>
+
+                                                                                                <a href="/find-a-class/select-bike/2440716/?new=1" aria-label="Reserve SoulCycle with Liv D. on Monday 21th, 8:00AM" class="open-modal reserve yellow-button" data-class-id="2440716" data-location="Studio Schedule" data-instructor="Liv D." data-instructor-id="10548" data-studio="Soho London" data-class-type="SoulCycle" data-class-time="2026-12-21 08:00:00" tabindex="0">Reserve</a>
+                                <a href="#" tabindex="0" data-analytics-category="studio_schedule" data-analytics-action="waitlisted" data-analytics-label="2440716" data-location="Studio Schedule" data-instructor="Liv D." data-instructor-id="10548" data-studio="Soho London" data-class-type="SoulCycle" data-class-time="2026-12-21 08:00:00" class="waitlist">Waitlist</a>
+                                <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+                                <div class="reserved-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Liv D. on December 21st, 2026 at 8:00AM is </span>reserved</div>
+                                <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Liv D. on December 21st, 2026 at 8:00AM is </span>waitlisted</div>
+                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="session open" data-class-id="2440717" aria-label="Monday 21th, 9:00AM SoulCycle class with Kendra" aria-disabled="false" tabindex="0">
+                                                                    <a href="/signin/?login_redirect=%2Ffind-a-class%2Fstudio%2F1103%2F&amp;analytics_location=Find+A+Class">
+                                                                        <img alt="Toggle bookmark - Not bookmarked" aria-selected="false" class="bookmark" data-analytics-action="bookmarked" data-analytics-category="find_a_class" data-analytics-label="2440717" data-class-time="2026-12-21 09:00:00" data-class-type="SoulCycle" data-instructor-id="233" data-instructor-nickname="Kendra" data-label="Studio Schedule" data-studio-name="Soho London" rel="tipsy" role="button" src="/assets/images/bookmark_outline.svg" tabindex="0" title="Bookmark SoulCycle class with Kendra on December 21st 2026 at 9:00AM">
+                            
+                                    </a>
+                                                                <span class="time">
+                                    9:00AM                                </span>
+                                                                
+                                <span class="class-type">SoulCycle</span>
+
+                                <span class="session-heading-2  ">
+                                                                            <a href="/instructors/233/kendra/" title="Click to view Kendra‘s profile" class="instructor-info">
+                                                                                Kendra
+                                                                            </a>
+                                                                    </span>
+
+                                                                                                <a href="/find-a-class/select-bike/2440717/?new=1" aria-label="Reserve SoulCycle with Kendra on Monday 21th, 9:00AM" class="open-modal reserve yellow-button" data-class-id="2440717" data-location="Studio Schedule" data-instructor="Kendra" data-instructor-id="233" data-studio="Soho London" data-class-type="SoulCycle" data-class-time="2026-12-21 09:00:00" tabindex="0">Reserve</a>
+                                <a href="#" tabindex="0" data-analytics-category="studio_schedule" data-analytics-action="waitlisted" data-analytics-label="2440717" data-location="Studio Schedule" data-instructor="Kendra" data-instructor-id="233" data-studio="Soho London" data-class-type="SoulCycle" data-class-time="2026-12-21 09:00:00" class="waitlist">Waitlist</a>
+                                <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+                                <div class="reserved-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Kendra on December 21st, 2026 at 9:00AM is </span>reserved</div>
+                                <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Kendra on December 21st, 2026 at 9:00AM is </span>waitlisted</div>
+                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="session open" data-class-id="2440718" aria-label="Monday 21th, 10:00AM SoulCycle class with Liv D." aria-disabled="false" tabindex="0">
+                                                                    <a href="/signin/?login_redirect=%2Ffind-a-class%2Fstudio%2F1103%2F&amp;analytics_location=Find+A+Class">
+                                                                        <img alt="Toggle bookmark - Not bookmarked" aria-selected="false" class="bookmark" data-analytics-action="bookmarked" data-analytics-category="find_a_class" data-analytics-label="2440718" data-class-time="2026-12-21 10:00:00" data-class-type="SoulCycle" data-instructor-id="10548" data-instructor-nickname="Liv D." data-label="Studio Schedule" data-studio-name="Soho London" rel="tipsy" role="button" src="/assets/images/bookmark_outline.svg" tabindex="0" title="Bookmark SoulCycle class with Liv D. on December 21st 2026 at 10:00AM">
+                            
+                                    </a>
+                                                                <span class="time">
+                                    10:00AM                                </span>
+                                                                
+                                <span class="class-type">SoulCycle</span>
+
+                                <span class="session-heading-2  ">
+                                                                            <a href="/instructors/10548/liv%20d./" title="Click to view Liv D.‘s profile" class="instructor-info">
+                                                                                Liv D.
+                                                                            </a>
+                                                                    </span>
+
+                                                                                                <a href="/find-a-class/select-bike/2440718/?new=1" aria-label="Reserve SoulCycle with Liv D. on Monday 21th, 10:00AM" class="open-modal reserve yellow-button" data-class-id="2440718" data-location="Studio Schedule" data-instructor="Liv D." data-instructor-id="10548" data-studio="Soho London" data-class-type="SoulCycle" data-class-time="2026-12-21 10:00:00" tabindex="0">Reserve</a>
+                                <a href="#" tabindex="0" data-analytics-category="studio_schedule" data-analytics-action="waitlisted" data-analytics-label="2440718" data-location="Studio Schedule" data-instructor="Liv D." data-instructor-id="10548" data-studio="Soho London" data-class-type="SoulCycle" data-class-time="2026-12-21 10:00:00" class="waitlist">Waitlist</a>
+                                <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+                                <div class="reserved-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Liv D. on December 21st, 2026 at 10:00AM is </span>reserved</div>
+                                <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Liv D. on December 21st, 2026 at 10:00AM is </span>waitlisted</div>
+                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="session open" data-class-id="2440719" aria-label="Monday 21th, 12:30PM ARIANA GRANDE VS. SABRINA CARPENTER VS. JUSTIN BIEBER class with Dale" aria-disabled="false" tabindex="0">
+                                                                    <a href="/signin/?login_redirect=%2Ffind-a-class%2Fstudio%2F1103%2F&amp;analytics_location=Find+A+Class">
+                                                                        <img alt="Toggle bookmark - Not bookmarked" aria-selected="false" class="bookmark" data-analytics-action="bookmarked" data-analytics-category="find_a_class" data-analytics-label="2440719" data-class-time="2026-12-21 12:30:00" data-class-type="ARIANA GRANDE VS. SABRINA CARPENTER VS. JUSTIN BIEBER" data-instructor-id="10617" data-instructor-nickname="Dale" data-label="Studio Schedule" data-studio-name="Soho London" rel="tipsy" role="button" src="/assets/images/bookmark_outline.svg" tabindex="0" title="Bookmark ARIANA GRANDE VS. SABRINA CARPENTER VS. JUSTIN BIEBER class with Dale on December 21st 2026 at 12:30PM">
+                            
+                                    </a>
+                                                                <span class="time">
+                                    12:30PM                                </span>
+                                                                
+                                <span class="class-type">ARIANA GRANDE VS. SABRINA CARPENTER VS. JUSTIN BIEBER</span>
+
+                                <span class="session-heading-2  ">
+                                                                            <a href="/instructors/10617/dale/" title="Click to view Dale‘s profile" class="instructor-info">
+                                                                                Dale
+                                                                            </a>
+                                                                    </span>
+
+                                                                                                <a href="/find-a-class/select-bike/2440719/?new=1" aria-label="Reserve ARIANA GRANDE VS. SABRINA CARPENTER VS. JUSTIN BIEBER with Dale on Monday 21th, 12:30PM" class="open-modal reserve yellow-button" data-class-id="2440719" data-location="Studio Schedule" data-instructor="Dale" data-instructor-id="10617" data-studio="Soho London" data-class-type="ARIANA GRANDE VS. SABRINA CARPENTER VS. JUSTIN BIEBER" data-class-time="2026-12-21 12:30:00" tabindex="0">Reserve</a>
+                                <a href="#" tabindex="0" data-analytics-category="studio_schedule" data-analytics-action="waitlisted" data-analytics-label="2440719" data-location="Studio Schedule" data-instructor="Dale" data-instructor-id="10617" data-studio="Soho London" data-class-type="ARIANA GRANDE VS. SABRINA CARPENTER VS. JUSTIN BIEBER" data-class-time="2026-12-21 12:30:00" class="waitlist">Waitlist</a>
+                                <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+                                <div class="reserved-text" tabindex="0"><span class="visually-hidden">This ARIANA GRANDE VS. SABRINA CARPENTER VS. JUSTIN BIEBER class with instructor Dale on December 21st, 2026 at 12:30PM is </span>reserved</div>
+                                <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This ARIANA GRANDE VS. SABRINA CARPENTER VS. JUSTIN BIEBER class with instructor Dale on December 21st, 2026 at 12:30PM is </span>waitlisted</div>
+                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="session open" data-class-id="2440720" aria-label="Monday 21th, 4:30PM MILLENNIAL MONDAY FEAT. BRITNEY SPEARS class with Dale" aria-disabled="false" tabindex="0">
+                                                                    <a href="/signin/?login_redirect=%2Ffind-a-class%2Fstudio%2F1103%2F&amp;analytics_location=Find+A+Class">
+                                                                        <img alt="Toggle bookmark - Not bookmarked" aria-selected="false" class="bookmark" data-analytics-action="bookmarked" data-analytics-category="find_a_class" data-analytics-label="2440720" data-class-time="2026-12-21 16:30:00" data-class-type="MILLENNIAL MONDAY FEAT. BRITNEY SPEARS" data-instructor-id="10617" data-instructor-nickname="Dale" data-label="Studio Schedule" data-studio-name="Soho London" rel="tipsy" role="button" src="/assets/images/bookmark_outline.svg" tabindex="0" title="Bookmark MILLENNIAL MONDAY FEAT. BRITNEY SPEARS class with Dale on December 21st 2026 at 4:30PM">
+                            
+                                    </a>
+                                                                <span class="time">
+                                    4:30PM                                </span>
+                                                                
+                                <span class="class-type">MILLENNIAL MONDAY FEAT. BRITNEY SPEARS</span>
+
+                                <span class="session-heading-2  ">
+                                                                            <a href="/instructors/10617/dale/" title="Click to view Dale‘s profile" class="instructor-info">
+                                                                                Dale
+                                                                            </a>
+                                                                    </span>
+
+                                                                                                <a href="/find-a-class/select-bike/2440720/?new=1" aria-label="Reserve MILLENNIAL MONDAY FEAT. BRITNEY SPEARS with Dale on Monday 21th, 4:30PM" class="open-modal reserve yellow-button" data-class-id="2440720" data-location="Studio Schedule" data-instructor="Dale" data-instructor-id="10617" data-studio="Soho London" data-class-type="MILLENNIAL MONDAY FEAT. BRITNEY SPEARS" data-class-time="2026-12-21 16:30:00" tabindex="0">Reserve</a>
+                                <a href="#" tabindex="0" data-analytics-category="studio_schedule" data-analytics-action="waitlisted" data-analytics-label="2440720" data-location="Studio Schedule" data-instructor="Dale" data-instructor-id="10617" data-studio="Soho London" data-class-type="MILLENNIAL MONDAY FEAT. BRITNEY SPEARS" data-class-time="2026-12-21 16:30:00" class="waitlist">Waitlist</a>
+                                <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+                                <div class="reserved-text" tabindex="0"><span class="visually-hidden">This MILLENNIAL MONDAY FEAT. BRITNEY SPEARS class with instructor Dale on December 21st, 2026 at 4:30PM is </span>reserved</div>
+                                <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This MILLENNIAL MONDAY FEAT. BRITNEY SPEARS class with instructor Dale on December 21st, 2026 at 4:30PM is </span>waitlisted</div>
+                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="session open" data-class-id="2440721" aria-label="Monday 21th, 5:30PM SoulCycle class with Lauren Naomi" aria-disabled="false" tabindex="0">
+                                                                    <a href="/signin/?login_redirect=%2Ffind-a-class%2Fstudio%2F1103%2F&amp;analytics_location=Find+A+Class">
+                                                                        <img alt="Toggle bookmark - Not bookmarked" aria-selected="false" class="bookmark" data-analytics-action="bookmarked" data-analytics-category="find_a_class" data-analytics-label="2440721" data-class-time="2026-12-21 17:30:00" data-class-type="SoulCycle" data-instructor-id="10546" data-instructor-nickname="Lauren Naomi" data-label="Studio Schedule" data-studio-name="Soho London" rel="tipsy" role="button" src="/assets/images/bookmark_outline.svg" tabindex="0" title="Bookmark SoulCycle class with Lauren Naomi on December 21st 2026 at 5:30PM">
+                            
+                                    </a>
+                                                                <span class="time">
+                                    5:30PM                                </span>
+                                                                
+                                <span class="class-type">SoulCycle</span>
+
+                                <span class="session-heading-2  ">
+                                                                            <a href="/instructors/10546/lauren%20naomi/" title="Click to view Lauren Naomi‘s profile" class="instructor-info">
+                                                                                Lauren Naomi
+                                                                            </a>
+                                                                    </span>
+
+                                                                                                <a href="/find-a-class/select-bike/2440721/?new=1" aria-label="Reserve SoulCycle with Lauren Naomi on Monday 21th, 5:30PM" class="open-modal reserve yellow-button" data-class-id="2440721" data-location="Studio Schedule" data-instructor="Lauren Naomi" data-instructor-id="10546" data-studio="Soho London" data-class-type="SoulCycle" data-class-time="2026-12-21 17:30:00" tabindex="0">Reserve</a>
+                                <a href="#" tabindex="0" data-analytics-category="studio_schedule" data-analytics-action="waitlisted" data-analytics-label="2440721" data-location="Studio Schedule" data-instructor="Lauren Naomi" data-instructor-id="10546" data-studio="Soho London" data-class-type="SoulCycle" data-class-time="2026-12-21 17:30:00" class="waitlist">Waitlist</a>
+                                <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+                                <div class="reserved-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Lauren Naomi on December 21st, 2026 at 5:30PM is </span>reserved</div>
+                                <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This SoulCycle class with instructor Lauren Naomi on December 21st, 2026 at 5:30PM is </span>waitlisted</div>
+                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="session open" data-class-id="2440722" aria-label="Monday 21th, 6:30PM LIV'S HOLIDAY HOUSE PARTY class with Liv D." aria-disabled="false" tabindex="0">
+                                                                    <a href="/signin/?login_redirect=%2Ffind-a-class%2Fstudio%2F1103%2F&amp;analytics_location=Find+A+Class">
+                                                                        <img alt="Toggle bookmark - Not bookmarked" aria-selected="false" class="bookmark" data-analytics-action="bookmarked" data-analytics-category="find_a_class" data-analytics-label="2440722" data-class-time="2026-12-21 18:30:00" data-class-type="LIV'S HOLIDAY HOUSE PARTY" data-instructor-id="10548" data-instructor-nickname="Liv D." data-label="Studio Schedule" data-studio-name="Soho London" rel="tipsy" role="button" src="/assets/images/bookmark_outline.svg" tabindex="0" title="Bookmark LIV'S HOLIDAY HOUSE PARTY class with Liv D. on December 21st 2026 at 6:30PM">
+                            
+                                    </a>
+                                                                <span class="time">
+                                    6:30PM                                </span>
+                                                                
+                                <span class="class-type">LIV'S HOLIDAY HOUSE PARTY</span>
+
+                                <span class="session-heading-2  ">
+                                                                            <a href="/instructors/10548/liv%20d./" title="Click to view Liv D.‘s profile" class="instructor-info">
+                                                                                Liv D.
+                                                                            </a>
+                                                                    </span>
+
+                                                                                                <a href="/find-a-class/select-bike/2440722/?new=1" aria-label="Reserve LIV'S HOLIDAY HOUSE PARTY with Liv D. on Monday 21th, 6:30PM" class="open-modal reserve yellow-button" data-class-id="2440722" data-location="Studio Schedule" data-instructor="Liv D." data-instructor-id="10548" data-studio="Soho London" data-class-type="LIV'S HOLIDAY HOUSE PARTY" data-class-time="2026-12-21 18:30:00" tabindex="0">Reserve</a>
+                                <a href="#" tabindex="0" data-analytics-category="studio_schedule" data-analytics-action="waitlisted" data-analytics-label="2440722" data-location="Studio Schedule" data-instructor="Liv D." data-instructor-id="10548" data-studio="Soho London" data-class-type="LIV'S HOLIDAY HOUSE PARTY" data-class-time="2026-12-21 18:30:00" class="waitlist">Waitlist</a>
+                                <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+                                <div class="reserved-text" tabindex="0"><span class="visually-hidden">This LIV'S HOLIDAY HOUSE PARTY class with instructor Liv D. on December 21st, 2026 at 6:30PM is </span>reserved</div>
+                                <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This LIV'S HOLIDAY HOUSE PARTY class with instructor Liv D. on December 21st, 2026 at 6:30PM is </span>waitlisted</div>
+                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="session open" data-class-id="2440723" aria-label="Monday 21th, 7:30PM TAYLOR SWIFT MONDAY class with MJ" aria-disabled="false" tabindex="0">
+                                                                    <a href="/signin/?login_redirect=%2Ffind-a-class%2Fstudio%2F1103%2F&amp;analytics_location=Find+A+Class">
+                                                                        <img alt="Toggle bookmark - Not bookmarked" aria-selected="false" class="bookmark" data-analytics-action="bookmarked" data-analytics-category="find_a_class" data-analytics-label="2440723" data-class-time="2026-12-21 19:30:00" data-class-type="TAYLOR SWIFT MONDAY" data-instructor-id="10592" data-instructor-nickname="MJ" data-label="Studio Schedule" data-studio-name="Soho London" rel="tipsy" role="button" src="/assets/images/bookmark_outline.svg" tabindex="0" title="Bookmark TAYLOR SWIFT MONDAY class with MJ on December 21st 2026 at 7:30PM">
+                            
+                                    </a>
+                                                                <span class="time">
+                                    7:30PM                                </span>
+                                                                
+                                <span class="class-type">TAYLOR SWIFT MONDAY</span>
+
+                                <span class="session-heading-2  ">
+                                                                            <a href="/instructors/10592/mj/" title="Click to view MJ‘s profile" class="instructor-info">
+                                                                                MJ
+                                                                            </a>
+                                                                    </span>
+
+                                                                                                <a href="/find-a-class/select-bike/2440723/?new=1" aria-label="Reserve TAYLOR SWIFT MONDAY with MJ on Monday 21th, 7:30PM" class="open-modal reserve yellow-button" data-class-id="2440723" data-location="Studio Schedule" data-instructor="MJ" data-instructor-id="10592" data-studio="Soho London" data-class-type="TAYLOR SWIFT MONDAY" data-class-time="2026-12-21 19:30:00" tabindex="0">Reserve</a>
+                                <a href="#" tabindex="0" data-analytics-category="studio_schedule" data-analytics-action="waitlisted" data-analytics-label="2440723" data-location="Studio Schedule" data-instructor="MJ" data-instructor-id="10592" data-studio="Soho London" data-class-type="TAYLOR SWIFT MONDAY" data-class-time="2026-12-21 19:30:00" class="waitlist">Waitlist</a>
+                                <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+                                <div class="reserved-text" tabindex="0"><span class="visually-hidden">This TAYLOR SWIFT MONDAY class with instructor MJ on December 21st, 2026 at 7:30PM is </span>reserved</div>
+                                <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This TAYLOR SWIFT MONDAY class with instructor MJ on December 21st, 2026 at 7:30PM is </span>waitlisted</div>
+                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <div class="session open" data-class-id="2440724" aria-label="Monday 21th, 8:30PM TAYLOR SWIFT(MAS) MONDAY class with MJ" aria-disabled="false" tabindex="0">
+                                                                    <a href="/signin/?login_redirect=%2Ffind-a-class%2Fstudio%2F1103%2F&amp;analytics_location=Find+A+Class">
+                                                                        <img alt="Toggle bookmark - Not bookmarked" aria-selected="false" class="bookmark" data-analytics-action="bookmarked" data-analytics-category="find_a_class" data-analytics-label="2440724" data-class-time="2026-12-21 20:30:00" data-class-type="TAYLOR SWIFT(MAS) MONDAY" data-instructor-id="10592" data-instructor-nickname="MJ" data-label="Studio Schedule" data-studio-name="Soho London" rel="tipsy" role="button" src="/assets/images/bookmark_outline.svg" tabindex="0" title="Bookmark TAYLOR SWIFT(MAS) MONDAY class with MJ on December 21st 2026 at 8:30PM">
+                            
+                                    </a>
+                                                                <span class="time">
+                                    8:30PM                                </span>
+                                                                
+                                <span class="class-type">TAYLOR SWIFT(MAS) MONDAY</span>
+
+                                <span class="session-heading-2  ">
+                                                                            <a href="/instructors/10592/mj/" title="Click to view MJ‘s profile" class="instructor-info">
+                                                                                MJ
+                                                                            </a>
+                                                                    </span>
+
+                                                                                                <a href="/find-a-class/select-bike/2440724/?new=1" aria-label="Reserve TAYLOR SWIFT(MAS) MONDAY with MJ on Monday 21th, 8:30PM" class="open-modal reserve yellow-button" data-class-id="2440724" data-location="Studio Schedule" data-instructor="MJ" data-instructor-id="10592" data-studio="Soho London" data-class-type="TAYLOR SWIFT(MAS) MONDAY" data-class-time="2026-12-21 20:30:00" tabindex="0">Reserve</a>
+                                <a href="#" tabindex="0" data-analytics-category="studio_schedule" data-analytics-action="waitlisted" data-analytics-label="2440724" data-location="Studio Schedule" data-instructor="MJ" data-instructor-id="10592" data-studio="Soho London" data-class-type="TAYLOR SWIFT(MAS) MONDAY" data-class-time="2026-12-21 20:30:00" class="waitlist">Waitlist</a>
+                                <a href="#" class="open-modal supersoul" tabindex="0">Not Open Yet</a>
+                                <div class="reserved-text" tabindex="0"><span class="visually-hidden">This TAYLOR SWIFT(MAS) MONDAY class with instructor MJ on December 21st, 2026 at 8:30PM is </span>reserved</div>
+                                <div class="waitlisted-text" tabindex="0"><span class="visually-hidden">This TAYLOR SWIFT(MAS) MONDAY class with instructor MJ on December 21st, 2026 at 8:30PM is </span>waitlisted</div>
+                            </div>
+                                            </div>
+                </div>
+<div data-date="25" class="column-day ">
+                    <div class="column-sessions">
+                                                    <div class="session no-sessions">
+                                <span class="instructor">No Sessions</span>
+                            </div>
+                                            </div>
+                </div>

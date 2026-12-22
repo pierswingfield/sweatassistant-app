@@ -1,0 +1,7 @@
+{
+  "_http": 200,
+  "success": false,
+  "code": "emergencycontactrequired",
+  "message": "Please add an emergency contact to book your ride.",
+  "_request": "POST /find-a-class/reserve-bike/ form seat_id=<SEAT_ID>&class_id=<CLASS_ID>&csrf_token=<NONCE>  (XHR) ; response header X-Directus-New-Request-Nonces: <1 nonce>"
+}

@@ -456,7 +456,7 @@ const GYMS = {
     notifications: { bookingWindowReminder: false },
   },
   // SoulCycle London: proprietary PHP site (HTML + form posts), its own platform adapter. Dark by default;
-  // SOULCYCLE_ENABLED=true turns it on (experiment only for now). Evidence: Documentation/Services/soulcycle.md.
+  // SOULCYCLE_ENABLED=true turns it on (set in prod .env, dev and experiment compose). Evidence: Documentation/Services/soulcycle.md.
   'soulcycle-london': {
     id: 'soulcycle-london', name: 'SoulCycle London', shortName: 'SoulCycle',
     websiteUrl: 'https://www.soul-cycle.com/', provider: 'soulcycle', timezone: 'Europe/London',
